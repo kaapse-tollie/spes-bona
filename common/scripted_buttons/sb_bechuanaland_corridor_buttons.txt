@@ -203,6 +203,7 @@ je_sb_bechuanaland_send_warren_expedition_button = {
 					is_subject_of = c:GBR
 					sb_bechuanaland_cap_has_corridor_foothold = yes
 					c:SGO ?= { is_country_alive = yes sb_bechuanaland_owns_corridor_land = yes NOT = { is_subject_of = c:GBR } }
+					NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
 					sb_bechuanaland_no_decentralized_corridor_land = yes
 					NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_sent_var } }
 				}
@@ -308,7 +309,14 @@ je_sb_bechuanaland_demand_caprivi_button = {
 			change_relations = { country = c:GBR value = -5 }
 			sb_bechuanaland_shift_swa_influence_5 = yes
 			sb_bechuanaland_reserve_caprivi_decision = yes
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_caprivi_demanded_var }
+			save_temporary_scope_as = sb_bechuanaland_caprivi_requester
+			container:sb_bechuanaland_corridor_state = {
+				set_variable = sb_bechuanaland_caprivi_demanded_var
+				set_variable = {
+					name = sb_bechuanaland_caprivi_requester_scope
+					value = scope:sb_bechuanaland_caprivi_requester
+				}
+			}
 			c:GBR ?= { trigger_event = { id = sb_bechuanaland_corridor.030 days = 3 popup = yes } }
 		}
 		custom_tooltip = sb_bechuanaland_influence_swa_gain_5_tt
@@ -330,6 +338,7 @@ je_sb_bechuanaland_send_crisis_support_button = {
 			hidden_trigger = {
 				container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var }
 				sb_bechuanaland_boer_swa_network_fighting_british_side = yes
+				sb_bechuanaland_has_no_british_security_treaty = yes
 				in_default = no
 				NOT = { has_variable = sb_bechuanaland_swa_crisis_support_active_var }
 			}

@@ -40,12 +40,17 @@ sb_bechuanaland_swa_overlord_candidate = {
 	sb_bechuanaland_has_no_british_security_treaty = yes
 }
 
+sb_bechuanaland_in_boers_vs_britain_mode = {
+	container_exists = sb_bechuanaland_corridor_state
+	container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boers_vs_britain_mode_var }
+}
+
 sb_bechuanaland_swa_active_sponsor = {
+	NOT = { sb_bechuanaland_in_boers_vs_britain_mode = yes }
 	NOT = { country_definition = cd:CAP }
 	NOT = { this = c:GBR }
 	NOT = { is_subject_of = c:GBR }
 	sb_bechuanaland_swa_direct_overlord = yes
-	sb_bechuanaland_has_no_british_security_treaty = yes
 	OR = {
 		country_rank = rank_value:great_power
 		AND = {
@@ -203,7 +208,40 @@ sb_bechuanaland_trn_is_sar_like = {
 	}
 }
 
+sb_bechuanaland_in_british_power_bloc = {
+	c:GBR ?= {
+		is_country_alive = yes
+		is_power_bloc_leader = yes
+	}
+	is_in_same_power_bloc = c:GBR
+}
+
+sb_bechuanaland_is_unaligned_boer_country = {
+	is_country_alive = yes
+	NOT = { is_subject_of = c:GBR }
+	NOT = { sb_bechuanaland_in_british_power_bloc = yes }
+	NOT = {
+		AND = {
+			is_subject = yes
+			OR = {
+				overlord ?= { sb_bechuanaland_in_british_power_bloc = yes }
+				top_overlord ?= { sb_bechuanaland_in_british_power_bloc = yes }
+			}
+		}
+	}
+}
+
+sb_bechuanaland_is_unaligned_boer_republic = {
+	sb_bechuanaland_is_unaligned_boer_country = yes
+	OR = {
+		country_definition = cd:SGO
+		country_definition = cd:TRN
+		country_definition = cd:ORA
+	}
+}
+
 sb_bechuanaland_boer_actor = {
+	sb_bechuanaland_is_unaligned_boer_country = yes
 	OR = {
 		AND = {
 			country_definition = cd:SGO
@@ -211,26 +249,21 @@ sb_bechuanaland_boer_actor = {
 			is_subject = no
 		}
 		AND = {
-			NOT = { is_in_same_power_bloc = c:GBR }
+			country_definition = cd:TRN
+			is_country_alive = yes
 			OR = {
+				has_variable = sb_kimberley_trn_claimant_var
 				AND = {
-					country_definition = cd:TRN
-					is_country_alive = yes
-					OR = {
-						has_variable = sb_kimberley_trn_claimant_var
-						AND = {
-							has_variable = sb_oranje_federated_into_trn_var
-							has_global_variable = sb_kimberley_boer_victory_global_var
-						}
-						sb_bechuanaland_trn_is_sar_like = yes
-					}
+					has_variable = sb_oranje_federated_into_trn_var
+					has_global_variable = sb_kimberley_boer_victory_global_var
 				}
-				AND = {
-					country_definition = cd:ORA
-					is_country_alive = yes
-					has_variable = sb_kimberley_ora_claimant_var
-				}
+				sb_bechuanaland_trn_is_sar_like = yes
 			}
+		}
+		AND = {
+			country_definition = cd:ORA
+			is_country_alive = yes
+			has_variable = sb_kimberley_ora_claimant_var
 		}
 	}
 }
@@ -310,6 +343,32 @@ sb_bechuanaland_ai_gbr_at_war_with_other_gp = {
 	any_enemy_in_war = {
 		country_rank = rank_value:great_power
 		NOT = { this = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope }
+	}
+}
+
+sb_bechuanaland_ai_gbr_at_war_with_external_gp = {
+	c:GBR ?= {
+		is_country_alive = yes
+		any_enemy_in_war = {
+			country_rank = rank_value:great_power
+			trigger_if = {
+				limit = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_warren_sponsor_scope } }
+				NOT = { this = container:sb_bechuanaland_corridor_state.var:sb_warren_sponsor_scope }
+			}
+		}
+	}
+}
+
+sb_bechuanaland_ai_gbr_at_war_with_external_major = {
+	c:GBR ?= {
+		is_country_alive = yes
+		any_enemy_in_war = {
+			country_rank = rank_value:major_power
+			trigger_if = {
+				limit = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_warren_sponsor_scope } }
+				NOT = { this = container:sb_bechuanaland_corridor_state.var:sb_warren_sponsor_scope }
+			}
+		}
 	}
 }
 
@@ -475,6 +534,10 @@ sb_bechuanaland_caprivi_boer_choice_is_valid = {
 
 sb_bechuanaland_warren_decision_window_is_valid = {
 	sb_bechuanaland_crisis_decision_window_is_valid = yes
+	NOT = { sb_bechuanaland_british_power_bloc_victory_met = yes }
+	NOT = { sb_bechuanaland_british_unopposed_collapse_met = yes }
+	NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
+	NOT = { sb_bechuanaland_sgo_is_british_subject = yes }
 	container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_decision_pending_var }
 	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_decision_pending_var } }
 	sb_bechuanaland_no_decentralized_corridor_land = yes
@@ -498,9 +561,21 @@ sb_bechuanaland_warren_decision_window_is_valid = {
 
 sb_bechuanaland_caprivi_decision_window_is_valid = {
 	sb_bechuanaland_crisis_decision_window_is_valid = yes
+	NOT = { sb_bechuanaland_british_power_bloc_victory_met = yes }
+	NOT = { sb_bechuanaland_british_unopposed_collapse_met = yes }
+	NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
+	NOT = { sb_bechuanaland_sgo_is_british_subject = yes }
 	container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_decision_pending_var }
 	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_decision_pending_var } }
-	any_country = { sb_bechuanaland_swa_active_sponsor = yes }
+	trigger_if = {
+		limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_requester_scope } }
+		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_caprivi_requester_scope = {
+			sb_bechuanaland_swa_active_sponsor = yes
+		}
+	}
+	trigger_else = {
+		any_country = { sb_bechuanaland_swa_active_sponsor = yes }
+	}
 	sb_bechuanaland_caprivi_not_held_by_swa = yes
 }
 
@@ -537,6 +612,10 @@ sb_bechuanaland_has_active_corridor_diplomatic_play = {
 
 sb_bechuanaland_crisis_core_is_valid = {
 	sb_bechuanaland_corridor_crisis_is_live = yes
+	NOT = { sb_bechuanaland_british_power_bloc_victory_met = yes }
+	NOT = { sb_bechuanaland_british_unopposed_collapse_met = yes }
+	NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
+	NOT = { sb_bechuanaland_sgo_is_british_subject = yes }
 	container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_swa_overlord_scope }
 	c:GBR ?= {
 		is_country_alive = yes
@@ -550,6 +629,7 @@ sb_bechuanaland_crisis_core_is_valid = {
 	}
 	container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_crisis_swa_overlord_scope = {
 		sb_bechuanaland_swa_active_sponsor = yes
+		sb_bechuanaland_has_no_british_security_treaty = yes
 	}
 	OR = {
 		NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_boer_support_var } }
@@ -710,23 +790,71 @@ sb_bechuanaland_cap_has_corridor_foothold = {
 }
 
 sb_bechuanaland_cap_controls_nw_corridor = {
-	OR = {
-		c:CAP ?= { owns_entire_state_region = STATE_BECHUANALAND }
-		c:GBR ?= { owns_entire_state_region = STATE_BECHUANALAND }
+	s:STATE_BECHUANALAND = {
+		any_scope_state = {
+			num_provinces >= 1
+			owner = {
+				OR = {
+					this = c:CAP
+					this = c:GBR
+				}
+			}
+		}
+		NOT = {
+			any_scope_state = {
+				num_provinces >= 1
+				NOT = {
+					owner = {
+						OR = {
+							this = c:CAP
+							this = c:GBR
+						}
+					}
+				}
+			}
+		}
 	}
 }
 
 sb_bechuanaland_cap_controls_griqualand_west = {
-	OR = {
-		c:CAP ?= { owns_entire_state_region = STATE_GRIQUALAND_WEST }
-		any_country = {
-			is_country_alive = yes
-			is_direct_subject_of = c:CAP
-			OR = {
-				is_subject_type = subject_type_puppet
-				is_subject_type = subject_type_vassal
+	s:STATE_GRIQUALAND_WEST = {
+		any_scope_state = {
+			num_provinces >= 1
+			owner = {
+				OR = {
+					this = c:CAP
+					this = c:GBR
+					AND = {
+						is_country_alive = yes
+						is_direct_subject_of = c:CAP
+						OR = {
+							is_subject_type = subject_type_puppet
+							is_subject_type = subject_type_vassal
+						}
+					}
+				}
 			}
-			owns_entire_state_region = STATE_GRIQUALAND_WEST
+		}
+		NOT = {
+			any_scope_state = {
+				num_provinces >= 1
+				NOT = {
+					owner = {
+						OR = {
+							this = c:CAP
+							this = c:GBR
+							AND = {
+								is_country_alive = yes
+								is_direct_subject_of = c:CAP
+								OR = {
+									is_subject_type = subject_type_puppet
+									is_subject_type = subject_type_vassal
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	}
 }
@@ -739,23 +867,123 @@ sb_bechuanaland_sgo_is_british_subject = {
 	}
 }
 
-# The scripted Boer protectorate/tributary is the intended alignment, not a third party.
+# Stellaland & Goshen—or its direct/top overlord—entering Britain's power bloc
+# secures the British corridor rather than invalidating the situation.
+sb_bechuanaland_sgo_in_british_power_bloc = {
+	c:SGO ?= {
+		is_country_alive = yes
+		NOT = { is_subject_of = c:GBR }
+		OR = {
+			sb_bechuanaland_in_british_power_bloc = yes
+			AND = {
+				is_subject = yes
+				OR = {
+					overlord ?= { sb_bechuanaland_in_british_power_bloc = yes }
+					top_overlord ?= { sb_bechuanaland_in_british_power_bloc = yes }
+				}
+			}
+		}
+	}
+}
+
+# An independent non-British Boer republic (direct or via a Boer union chain)
+# remains a Boer overlord even during a civil war or temporary core loss.
+sb_bechuanaland_sgo_has_boer_overlord = {
+	c:SGO ?= {
+		is_country_alive = yes
+		is_subject = yes
+		NOT = { is_subject_of = c:GBR }
+		NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
+		OR = {
+			AND = {
+				is_subject_of = c:TRN
+				c:TRN ?= {
+					is_country_alive = yes
+					is_subject = no
+				}
+			}
+			AND = {
+				is_subject_of = c:ORA
+				c:ORA ?= {
+					is_country_alive = yes
+					is_subject = no
+				}
+			}
+		}
+	}
+}
+
+# The scripted Boer protectorate/tributary (including confederal chains) is the
+# intended alignment, while British-bloc alignment counts as a British victory.
 sb_bechuanaland_sgo_is_third_party_subject = {
 	c:SGO ?= {
 		is_country_alive = yes
 		is_subject = yes
 		NOT = { is_subject_of = c:GBR }
-		NOT = {
-			OR = {
-				AND = {
-					is_direct_subject_of = c:TRN
-					c:TRN ?= { sb_bechuanaland_boer_actor = yes }
-				}
-				AND = {
-					is_direct_subject_of = c:ORA
-					c:ORA ?= { sb_bechuanaland_boer_actor = yes }
-				}
-			}
+	}
+	NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
+	NOT = { sb_bechuanaland_sgo_has_boer_overlord = yes }
+}
+
+sb_bechuanaland_boer_corridor_in_british_sphere = {
+	NOT = { c:SGO ?= { is_country_alive = yes } }
+	OR = {
+		c:TRN ?= {
+			is_country_alive = yes
+			sb_bechuanaland_owns_corridor_land = yes
+			NOT = { sb_bechuanaland_is_unaligned_boer_country = yes }
+		}
+		c:ORA ?= {
+			is_country_alive = yes
+			sb_bechuanaland_owns_corridor_land = yes
+			NOT = { sb_bechuanaland_is_unaligned_boer_country = yes }
+		}
+	}
+	NOT = {
+		any_country = {
+			country_has_primary_culture = cu:boer
+			sb_bechuanaland_is_unaligned_boer_country = yes
+			sb_bechuanaland_owns_corridor_land = yes
+		}
+	}
+}
+
+sb_bechuanaland_british_power_bloc_victory_met = {
+	container_exists = sb_bechuanaland_corridor_state
+	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_victory_var } }
+	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var } }
+	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var } }
+	NOT = { c:SAF ?= { is_country_alive = yes } }
+	c:CAP ?= {
+		is_country_alive = yes
+		is_subject_of = c:GBR
+	}
+	OR = {
+		sb_bechuanaland_sgo_in_british_power_bloc = yes
+		sb_bechuanaland_boer_corridor_in_british_sphere = yes
+	}
+}
+
+# In bilateral Boers-vs-Britain mode (SWA British or gone), if no unaligned Boer
+# republic remains and no unaligned Boer country holds corridor land, Britain wins unopposed.
+sb_bechuanaland_british_unopposed_collapse_met = {
+	container_exists = sb_bechuanaland_corridor_state
+	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_victory_var } }
+	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var } }
+	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var } }
+	NOT = { c:SAF ?= { is_country_alive = yes } }
+	c:CAP ?= {
+		is_country_alive = yes
+		is_subject_of = c:GBR
+	}
+	sb_bechuanaland_in_boers_vs_britain_mode = yes
+	NOT = { c:SGO ?= { is_country_alive = yes } }
+	NOT = { any_country = { sb_bechuanaland_is_unaligned_boer_republic = yes } }
+	NOT = {
+		any_country = {
+			country_has_primary_culture = cu:boer
+			sb_bechuanaland_is_unaligned_boer_country = yes
+			sb_bechuanaland_owns_corridor_land = yes
 		}
 	}
 }
@@ -855,11 +1083,52 @@ sb_bechuanaland_is_involved_actor = {
 	OR = {
 		country_definition = cd:GBR
 		country_definition = cd:CAP
-		country_definition = cd:SWA
+		AND = {
+			country_definition = cd:SWA
+			NOT = { is_subject_of = c:GBR }
+			NOT = { sb_bechuanaland_in_boers_vs_britain_mode = yes }
+		}
 		country_definition = cd:SGO
 		country_definition = cd:WBL
 		sb_bechuanaland_boer_actor = yes
-		sb_bechuanaland_swa_active_sponsor = yes
+		AND = {
+			sb_bechuanaland_swa_active_sponsor = yes
+			NOT = { sb_bechuanaland_in_boers_vs_britain_mode = yes }
+		}
+	}
+}
+
+sb_bechuanaland_boer_swa_victory_outcome_met = {
+	OR = {
+		has_global_variable = sb_bechuanaland_terminal_outcome_boer_global_var
+		has_global_variable = sb_bechuanaland_terminal_outcome_swa_global_var
+		container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_boer_swa_victory_var }
+		AND = {
+			container_exists = sb_bechuanaland_corridor_state
+			NOT = { c:SAF ?= { is_country_alive = yes } }
+			c:CAP ?= {
+				is_country_alive = yes
+				is_subject_of = c:GBR
+			}
+			NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_victory_var } }
+			NOT = {
+				OR = {
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_decision_pending_var }
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var }
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_escalation_pending_var }
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var }
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_settlement_pending_var }
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_settlement_pending_var }
+					sb_bechuanaland_sgo_is_british_subject = yes
+					sb_bechuanaland_sgo_in_british_power_bloc = yes
+					sb_bechuanaland_sgo_is_third_party_subject = yes
+				}
+			}
+			NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_resolution_grace_var } }
+			sb_bechuanaland_sgo_controls_nw_corridor = yes
+		}
 	}
 }
 
@@ -870,8 +1139,7 @@ sb_bechuanaland_can_sponsor_sgo = {
 }
 
 sb_bechuanaland_warren_sphere_holds_both_regions = {
-	is_country_alive = yes
-	NOT = { is_subject_of = c:GBR }
+	sb_bechuanaland_is_unaligned_boer_country = yes
 	OR = {
 		owns_entire_state_region = STATE_BECHUANALAND
 		c:SGO ?= { is_country_alive = yes is_subject_of = PREV owns_entire_state_region = STATE_BECHUANALAND }
@@ -884,12 +1152,15 @@ sb_bechuanaland_warren_sphere_holds_both_regions = {
 
 sb_bechuanaland_warren_demand_is_current = {
 	sb_bechuanaland_corridor_crisis_is_live = yes
+	NOT = { sb_bechuanaland_british_power_bloc_victory_met = yes }
+	NOT = { sb_bechuanaland_british_unopposed_collapse_met = yes }
+	NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
+	NOT = { sb_bechuanaland_sgo_is_british_subject = yes }
 	sb_bechuanaland_no_decentralized_corridor_land = yes
 	c:GBR ?= { is_country_alive = yes }
 	c:CAP ?= { is_country_alive = yes is_subject_of = c:GBR }
 	container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_warren_defender_scope ?= {
-		is_country_alive = yes
-		NOT = { is_subject_of = c:GBR }
+		sb_bechuanaland_is_unaligned_boer_country = yes
 	}
 	container:sb_bechuanaland_corridor_state.var:sb_warren_bechuanaland_state ?= {
 		owner = container:sb_bechuanaland_corridor_state.var:sb_warren_bechuanaland_owner
@@ -925,6 +1196,13 @@ sb_bechuanaland_warren_sponsor_is_current = {
 	}
 }
 
+sb_bechuanaland_warren_sponsor_can_intervene = {
+	container:sb_bechuanaland_corridor_state.var:sb_warren_sponsor_scope ?= {
+		sb_bechuanaland_swa_active_sponsor = yes
+		sb_bechuanaland_has_no_british_security_treaty = yes
+	}
+}
+
 sb_bechuanaland_warren_event_is_current = {
 	sb_bechuanaland_warren_demand_is_current = yes
 	container:sb_bechuanaland_corridor_state = {
@@ -938,7 +1216,7 @@ sb_bechuanaland_warren_answer_is_current = {
 	sb_bechuanaland_warren_event_is_current = { PHASE = 3 RECIPIENT = sb_bechuanaland_warren_defender_scope }
 	OR = {
 		container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 0 }
-		sb_bechuanaland_warren_sponsor_is_current = yes
+		sb_bechuanaland_warren_sponsor_can_intervene = yes
 	}
 }
 

@@ -4,7 +4,7 @@ Read when: Delayed events, open choices, retries, receipts or cancellation.
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.2 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -133,6 +133,13 @@ route must not resell the same land while the first cession remains pending.
 Source-executed fixtures cover these receipts; native reunion order remains an
 engine check.
 
+When a later patch splits a saved once-only flag into separate per-encounter
+flags, define explicit handling for active saves carrying the old shared flag.
+Because the legacy flag cannot identify which encounter already fired, handle
+it conservatively (for example, suppressing repeats for that active instance
+while using independent flags for fresh instances) rather than silently
+re-opening eligibility on upgrade.
+
 <a id="evt-11"></a>
 
 ## EVT-11 — A missing object is not proof of success
@@ -143,6 +150,12 @@ authenticated result evidence and the original participants. Cancellation,
 disappearance and incomplete peace terms must not become victory by default.
 Aborting a pending launch is not white peace: delivery cleanup must not call a
 war-result finaliser for a conflict that never started.
+
+Replacing a subject pact can also expose brief transient independence to
+relationship callbacks. Before running irreversible cleanup, distinguish a
+confirmed transfer to another overlord from an ambiguous gap and recheck the
+settled relationship after the transition. Source fixtures exercise both paths;
+exact engine callback timing across pact replacements remains a replay check.
 
 <a id="evt-12"></a>
 
@@ -164,6 +177,14 @@ selection and payment, and test AI execution as well as human execution.
 Weight identities when the preference concerns named actors; their menu
 positions can change. Rank-based weighting is appropriate when the preference
 concerns rank. Verify that ordering and weights implement the intended rule.
+
+Verify `ai_chance` syntax against the target game parser before trusting
+arithmetic tests. In Victoria 3 1.15.2, `error.log` rejected both named script
+values and inline calculation blocks inside `ai_chance.modifier.add`, even when
+custom Python harnesses evaluated them cleanly. Use supported Vanilla idioms
+(such as conditional `modifier` blocks with literal `add` / `factor` values)
+and confirm load acceptance in the target build; parser logs establish syntax
+rejection, while actual campaign choice frequencies still require replay.
 
 <a id="evt-14"></a>
 

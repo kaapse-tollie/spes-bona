@@ -4,7 +4,7 @@ Read when: Laws, movement eligibility, recruitment or political calculations.
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.2 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -153,6 +153,14 @@ popularity already feed other calculations. Audit existing contributions and
 update intervals before replacing a custom value with a native one, so economic
 dependence, popularity or other inputs are not counted twice.
 
+Where a contest evaluates a country's alignment through its direct or top
+overlord (or overlord's power bloc) for victory or settlement, reuse that exact
+same alignment predicate when selecting opposing participants and enabling
+their actions. Otherwise a subject can simultaneously qualify as aligned with
+one side for settlement and as the active opposing actor for the other. Source
+fixtures catch this contradiction; live journal-close and button-refresh order
+remain engine checks.
+
 <a id="pol-13"></a>
 
 ## POL-13 — Present opponents and future successors are different relationships
@@ -178,3 +186,23 @@ CMF definitions, compare complete bodies allowing only the intended gate; do not
 silently lose its geographical or timing hooks. Blocking native uprising does
 not prove actual Activism can reach an event endpoint: test that endpoint and
 expiry ordering in the engine. See the [Chiefdoms implementation](../zulu_thirteen_chiefs_implementation_2026_11_10.md).
+
+<a id="pol-15"></a>
+
+## POL-15 — Amendment attachment, manual repeal, scripted removal and saved instances are separate paths
+
+Restricting `can_repeal` on an amendment does not restrict scripted
+`remove_amendment = yes` in decisions or buttons, and setting
+`possible = { always = no }` does not remove instances already attached in
+existing saves. Conversely, an optional "restore amendment" choice inside a
+repeal-response event can permanently lock out future repeal decisions if the
+one-time response receipt is not cleared on restoration.
+
+Carry every intended lock or exception (such as a Crown Colony block versus a
+legitimacy check for self-governing realms, or post-integration territory
+eligibility) consistently across `can_repeal`, decisions and their backing
+effects. Re-arm repeal responses when an amendment is restored. When disabling
+or retiring an amendment while preserving its parent law, stop future grants
+and explicitly strip existing instances from active saves. Source fixtures and
+installed schemas establish these distinct paths; panel refresh after reload
+still requires engine replay.

@@ -30,3 +30,82 @@
 
 	ai_chance = { value = 100 }
 }
+
+decision_sb_natal_unload_refugees_protectorate = {
+	is_shown = {
+		country_definition = cd:NAL
+		has_variable = sb_natal_gradual_zulu_restoration_var
+		sb_natal_has_shepstone_system = yes
+		NOT = { has_variable = sb_zululand_refugees_unloaded_var }
+		c:ZUL ?= { is_country_alive = yes is_direct_subject_of = root }
+	}
+
+	possible = {
+		custom_tooltip = {
+			text = sb_natal_shepstone_repeal_lock_tt
+			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+		}
+		custom_tooltip = {
+			text = decision_sb_natal_unload_refugees_protectorate_possible_tt
+			hidden_trigger = {
+				s:STATE_NATAL.region_state:NAL ?= { any_scope_pop = { culture = cu:zulu is_pop_type = peasants total_size > 0 } }
+				c:ZUL ?= {
+					is_country_alive = yes
+					is_direct_subject_of = root
+					OR = {
+						owns_entire_state_region = STATE_ZULULAND
+						AND = { c:NAL = { has_variable = sb_hamu_residual_handoff_var } any_scope_state = { state_region = s:STATE_ZULULAND } }
+					}
+				}
+			}
+		}
+	}
+
+	when_taken = {
+		custom_tooltip = sb_chiefs_repeal_tt
+		custom_tooltip = je_sb_zululand_unload_refugees_effect_tt
+		custom_tooltip = sb_chiefs_zulu_loyalists_tt
+		custom_tooltip = sb_natal_shepstone_make_fully_accepted_loyalist_5_tt
+		custom_tooltip = sb_chiefs_repeal_relations_tt
+		custom_tooltip = sb_chiefs_fervour_tt
+		hidden_effect = { sb_natal_unload_zulu_refugees_protectorate = yes }
+	}
+
+	ai_chance = { value = 0 }
+}
+
+decision_sb_natal_repeal_shepstone_direct_annex = {
+	is_shown = {
+		country_definition = cd:NAL
+		OR = {
+			has_variable = sb_zululand_direct_natal_administration_var
+			has_variable = sb_natal_zulu_restoration_resolved_var
+		}
+		sb_natal_has_shepstone_system = yes
+		NOT = { has_variable = sb_natal_shepstone_repeal_response_pending_var }
+		NOT = { has_variable = sb_natal_shepstone_repeal_response_resolved_var }
+	}
+
+	possible = {
+		custom_tooltip = {
+			text = sb_natal_shepstone_repeal_lock_tt
+			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+		}
+		custom_tooltip = {
+			text = decision_sb_natal_repeal_shepstone_direct_annex_possible_tt
+			hidden_trigger = { any_scope_state = { state_region = s:STATE_ZULULAND } }
+		}
+		trigger_if = {
+			limit = { sb_zululand_nal_is_self_governing = yes }
+			legitimacy >= legitimacy_to_repeal_amendment
+		}
+	}
+
+	when_taken = {
+		custom_tooltip = sb_chiefs_repeal_tt
+		custom_tooltip = decision_sb_natal_repeal_shepstone_direct_annex_tt
+		hidden_effect = { sb_natal_repeal_shepstone_direct_annex = yes }
+	}
+
+	ai_chance = { value = 0 }
+}

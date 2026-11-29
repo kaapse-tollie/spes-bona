@@ -2,19 +2,36 @@
 
 # ### TO REVIEW ###
  je_sb_bechuanaland_corridor:0 "The Bechuanaland Corridor"
- je_sb_bechuanaland_corridor_reason:0 "Between the settled Cape frontier and the Kalahari lies the narrow road through [GetStateRegion('STATE_BECHUANALAND').GetName]. Though spare country, it commands the route north from the Cape and the ground where Boer expansion might meet South West Africa.\n\n[JournalEntry.MakeScope.Var('sb_bechuanaland_gbr_scope').GetCountry.GetName] seeks to hold the road towards the Zambezi, while [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] backs [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_scope').GetCountry.GetName] against British domination and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName] presses westward to break encirclement. The balance of influence between South West Africa and the Boer republics on #b The Corridor Question#! decides how any anti-British settlement divides the interior."
+ je_sb_bechuanaland_corridor_reason:0 "[JournalEntry.GetCustom('sb_bechuanaland_corridor_reason_loc')]"
+ je_sb_bechuanaland_corridor_reason_default:0 "Between the settled Cape frontier and the Kalahari lies the narrow road through [GetStateRegion('STATE_BECHUANALAND').GetName]. Though spare country, it commands the route north from the Cape and the ground where Boer expansion might meet South West Africa.\n\n[JournalEntry.MakeScope.Var('sb_bechuanaland_gbr_scope').GetCountry.GetName] seeks to hold the road towards the Zambezi, while [JournalEntry.GetCustom('sb_bechuanaland_swa_overlord_name_loc')] backs [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_scope').GetCountry.GetName] against British domination and [JournalEntry.GetCustom('sb_bechuanaland_boer_actor_name_loc')] presses westward to break encirclement. The balance of influence between South West Africa and the Boer republics on #b The Corridor Question#! decides how any anti-British settlement divides the interior."
+ je_sb_bechuanaland_corridor_reason_boers_vs_britain:0 "Between the settled Cape frontier and the Kalahari lies the narrow road through [GetStateRegion('STATE_BECHUANALAND').GetName]. Though spare country, it commands the sole unobstructed British route north towards the Zambezi—and the last western horizon left to the Boer republics.\n\nWith South West Africa brought beneath the British Crown, no rival European power stands behind the frontier. [JournalEntry.MakeScope.Var('sb_bechuanaland_gbr_scope').GetCountry.GetName] seeks to close the road north from the Cape, while [JournalEntry.GetCustom('sb_bechuanaland_boer_actor_name_loc')] presses westward alone to break encirclement."
+ je_sb_bechuanaland_corridor_reason_boers_vs_britain_no_swa:0 "Between the settled Cape frontier and the Kalahari lies the narrow road through [GetStateRegion('STATE_BECHUANALAND').GetName]. Though spare country, it commands the sole unobstructed British route north towards the Zambezi—and the last western horizon left to the Boer republics.\n\nWith no South West African administration remaining behind the western frontier, no rival colony stands beside the Boer republics. [JournalEntry.MakeScope.Var('sb_bechuanaland_gbr_scope').GetCountry.GetName] seeks to close the road north from the Cape, while [JournalEntry.GetCustom('sb_bechuanaland_boer_actor_name_loc')] presses westward alone to break encirclement."
+ je_sb_bechuanaland_corridor_boer_actor_named:0 "[JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
+ je_sb_bechuanaland_corridor_boer_actor_fallback:0 "the Boer frontier"
+ je_sb_bechuanaland_corridor_swa_overlord_named:0 "[JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName]"
+ je_sb_bechuanaland_corridor_swa_overlord_fallback:0 "South West Africa's patron"
 
  je_sb_bechuanaland_corridor_status:0 "British agents press north from the Cape, while Boer and South West African interests contest influence along the road to the Zambezi."
+ je_sb_bechuanaland_corridor_status_boers_vs_britain:0 "With South West Africa under British rule, the corridor question has narrowed to a direct contest between Britain and the Boer republics."
+ je_sb_bechuanaland_corridor_status_boers_vs_britain_no_swa:0 "With no South West African administration behind the frontier, the corridor question has narrowed to a direct contest between Britain and the Boer republics."
  je_sb_bechuanaland_corridor_status_swa_advantage:0 "South West African interests hold the upper hand in the interior coalition."
  je_sb_bechuanaland_corridor_status_undecided:0 "South West African and Boer influence in the interior remains evenly balanced."
  je_sb_bechuanaland_corridor_status_boer_advantage:0 "Boer interests hold the upper hand in the interior coalition."
  je_sb_bechuanaland_corridor_british_victory_header:0 "#title The #b British settlement#! will prevail if:#!\n"
- je_sb_bechuanaland_corridor_boer_swa_victory_header:0 "#title The #b Boer–South West African settlement#! will prevail if:#!\n"
- je_sb_bechuanaland_corridor_british_victory_tt:0 "The #b British Corridor#! is secured: Cape authorities, or their direct puppets or vassals, control all of [GetStateRegion('STATE_GRIQUALAND_WEST').GetName], while Cape or British authorities control all of [GetStateRegion('STATE_BECHUANALAND').GetName] with no crisis pending once the initial grace period has passed, or have won a corridor settlement."
+ je_sb_bechuanaland_corridor_boer_swa_victory_header:0 "[GetPlayer.GetCustom('sb_bechuanaland_boer_outcome_header_loc')]"
+ je_sb_bechuanaland_corridor_boer_swa_victory_header_default:0 "#title The #b Boer–South West African settlement#! will prevail if:#!\n"
+ je_sb_bechuanaland_corridor_boer_only_victory_header:0 "#title The #b Boer settlement#! will prevail if:#!\n"
+ je_sb_bechuanaland_corridor_british_victory_tt:0 "The #b British Corridor#! is secured: Cape or British authorities (including the Cape's direct puppets or vassals) control all of [GetStateRegion('STATE_GRIQUALAND_WEST').GetName], while Cape or British authorities control all of [GetStateRegion('STATE_BECHUANALAND').GetName] with no crisis pending once the initial grace period has passed, or Britain has won a corridor settlement."
+ je_sb_bechuanaland_corridor_british_power_bloc_victory_tt:0 "Stellaland & Goshen—or its [concept_overlord]—belongs to Britain's [concept_power_bloc] outside an active crisis war, or the Boer holder of [GetStateRegion('STATE_BECHUANALAND').GetName] enters Britain's [concept_power_bloc] or [concept_subject] hierarchy."
  je_sb_bechuanaland_corridor_boer_swa_victory_tt:0 "The #b Interior Corridor#! is secured: an independent Boer corridor republic controls all of [GetStateRegion('STATE_BECHUANALAND').GetName] with no crisis pending once the initial grace period has passed, or the Boer–South West African coalition has won a corridor settlement."
+ je_sb_bechuanaland_corridor_boer_only_victory_tt:0 "The #b Interior Corridor#! is secured: an independent Boer corridor republic controls all of [GetStateRegion('STATE_BECHUANALAND').GetName] with no crisis pending once the initial grace period has passed, or the Boer republics have won a corridor settlement."
  je_sb_bechuanaland_corridor_british_victory_effects_header:0 "#title If concluded in a #b British victory#!:#!\n$EFFECT$"
- je_sb_bechuanaland_corridor_boer_swa_victory_effects_header:0 "#title If concluded in a #b Boer–South West African victory#!:#!\n$EFFECT$"
- event_effects_sb_bechuanaland_corridor.040_tt:0 "• Direct British Boer subjects covered by the settlement become [Concept('concept_protectorate','$concept_protectorates|q$')]\n• Depending on Cape policy, Tswana becomes a British or Cape [concept_protectorate]; otherwise the Cape gains a [concept_claim] on [GetStateRegion('STATE_BECHUANALAND').GetName] and #p 7,500#! progress towards Malaria Prevention if not yet researched\n• Unless superseded by the Pink Map, Britain gains [Concept('concept_claim','$concept_claims|q$')] on [GetStateRegion('STATE_ZAMBIA').GetName], [GetStateRegion('STATE_ZAMBEZI').GetName], and [GetStateRegion('STATE_KAZEMBE').GetName]\n• Cape-held territory in [GetStateRegion('STATE_BECHUANALAND').GetName] becomes incorporated"
+ je_sb_bechuanaland_corridor_boer_swa_victory_effects_header:0 "[GetPlayer.GetCustom('sb_bechuanaland_boer_outcome_effects_header_loc')]\n$EFFECT$"
+ je_sb_bechuanaland_corridor_boer_swa_victory_effects_header_default:0 "#title If concluded in a #b Boer–South West African victory#!:#!"
+ je_sb_bechuanaland_corridor_boer_only_victory_effects_header:0 "#title If concluded in a #b Boer victory#!:#!"
+# TO REVIEW (non-event/JE keys)
+ event_effects_sb_bechuanaland_corridor.040_tt:0 "• Direct British Boer subjects covered by the settlement become [Concept('concept_protectorate','$concept_protectorates|q$')]\n• Depending on Cape policy, Tswana (if extant) becomes a British or Cape [concept_subject] while any remaining Tswana or uncolonised territory in [GetStateRegion('STATE_BECHUANALAND').GetName] passes to the Cape; otherwise the Cape gains a [concept_claim] on [GetStateRegion('STATE_BECHUANALAND').GetName] and #p 7,500#! progress towards Malaria Prevention if not yet researched\n• Unless superseded by the Pink Map, Britain gains [Concept('concept_claim','$concept_claims|q$')] on [GetStateRegion('STATE_ZAMBIA').GetName], [GetStateRegion('STATE_ZAMBEZI').GetName], and [GetStateRegion('STATE_KAZEMBE').GetName]\n• Cape-held territory in [GetStateRegion('STATE_BECHUANALAND').GetName] becomes incorporated"
+
  event_effects_sb_bechuanaland_corridor.041_boer_tt:0 "British claims on [GetStateRegion('STATE_BOTSWANA').GetName] and Cape claims on [GetStateRegion('STATE_BECHUANALAND').GetName] and [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] are revoked. The Boer claimant gains a [concept_claim] on [GetStateRegion('STATE_BOTSWANA').GetName] and receives the remaining Tswana-held territory in [GetStateRegion('STATE_BECHUANALAND').GetName]. Unless superseded by the Pink Map, Transvaal or the Boer corridor republic also gains a [concept_claim] on [GetStateRegion('STATE_ZAMBEZI').GetName]."
  event_effects_sb_bechuanaland_corridor.041_swa_tt:0 "British claims on [GetStateRegion('STATE_BOTSWANA').GetName] and Cape claims on [GetStateRegion('STATE_BECHUANALAND').GetName] and [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] are revoked. The South West African claimant gains [Concept('concept_claim','$concept_claims|q$')] on [GetStateRegion('STATE_BOTSWANA').GetName], and—unless superseded by the Pink Map—on [GetStateRegion('STATE_ZAMBIA').GetName], [GetStateRegion('STATE_ZAMBEZI').GetName], and [GetStateRegion('STATE_KAZEMBE').GetName]. If its overlord leads a [concept_power_bloc], that bloc gains #v 200#! [concept_power_bloc_leverage] against every participating Boer republic."
  event_effects_sb_bechuanaland_corridor.041_tied_tt:0 "British claims on [GetStateRegion('STATE_BOTSWANA').GetName] and Cape claims on [GetStateRegion('STATE_BECHUANALAND').GetName] and [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] are revoked. Both the Boer and South West African claimants gain a [concept_claim] on [GetStateRegion('STATE_BOTSWANA').GetName], and the Boer claimant receives the remaining Tswana-held territory in [GetStateRegion('STATE_BECHUANALAND').GetName]. Unless superseded by the Pink Map, Transvaal or the Boer corridor republic also gains a [concept_claim] on [GetStateRegion('STATE_ZAMBEZI').GetName]."
@@ -24,19 +41,23 @@
  sb_bechuanaland_boer_swa_influence_bar_boer:0 "[JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetNameNoFormatting] [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetFlagTextIcon]"
 
  sb_bechuanaland_influence_boer_settlers:0 "Boer settlers in Bechuanaland"
- sb_bechuanaland_influence_boer_in_swa_bloc:0 "[JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName] belongs to the power bloc of [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_investment_rights:0 "[JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] holds investment rights in [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_mutual_trade:0 "Mutual trade privileges bind [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_military_aid:0 "[JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] grants military assistance to [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
+ # TO REVIEW (non-event/JE keys)
+ sb_bechuanaland_influence_boer_in_swa_bloc:0 "[GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName] belongs to the power bloc of [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_investment_rights:0 "[GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] holds investment rights in [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_mutual_trade:0 "Mutual trade privileges bind [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] and [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_military_aid:0 "[GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] grants military assistance to [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+
  sb_bechuanaland_influence_boer_subsidy:0 "Financing for Boer settlers"
  sb_bechuanaland_influence_swa_subsidy:0 "Interior trade missions"
  sb_bechuanaland_influence_swa_crisis_support:0 "South West African crisis support"
- sb_bechuanaland_influence_swa_boer_relations_friendly:0 "Friendly relations between [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_boer_relations_amicable:0 "Amicable relations between [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_boer_relations_cordial:0 "Cordial relations between [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_boer_relations_poor:0 "Poor relations between [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_boer_relations_cold:0 "Cold relations between [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
- sb_bechuanaland_influence_swa_boer_relations_hostile:0 "Hostile relations between [JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope').GetCountry.GetName] and [JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope').GetCountry.GetName]"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_bechuanaland_influence_swa_boer_relations_friendly:0 "Friendly relations between [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] and [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_boer_relations_amicable:0 "Amicable relations between [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] and [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_boer_relations_cordial:0 "Cordial relations between [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] and [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_boer_relations_poor:0 "Poor relations between [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] and [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_boer_relations_cold:0 "Cold relations between [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] and [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
+ sb_bechuanaland_influence_swa_boer_relations_hostile:0 "Hostile relations between [GetGlobalVariable('sb_bechuanaland_swa_overlord_global_scope').GetCountry.GetName] and [GetGlobalVariable('sb_bechuanaland_boer_actor_global_scope').GetCountry.GetName]"
 
  sb_bechuanaland_influence_boer_gain_5_tt:0 "Boer influence in the corridor increases by #v 5#!."
  sb_bechuanaland_influence_swa_gain_5_tt:0 "South West African influence in the corridor increases by #v 5#!."
@@ -99,7 +120,9 @@
 
  je_sb_bechuanaland_send_crisis_support_button:0 "Send Crisis Support"
  je_sb_bechuanaland_send_crisis_support_button_desc:0 "Dispatch rifles, officers, and stores to South West Africa and the participating Boer governments for the duration of their war with Britain or the Cape."
- je_sb_bechuanaland_send_crisis_support_possible_tt:0 "South West Africa or the Boers are at war with Britain or the Cape, we are not in default, and no crisis-support programme is active."
+
+ # TO REVIEW (non-event/JE keys)
+ je_sb_bechuanaland_send_crisis_support_possible_tt:0 "South West Africa or the Boers are at war with Britain or the Cape, we hold no [concept_alliance] or [concept_defensive_pact] with Britain, we are not in default, and no crisis-support programme is active."
 
  # ### REVIEWED ###
  sb_bechuanaland_corridor.001.t:0 "The Neck of the Bottle"
@@ -196,12 +219,15 @@
  # ### TO REVIEW ###
  sb_bechuanaland_corridor.040.t:0 "The Road North Secured"
  sb_bechuanaland_corridor.040.d:0 "From [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] through [GetStateRegion('STATE_BECHUANALAND').GetName], Britain holds the road into the interior, with Boer encroachment and South West African expansion alike checked. The northern frontier is now ordered according to the Cape's own constitutional standing, securing the way towards the Zambezi."
+ sb_bechuanaland_corridor.040.d_boers_only:0 "From [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] through [GetStateRegion('STATE_BECHUANALAND').GetName], Britain holds the road into the interior, with Boer encroachment checked along the northern frontier. The corridor is now ordered according to the Cape's own constitutional standing, securing the way towards the Zambezi."
  sb_bechuanaland_corridor.040.f:0 "At Whitehall and in Cape Town, Colonial Office clerks stitched the boundary proclamations and Tswana treaties into a single ledger. Telegraph poles and magistracies would follow the wagons north, binding the dry corridor firmly to imperial trade and rule."
  sb_bechuanaland_corridor.040.a:0 "Confirm the corridor settlement."
 
  # ### TO REVIEW ###
  sb_bechuanaland_corridor.041.t:0 "The Interior Redrawn"
  sb_bechuanaland_corridor.041.d:0 "Britain has lost the struggle for Bechuanaland and with it command of the approaches to the Zambezi. Surveyors, settlers, and concession agents already follow the rival columns north, while Boer and South West African delegates divide the interior claims according to the influence each partner won in the contest."
+ sb_bechuanaland_corridor.041.d_boers_only:0 "Britain has lost the struggle for Bechuanaland and with it command of the approaches to the Zambezi. With South West Africa already beneath the British Crown, the entire interior settlement falls to the Boer republics as surveyors and settlers follow the northern road."
+ sb_bechuanaland_corridor.041.d_boers_only_no_swa:0 "Britain has lost the struggle for Bechuanaland and with it command of the approaches to the Zambezi. With no South West African administration remaining behind the western frontier, the entire interior settlement falls to the Boer republics as surveyors and settlers follow the northern road."
  sb_bechuanaland_corridor.041.f:0 "In the dusty tent outside Vryburg, boundary commissioners unrolled linen survey charts across a folding table and weighted the corners with brass compasses. Inked lines severed the old road north from the Cape, marking out new pastures, wagon tracks, and river claims while Britain's envoys looked on in silence."
  sb_bechuanaland_corridor.041.a:0 "The map of Southern Africa has been redrawn."
 
@@ -210,6 +236,9 @@
  sb_bechuanaland_corridor_041_tied_settlement_tt:0 "British claims on [GetStateRegion('STATE_BOTSWANA').GetName] and Cape claims on [GetStateRegion('STATE_BECHUANALAND').GetName] and [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] are revoked. With the influence score tied, the Boer claimant and South West Africa each gain a [concept_claim] on [GetStateRegion('STATE_BOTSWANA').GetName], and all remaining Tswana-held territory in [GetStateRegion('STATE_BECHUANALAND').GetName] passes to the Boer claimant. Unless superseded by the Pink Map, Transvaal or the Boer corridor republic also gains a [concept_claim] on [GetStateRegion('STATE_ZAMBEZI').GetName]."
 
  sb_bechuanaland_corridor_041_swa_settlement_tt:0 "British claims on [GetStateRegion('STATE_BOTSWANA').GetName] and Cape claims on [GetStateRegion('STATE_BECHUANALAND').GetName] and [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] are revoked. South West Africa alone gains [Concept('concept_claim','$concept_claims|q$')] on [GetStateRegion('STATE_BOTSWANA').GetName], and—unless superseded by the Pink Map—on [GetStateRegion('STATE_ZAMBIA').GetName], [GetStateRegion('STATE_ZAMBEZI').GetName], and [GetStateRegion('STATE_KAZEMBE').GetName]. If its overlord leads a [concept_power_bloc], that bloc gains #v 200#! [concept_power_bloc_leverage] against every participating Boer republic."
+
+ # TO REVIEW (non-event/JE keys)
+ sb_bechuanaland_corridor_041_swa_sponsor_settlement_tt:0 "British claims on [GetStateRegion('STATE_BOTSWANA').GetName] and Cape claims on [GetStateRegion('STATE_BECHUANALAND').GetName] and [GetStateRegion('STATE_GRIQUALAND_WEST').GetName] are revoked. The South West African settlement's patron gains [Concept('concept_claim','$concept_claims|q$')] on [GetStateRegion('STATE_BOTSWANA').GetName], and—unless superseded by the Pink Map—on [GetStateRegion('STATE_ZAMBIA').GetName], [GetStateRegion('STATE_ZAMBEZI').GetName], and [GetStateRegion('STATE_KAZEMBE').GetName]. If that patron leads a [concept_power_bloc], that bloc gains #v 200#! [concept_power_bloc_leverage] against every participating Boer republic."
 
  # ### TO REVIEW ###
  sb_bechuanaland_corridor.042.t:0 "An Indecisive Peace"
@@ -247,10 +276,9 @@
 
 # ### TO REVIEW ###
  sb_bechuanaland_corridor.011.t: "Warren's Terms"
- sb_bechuanaland_corridor.011.d: "Sir Charles Warren has sent his terms to the Volksraad. The Cape demands the surrender of Stellaland. Before answering, the Volksraad can ask what aid [SCOPE.sCountry('sb_warren_sponsor').GetName] would provide if it stood its ground."
+ sb_bechuanaland_corridor.011.d: "Sir Charles Warren has sent his terms to the Volksraad. The Cape demands the surrender of Stellaland. Before returning an answer, the Volksraad dispatches urgent enquiries to [SCOPE.sCountry('sb_warren_sponsor').GetName] to learn what aid it would provide if the republics stood their ground."
  sb_bechuanaland_corridor.011.f: "The secretary reads the demand into the minutes. A member asks whether the representatives across the frontier have been told how little time remains for an answer."
- sb_bechuanaland_corridor.011.a: "Accept Warren's terms."
- sb_bechuanaland_corridor.011.b: "Ask what aid we can count on."
+ sb_bechuanaland_corridor.011.a: "Ask what aid we can count on."
 
 # ### TO REVIEW ###
  sb_bechuanaland_corridor.012.t: "A Pledge to the Volksraad"
@@ -265,6 +293,8 @@
  sb_bechuanaland_corridor.013.t: "The Volksraad's Answer"
  sb_bechuanaland_corridor.013.d_cape: "Warren demands the surrender of Stellaland to the Cape. The Volksraad must send its answer."
  sb_bechuanaland_corridor.013.d_kimberley: "Britain demands the cession of Bechuanaland and Griqualand West to the Cape. The Volksraad must decide whether to yield both regions or risk war to hold them."
+ sb_bechuanaland_corridor.013.f_boers_only: "With South West Africa beneath the British Crown, no European patron stands behind the frontier. The republics must decide whether to yield the corridor or resist Britain alone."
+ sb_bechuanaland_corridor.013.f_boers_only_no_swa: "With no South West African administration remaining behind the western frontier, no rival European patron stands beside the republics. They must decide whether to yield the corridor or resist Britain alone."
  sb_bechuanaland_corridor.013.f_direct: "[SCOPE.sCountry('sb_warren_sponsor').GetName] has pledged its own forces and those of South West Africa if the Volksraad stands firm."
  sb_bechuanaland_corridor.013.f_proxy: "[SCOPE.sCountry('sb_warren_sponsor').GetName] has pledged the forces of South West Africa. The patron will remain outside the fighting."
  sb_bechuanaland_corridor.013.f_neutral: "The Volksraad has secured no promise of aid from South West Africa or its patron. The republics must decide whether to resist with their own forces."
@@ -272,6 +302,7 @@
  sb_bechuanaland_corridor.013.b: "Stand firm."
 
 # TO REVIEW (non-event/JE keys)
+ sb_bechuanaland_blocked_by_british_treaty_tt: "We do not have an [concept_alliance] or [concept_defensive_pact] with Britain."
  sb_warren_cape_yield_tt: "Stellaland is annexed by the Cape."
  sb_warren_ask_tt: "Ask South West Africa's overlord what aid it would give. The Volksraad decides whether to fight after receiving the answer."
  sb_warren_offer_direct_tt: "If the Boers stand firm, we and South West Africa join them when the play opens. We gain #N 15 Infamy#! and lose #N 20 Relations#! with Britain."

@@ -22,7 +22,7 @@ CHIEFDOMS_AMENDMENTS = json.loads((ROOT/'Docs/compatibility/chiefdoms_journal_am
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
 # The 4-Act Namibia survey rework updates only status_desc and on_monthly_pulse on je_sb_map_namibian_coast.
-COASTAL_SURVEY_RETAINED_FIELDS = "dcbe901778722bf9b1f78a43419fae8a82a91acf3af0399262a3915dc0a0e15c"
+COASTAL_SURVEY_RETAINED_FIELDS = "48f6539b44dc070b6a794e4d289fb526bc91b3b46fdebb1feb6c85720b3b4912"
 # Playtest polish: hide internal variable guards in je_sb_delagoa_route_to_sea preview,
 # and hide terminal participant-removal cleanup in je_sb_imperial_confederation_scheme.
 DELAGOA_RETAINED_FIELDS = "76d2e45ec270226fb26663fa11816fcff7a0a8820da1f01333859afc464445c4"
@@ -30,12 +30,27 @@ IMPERIAL_CONFEDERATION_OUTCOMES = {
     ("complete", "effect_sha256"): "4327532ebcc463f420fdab216703d52015d5e2c4ce43faadd58c4a935d79d444",
     ("fail", "effect_sha256"): "049be8c6380939db8cda073ce136dd614db5c134f0554d46d3b62bc4b20284bb",
 }
+# Bechuanaland Corridor bilateral Boers-vs-Britain mode (hidden bar widget,
+# dynamic status_desc, unblocked british_aligned outcomes, bilateral outcome trigger),
+# British power-bloc victory highlight, and invalidation edge-case fixes.
+BECHUANALAND_CORRIDOR_RETAINED_FIELDS = "d6a5b6e5fcb6dca8ca3ed7dc2fe6efa60537cc77aeab6132ed04709f1571e7d0"
+BECHUANALAND_CORRIDOR_OUTCOMES = {
+    ("complete", "trigger_sha256"): "efee9b47805c72c9a52368e81d5c4dcfe013d815f1181a4a7313160063672ef8",
+    ("complete", "effect_sha256"): "f121d279ab6efe65b73270f279ad979649bfb366cd71ceba187ad2b01ba4e584",
+    ("fail", "trigger_sha256"): "59e74fdb0b046338e442b56e4b0ba660cc339b07aae45b154eddef3c7c9d425a",
+    ("fail", "event_outcome_desc_sha256"): "d675dfca3b941b53b497f2153be5e00ee18b64916551b4ce86e2b8aac0161fe8",
+    ("invalid", "trigger_sha256"): "dd79170914d7d7af39692440780ced57d8e9e51b09fb973919e29e02acb277f2",
+    ("invalid", "effect_sha256"): "631cf4bebe784ed58354cf9bc6a7d1c03d45b167185a6d1f491cb5bddfa989eb",
+}
 COASTAL_SURVEY_OUTCOMES = {
     ("complete", "effect_sha256"): "1416f16f609db3665cbcc207829b2bb9dfc75d965270697102fe40c7f97189a5",
     ("complete", "event_outcome_desc_sha256"): "bebca4527248e8bd11ccf05a8290d94aa46ec0272d8ab14a53732be068a9d0d4",
     ("invalid", "effect_sha256"): "b4a825b9ecc2c6d17a2e9fb65f040d0cb308e54d15ab5035d4d3e41ac0181c16",
     ("invalid", "trigger_sha256"): "04025796c1033673dd95345cf3e61e38bfaca4beab3040be402b039afa86b6d6",
 }
+# Guard container access in status_desc, keep settled participants through outcome delivery,
+# and present DLC-style amaKhosi + uSuthu (with conditional Boer Commitment) outcomes.
+ZULULAND_CHIEFDOMS_RETAINED_FIELDS = "54de32bfa653cddbd9af8fb0b66a5f6217845d819d4340cfa07a729ffa5d387e"
 
 
 def digest(value):
@@ -70,6 +85,10 @@ class JournalMigrationTests(unittest.TestCase):
                     retained_fields = COASTAL_SURVEY_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_delagoa_route_to_sea':
                     retained_fields = DELAGOA_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_bechuanaland_corridor':
+                    retained_fields = BECHUANALAND_CORRIDOR_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_zululand_chiefdoms':
+                    retained_fields = ZULULAND_CHIEFDOMS_RETAINED_FIELDS
                 self.assertEqual(retained_fields,
                                  digest([n for n in nodes if n[0] not in ('outcome', 'activation_description')]))
                 if record['key'] == 'je_sb_cape_politics':
@@ -83,14 +102,24 @@ class JournalMigrationTests(unittest.TestCase):
                         ('outcome', '=', old), ('outcome', '=', outcome_nodes(nodes, 'invalid'))]
                 if record['key'] == 'je_sb_zululand_chiefdoms':
                     outcomes = [v for k, _, v in nodes if k == 'outcome']
-                    self.assertEqual(2, len(outcomes))
+                    self.assertEqual(3, len(outcomes))
+                    self.assertIn(('header', '=', 'je_sb_zululand_chiefdoms_amakhosi_header'), outcomes[0])
+                    self.assertIn(('effect_header', '=', 'je_sb_zululand_chiefdoms_amakhosi_effects_header'), outcomes[0])
+                    self.assertIn(('conclusion_desc', '=', 'je_sb_zululand_chiefdoms_amakhosi_conclusion'), outcomes[0])
+                    self.assertIn(('header', '=', 'je_sb_zululand_chiefdoms_usuthu_header'), outcomes[1])
+                    self.assertIn(('effect_header', '=', 'je_sb_zululand_chiefdoms_usuthu_effects_header'), outcomes[1])
+                    self.assertIn(('conclusion_desc', '=', 'je_sb_zululand_chiefdoms_usuthu_conclusion'), outcomes[1])
+                    usuthu_desc = dict((k, v) for k, _, v in outcomes[1])['event_outcome_desc']
+                    self.assertIn('je_sb_zululand_chiefdoms_usuthu_boer_committed_outcome_tt', str(usuthu_desc))
+                    self.assertIn('je_sb_zululand_chiefdoms_usuthu_outcome_tt', str(usuthu_desc))
                     reason = ('has_global_variable', '=', 'sb_chiefs_house_extinct_var')
-                    self.assertIn(('trigger', '=', [reason]), outcomes[0])
-                    self.assertIn(('conclusion_desc', '=', 'je_sb_zululand_chiefdoms_extinction_conclusion'), outcomes[0])
+                    zib_reason = ('c:NAL', '?=', [('has_variable', '=', 'sb_zululand_zibhebhu_victory_var')])
+                    crown_reason = ('c:NAL', '?=', [('has_variable', '=', 'sb_zululand_crown_restored_victory_var')])
+                    drop = [('NOT', '=', [reason]), ('NOT', '=', [zib_reason]), ('NOT', '=', [crown_reason])]
                     def prior_invalid(ns):
                         return [(k, op, prior_invalid(v) if isinstance(v, list) else v)
-                                for k, op, v in ns if (k, op, v) != ('NOT', '=', [reason])]
-                    nodes = [n for n in nodes if n[0] != 'outcome'] + [('outcome', '=', prior_invalid(outcomes[1]))]
+                                for k, op, v in ns if (k, op, v) not in drop]
+                    nodes = [n for n in nodes if n[0] != 'outcome'] + [('outcome', '=', prior_invalid(outcomes[2]))]
                 self.assertEqual(len(record['outcomes']), sum(n[0] == 'outcome' for n in nodes))
                 self.assertEqual([outcome_nodes(nodes, e['kind']) for e in record['outcomes']], [v for k, _, v in nodes if k == 'outcome'])
                 for expected in record['outcomes']:
@@ -102,6 +131,8 @@ class JournalMigrationTests(unittest.TestCase):
                                 value = COASTAL_SURVEY_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_imperial_confederation_scheme':
                                 value = IMPERIAL_CONFEDERATION_OUTCOMES.get((expected['kind'], key), value)
+                            elif record['key'] == 'je_sb_bechuanaland_corridor':
+                                value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
                             if record['key'] == 'je_sb_bst_ora_frontier' and expected['kind'] == 'complete':
                                 if field == 'event_outcome_desc':
                                     self.assertNotIn(field, fields)  # Single-choice presentation, checked separately.
@@ -112,6 +143,14 @@ class JournalMigrationTests(unittest.TestCase):
                                                 for k, op, v in ns if k != 'show_as_tooltip']
                                     self.assertEqual(value, digest(without_preview(fields[field])))
                                     continue
+                            if record['key'] == 'je_sb_natal_indenture_program_v2' and expected['kind'] == 'complete' and field == 'effect':
+                                # Completion discloses Indentured Indian Status removal while hiding raw cost removals inside hidden_effect.
+                                self.assertEqual(2, len(fields[field]))
+                                self.assertEqual('if', fields[field][0][0])
+                                self.assertIn(('custom_tooltip', '=', 'sb_natal_indenture_complete_removes_status_tt'), fields[field][0][2])
+                                self.assertEqual('hidden_effect', fields[field][1][0])
+                                self.assertEqual(value, digest(fields[field][1][2]))
+                                continue
                             self.assertEqual(value, digest(fields[field]), (record['key'], expected['kind'], key))
                         elif key in ('header', 'effect_header'):
                             self.assertEqual(value, fields[key])
@@ -163,6 +202,23 @@ class JournalMigrationTests(unittest.TestCase):
                 widget = (ROOT / 'gui/sb_zululand_chiefdoms_progress_bars.gui').read_text()
                 self.assertIn('visible = "[ScriptedProgressBar.IsDefaultBad]"', widget)
                 self.assertNotIn('ScriptedProgressBar.IsDynamic', widget)
+            if record['key'] == 'sb_firearms_adoption_bar':
+                # Weekly market-supply progress mirrors on_weekly_pulse (+60/260) so native
+                # bar tooltips report live progress instead of "No progress currently".
+                weekly = [n for n in nodes if n[0] == 'weekly_progress']
+                self.assertEqual(1, len(weekly))
+                nodes = [n for n in nodes if n[0] != 'weekly_progress']
+            if record['key'] == 'sb_bechuanaland_boer_swa_influence_bar':
+                # Actor-named monthly_progress hover lines also guard on global actor scopes
+                # so blank country names can never appear if an actor drops out between ticks.
+                guard = [
+                    ('has_global_variable', '=', 'sb_bechuanaland_boer_actor_global_scope'),
+                    ('has_global_variable', '=', 'sb_bechuanaland_swa_overlord_global_scope'),
+                ]
+                def strip_hover_guards(ns):
+                    return [(k, op, strip_hover_guards(v) if isinstance(v, list) else v)
+                            for k, op, v in ns if (k, op, v) not in guard]
+                nodes = strip_hover_guards(nodes)
             self.assertEqual(record['retained_fields_sha256'], digest([n for n in nodes if n[0] not in styling]), record['key'])
             fields = {k: v for k, _, v in nodes}
             self.assertNotIn('double_sided_bad', fields)

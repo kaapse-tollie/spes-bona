@@ -60,14 +60,12 @@ je_sb_zululand_unload_refugees_button = {
 	# Natal reviews this on the claimant's return and on the monthly pulse.
 	ai_chance = { value = 0 }
 	effect = {
+		custom_tooltip = sb_chiefs_repeal_tt
 		custom_tooltip = je_sb_zululand_unload_refugees_effect_tt
 		custom_tooltip = sb_chiefs_zulu_loyalists_tt
-		custom_tooltip = sb_chiefs_repeal_tt
 		custom_tooltip = sb_natal_shepstone_make_fully_accepted_loyalist_5_tt
 		custom_tooltip = sb_chiefs_repeal_relations_tt
 		custom_tooltip = sb_chiefs_fervour_tt
-		custom_tooltip = sb_chiefs_repeal_attraction_tt
-		custom_tooltip = sb_chiefs_garrison_tt
 		custom_tooltip = sb_chiefs_refugee_attraction_tt
 		hidden_effect = { sb_zululand_unload_zulu_refugees = yes }
 	}
@@ -225,7 +223,11 @@ je_sb_zululand_bribe_chief_button = {
 		}
 		custom_tooltip = {
 			text = sb_chiefs_bribe_available_tt
-			hidden_trigger = { sb_zululand_can_bribe_chief = yes }
+			hidden_trigger = { sb_zululand_has_bribable_chief = yes }
+		}
+		custom_tooltip = {
+			text = sb_chiefs_bribe_no_offer_tt
+			hidden_trigger = { NOT = { has_variable = sb_zululand_bribe_open_var } }
 		}
 	}
 	ai_chance = { value = 0 }

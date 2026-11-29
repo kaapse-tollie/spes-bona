@@ -97,7 +97,7 @@ class UsuthuMovementContestTests(unittest.TestCase):
         event=object_block('events/sb_zululand_settlement_events.txt','sb_zululand_settlement.116')
         self.assertNotIn('gold_reserves >=',event)
         self.assertGreaterEqual(event.count('has_variable = sb_zululand_bribe_open_var'),3)
-        self.assertEqual(2,event.count('sb_zululand_neutral_chief = yes'))
+        self.assertEqual(30,event.count('sb_zululand_neutral_chief = yes'))
         self.assertIn('name = sb_chiefs_payment value = sb_zululand_bribe_payment',event)
         self.assertLess(event.index('sb_zululand_close_bribe_offer = yes'),event.index('add_treasury = scope:sb_chiefs_payment'))
         self.assertIn('default_option = yes',event)

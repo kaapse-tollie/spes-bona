@@ -11,6 +11,16 @@
 
  je_sb_zululand_chiefdoms_extinction_header:0 "The amaKhosi Prevail"
  je_sb_zululand_chiefdoms_extinction_conclusion:0 "The last member of the deposed royal house has died. With no sovereign left for the uSuthu to restore, the chiefly council governs Zululand."
+ je_sb_zululand_chiefdoms_amakhosi_header:0 "#title The #b amaKhosi#! will prevail if:#!\n"
+ je_sb_zululand_chiefdoms_amakhosi_effects_header:0 "#title If the #b amaKhosi#! prevail:#!\n$EFFECT$"
+ je_sb_zululand_chiefdoms_amakhosi_conclusion:0 "[GetPlayer.GetCustom('sb_chiefs_amakhosi_conclusion_loc')]"
+ je_sb_zululand_chiefdoms_amakhosi_review_conclusion:0 "The Thirteen Chiefdoms settlement has endured, confirming the appointed chiefs as Zululand’s settled government under Natal."
+ je_sb_zululand_chiefdoms_amakhosi_outcome_tt:0 "• The Chiefly Council is confirmed as Zululand’s settled government\n• Zululand becomes an ordinary [concept_puppet] of Natal\n• Natal gains #b Legacy of the Loyalist Chiefs#!, accelerating the incorporation of [GetStateRegion('STATE_ZULULAND').GetName]"
+ je_sb_zululand_chiefdoms_usuthu_header:0 "#title The #b uSuthu#! will restore the Crown if:#!\n"
+ je_sb_zululand_chiefdoms_usuthu_effects_header:0 "#title If the #b uSuthu#! restore the Crown:#!\n$EFFECT$"
+ je_sb_zululand_chiefdoms_usuthu_conclusion:0 "The uSuthu have overturned the Thirteen Chiefdoms partition and restored the Zulu Crown."
+ je_sb_zululand_chiefdoms_usuthu_outcome_tt:0 "• [GetLawType('law_monarchy').GetName] and [GetLawType('law_autocracy').GetName] are restored under the royal claimant, ending Chiefly Reserves\n• Zululand becomes an ordinary [concept_puppet] of Natal and Natal gains #b Legacy of the Restored Crown#!\n• If #b Boer Commitment#! reaches #v 100%#! first and Transvaal remains able to claim the promised districts, north-western [GetStateRegion('STATE_ZULULAND').GetName] will be ceded to found the #b Nieuwe Republiek#! under Transvaal’s protection"
+ je_sb_zululand_chiefdoms_usuthu_boer_committed_outcome_tt:0 "• [GetLawType('law_monarchy').GetName] and [GetLawType('law_autocracy').GetName] are restored under the royal claimant, ending Chiefly Reserves\n• Zululand becomes an ordinary [concept_puppet] of Natal and Natal gains #b Legacy of the Restored Crown#!\n• #b Boer Commitment fulfilled:#! if the Boer promise remains valid and Transvaal can hold the new republic, north-western [GetStateRegion('STATE_ZULULAND').GetName] is ceded to found the #b Nieuwe Republiek#! as a [concept_protectorate] of Transvaal"
 
  je_sb_zululand_chiefdoms_status_zibhebhu:0 "The Loyalist Chiefs seek to preserve the partition until its ten-year review."
  je_sb_zululand_chiefdoms_status_usuthu:0 "The royal party seeks to reunite Zululand beneath the Crown."
@@ -114,18 +124,22 @@
 
  # ### TO REVIEW ###
  sb_zululand_settlement.112.t:0 "A Chief Changes Allegiance"
+ sb_zululand_settlement.112.t.stale:0 "Rumours across the Tugela"
  sb_zululand_settlement.112.d.zibhebhu:0 "[SCOPE.sCharacter('sb_zululand_defector').GetFullName] has compared conditions on either side of the Tugela and chosen the chiefly settlement. Natal’s treatment of its Zulu population now serves as an argument for collaboration."
  sb_zululand_settlement.112.d.usuthu:0 "[SCOPE.sCharacter('sb_zululand_defector').GetFullName] has rejected the chiefly settlement and declared for the royal cause. Natal’s treatment of its own Zulu population has made royalist warnings difficult to dismiss."
+ sb_zululand_settlement.112.d.stale:0 "Rumours of a new defection across the Tugela have come to nothing. The balance among Zululand’s great houses remains as it already stood."
  sb_zululand_settlement.112.a:0 "[SCOPE.sCharacter('sb_zululand_defector').GetHerHis|U] followers shift with [SCOPE.sCharacter('sb_zululand_defector').GetHerHim]."
+ sb_zululand_settlement.112.b:0 "File the report."
  sb_zululand_settlement.112.a.royals:0 "[SCOPE.sCharacter('sb_zululand_defector').GetFullName] declares for the uSuthu."
  sb_zululand_settlement.112.a.chiefs:0 "[SCOPE.sCharacter('sb_zululand_defector').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.112.a.no_change:0 "No change in allegiance occurs."
 
  # ### TO REVIEW ###
  sb_zululand_settlement.115.t:0 "Volunteers Cross into Zululand"
- sb_zululand_settlement.115.d:0 "Boer volunteers and their families have crossed from the Transvaal into Zululand to join the uSuthu. Five hundred people have gone in answer to the royal appeal."
+ sb_zululand_settlement.115.d:0 "Natal has divided Zululand among thirteen chiefs. Boer servicemen and officers have crossed the frontier with their families to help the uSuthu restore the royal house. Five hundred people have gone from the Transvaal."
  sb_zululand_settlement.115.f:0 "The muster roll gives a name for every man who brought a rifle. Beside some names the clerk has entered a wagon as well. Those men have brought the household with them, trusting that the royal party will honour its promise of land."
  sb_zululand_settlement.115.a:0 "Let their names stand on the roll."
- sb_zululand_settlement.115.a.tt:0 "#v 500#! people from Boer [GetPopType('soldiers').GetName] households have settled in Zululand."
+ sb_zululand_settlement.115.a.tt:0 "#v 450#! people from Boer [GetPopType('soldiers').GetName] households and #v 50#! from Boer [GetPopType('officers').GetName] households have settled in Zululand."
  sb_zululand_settlement.115.a.tt.commitment:0 "The volunteers have earned #v 20#! Boer Commitment, up to #v 100#!."
  sb_zululand_settlement.115.a.tt.activism:0 "The volunteers raise uSuthu target [concept_activism] by #v 5 percentage points#!. This effect decays over #v one year#!."
 
@@ -210,12 +224,12 @@
  sb_zululand_settlement.220.a:0 "Send the petition north."
 
  # ### TO REVIEW ###
- sb_zululand_settlement.221.t:0 "The Vryheid Petition"
- sb_zululand_settlement.221.d:0 "Delegates from the reduced Nieuwe Republiek ask that their territory and institutions be admitted into Transvaal. Acceptance would complete the inland union promised by their old frontier compact."
- sb_zululand_settlement.221.a:0 "Admit Vryheid to the republic."
- sb_zululand_settlement.221.a.tt:0 "Transvaal annexes the reduced Nieuwe Republiek."
- sb_zululand_settlement.221.b:0 "Let the republic remain separate."
- sb_zululand_settlement.221.b.tt:0 "The Nieuwe Republiek keeps its own government."
+ sb_zululand_settlement.221.t:0 "The Memorial from Vryheid"
+ sb_zululand_settlement.221.d:0 "Deputies from [SCOPE.sCountry('sb_nrp_scope').GetName] have laid a formal petition before Pretoria, asking that their truncated frontier republic be incorporated into [ROOT.GetCountry.GetName]. Cut off from the coast and hemmed in across the Zululand frontier, Vryheid’s Volksraad argues that its burghers cannot stand alone."
+ sb_zululand_settlement.221.f:0 "“To the Honourable State President and Executive Council of [ROOT.GetCountry.GetNameNoFormatting],”\n\nThe clerk’s hand was neat, though the dispatch case smelled of wet saddle leather from the road across the Buffalo. Beside the formal Act of Union lay a shorter roll of farm grants, unpaid debt notes, and boundary beacons—all that remained of the land promised to the volunteers who had ridden into Zululand. “Having been denied our road to the sea, we pray that Vryheid may be received as a district of the Republic before necessity delivers our borders to another master.”"
+ sb_zululand_settlement.221.a:0 "Receive Vryheid into the Republic."
+ sb_zululand_settlement.221.b:0 "Leave Vryheid to govern itself."
+ sb_zululand_settlement.221.b.tt:0 "[SCOPE.sCountry('sb_nrp_scope').GetName] retains its own government and the petition lapses."
 
  # ### TO REVIEW ###
  dp_sb_nrp_boundary_confrontation:0 "The Nieuwe Republiek Boundary"
@@ -223,7 +237,7 @@
  dp_sb_nrp_boundary_confrontation_tooltip:0 "Open a locked diplomatic play over the Nieuwe Republiek’s boundary in Zululand."
 
  # TO REVIEW (non-event/JE keys)
- sb_zululand_boer_commitment_bar_tooltip:0 "#header Boer Commitment#!\nOngoing interventions contribute #v [GetPlayer.MakeScope.ScriptValue('sb_zululand_monthly_commitment')|=0]#!/month before the #v 100#!-point cap.\n[GetPlayer.MakeScope.GetScriptValueDesc('sb_zululand_monthly_commitment')]\n\nAccepting the appeal grants #v +20#! once. At #v 100#!, the bargain is binding; ongoing support still affects the movement. A royalist victory honours the bargain under its territorial conditions."
+ sb_zululand_boer_commitment_bar_tooltip:0 "#header Boer Commitment#!\nOngoing interventions contribute #v [GetPlayer.MakeScope.ScriptValue('sb_zululand_monthly_commitment')|=0]#!/month before the #v 100#!-point cap.\n[GetPlayer.MakeScope.GetScriptValueDesc('sb_zululand_monthly_commitment')]\n\nAccepting the appeal grants #v +20#! once, and each neutral chief bribed by Transvaal adds #v +2#!. At #v 100#!, the bargain is binding; ongoing support still affects the movement. A royalist victory honours the bargain under its territorial conditions."
 
  # TO REVIEW (non-event/JE keys)
  sb_zululand_chiefdom_balance_bar_tooltip:0 "#header uSuthu Activism#!\n[concept_activism] measures mobilisation, while [concept_political_movement_support] measures the movement’s backing.\n\n[GetGlobalVariable('sb_zululand_live_zul_scope').GetCountry.GetCustom('sb_chiefs_escalation_rule')]\n\nPrerogative and Institutional Reach do not determine this contest’s outcome."
@@ -248,7 +262,7 @@
  # TO REVIEW (non-event/JE keys)
  je_sb_zululand_support_chiefs_button:0 "Support Loyalist Chiefs"
  # TO REVIEW (non-event/JE keys)
- sb_usuthu_influence_tooltip:0 "#header Influencing the constitutional contest#!\nPop Attraction governs recruitment; [concept_activism] measures mobilisation.\n\n#bold Royal recruitment from interventions:#!\n[GetPlayer.MakeScope.GetScriptValueDesc('sb_usuthu_action_attraction')]\n#bold Chiefly recruitment from interventions:#!\n[GetPlayer.MakeScope.GetScriptValueDesc('sb_zululand_chiefly_action_attraction')]\n#bold Royal activism pressure from interventions:#!\n[GetPlayer.MakeScope.GetScriptValueDesc('sb_usuthu_action_activism')]\n\nSponsorship recruits royal supporters; Support Loyalist Chiefs recruits amaKhosi supporters. Volunteers and policing change target activism pressure. A returning royal household can supply an adult [concept_agitator]. Bribery changes the displayed neutral chief’s constitutional allegiance. Ordinary economic dependence, subject payments and political lobbies continue to affect [concept_liberty_desire] separately."
+ sb_usuthu_influence_tooltip:0 "#header Influencing the constitutional contest#!\nPop Attraction governs recruitment; [concept_activism] measures mobilisation.\n\nTransvaal Sponsorship (+50% uSuthu Pop Attraction) recruits royal supporters; Support Loyalist Chiefs (+50% amaKhosi Pop Attraction) recruits chiefly supporters. Boer Volunteers (+20% uSuthu target [concept_activism]) and Colonial Policing (−20% uSuthu target [concept_activism]) shift target activism pressure. A returning royal household can supply an adult [concept_agitator]. Bribery changes an uncommitted chief’s constitutional allegiance and adds up to #v 2#! Boer Commitment when paid by Transvaal. Ordinary economic dependence, subject payments and political lobbies continue to affect [concept_liberty_desire] separately."
  # TO REVIEW (non-event/JE keys)
  sb_usuthu_policing:0 "Colonial Policing"
  # TO REVIEW (non-event/JE keys)
@@ -268,11 +282,60 @@
 
  # ### TO REVIEW ###
  sb_zululand_settlement.116.t:0 "A Chief’s Allegiance"
- sb_zululand_settlement.116.d:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate').GetFullName] has committed to neither constitutional party. A payment of #bold @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_var').GetValue|0]#! will secure this chief’s support for our preferred settlement."
- sb_zululand_settlement.116.a:0 "Secure the chief’s support."
- sb_zululand_settlement.116.a.tt:0 "Pay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall')|0]#!."
+ sb_zululand_settlement.116.d:0 "Uncommitted chiefs across Zululand have yet to declare for either constitutional party. Review up to twelve of the most prominent uncommitted chiefs and their prices, then decide whom—if anyone—to win over to our preferred settlement."
+ sb_zululand_settlement.116.f:0 "“A cattle kraal is not built on promises alone; let the messengers say what they bring before the council speaks.”"
+ sb_zululand_settlement.116.a:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate').GetFullName]."
+ sb_zululand_settlement.116.a.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall')|0]#!."
  sb_zululand_settlement.116.a.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate').GetFullName] declares for the amaKhosi."
  sb_zululand_settlement.116.a.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_2:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_2').GetFullName]."
+ sb_zululand_settlement.116.opt_2.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_2').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_2').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_2').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_2_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_2')|0]#!."
+ sb_zululand_settlement.116.opt_2.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_2').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_2.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_2').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_3:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_3').GetFullName]."
+ sb_zululand_settlement.116.opt_3.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_3').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_3').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_3').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_3_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_3')|0]#!."
+ sb_zululand_settlement.116.opt_3.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_3').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_3.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_3').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_4:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_4').GetFullName]."
+ sb_zululand_settlement.116.opt_4.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_4').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_4').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_4').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_4_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_4')|0]#!."
+ sb_zululand_settlement.116.opt_4.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_4').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_4.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_4').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_5:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_5').GetFullName]."
+ sb_zululand_settlement.116.opt_5.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_5').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_5').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_5').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_5_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_5')|0]#!."
+ sb_zululand_settlement.116.opt_5.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_5').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_5.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_5').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_6:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_6').GetFullName]."
+ sb_zululand_settlement.116.opt_6.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_6').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_6').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_6').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_6_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_6')|0]#!."
+ sb_zululand_settlement.116.opt_6.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_6').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_6.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_6').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_7:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_7').GetFullName]."
+ sb_zululand_settlement.116.opt_7.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_7').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_7').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_7').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_7_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_7')|0]#!."
+ sb_zululand_settlement.116.opt_7.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_7').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_7.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_7').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_8:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_8').GetFullName]."
+ sb_zululand_settlement.116.opt_8.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_8').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_8').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_8').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_8_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_8')|0]#!."
+ sb_zululand_settlement.116.opt_8.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_8').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_8.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_8').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_9:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_9').GetFullName]."
+ sb_zululand_settlement.116.opt_9.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_9').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_9').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_9').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_9_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_9')|0]#!."
+ sb_zululand_settlement.116.opt_9.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_9').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_9.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_9').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_10:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_10').GetFullName]."
+ sb_zululand_settlement.116.opt_10.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_10').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_10').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_10').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_10_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_10')|0]#!."
+ sb_zululand_settlement.116.opt_10.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_10').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_10.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_10').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_11:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_11').GetFullName]."
+ sb_zululand_settlement.116.opt_11.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_11').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_11').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_11').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_11_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_11')|0]#!."
+ sb_zululand_settlement.116.opt_11.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_11').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_11.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_11').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.opt_12:0 "Win over [SCOPE.sCharacter('sb_chief_bribe_candidate_12').GetFullName]."
+ sb_zululand_settlement.116.opt_12.tt:0 "#b [SCOPE.sCharacter('sb_chief_bribe_candidate_12').GetCustom('sb_court_house_name')]#! ([concept_prominence] #v [SCOPE.sCharacter('sb_chief_bribe_candidate_12').GetProminence|1]#! · House total: #v [SCOPE.sCharacter('sb_chief_bribe_candidate_12').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!)\nPay #n @money![ROOT.GetCountry.MakeScope.Var('sb_zululand_bribe_cost_12_var').GetValue|0]#!. Gold reserves: #v @money![ROOT.GetCountry.GetGoldReserves|0]#!. Amount to borrow: #n @money![ROOT.GetCountry.MakeScope.ScriptValue('sb_zululand_bribe_shortfall_12')|0]#!."
+ sb_zululand_settlement.116.opt_12.tt.chiefs:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_12').GetFullName] declares for the amaKhosi."
+ sb_zululand_settlement.116.opt_12.tt.royals:0 "[SCOPE.sCharacter('sb_chief_bribe_candidate_12').GetFullName] declares for the uSuthu."
+ sb_zululand_settlement.116.next_page:0 "See other uncommitted chiefs."
+ sb_zululand_settlement.116.next_page.tt:0 "Review the remaining uncommitted chiefs and their quoted prices."
+ sb_zululand_settlement.116.prev_page:0 "Return to the first list of chiefs."
+ sb_zululand_settlement.116.prev_page.tt:0 "Return to the first six uncommitted chiefs and their quoted prices."
  sb_zululand_settlement.116.b:0 "Keep our funds."
 
  # ### TO REVIEW ###
@@ -290,7 +353,7 @@
 
  # TO REVIEW (non-event/JE keys)
  je_sb_zululand_bribe_chief_button:0 "Bribe a Neutral Chief"
- je_sb_zululand_bribe_chief_button_desc:0 "Hear the most prominent neutral house leader’s price. It scales with our gold-reserve capacity and their [concept_prominence]. The quoted price is fixed; borrowing is permitted."
+ je_sb_zululand_bribe_chief_button_desc:0 "A neutral house can declare for the uSuthu or the amaKhosi whatever its representative’s [concept_interest_group]. Review up to twelve of the most prominent uncommitted chiefs and their prices for joining our side. Each quote depends on our gold-reserve capacity and the leader’s [concept_prominence]. We can borrow to pay it."
  sb_zululand_chiefly_patronage:0 "Patronage of the amaKhosi"
  sb_zululand_incident_mobilization:0 "Retainers Mobilised"
  sb_zululand_refugee_recruitment:0 "Returning Refugee Households"
@@ -298,8 +361,9 @@
  # TO REVIEW (non-event/JE keys)
  sb_chiefs_intervention_tt:0 "The partition remains contested under Natal, or its recorded constitutional war is in progress. Transvaal can intervene only while its territorial undertaking remains available and it does not share Natal’s overlord."
  sb_chiefs_servicemen_tt:0 "There are servicemen available in Transvaal."
- sb_chiefs_bribe_available_tt:0 "A neutral chief is available and we have no outstanding offer."
- sb_chiefs_open_bribe_tt:0 "Hear the most prominent neutral chief’s price before deciding whether to pay."
+ sb_chiefs_bribe_available_tt:0 "A neutral house in Zululand has a local adult representative who carries [concept_prominence] for the house and can declare for a side."
+ sb_chiefs_bribe_no_offer_tt:0 "We have no outstanding bribe offer."
+ sb_chiefs_open_bribe_tt:0 "Review the uncommitted chiefs and their prices before deciding whom to pay."
  sb_chiefs_police_cost_tt:0 "Reserve #n 100#! [concept_authority] for colonial policing."
  sb_chiefs_police_pressure_tt:0 "Reduce uSuthu target [concept_activism] by #v 20 percentage points#! while policing continues."
  sb_chiefs_police_refund_tt:0 "Release #p 100#! [concept_authority]."
@@ -321,12 +385,16 @@
  sb_chiefs_patronage_refund_tt:0 "End the weekly #v £500#! expense."
  sb_chiefs_patronage_end_tt:0 "End the amaKhosi #tooltippable #tooltip:[GetPlayer.GetTooltipTag],political_movement_pop_attraction_mult_desc Pop Attraction#!#! bonus."
  sb_chiefs_zulu_loyalists_tt:0 "Zulu [Concept('concept_pop', '$concept_pops|q$')] in Natal gain #p 20%#! [Concept('concept_loyalist', '$concept_loyalists|q$')]."
- sb_chiefs_repeal_tt:0 "Repeal the Shepstone System."
+ sb_chiefs_repeal_tt:0 "#bold Repeal the Shepstone System.#!"
  sb_chiefs_repeal_relations_tt:0 "[concept_relations] with Great Britain fall by #n 5#!."
  sb_chiefs_fervour_tt:0 "Zulu cultural fervour rises by #v 5#!."
- sb_chiefs_repeal_attraction_tt:0 "The repeal raises the Zulu National Movement’s #tooltippable #tooltip:[GetPlayer.GetTooltipTag],political_movement_pop_attraction_mult_desc Pop Attraction#!#! by #v 50%#!, decaying over #v ten years#!."
- sb_chiefs_garrison_tt:0 "Natal’s Armed Forces lose #n 1#! approval for #v five years#!."
- sb_chiefs_refugee_attraction_tt:0 "The uSuthu gain #v 5%#! #tooltippable #tooltip:[GetPlayer.GetTooltipTag],political_movement_pop_attraction_mult_desc Pop Attraction#!#!, decaying over #v five years#!."
+ sb_chiefs_refugee_attraction_tt:0 "The uSuthu gain #v 20%#! #tooltippable #tooltip:[GetPlayer.GetTooltipTag],political_movement_pop_attraction_mult_desc Pop Attraction#!#!, decaying over #v five years#!."
+ sb_chiefs_bribe_commit_tt:0 "Add up to #v 2#! Boer Commitment (capped at #v 100#!)."
+ # TO REVIEW (non-event/JE keys)
+ sb_chiefs_amakhosi_review_victory_tt:0 "Zululand retains [GetLawType('law_sb_federated_chiefdoms').GetName] and [GetLawType('law_sb_chiefly_council').GetName] under Natal at the ten-year review, or the amaKhosi prevail in a constitutional civil war."
+ # TO REVIEW (non-event/JE keys)
+ sb_chiefs_usuthu_victory_tt:0 "uSuthu [concept_activism] reaches #v 100%#! with a living eligible royal claimant, Zululand restores [GetLawType('law_monarchy').GetName] and [GetLawType('law_autocracy').GetName] under the royal claimant or their regent, or the uSuthu prevail in a constitutional civil war."
+ sb_chiefs_house_extinct_tt:0 "No surviving member of the deposed royal house remains."
  sb_chiefs_bribe_funds_tt:0 "Our gold reserves cover the quoted payment."
  sb_chiefs_bribe_target_tt:0 "The chief is still in Zululand and has yet to declare for either party."
  sb_chiefs_contest_open_tt:0 "The Thirteen Chiefdoms settlement is in force."

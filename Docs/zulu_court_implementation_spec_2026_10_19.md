@@ -312,7 +312,7 @@ Validation: 80 focused tests pass; complete discovery has 761 tests, 752 passed,
 
 Implemented at DP's request: the base modifier is **Courtly Politics**, giving **−25 Legitimacy at IR 50** and scaling by IR independently of P. This supersedes the earlier −20 baseline.
 
-Industrialists, Intelligentsia and Trade Unions cannot acquire royal or chiefly alignment. Registration, annual alignment, head selection, foreign bribery/defection and native movement membership share that exclusion; the normal backing refresh clears any alignment after an IG change. Personal allegiance, succession pledges, represented prominence and a dynast's claim remain separate.
+During the Thirteen Chiefs, neutral house representatives from every interest group can accept Natal’s or Transvaal’s bribe or declare for a faction through the annual movement Support roll. Outside the contest, Industrialists, Intelligentsia and Trade Unions follow the domestic court’s neutrality rule. An eligible dynast from one of these three groups keeps their claim whatever side they take. Personal pledges continue to follow their own rules.
 
 On an actual alignment change, Royalists joining amaKhosi become **Chiefly Federalists**; Chiefly Federalists joining uSuthu become native Royalists. While the character's home country has the Thirteen Chiefdoms JE, Moderates also adopt the destination faction's ideology. Other ideologies remain intact. A repeated assignment or monthly refresh does not convert an already-aligned Moderate. Chiefly Federalist copies the amaKhosi movement's narrow constitutional stances and is assigned explicitly, not generated worldwide. Foreign ROOT and CAP exile do not change which country's contest applies.
 
@@ -435,7 +435,7 @@ Keep one leader per named house. Sum the native prominence of its eligible adult
 
 | Record | Meaning |
 |---|---|
-| Constitutional alignment | Royal, chiefly or neutral; Industrialists, Intelligentsia and Trade Unions remain neutral. Keep broader ideologies except the explicit Royalist/Chiefly Federalist and contest-only Moderate conversions above. |
+| Constitutional alignment | Royal, chiefly or neutral. All IGs can take a side in the Thirteen Chiefs. The domestic court and character ideology rules are described above. |
 | Personal endorsement | Co-operation with the present sovereign, support for a named rival, or uncommitted. |
 | Succession pledge | The named candidate whose accession this following accepts; independent of service to the present king. |
 

@@ -36,14 +36,15 @@ def calculate(rt, name, scope):
                 elif key == 'multiply': result *= amount
                 elif key == 'min': result = max(result, amount)
                 else: result = min(result, amount)
-            elif key == 'every_political_movement':
-                for movement in ctx.get('movements', []):
-                    if rt.condition(field(value, 'limit'), movement, ctx):
-                        walk([n for n in value if n[0] != 'limit'], movement, ctx)
+            elif key in ('every_political_movement', 'every_scope_pop'):
+                collection = 'pops' if key == 'every_scope_pop' else 'movements'
+                for item in ctx.get(collection, []):
+                    if rt.condition(field(value, 'limit'), item, ctx):
+                        walk([n for n in value if n[0] != 'limit'], item, ctx)
             else:
                 target = rt.ref(key, ctx, prev)
                 if target is not None: walk(value, target, ctx)
-    walk(VALUES[name], scope)
+    walk(name if isinstance(name, list) else VALUES[name], scope)
     return result
 
 

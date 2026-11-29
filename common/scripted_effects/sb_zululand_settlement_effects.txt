@@ -675,6 +675,26 @@ sb_zululand_mark_and_exile_royal_house = {
 		set_variable = sb_court_selecting_head_var
 		sb_chiefs_record_partition_house = yes
 		sb_chiefs_install_council = yes
+		# Natal appoints the founding Landowner leader once, after the council has its ruler.
+		if = {
+			limit = {
+				ruler ?= { has_template = ZUL_zibhebhu_kamaphitha }
+				var:sb_court_chiefly_head_scope ?= ruler
+			}
+			ruler = {
+				if = { limit = { NOT = { has_role_of_type = politician } } add_character_role = politician }
+				if = {
+					limit = { NOT = { interest_group ?= c:ZUL.ig:ig_landowners } }
+					if = { limit = { is_interest_group_leader = yes } remove_as_interest_group_leader = yes }
+					set_interest_group = c:ZUL.ig:ig_landowners
+				}
+				if = { limit = { is_interest_group_leader = no } set_as_interest_group_leader = yes }
+				if = {
+					limit = { NOT = { has_ideology = ideology:ideology_sb_chiefist } }
+					set_ideology = ideology:ideology_sb_chiefist
+				}
+			}
+		}
 		sb_institutions_reconcile = yes
 	}
 }
@@ -885,6 +905,7 @@ sb_zululand_open_chiefdoms_situation = {
 		sb_zululand_set_initial_incident_wait = yes
 		sb_zululand_refresh_chiefdoms_participants = yes
 		sb_chiefs_check_house_extinction = yes
+		sb_zululand_schedule_boer_appeal = yes
 	}
 }
 
@@ -960,7 +981,7 @@ sb_zululand_unload_zulu_refugees = {
 				}
 			}
 		}
-		# This route owns the repeal consequences and deliberately suppresses .055.
+		# This route repeals Shepstone without Natal's domestic repeal penalties and suppresses .055.
 		set_variable = sb_natal_shepstone_repeal_response_resolved_var
 		active_law:lawgroup_land_reform ?= {
 			every_scope_amendment = {
@@ -971,11 +992,88 @@ sb_zululand_unload_zulu_refugees = {
 		add_loyalists = { value = 0.20 culture = cu:zulu }
 		change_relations = { country = c:GBR value = -5 }
 		cu:zulu = { add_fervor = 5 }
-		set_variable = sb_natal_shepstone_repealed_var
 		sb_natal_make_fully_accepted_pops_loyalist_5 = yes
-		sb_natal_sync_repealed_shepstone_zulu_movement_attraction = yes
-		ig:ig_armed_forces ?= { add_modifier = { name = sb_shepstone_repeal_colonial_garrison_opposition days = 1825 } }
 		sb_zululand_refugee_recruitment = yes
+	}
+}
+
+sb_natal_unload_zulu_refugees_protectorate = {
+	if = {
+		limit = {
+			country_definition = cd:NAL
+			has_variable = sb_natal_gradual_zulu_restoration_var
+			sb_natal_has_shepstone_system = yes
+			NOT = { has_variable = sb_zululand_refugees_unloaded_var }
+			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+			s:STATE_NATAL.region_state:NAL ?= { any_scope_pop = { culture = cu:zulu is_pop_type = peasants total_size > 0 } }
+			c:ZUL ?= {
+				is_country_alive = yes
+				is_direct_subject_of = root
+				OR = {
+					owns_entire_state_region = STATE_ZULULAND
+					AND = { c:NAL = { has_variable = sb_hamu_residual_handoff_var } any_scope_state = { state_region = s:STATE_ZULULAND } }
+				}
+			}
+		}
+		set_variable = sb_zululand_refugees_unloaded_var
+		c:ZUL = {
+			random_scope_state = {
+				limit = { state_region = s:STATE_ZULULAND }
+				save_temporary_scope_as = sb_zululand_refugee_destination
+			}
+		}
+		s:STATE_NATAL.region_state:NAL ?= {
+			every_scope_pop = {
+				limit = {
+					culture = cu:zulu
+					is_pop_type = peasants
+				}
+				move_partial_pop = {
+					state = scope:sb_zululand_refugee_destination
+					population_ratio = 0.20
+				}
+			}
+		}
+		# Repeal Shepstone without Natal's Zulu National Movement penalties and suppress .055.
+		set_variable = sb_natal_shepstone_repeal_response_resolved_var
+		active_law:lawgroup_land_reform ?= {
+			every_scope_amendment = {
+				limit = { type = amendment_type:amendment_sb_shepstone_system }
+				remove_amendment = yes
+			}
+		}
+		add_loyalists = { value = 0.20 culture = cu:zulu }
+		change_relations = { country = c:GBR value = -5 }
+		cu:zulu = { add_fervor = 5 }
+		sb_natal_make_fully_accepted_pops_loyalist_5 = yes
+	}
+}
+
+sb_natal_repeal_shepstone_direct_annex = {
+	if = {
+		limit = {
+			country_definition = cd:NAL
+			OR = {
+				has_variable = sb_zululand_direct_natal_administration_var
+				has_variable = sb_natal_zulu_restoration_resolved_var
+			}
+			sb_natal_has_shepstone_system = yes
+			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+			NOT = { has_variable = sb_natal_shepstone_repeal_response_pending_var }
+			NOT = { has_variable = sb_natal_shepstone_repeal_response_resolved_var }
+			any_scope_state = { state_region = s:STATE_ZULULAND }
+			trigger_if = {
+				limit = { sb_zululand_nal_is_self_governing = yes }
+				legitimacy >= legitimacy_to_repeal_amendment
+			}
+		}
+		active_law:lawgroup_land_reform ?= {
+			every_scope_amendment = {
+				limit = { type = amendment_type:amendment_sb_shepstone_system }
+				remove_amendment = yes
+			}
+		}
+		sb_natal_schedule_shepstone_repeal_response = yes
 	}
 }
 
@@ -995,16 +1093,12 @@ sb_zululand_return_exiled_claimant = {
 			sb_institutions_recalculate = yes
 		}
 		if = {
-			# A successor may return, but Natal's reconciliation reward and appeal are once-only.
+			# A successor may return, but Natal's reconciliation reward is once-only.
 			limit = { NOT = { has_variable = sb_zululand_claimant_returned_var } }
 			set_variable = sb_zululand_claimant_returned_var
 			# Assess the unrest that prompted the return before its loyalist award reduces it.
 			sb_zululand_review_ai_refugee_return = yes
 			add_loyalists = { value = 0.20 culture = cu:zulu }
-			if = {
-				limit = { c:TRN ?= { sb_zululand_trn_is_eligible_participant = yes } }
-				set_variable = sb_zululand_boer_appeal_pending_var
-			}
 		}
 	}
 }
@@ -1014,6 +1108,20 @@ sb_zululand_return_exiled_claimant = {
 
 
 
+
+# Country scope. The two quotas are checked before either household group leaves.
+sb_chiefs_move_boer_volunteer_households = {
+	save_temporary_scope_value_as = { name = sb_chiefs_volunteers_remaining value = $PEOPLE$ }
+	every_scope_pop = {
+		limit = { culture = cu:boer is_pop_type = $PROFESSION$ total_size > 0 }
+		if = {
+			limit = { scope:sb_chiefs_volunteers_remaining > 0 }
+			save_temporary_scope_value_as = { name = sb_chiefs_volunteers_moving value = { value = total_size max = scope:sb_chiefs_volunteers_remaining } }
+			save_temporary_scope_value_as = { name = sb_chiefs_volunteers_remaining value = { value = scope:sb_chiefs_volunteers_remaining subtract = scope:sb_chiefs_volunteers_moving } }
+			move_partial_pop = { state = scope:sb_zululand_volunteer_target population = scope:sb_chiefs_volunteers_moving }
+		}
+	}
+}
 
 sb_zululand_move_boer_volunteers_to_zululand = {
 	sb_chiefs_save_intervention_sides = yes
@@ -1025,17 +1133,9 @@ sb_zululand_move_boer_volunteers_to_zululand = {
 	}
 	if = {
 		limit = { exists = scope:sb_zululand_volunteer_target }
-		ordered_scope_pop = {
-			limit = { sb_chiefs_boer_volunteer_donor = yes }
-			order_by = total_size
-			position = 0
-			check_range_bounds = no
-			container:sb_zululand_chiefdoms_state = { set_variable = sb_chiefs_boer_appeal_accepted_var }
-			move_partial_pop = {
-				state = scope:sb_zululand_volunteer_target
-				population = 500
-			}
-		}
+		sb_chiefs_move_boer_volunteer_households = { PROFESSION = soldiers PEOPLE = 450 }
+		sb_chiefs_move_boer_volunteer_households = { PROFESSION = officers PEOPLE = 50 }
+		container:sb_zululand_chiefdoms_state = { set_variable = sb_chiefs_boer_appeal_accepted_var }
 	}
 }
 
@@ -1053,10 +1153,6 @@ sb_zululand_accept_boer_appeal = {
 			sb_zululand_royal_mobilization = yes
 			sb_zululand_mark_boer_commitment = yes
 			sb_zululand_apply_chiefdoms_progress_to_all = yes
-			c:NAL ?= {
-				remove_variable = sb_zululand_boer_appeal_pending_var
-				sb_zululand_finish_situation_event = yes
-			}
 		}
 	}
 }
@@ -1074,6 +1170,7 @@ sb_zululand_finish_situation_event = {
 sb_zululand_schedule_next_incident = {
 	if = {
 		limit = {
+			sb_zululand_contest_interventions_available = yes
 			NOT = { has_variable = sb_zululand_next_incident_wait_var }
 			NOT = { has_variable = sb_zululand_event_spacing_var }
 			NOT = { has_variable = sb_zululand_incident_pending_var }
@@ -1081,7 +1178,7 @@ sb_zululand_schedule_next_incident = {
 				NOT = { has_variable = sb_zululand_skirmish_fired_var }
 				AND = {
 					NOT = { has_variable = sb_zululand_defection_fired_var }
-					global_var:sb_zululand_live_zul_scope ?= { any_in_list = { variable = sb_court_members sb_zululand_neutral_chief = yes } }
+					global_var:sb_zululand_live_zul_scope ?= { any_in_list = { variable = sb_court_members sb_zululand_defection_candidate = yes } }
 				}
 			}
 		}
@@ -1093,13 +1190,13 @@ sb_zululand_schedule_next_incident = {
 				trigger_event = { id = sb_zululand_settlement.110 days = 1 popup = yes }
 			}
 			100 = {
-				trigger = { NOT = { has_variable = sb_zululand_defection_fired_var } global_var:sb_zululand_live_zul_scope ?= { any_in_list = { variable = sb_court_members sb_zululand_neutral_chief = yes } } }
+				trigger = { NOT = { has_variable = sb_zululand_defection_fired_var } global_var:sb_zululand_live_zul_scope ?= { any_in_list = { variable = sb_court_members sb_zululand_defection_candidate = yes } } }
 				set_variable = sb_zululand_defection_fired_var
 				save_scope_as = sb_zululand_incident_host
 				global_var:sb_zululand_live_zul_scope = {
 					ordered_in_list = {
 						variable = sb_court_members
-						limit = { sb_zululand_neutral_chief = yes }
+						limit = { sb_zululand_defection_candidate = yes }
 						order_by = prominence
 						position = 0
 						save_scope_as = sb_zululand_defector
@@ -1116,26 +1213,13 @@ sb_zululand_schedule_next_incident = {
 
 sb_zululand_schedule_boer_appeal = {
 	if = {
-		limit = {
-			has_variable = sb_zululand_boer_appeal_pending_var
-			NOT = { has_variable = sb_zululand_event_spacing_var }
-			NOT = { has_variable = sb_zululand_incident_pending_var }
-		}
-		if = {
-			limit = { c:TRN ?= { sb_chiefs_can_accept_boer_appeal = yes } }
-			set_variable = { name = sb_zululand_incident_pending_var days = 2 }
-			random_list = {
-				50 = { c:TRN = { trigger_event = { id = sb_zululand_settlement.115 days = 1 popup = yes } } }
-				50 = {
-					trigger = { sb_frontier_ai_behavior_off = yes c:TRN = { is_ai = yes } }
-					remove_variable = sb_zululand_boer_appeal_pending_var
-					sb_zululand_finish_situation_event = yes
-				}
+		limit = { c:TRN ?= { sb_chiefs_can_accept_boer_appeal = yes } }
+		random_list = {
+			50 = { c:TRN = { trigger_event = { id = sb_zululand_settlement.115 popup = yes } } }
+			50 = {
+				trigger = { sb_frontier_ai_behavior_off = yes c:TRN = { is_ai = yes } }
+				container:sb_zululand_chiefdoms_state = { set_variable = sb_chiefs_boer_appeal_declined_var }
 			}
-		}
-		else_if = {
-			limit = { OR = { NOT = { c:TRN ?= { sb_zululand_trn_is_eligible_participant = yes } } container:sb_zululand_chiefdoms_state ?= { has_variable = sb_chiefs_boer_appeal_accepted_var } } }
-			remove_variable = sb_zululand_boer_appeal_pending_var
 		}
 	}
 }
@@ -2573,45 +2657,164 @@ sb_zululand_offer_chief_bribe = {
 	if = {
 		limit = { sb_zululand_can_bribe_chief = yes }
 		save_scope_as = sb_chief_bribe_patron
-		global_var:sb_zululand_live_zul_scope = {
-			sb_court_calculate_backing = yes
-			ordered_in_list = {
-				variable = sb_court_members
-				limit = {
-					sb_zululand_neutral_chief = yes
-					trigger_if = {
-						limit = { scope:sb_chief_bribe_patron = { is_ai = yes country_definition = cd:TRN } }
-						sb_zululand_bribe_price <= scope:sb_chief_bribe_patron.sb_chiefs_ai_bribe_budget
+		if = {
+			limit = { is_ai = yes }
+			global_var:sb_zululand_live_zul_scope = {
+				sb_court_calculate_backing = yes
+				ordered_in_list = {
+					variable = sb_court_members
+					limit = {
+						sb_zululand_bribable_chief = yes
+						trigger_if = {
+							limit = { scope:sb_chief_bribe_patron = { country_definition = cd:TRN } }
+							sb_zululand_bribe_price <= scope:sb_chief_bribe_patron.sb_chiefs_ai_bribe_budget
+						}
 					}
-				}
-				order_by = prominence
-				position = 0
-				check_range_bounds = no
-				save_scope_as = sb_chief_bribe_candidate
-				scope:sb_chief_bribe_patron = {
-					if = {
-						limit = {
-							trigger_if = {
-								limit = { is_ai = yes }
+					order_by = prominence
+					position = 0
+					check_range_bounds = no
+					save_scope_as = sb_chief_bribe_candidate
+					scope:sb_chief_bribe_patron = {
+						if = {
+							limit = {
 								sb_chiefs_ai_can_seek_bribe = yes
 								scope:sb_chief_bribe_candidate.sb_zululand_bribe_price <= sb_chiefs_ai_bribe_budget
 							}
+							set_variable = { name = sb_zululand_bribe_cost_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_scope value = scope:sb_chief_bribe_candidate }
+							set_variable = sb_zululand_bribe_open_var
+							trigger_event = { id = sb_zululand_settlement.116 popup = yes }
 						}
-						set_variable = { name = sb_zululand_bribe_cost_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
-						set_variable = { name = sb_zululand_bribe_target_scope value = scope:sb_chief_bribe_candidate }
-						set_variable = sb_zululand_bribe_open_var
-						trigger_event = { id = sb_zululand_settlement.116 popup = yes }
 					}
 				}
+			}
+		}
+		else = {
+			global_var:sb_zululand_live_zul_scope = {
+				sb_court_calculate_backing = yes
+				ordered_in_list = {
+					variable = sb_court_members
+					limit = { sb_zululand_bribable_chief = yes }
+					order_by = prominence
+					max = 12
+					check_range_bounds = no
+					save_scope_as = sb_chief_bribe_candidate
+					scope:sb_chief_bribe_patron = {
+						if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_2_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_2_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_2_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_3_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_3_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_3_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_4_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_4_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_4_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_5_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_5_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_5_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_6_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_6_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_6_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_7_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_7_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_7_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_8_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_8_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_8_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_9_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_9_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_9_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_10_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_10_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_10_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_11_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_11_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_11_scope value = scope:sb_chief_bribe_candidate }
+						}
+						else_if = {
+							limit = { NOT = { has_variable = sb_zululand_bribe_target_12_scope } }
+							set_variable = { name = sb_zululand_bribe_cost_12_var value = scope:sb_chief_bribe_candidate.sb_zululand_bribe_price }
+							set_variable = { name = sb_zululand_bribe_target_12_scope value = scope:sb_chief_bribe_candidate }
+						}
+					}
+				}
+			}
+			if = {
+				limit = { has_variable = sb_zululand_bribe_target_scope }
+				set_variable = sb_zululand_bribe_open_var
+				set_variable = { name = sb_zululand_bribe_page_var value = 1 }
+				trigger_event = { id = sb_zululand_settlement.116 popup = yes }
 			}
 		}
 	}
 }
 
+sb_zululand_add_bribe_commitment = {
+	if = {
+		limit = { country_definition = cd:TRN }
+		container:sb_zululand_chiefdoms_state ?= {
+			change_variable = { name = sb_zululand_boer_commitment_var add = 2 }
+			clamp_variable = { name = sb_zululand_boer_commitment_var min = 0 max = 100 }
+			if = {
+				limit = { var:sb_zululand_boer_commitment_var >= 100 NOT = { has_variable = sb_zululand_boer_committed_var } }
+				set_variable = sb_zululand_boer_committed_var
+			}
+		}
+		sb_zululand_apply_chiefdoms_progress_to_all = yes
+	}
+}
+
 sb_zululand_close_bribe_offer = {
-	remove_variable = sb_zululand_bribe_open_var
-	remove_variable = sb_zululand_bribe_cost_var
-	remove_variable = sb_zululand_bribe_target_scope
+	if = { limit = { has_variable = sb_zululand_bribe_open_var } remove_variable = sb_zululand_bribe_open_var }
+	if = { limit = { has_variable = sb_zululand_bribe_page_var } remove_variable = sb_zululand_bribe_page_var }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_var } remove_variable = sb_zululand_bribe_cost_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_scope } remove_variable = sb_zululand_bribe_target_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_2_var } remove_variable = sb_zululand_bribe_cost_2_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_2_scope } remove_variable = sb_zululand_bribe_target_2_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_3_var } remove_variable = sb_zululand_bribe_cost_3_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_3_scope } remove_variable = sb_zululand_bribe_target_3_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_4_var } remove_variable = sb_zululand_bribe_cost_4_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_4_scope } remove_variable = sb_zululand_bribe_target_4_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_5_var } remove_variable = sb_zululand_bribe_cost_5_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_5_scope } remove_variable = sb_zululand_bribe_target_5_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_6_var } remove_variable = sb_zululand_bribe_cost_6_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_6_scope } remove_variable = sb_zululand_bribe_target_6_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_7_var } remove_variable = sb_zululand_bribe_cost_7_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_7_scope } remove_variable = sb_zululand_bribe_target_7_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_8_var } remove_variable = sb_zululand_bribe_cost_8_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_8_scope } remove_variable = sb_zululand_bribe_target_8_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_9_var } remove_variable = sb_zululand_bribe_cost_9_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_9_scope } remove_variable = sb_zululand_bribe_target_9_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_10_var } remove_variable = sb_zululand_bribe_cost_10_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_10_scope } remove_variable = sb_zululand_bribe_target_10_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_11_var } remove_variable = sb_zululand_bribe_cost_11_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_11_scope } remove_variable = sb_zululand_bribe_target_11_scope }
+	if = { limit = { has_variable = sb_zululand_bribe_cost_12_var } remove_variable = sb_zululand_bribe_cost_12_var }
+	if = { limit = { has_variable = sb_zululand_bribe_target_12_scope } remove_variable = sb_zululand_bribe_target_12_scope }
 }
 
 # Callable in country or play scope; never assumes the original ZUL tag survived.

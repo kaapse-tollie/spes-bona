@@ -1,38 +1,277 @@
-﻿sb_warren_british_army_strength = {
-	value = 1
-	every_country = {
-		limit = {
-			OR = {
-				this = c:GBR
-				this = c:CAP
-				AND = {
-					sb_bechuanaland_is_british_subject_target = yes
-					NOT = { container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 2 } }
-				}
-			}
-		}
-		add = army_size
+﻿# Spes Bona - Warren Expedition AI strength calculations & stand-firm weights
+#
+# All ratios use army_power_projection and naval_power_projection rather than
+# raw battalion counts. Stand-firm weights return exact percentages in [2, 98]
+# with yield = 100 - stand_firm.
+
+sb_warren_british_regional_army_pp = {
+	value = 0
+	if = {
+		limit = { c:CAP ?= { is_country_alive = yes } }
+		add = c:CAP.army_power_projection
 	}
+	if = {
+		limit = { c:NAL ?= { is_country_alive = yes is_subject_of = c:GBR } }
+		add = c:NAL.army_power_projection
+	}
+	min = 1
 }
 
-sb_warren_boer_army_ratio = {
-	value = 1
+sb_warren_swa_to_regional_british_ratio = {
+	value = 0
+	if = {
+		limit = { c:SWA ?= { is_country_alive = yes } }
+		add = c:SWA.army_power_projection
+	}
+	divide = sb_warren_british_regional_army_pp
+}
+
+sb_warren_boer_network_army_pp = {
+	value = 0
 	every_country = {
 		limit = {
 			OR = {
 				sb_bechuanaland_is_boer_network_member = yes
 				this = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_warren_defender_scope
-				AND = {
-					this = c:SWA
-					container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var > 0 }
-				}
-				AND = {
-					container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 1 }
-					this = container:sb_bechuanaland_corridor_state.var:sb_warren_sponsor_scope
+			}
+		}
+		add = army_power_projection
+	}
+}
+
+sb_warren_boer_to_regional_british_ratio = {
+	value = sb_warren_boer_network_army_pp
+	divide = sb_warren_british_regional_army_pp
+}
+
+sb_warren_gbr_navy_pp_safe = {
+	value = 0
+	if = {
+		limit = { c:GBR ?= { is_country_alive = yes } }
+		add = c:GBR.naval_power_projection
+	}
+	min = 1
+}
+
+sb_warren_gbr_army_pp_safe = {
+	value = 0
+	if = {
+		limit = { c:GBR ?= { is_country_alive = yes } }
+		add = c:GBR.army_power_projection
+	}
+	min = 1
+}
+
+sb_warren_gp_navy_ratio = {
+	value = 0
+	if = {
+		limit = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_warren_sponsor_scope } }
+		add = container:sb_bechuanaland_corridor_state.var:sb_warren_sponsor_scope.naval_power_projection
+	}
+	divide = sb_warren_gbr_navy_pp_safe
+	max = 2
+}
+
+sb_warren_gp_army_ratio = {
+	value = 0
+	if = {
+		limit = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_warren_sponsor_scope } }
+		add = container:sb_bechuanaland_corridor_state.var:sb_warren_sponsor_scope.army_power_projection
+	}
+	divide = sb_warren_gbr_army_pp_safe
+	max = 2
+}
+
+# Normalized 65% Navy / 35% Army GP balance (each component capped at 2.0).
+sb_warren_gp_balance_ratio = {
+	value = sb_warren_gp_navy_ratio
+	multiply = 0.65
+	add = {
+		value = sb_warren_gp_army_ratio
+		multiply = 0.35
+	}
+}
+
+# Evaluated in Boer defender (ROOT) scope for sb_bechuanaland_corridor.013.
+sb_warren_boer_stand_firm_weight = {
+	value = 0
+	if = {
+		limit = {
+			container:sb_bechuanaland_corridor_state ?= {
+				has_variable = sb_warren_sponsor_scope
+				var:sb_warren_sponsor_scope = {
+					is_country_alive = yes
+					is_player = yes
 				}
 			}
 		}
-		add = army_size
+		# Player SWA-O deference: follow the player's strategic choice closely.
+		if = {
+			limit = { container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 1 } }
+			add = 95
+			if = {
+				limit = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+				add = -20
+			}
+		}
+		else_if = {
+			limit = { container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 2 } }
+			add = 85
+			if = {
+				limit = { sb_warren_swa_to_regional_british_ratio >= 1.25 }
+				add = 5
+			}
+			else_if = {
+				limit = { sb_warren_swa_to_regional_british_ratio <= 0.60 }
+				add = -5
+			}
+			if = {
+				limit = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+				add = -35
+			}
+		}
+		else = {
+			add = 10
+			if = {
+				limit = {
+					has_global_variable = sb_kimberley_boer_victory_global_var
+					sb_warren_boer_to_regional_british_ratio >= 1.50
+				}
+				add = 10
+			}
+			if = {
+				limit = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+				add = -50
+			}
+		}
 	}
-	divide = sb_warren_british_army_strength
+	else = {
+		# AI SWA-O or bilateral Boers-vs-Britain (no sponsor).
+		if = {
+			limit = { container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 1 } }
+			add = 80
+			if = {
+				limit = { sb_warren_gp_balance_ratio >= 1.15 }
+				add = 15
+			}
+			else_if = {
+				limit = { sb_warren_gp_balance_ratio >= 0.90 }
+				add = 10
+			}
+			else_if = {
+				limit = { sb_warren_gp_balance_ratio >= 0.75 }
+				add = 0
+			}
+			else_if = {
+				limit = { sb_warren_gp_balance_ratio >= 0.55 }
+				add = -5
+			}
+			else = {
+				add = -15
+			}
+			if = {
+				limit = { sb_warren_swa_to_regional_british_ratio >= 1.25 }
+				add = 5
+			}
+			else_if = {
+				limit = { sb_warren_swa_to_regional_british_ratio <= 0.60 }
+				add = -5
+			}
+			if = {
+				limit = {
+					OR = {
+						sb_bechuanaland_ai_gbr_at_war_with_external_gp = yes
+						sb_bechuanaland_ai_gbr_at_war_with_external_major = yes
+					}
+				}
+				add = 10
+			}
+			if = {
+				limit = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+				add = -50
+			}
+		}
+		else_if = {
+			limit = { container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 2 } }
+			add = 10
+			if = {
+				limit = { sb_warren_swa_to_regional_british_ratio >= 1.25 }
+				add = 30
+			}
+			else_if = {
+				limit = { sb_warren_swa_to_regional_british_ratio >= 0.85 }
+				add = 15
+			}
+			if = {
+				limit = {
+					OR = {
+						sb_warren_boer_to_regional_british_ratio >= 1.25
+						AND = {
+							sb_warren_boer_to_regional_british_ratio >= 1.00
+							OR = {
+								has_global_variable = sb_kimberley_boer_victory_global_var
+								sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes
+							}
+						}
+					}
+				}
+				add = 20
+			}
+			else_if = {
+				limit = { sb_warren_boer_to_regional_british_ratio >= 0.85 }
+				add = 10
+			}
+			if = {
+				limit = { sb_bechuanaland_ai_gbr_at_war_with_external_gp = yes }
+				add = 20
+			}
+			else_if = {
+				limit = { sb_bechuanaland_ai_gbr_at_war_with_external_major = yes }
+				add = 10
+			}
+			if = {
+				limit = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+				add = -50
+			}
+		}
+		else = {
+			add = 5
+			if = {
+				limit = { sb_warren_boer_to_regional_british_ratio >= 1.50 }
+				add = 15
+			}
+			else_if = {
+				limit = { sb_warren_boer_to_regional_british_ratio >= 1.00 }
+				add = 8
+			}
+			if = {
+				limit = {
+					OR = {
+						has_global_variable = sb_kimberley_boer_victory_global_var
+						sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes
+					}
+				}
+				add = 5
+			}
+			if = {
+				limit = { sb_bechuanaland_ai_gbr_at_war_with_external_gp = yes }
+				add = 20
+			}
+			else_if = {
+				limit = { sb_bechuanaland_ai_gbr_at_war_with_external_major = yes }
+				add = 10
+			}
+			if = {
+				limit = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+				add = -50
+			}
+		}
+	}
+	min = 2
+	max = 98
+}
+
+sb_warren_boer_yield_weight = {
+	value = 100
+	subtract = sb_warren_boer_stand_firm_weight
 }

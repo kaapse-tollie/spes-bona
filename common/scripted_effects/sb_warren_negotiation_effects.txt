@@ -141,12 +141,32 @@ sb_bechuanaland_repair_warren_negotiation = {
 		}
 		else_if = {
 			limit = {
-				NOT = { sb_bechuanaland_warren_sponsor_is_current = yes }
-				container:sb_bechuanaland_corridor_state = {
-					OR = { var:sb_warren_phase_var < 3 var:sb_warren_offer_var > 0 }
+				OR = {
+					AND = {
+						NOT = { sb_bechuanaland_warren_sponsor_is_current = yes }
+						container:sb_bechuanaland_corridor_state = {
+							OR = { var:sb_warren_phase_var < 3 var:sb_warren_offer_var > 0 }
+						}
+					}
+					AND = {
+						NOT = { sb_bechuanaland_warren_sponsor_can_intervene = yes }
+						container:sb_bechuanaland_corridor_state = {
+							var:sb_warren_phase_var = 3
+							var:sb_warren_offer_var > 0
+						}
+					}
 				}
 			}
 			sb_bechuanaland_send_warren_answer = { OFFER = 0 }
+		}
+		else_if = {
+			limit = {
+				container:sb_bechuanaland_corridor_state = {
+					var:sb_warren_phase_var = 1
+					NOT = { has_variable = sb_warren_choice_window_var }
+				}
+			}
+			sb_bechuanaland_consult_warren_sponsor = yes
 		}
 		else_if = {
 			limit = {

@@ -80,7 +80,17 @@ je_sb_natal_indenture_program_v2 = {
 			}
 		}
 		effect = {
-			sb_natal_complete_indenture_program = yes
+			if = {
+				limit = {
+					active_law:lawgroup_citizenship ?= {
+						has_amendment = amendment_type:amendment_sb_natal_indian_indenture_status
+					}
+				}
+				custom_tooltip = sb_natal_indenture_complete_removes_status_tt
+			}
+			hidden_effect = {
+				sb_natal_complete_indenture_program = yes
+			}
 		}
 		event_outcome_desc = {
 			first_valid = {

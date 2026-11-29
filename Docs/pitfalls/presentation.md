@@ -4,7 +4,7 @@ Read when: Tooltip evaluation, localisation context, journal widgets, portraits 
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.1 builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.2 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -43,6 +43,33 @@ object's owner. Test in-game previews without an instance as well as lobby and
 live-instance rendering; the [reported hover failure](../compatibility/1_15_0_playtest_1850_2026_11_07.md#prerogative-preview-hover--play115-04)
 exposes that distinction, with its correction and engine replay still pending.
 
+Inside `customizable_localization`, Victoria 3 binds the subject of `GetCustom`
+as `ROOT` (`ROOT.GetCharacter` / `ROOT.GetCountry`), not a GUI-only `Character`
+datacontext. A fallback using `[Character.GetFullName]` can work inside a GUI
+character row yet fail when invoked from a country event via
+`[SCOPE.sCharacter('...').GetCustom('...')]`; use `ROOT` so both callers
+resolve. Conversely, in shared international situations, `JournalEntry.GetCountry`
+can identify the host rather than the viewing player: use the viewing player's
+context when colouring faction-relative rows (such as ally/opponent versus
+neutral-observer palettes) and keep the hover tooltip consistent with those rows.
+Source checks cover both bindings; rendered text across every observer still
+requires in-game inspection.
+
+In 1.15.2, Victoria 3 also provides no `JournalEntry` datacontext inside
+`scripted_progress_bar` `monthly_progress` breakdown `desc` strings, and supplies
+a `Container` (not `JournalEntry`) context to journal-entry `outcome` `header`
+and `effect_header` strings. Calling `JournalEntry.MakeScope.Var(...)` in bar
+breakdown tooltips renders blank names, and calling `JournalEntry.GetCustom(...)`
+in outcome headers fails with a wrong-context error (`pdx_data_callstack.cpp`).
+For dynamic names inside periodic progress breakdowns, use role-based labels or
+context-free `GetGlobalVariable('...').GetCountry.GetName` bindings refreshed
+together with the bar's cached conditions and guarded on existence in the bar
+script. For conditional outcome headers, use a `type = country`
+`customizable_localization` invoked via `[GetPlayer.GetCustom('...')]` reading
+shared container or global state, and keep `$EFFECT$` in the outer `effect_header`
+key. Failure modes are confirmed in 1.15.2 `error.log`; rendered hovers and
+outcome headers across live state changes still require in-game verification.
+
 <a id="ui-04"></a>
 
 ## UI-04 — Tooltip-only loops must use their available context
@@ -58,17 +85,25 @@ nested localisation would lose the required actors.
 
 Use a named
 `custom_tooltip` when raw variables or other implementation checks need a
-player-facing explanation. If one compound requirement contains an `OR`,
-wrap the full relevant predicate; covering only its numeric branch can still
-expose internal conditions. Preserve readable native condition tooltips where
-they already explain the rule. Hide bookkeeping, random scheduling and
-remove/reapply maintenance while showing the real costs, consequences and
-failure reasons.
+player-facing explanation. Vanilla literally renders unguarded variable checks as
+"the variable in question" (including inside journal `outcome.trigger` blocks and
+multi-option event triggers): hide internal bookkeeping and pagination flags, and
+wrap every player-actionable predicate in a `custom_tooltip` covering the full
+condition. Likewise, replace opaque automatic effect lines such as
+"Random: becomes subject of…" with an explicit description naming the settled
+subject, overlord and pact type—or describing the eligible outcomes and fallback
+when selection is still conditional or the pact can fail. If one compound
+requirement contains an `OR`, wrap the full relevant predicate; covering only
+its numeric branch can still expose internal conditions. Preserve readable native
+condition tooltips where they already explain the rule. Hide bookkeeping, random
+scheduling and remove/reapply maintenance while showing the real costs,
+consequences and failure reasons.
 
-If a player needs to see why an event purchase is unaffordable, pair its option
-`trigger` with `show_as_unavailable = { always = yes }`. Otherwise the purchase
-can disappear and leave only a free dismissal. Check the popup with insufficient
-funds as well as the actual debit and reward when funded. [Vanilla Baltic conversions](</Users/depro/Library/Application Support/Steam/steamapps/common/Victoria 3/game/events/russia_events/russia_misc_events.txt#L55>) · [German maps replay](../bechuanaland_warren_and_swa_policy_design_2026_11_24.md#when-germany-can-buy-the-maps)
+`show_as_unavailable = { always = yes }` keeps a restricted option visible.
+In the German maps replay the disabled button showed the price and rewards,
+but omitted the reserve requirement from its trigger. Check which explanation
+the hover actually renders. When a borrowing limit is AI policy, check that a
+player can select and pay for the same offer even above the limit. [Vanilla Baltic conversions](</Users/depro/Library/Application Support/Steam/steamapps/common/Victoria 3/game/events/russia_events/russia_misc_events.txt#L55>) · [German maps replay](../bechuanaland_warren_and_swa_policy_design_2026_11_24.md#when-germany-can-buy-the-maps)
 
 <a id="ui-06"></a>
 
@@ -80,6 +115,15 @@ differs from its static definition. Use supported live UI accessors, such as
 context. These GUI methods are not event-script APIs. Avoid empty zero-strength
 modifier rows and verify their icons exist.
 
+A dynamic cost readout computed from live variables can also diverge from a
+modifier whose multiplier was evaluated when applied (for example, after a
+monthly cohort updates cached population without reapplying scaled cost
+modifiers). Use the same formula for display and application, refresh modifiers
+immediately after updating their input cache or programme mode (active,
+intensified, suspended), and verify combined totals across every mode. Source
+execution confirms refresh order; live ledger parity still requires an in-game
+check.
+
 <a id="ui-07"></a>
 
 ## UI-07 — Journal presentation has separate mechanisms
@@ -89,7 +133,18 @@ can describe alternative outcomes; `show_as_tooltip` can preview a shared
 effect without executing it. Neither should duplicate the reward. A progress
 bar's `desc` labels the bar, while ordinary hover breakdowns use declared
 periodic progress. A `set_bar_progress` projection may need a widget tooltip;
-adding fake periodic progress changes the simulation.
+adding fake periodic progress changes the simulation. Whenever an event option
+or button mutates a bar's backing counter directly, refresh the projected bar
+immediately rather than leaving it stale until the next pulse.
+
+When a journal entry's body already explains that running costs end on
+completion or suspension (especially alongside a summed live-cost readout),
+hiding raw running-cost modifier removals in the completion `effect` avoids
+redundant clutter. Do not hide an entire cleanup helper blindly if it also
+performs a distinct legal or material change—such as removing an acceptance
+amendment, issuing a refund or altering status; disclose each distinct
+consequence once while keeping eligibility visible. Source inspection verifies
+visibility boundaries; rendered completion hovers remain an in-game check.
 
 A bespoke bar does not consume CMF target-container settings automatically.
 Reuse the installed marker templates with an explicit normalised value when
@@ -166,6 +221,17 @@ scroll widgets and allow multiline content to resize. Text inserted into a
 quoted GUI expression can break that expression: an ASCII apostrophe in a
 substituted name can terminate a single-quoted tooltip argument. Test the
 actual renderer and use a compatible escape or typographic form.
+
+Victoria 3 / CMF event option lists do not scroll; presenting many dynamic
+options at once (such as a full roster of candidates) can push lower choices off
+short viewports or larger UI scales. Bound visible choices via pagination
+(keeping total visible buttons modest) when the candidate set can grow. In
+journal widgets, avoid nesting collapsible sub-sections inside an outer
+fixed-height `scrollbox` super-tab, which reserves empty vertical space while
+collapsed, and avoid concatenating optional `GetScriptValueDesc` lines with
+`\n`, which inserts blank lines whenever an entry is inactive—stack individually
+visibility-gated rows inside a `flowcontainer` with `ignoreinvisible = yes`
+instead. Layout bounds and spacing still require in-game rendering checks.
 
 <a id="ui-13"></a>
 

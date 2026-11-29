@@ -22,15 +22,19 @@
  je_sb_map_namibian_coast_status_coves: "Act II — The Coves: The survey launches are sounding the roadsteads around Angra Pequena and Swakopmund."
  je_sb_map_namibian_coast_status_dunes: "Act III — Disembarkment: Shore parties have hauled instruments through the Atlantic surf and entered the Namib dune belt."
  je_sb_map_namibian_coast_status_corridor: "Act IV — The Inland Corridor: Detachments beyond the dunes are treating with local guides and tracing water routes towards the plateau."
- je_sb_map_namibian_coast_status_dangerous: "The expedition is near breaking point. Another serious reverse in the surf or desert may force its recall."
+ je_sb_map_namibian_coast_status_dangerous: "Act I — Peril at Sea: Battered hulls, blind Benguela fog, and lee shoals threaten to break the expedition before it reaches harbour."
+ je_sb_map_namibian_coast_status_coves_dangerous: "Act II — Peril in the Coves: Heavy rollers, damaged launches, and scurvy off the outer reefs have pushed the coastal survey to breaking point."
+ je_sb_map_namibian_coast_status_dunes_dangerous: "Act III — Peril in the Dunes: Lost gear in the surf, brackish rations, and desert heat are driving the landing parties towards collapse."
+ je_sb_map_namibian_coast_status_corridor_dangerous: "Act IV — Peril Inland: Failing seasonal wells, exhausted pack animals, and strained local relations leave the inland detachments on the edge of ruin."
  je_sb_map_namibian_coast_complete_tt: "Complete #v 30#! months of South West African mission progress."
  je_sb_map_namibian_coast_fail_tt: "Expedition Peril reaches #v 8#!."
  sb_namibian_coast_survey_progress_bar: "Mission Progress"
- sb_namibian_coast_survey_progress_bar_desc: "Progress in charting the coast, assessing routes and water, establishing local contacts, and preparing a viable station in South West Africa."
  sb_namibian_coast_survey_monthly_progress_tt: "Monthly mission work"
  sb_namibian_coast_expedition_peril_bar: "Expedition Peril"
- sb_namibian_coast_expedition_peril_bar_desc: "Danger from heavy surf, coastal fog, failing water, and eroded discipline along an exposed shore."
  sb_nam_expedition_costs_tt: "Detach the chosen commander from regular service to lead the mission, incurring a large ongoing expense until the expedition succeeds or ends."
+ # TO REVIEW (non-event/JE keys)
+ sb_namibian_coast_survey_progress_bar_desc: "Mission Progress: [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|v0]/30"
+ sb_namibian_coast_expedition_peril_bar_desc: "Expedition Peril: [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|v0]/8"
 
 # ### TO REVIEW ###
  je_sb_consolidation_of_south_west_africa: "Consolidation of South West Africa"
@@ -127,8 +131,7 @@
  sb_nam.011.b: "The mission can manage without them"
 
  # TO REVIEW (non-event/JE keys)
- sb_nam_011_can_pay_tt: "Have at least #v £100,000#! in [concept_gold_reserves]."
- sb_nam_011_a_tt: "Pay #n £100,000#! from the treasury. #b Mission Progress#! increases by #p 10#!, and #b Expedition Peril#! decreases by #p 2#!."
+ sb_nam_011_a_tt: "Pay #n £100,000#! from the treasury, borrowing any shortfall. #b Mission Progress#! increases by #p 10#!, and #b Expedition Peril#! decreases by #p 2#!."
  sb_nam_011_b_tt: "Spend nothing. No change to #b Mission Progress#! or #b Expedition Peril#!."
 
  # ### TO REVIEW ###
@@ -167,7 +170,8 @@
  sb_nam.016.d: "Before our expedition could establish a coastal station, rival powers occupied the remaining landing grounds at Lüderitz and Swakopmund. With no uncontested beachhead left, the mission must stand down."
  sb_nam.016.f: "Through the boat-glass, fresh timber customs posts and a foreign ensign stood plain above the surf where our landing beacons had been meant to rise. The hydrographers rolled up their fair-drawn charts in silence; every sounding now measured someone else's anchorage."
  sb_nam.016.a: "Recall the mission"
- sb_nam_016_a_tt: "End the expedition, release its commander, and end ongoing expedition costs. [ROOT.GetCountry.GetNameNoFlag] suffers a decaying #n Failed Expedition#! penalty and cannot launch another attempt for #v 2 years#!."
+ # TO REVIEW (non-event/JE keys)
+ sb_nam_016_a_tt: "End the expedition, release its commander, and end ongoing expedition costs. [ROOT.GetCountry.GetNameNoFlag] suffers a decaying #n Failed Expedition#! penalty."
 
  # ### TO REVIEW ###
  sb_nam.030.t: "The Benguela Fog"
@@ -192,8 +196,9 @@
  sb_nam.031.a.tt: "#b Mission Progress#! increases by #p 2#!."
  sb_nam.031.b: "Sketch the coves and press straight for shore"
  sb_nam.031.b.tt: "#b Mission Progress#! increases by #p 4#!, and #b Expedition Peril#! increases by #n 1#!."
- sb_nam.031.c: "Work the guano islets and log the seal rookeries"
- sb_nam.031.c.tt: "#b Mission Progress#! increases by #p 1#!, and #b Expedition Peril#! increases by #n 1#!."
+ sb_nam.031.c: "Work the guano islets and claim the deposits"
+ sb_nam.031.c.tt: "#b Mission Progress#! decreases by #n 6#!, and #b Expedition Peril#! increases by #n 2#!."
+ sb_nam.031.c.skilled.tt: "[SCOPE.sCharacter('sb_nam_expedition_leader').GetFullName]'s field craft halves the setback. #b Mission Progress#! decreases by #n 3#!, and #b Expedition Peril#! increases by #n 1#!."
 
  # ### TO REVIEW ###
  sb_nam.032.t: "Through the Surf, Into the Namib"
@@ -231,16 +236,17 @@
  sb_nam.034.c.tt: "#b Mission Progress#! increases by #p 1#!, and #b Expedition Peril#! increases by #n 1#!."
 
  # ### TO REVIEW ###
- sb_nam.035.t: "Dry Wells and a Missing Party"
- sb_nam.035.d: "Couriers have staggered back from the inland ridge with grim news: the seasonal wells marked on older sketches have failed, and a forward survey detachment has missed two heliograph checks beyond the dunes. [SCOPE.sCharacter('sb_nam_expedition_leader').GetPrimaryRoleTitle] [SCOPE.sCharacter('sb_nam_expedition_leader').GetFullName] can either pull back to the shore to refit or lead a relief column into the glare in person."
- sb_nam.035.f: "On the camp table, a blue-pencil circle marked water where the dry riverbed now lay white with salt crust. No mirror flashed from the eastern ridge at noon, and the quartermaster laid the last two full casks beside [SCOPE.sCharacter('sb_nam_expedition_leader').GetFullNameNoFormatting]'s saddlebags without a word."
- sb_nam.035.a: "Write off the forward gear and fall back to refit"
- sb_nam.035.a.tt: "#b Mission Progress#! decreases by #n 3#!, and #b Expedition Peril#! decreases by #p 3#!."
- sb_nam.035.b: "Lead the relief column into the dunes in person"
- sb_nam.035.b.ok.tt: "The relief party reaches the stranded surveyors and brings back their field books. #b Mission Progress#! increases by #p 4#!, and #b Expedition Peril#! increases by #n 1#!."
- sb_nam.035.b.fail.tt: "[SCOPE.sCharacter('sb_nam_expedition_leader').GetFullName] is lost in the desert, collapsing the expedition."
- sb_nam.035.c: "Abandon the inland stretch and salvage the coastal sheets"
- sb_nam.035.c.tt: "#b Expedition Peril#! increases by #n 2#!."
+ sb_nam.035.t_sea: "Wrecked on the Skeleton Coast"
+ sb_nam.035.t_desert: "Buried in the Bergwind"
+ sb_nam.035.d_sea: "A sudden south-westerly squall has driven the expedition's tender onto an uncharted sandbar off the Skeleton Coast, staving in two survey launches and ruining much of the fresh stores. [SCOPE.sCharacter('sb_nam_expedition_leader').GetPrimaryRoleTitle] [SCOPE.sCharacter('sb_nam_expedition_leader').GetFullName] can either press on with battered boats and short rations or halt the work while emergency relief is dispatched from home."
+ sb_nam.035.d_desert: "A scorching bergwind off the interior plateau has buried half the survey beacons under shifting sand, split the expedition's water casks, and scattered the pack train across the gravel flats. [SCOPE.sCharacter('sb_nam_expedition_leader').GetPrimaryRoleTitle] [SCOPE.sCharacter('sb_nam_expedition_leader').GetFullName] must decide whether to endure the disaster on foot or halt the survey while emergency relief is sent from home."
+ sb_nam.035.f_sea: "Splintered oar-looms and burst biscuit barrels washed back along the shingle at low water. On deck, [SCOPE.sCharacter('sb_nam_expedition_leader').GetFullNameNoFormatting] stood beside a cracked barometer and a sodden chart chest, reckoning whether the surviving hulls could still keep the coast."
+ sb_nam.035.f_desert: "Dry east wind hissed over the tent ropes all night, packing fine ochre grit into every chronometer case and water valve. By dawn, [SCOPE.sCharacter('sb_nam_expedition_leader').GetFullNameNoFormatting] counted three staves split clean through on the reserve barrels and knew the desert had called the expedition's hand."
+ sb_nam.035.a: "Endure the loss and press on"
+ sb_nam.035.a.tt: "#b Expedition Peril#! increases by #n 4#!."
+ sb_nam.035.b: "Dispatch emergency relief and resupply from home"
+ sb_nam.035.b.tt: "#b Mission Progress#! decreases by #n 6#!, and #b Expedition Peril#! increases by #n 2#!."
+ sb_nam.035.b.skilled.tt: "[SCOPE.sCharacter('sb_nam_expedition_leader').GetFullName]'s supply discipline halves the setback. #b Mission Progress#! decreases by #n 3#!, and #b Expedition Peril#! increases by #n 1#!."
 
  decision_sb_delegate_british_south_west_africa: "Delegate British South West Africa"
  decision_sb_delegate_british_south_west_africa_desc: "Transfer Britain's completed South West African holdings to its Southern African subject administration. If the Cape or South Africa already holds Walvis Bay or another local enclave, only Britain's remaining state fragments are transferred."
@@ -368,7 +374,6 @@
  sb_nam_company_slot: "South West Africa Company Charter"
  sb_nam_survey_hydrography_prestige: "Benguela Hydrographic Charts"
  sb_nam_survey_charts_prestige: "South West African Coast Triangulation"
- sb_nam_survey_guano_prestige: "Guano Islet Claims"
+ sb_nam_survey_guano_fertilizer: "Namibian Guano Claims"
  sb_nam_survey_natural_history_prestige: "Namib Natural History Collection"
- sb_nam_survey_heroic_rescue_prestige: "Namib Desert Relief Column"
  sb_nam_survey_acclaimed_leader: "Acclaimed Expedition Commander"

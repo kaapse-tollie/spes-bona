@@ -16,16 +16,20 @@ sb_court_present_member = {
  is_in_exile_pool = no
  is_in_void = no
 }
-# Character scope. These IGs retain personal allegiances, but do not join court constitutional factions.
-sb_court_alignment_eligible = {
- NOT = {
-  interest_group ?= {
-   OR = {
-    is_interest_group_type = ig_industrialists
-    is_interest_group_type = ig_intelligentsia
-    is_interest_group_type = ig_trade_unions
-   }
+# Character scope. During the partition every IG can declare for either side.
+sb_court_normally_neutral_ig = {
+ interest_group ?= {
+  OR = {
+   is_interest_group_type = ig_industrialists
+   is_interest_group_type = ig_intelligentsia
+   is_interest_group_type = ig_trade_unions
   }
+ }
+}
+sb_court_alignment_eligible = {
+ OR = {
+  sb_court_normally_neutral_ig = no
+  var:sb_court_home_scope ?= { sb_chiefs_contest_country = yes }
  }
 }
 sb_court_royal_candidate = {
@@ -143,7 +147,7 @@ sb_court_living_dynast = {
  is_character_alive = yes
  OR = {
   var:sb_court_alignment_var = 1
-  sb_court_alignment_eligible = no
+  sb_court_normally_neutral_ig = yes
  }
  NOT = { has_variable = sb_court_claim_renounced_var }
  NOT = { has_variable = sb_court_retired_var }

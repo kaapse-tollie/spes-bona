@@ -244,7 +244,8 @@ amendment_sb_imperial_administration = {
 	allowed_laws = { law_military_bureaucrats }
 	modifier = { country_liberty_desire_add = -0.10 }
 
-	possible = { has_variable = sb_crown_appointments_var }
+	# Disabled for now; Crown appointments still retain law_military_bureaucrats.
+	possible = { always = no }
 	would_sponsor = { always = no }
 	ai_will_revoke = { always = no }
 	can_repeal = {
@@ -288,6 +289,10 @@ amendment_sb_shepstone_system = {
 		custom_tooltip = {
 			text = sb_natal_shepstone_repeal_lock_tt
 			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+		}
+		custom_tooltip = {
+			text = sb_natal_shepstone_crown_colony_lock_tt
+			sb_zululand_nal_is_self_governing = yes
 		}
 		legitimacy >= legitimacy_to_repeal_amendment
 	}

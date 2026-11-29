@@ -15,13 +15,12 @@ sb_uphold_crown_appointments = {
 		limit = { NOT = { has_law = law_type:law_military_bureaucrats } }
 		activate_law = law_type:law_military_bureaucrats
 	}
-	active_law:lawgroup_bureaucracy ?= {
-		if = {
-			limit = { NOT = { has_amendment = amendment_type:amendment_sb_imperial_administration } }
-			add_amendment = {
-				type = amendment_sb_imperial_administration
-				sponsor = prev.ig:ig_armed_forces
-			}
+	# amendment_sb_imperial_administration is disabled for now; clear it from existing saves.
+	every_law = {
+		limit = { type = law_type:law_military_bureaucrats }
+		every_scope_amendment = {
+			limit = { type = amendment_type:amendment_sb_imperial_administration }
+			remove_amendment = yes
 		}
 	}
 }

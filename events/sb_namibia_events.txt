@@ -150,13 +150,7 @@ sb_nam.011 = {
 	option = {
 		name = sb_nam.011.a
 		default_option = yes
-		show_as_unavailable = { always = yes }
-		trigger = {
-			custom_tooltip = {
-				text = sb_nam_011_can_pay_tt
-				sb_nam_can_pay_for_maps = yes
-			}
-		}
+		trigger = { sb_nam_can_pay_for_maps = yes }
 		custom_tooltip = sb_nam_011_a_tt
 		hidden_effect = {
 			if = {
@@ -440,10 +434,7 @@ sb_nam.016 = {
 				days = normal_modifier_time
 				is_decaying = yes
 			}
-			set_variable = {
-				name = sb_namibian_coast_expedition_cooldown_var
-				days = 730
-			}
+			sb_nam_close_coastal_race_if_fully_occupied = yes
 			sb_nam_cleanup_coastal_expedition = yes
 		}
 	}
@@ -492,7 +483,7 @@ sb_nam.017 = {
 		hidden_effect = { sb_nam_choose_policy = { POLICY = 1 } }
 		ai_chance = {
 			base = 0
-			sb_nam_survey_policy_weight = { PREFERENCE = sb_nam_missions_preference HISTORICAL = 0 }
+			sb_nam_survey_policy_weight = { WEIGHT = sb_nam_missions_ai_weight WEIGHT_INT = sb_nam_missions_ai_weight_int WEIGHT_REM = sb_nam_missions_ai_weight_rem HISTORICAL = 0 }
 		}
 	}
 	option = {
@@ -523,7 +514,7 @@ sb_nam.017 = {
 		}
 		ai_chance = {
 			base = 0
-			sb_nam_survey_policy_weight = { PREFERENCE = sb_nam_company_preference HISTORICAL = 0 }
+			sb_nam_survey_policy_weight = { WEIGHT = sb_nam_company_ai_weight WEIGHT_INT = sb_nam_company_ai_weight_int WEIGHT_REM = sb_nam_company_ai_weight_rem HISTORICAL = 0 }
 		}
 	}
 	option = {
@@ -542,7 +533,7 @@ sb_nam.017 = {
 		hidden_effect = { sb_nam_choose_policy = { POLICY = 3 } }
 		ai_chance = {
 			base = 0
-			sb_nam_survey_policy_weight = { PREFERENCE = sb_nam_settler_preference HISTORICAL = 0 }
+			sb_nam_survey_policy_weight = { WEIGHT = sb_nam_settler_ai_weight WEIGHT_INT = sb_nam_settler_ai_weight_int WEIGHT_REM = sb_nam_settler_ai_weight_rem HISTORICAL = 0 }
 		}
 	}
 	option = {
@@ -574,7 +565,7 @@ sb_nam.017 = {
 		hidden_effect = { sb_nam_choose_policy = { POLICY = 4 } }
 		ai_chance = {
 			base = 0
-			sb_nam_survey_policy_weight = { PREFERENCE = sb_nam_ruthless_preference HISTORICAL = 100 }
+			sb_nam_survey_policy_weight = { WEIGHT = sb_nam_ruthless_ai_weight WEIGHT_INT = sb_nam_ruthless_ai_weight_int WEIGHT_REM = sb_nam_ruthless_ai_weight_rem HISTORICAL = 100 }
 		}
 	}
 }
@@ -872,22 +863,35 @@ sb_nam.031 = {
 
 	option = {
 		name = sb_nam.031.c
-		# Future Morgenröte-required edition hook: add Dubois marine/zoology specimen & tech gain here alongside Prestige.
+		# Future Morgenröte-required edition hook: add Dubois marine/zoology specimen & tech gain here alongside fertiliser throughput.
 		add_modifier = {
-			name = sb_nam_survey_guano_prestige
-			months = 36
+			name = sb_nam_survey_guano_fertilizer
+			months = 120
 		}
-		scope:sb_nam_expedition_leader ?= {
-			add_modifier = {
-				name = sb_nam_survey_acclaimed_leader
-				months = 60
+		if = {
+			limit = {
+				scope:sb_nam_expedition_leader ?= {
+					OR = {
+						has_trait = surveyor
+						has_trait = explorer
+					}
+				}
+			}
+			custom_tooltip = sb_nam.031.c.skilled.tt
+			hidden_effect = {
+				je:je_sb_map_namibian_coast ?= {
+					add_progress = { name = sb_namibian_coast_survey_progress_bar value = -3 }
+					add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 1 }
+				}
 			}
 		}
-		custom_tooltip = sb_nam.031.c.tt
-		hidden_effect = {
-			je:je_sb_map_namibian_coast ?= {
-				add_progress = { name = sb_namibian_coast_survey_progress_bar value = 1 }
-				add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 1 }
+		else = {
+			custom_tooltip = sb_nam.031.c.tt
+			hidden_effect = {
+				je:je_sb_map_namibian_coast ?= {
+					add_progress = { name = sb_namibian_coast_survey_progress_bar value = -6 }
+					add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 2 }
+				}
 			}
 		}
 		ai_chance = { base = 20 }
@@ -1178,7 +1182,7 @@ sb_nam.033 = {
 	}
 }
 
-# Conditional (Rival Scramble Race — shared 5th-event slot, Progress >= 6): Foreign Ensigns on the Horizon
+# Conditional (Rival Scramble Race — Progress >= 6): Foreign Ensigns on the Horizon
 sb_nam.034 = {
 	type = country_event
 	placement = root
@@ -1196,7 +1200,7 @@ sb_nam.034 = {
 		je:je_sb_map_namibian_coast ?= {
 			NOT = { has_variable = sb_nam_survey_event_open_var }
 			NOT = { has_variable = sb_nam_pulse_cooldown_var }
-			NOT = { has_variable = sb_nam_optional_event_done_var }
+			NOT = { has_variable = sb_nam_rival_event_done_var }
 			has_variable = sb_nam_act1_done_var
 			"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 6
 		}
@@ -1216,7 +1220,7 @@ sb_nam.034 = {
 	immediate = {
 		je:je_sb_map_namibian_coast ?= {
 			set_variable = sb_nam_survey_event_open_var
-			set_variable = sb_nam_optional_event_done_var
+			set_variable = sb_nam_rival_event_done_var
 		}
 		random_scope_character = {
 			limit = { has_variable = expedition_leader_var }
@@ -1274,13 +1278,70 @@ sb_nam.034 = {
 	}
 }
 
-# Conditional (High-Peril Crisis — shared 5th-event slot, Progress >= 13, Peril >= 4): Dry Wells and a Missing Party
+# Independent Random Disaster (~10% over 18-month survey): Catastrophe on the Coast / in the Namib
 sb_nam.035 = {
 	type = country_event
 	placement = root
-	title = sb_nam.035.t
-	desc = sb_nam.035.d
-	flavor = sb_nam.035.f
+	title = {
+		first_valid = {
+			triggered_desc = {
+				desc = sb_nam.035.t_desert
+				trigger = {
+					je:je_sb_map_namibian_coast ?= {
+						OR = {
+							has_variable = sb_nam_stage_dunes_reached_var
+							has_variable = sb_nam_act3_done_var
+							AND = {
+								has_variable = sb_nam_act2_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
+							}
+						}
+					}
+				}
+			}
+			desc = sb_nam.035.t_sea
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = sb_nam.035.d_desert
+				trigger = {
+					je:je_sb_map_namibian_coast ?= {
+						OR = {
+							has_variable = sb_nam_stage_dunes_reached_var
+							has_variable = sb_nam_act3_done_var
+							AND = {
+								has_variable = sb_nam_act2_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
+							}
+						}
+					}
+				}
+			}
+			desc = sb_nam.035.d_sea
+		}
+	}
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				desc = sb_nam.035.f_desert
+				trigger = {
+					je:je_sb_map_namibian_coast ?= {
+						OR = {
+							has_variable = sb_nam_stage_dunes_reached_var
+							has_variable = sb_nam_act3_done_var
+							AND = {
+								has_variable = sb_nam_act2_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
+							}
+						}
+					}
+				}
+			}
+			desc = sb_nam.035.f_sea
+		}
+	}
 	event_image = { video = "gfx/event_pictures/africa_desert_expedition.bk2" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "gfx/interface/icons/event_icons/event_map.dds"
@@ -1289,14 +1350,7 @@ sb_nam.035 = {
 
 	trigger = {
 		any_scope_character = { has_variable = expedition_leader_var }
-		je:je_sb_map_namibian_coast ?= {
-			NOT = { has_variable = sb_nam_survey_event_open_var }
-			NOT = { has_variable = sb_nam_pulse_cooldown_var }
-			NOT = { has_variable = sb_nam_optional_event_done_var }
-			has_variable = sb_nam_act2_done_var
-			"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
-			"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 4
-		}
+		has_journal_entry = je_sb_map_namibian_coast
 	}
 
 	cancellation_trigger = {
@@ -1308,8 +1362,8 @@ sb_nam.035 = {
 
 	immediate = {
 		je:je_sb_map_namibian_coast ?= {
+			set_variable = sb_nam_disaster_done_var
 			set_variable = sb_nam_survey_event_open_var
-			set_variable = sb_nam_optional_event_done_var
 		}
 		random_scope_character = {
 			limit = { has_variable = expedition_leader_var }
@@ -1320,95 +1374,94 @@ sb_nam.035 = {
 	after = {
 		je:je_sb_map_namibian_coast ?= {
 			remove_variable = sb_nam_survey_event_open_var
-			set_variable = { name = sb_nam_pulse_cooldown_var days = 60 }
 		}
 	}
 
 	option = {
 		name = sb_nam.035.a
 		default_option = yes
-		add_treasury = -20000
 		custom_tooltip = sb_nam.035.a.tt
 		hidden_effect = {
 			je:je_sb_map_namibian_coast ?= {
-				add_progress = { name = sb_namibian_coast_survey_progress_bar value = -3 }
-				add_progress = { name = sb_namibian_coast_expedition_peril_bar value = -3 }
+				add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 4 }
 			}
 		}
-		ai_chance = { base = 70 }
+		ai_chance = {
+			base = 55
+			modifier = {
+				trigger = {
+					je:je_sb_map_namibian_coast ?= {
+						"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 4
+					}
+				}
+				add = -45
+			}
+		}
 	}
 
 	option = {
 		name = sb_nam.035.b
-		random_list = {
-			75 = {
-				modifier = {
-					if = {
-						limit = {
-							scope:sb_nam_expedition_leader ?= {
-								OR = {
-									has_trait = brave
-									has_trait = explorer
-									has_trait = surveyor
+		add_treasury = -100000
+		if = {
+			limit = {
+				scope:sb_nam_expedition_leader ?= {
+					OR = {
+						has_trait = resupply_commander
+						has_trait = dockyard_master
+					}
+				}
+			}
+			custom_tooltip = sb_nam.035.b.skilled.tt
+			hidden_effect = {
+				je:je_sb_map_namibian_coast ?= {
+					add_progress = { name = sb_namibian_coast_survey_progress_bar value = -3 }
+					add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 1 }
+				}
+			}
+		}
+		else = {
+			custom_tooltip = sb_nam.035.b.tt
+			hidden_effect = {
+				je:je_sb_map_namibian_coast ?= {
+					add_progress = { name = sb_namibian_coast_survey_progress_bar value = -6 }
+					add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 2 }
+				}
+			}
+		}
+		ai_chance = {
+			base = 25
+			modifier = {
+				trigger = {
+					je:je_sb_map_namibian_coast ?= {
+						"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 4
+					}
+				}
+				add = 65
+			}
+			modifier = {
+				trigger = {
+					OR = {
+						je:je_sb_map_namibian_coast ?= {
+							"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 7
+						}
+						AND = {
+							je:je_sb_map_namibian_coast ?= {
+								"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 6
+							}
+							NOT = {
+								scope:sb_nam_expedition_leader ?= {
+									OR = {
+										has_trait = resupply_commander
+										has_trait = dockyard_master
+									}
 								}
 							}
 						}
-						add = 10
-					}
-					if = {
-						limit = { scope:sb_nam_expedition_leader ?= { has_trait = reckless } }
-						add = -10
 					}
 				}
-				add_modifier = {
-					name = sb_nam_survey_heroic_rescue_prestige
-					months = 36
-				}
-				scope:sb_nam_expedition_leader ?= {
-					add_modifier = {
-						name = sb_nam_survey_acclaimed_leader
-						months = 60
-					}
-				}
-				custom_tooltip = sb_nam.035.b.ok.tt
-				hidden_effect = {
-					je:je_sb_map_namibian_coast ?= {
-						add_progress = { name = sb_namibian_coast_survey_progress_bar value = 4 }
-						add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 1 }
-					}
-				}
-			}
-			25 = {
-				modifier = {
-					if = {
-						limit = { scope:sb_nam_expedition_leader ?= { has_trait = reckless } }
-						add = 10
-					}
-				}
-				custom_tooltip = sb_nam.035.b.fail.tt
-				hidden_effect = {
-					if = {
-						limit = { exists = scope:sb_nam_expedition_leader }
-						scope:sb_nam_expedition_leader = {
-							set_character_busy_and_immortal = no
-							kill_character = { hidden = yes }
-						}
-					}
-				}
+				factor = 0
 			}
 		}
-		ai_chance = { base = 20 }
-	}
-
-	option = {
-		name = sb_nam.035.c
-		custom_tooltip = sb_nam.035.c.tt
-		hidden_effect = {
-			je:je_sb_map_namibian_coast ?= {
-				add_progress = { name = sb_namibian_coast_expedition_peril_bar value = 2 }
-			}
-		}
-		ai_chance = { base = 15 }
 	}
 }
 

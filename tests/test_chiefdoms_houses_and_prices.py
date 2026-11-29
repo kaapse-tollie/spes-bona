@@ -22,6 +22,8 @@ class BribeRuntime(ReworkRuntime):
     def condition(self, nodes, scope, prev=None):
         if len(nodes) == 1:
             key, op, value = nodes[0]
+            if key == 'hidden_trigger':
+                return self.condition(value, scope, prev)
             if key == 'sb_zululand_contest_interventions_available':
                 # Exact pact/territory/lifecycle is executed in test_chiefdoms_refinement.
                 return self.interventions == (value == 'yes')
@@ -47,7 +49,15 @@ class BribeRuntime(ReworkRuntime):
             elif key == 'save_temporary_scope_value_as':
                 args = dict((k, v) for k, _, v in value)
                 self.scopes[args['name']] = self.ref(args['value'], scope, prev)
-            elif key in ('sb_zululand_offer_chief_bribe', 'sb_zululand_close_bribe_offer'):
+            elif key == 'clamp_variable':
+                args = dict((k, v) for k, _, v in value)
+                cur = scope['vars'].get(args['name'], 0)
+                if 'min' in args: cur = max(float(args['min']), cur)
+                if 'max' in args: cur = min(float(args['max']), cur)
+                scope['vars'][args['name']] = cur
+            elif key == 'sb_zululand_apply_chiefdoms_progress_to_all':
+                pass
+            elif key in ('sb_zululand_offer_chief_bribe', 'sb_zululand_close_bribe_offer', 'sb_zululand_add_bribe_commitment'):
                 self.effect(SETTLEMENT[key], scope, prev)
             else:
                 super().effect([node], scope, prev)
@@ -138,7 +148,7 @@ class HousesAndPrices(unittest.TestCase):
         rt.effect(next(v for k, _, v in option if k == 'hidden_effect'), payer)
 
     def test_foreign_quote_uses_actual_payer_capacity_and_half_curve(self):
-        for q, ratio in [(10, .2), (25, .3125), (50, .5), (75, .65), (100, .8)]:
+        for q, ratio in [(10, .25), (25, .390625), (50, .625), (75, .8125), (100, 1.0)]:
             rt, payer, head = self.quote(q)
             self.assertAlmostEqual(100000*ratio, payer['vars']['sb_zululand_bribe_cost_var'])
             self.assertIs(head, payer['vars']['sb_zululand_bribe_target_scope'])
@@ -151,11 +161,11 @@ class HousesAndPrices(unittest.TestCase):
             payer['gold_reserves_limit'] = 999999
             head['prominence'] = 95
             self.confirm(rt, payer)
-            self.assertEqual(-48000, payer['gold_reserves'])
+            self.assertEqual(-60500, payer['gold_reserves'])
             self.assertEqual(alignment, head['vars']['sb_court_alignment_var'])
             self.assertEqual(original_endorsement, head['vars']['sb_court_endorsement_var'])
             self.confirm(rt, payer)
-            self.assertEqual(-48000, payer['gold_reserves'])
+            self.assertEqual(-60500, payer['gold_reserves'])
 
     def test_dead_aligned_or_unavailable_quote_never_charges(self):
         for invalid in ('dead', 'aligned', 'closed'):

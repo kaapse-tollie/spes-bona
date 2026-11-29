@@ -34,7 +34,32 @@
    }
   }
  }
- textbox = { datacontext = "[GetGlobalVariable('sb_zululand_live_zul_scope').GetCountry]" text = "sb_chiefs_active_interventions" tooltip = "sb_usuthu_influence_tooltip" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 } }
+ flowcontainer = {
+  datacontext = "[GetGlobalVariable('sb_zululand_live_zul_scope').GetCountry]"
+  direction = vertical ignoreinvisible = yes spacing = 2
+  tooltip = "sb_usuthu_influence_tooltip"
+  textbox = { text = "sb_chiefs_active_interventions" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 } }
+  textbox = {
+   visible = "[GetScriptedGui('sb_chiefs_influence_sponsorship').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+   text = "sb_chiefs_influence_sponsorship_line" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 }
+  }
+  textbox = {
+   visible = "[GetScriptedGui('sb_chiefs_influence_volunteers').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+   text = "sb_chiefs_influence_volunteers_line" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 }
+  }
+  textbox = {
+   visible = "[GetScriptedGui('sb_chiefs_influence_patronage').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+   text = "sb_chiefs_influence_patronage_line" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 }
+  }
+  textbox = {
+   visible = "[GetScriptedGui('sb_chiefs_influence_policing').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+   text = "sb_chiefs_influence_policing_line" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 }
+  }
+  textbox = {
+   visible = "[GetScriptedGui('sb_chiefs_influence_none').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+   text = "sb_chiefs_influence_none_line" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 }
+  }
+ }
  flowcontainer = {
   direction = vertical ignoreinvisible = yes spacing = 8
   datamodel = "[GetGlobalVariable('sb_chiefs_state_scope').GetList('sb_chiefs_countries')]"
@@ -43,8 +68,7 @@
     datacontext = "[Scope.GetCountry]"
     visible = "[GetScriptedGui('sb_chiefs_roster_country').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
     direction = vertical spacing = 8
-    textbox = { text = "[Country.GetName]" size = { 504 30 } }
-    sb_court_house_roster = { }
+    sb_chiefs_house_roster = { }
    }
   }
  }

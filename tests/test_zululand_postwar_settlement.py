@@ -365,7 +365,48 @@ class ZululandPostwarSettlementTests(unittest.TestCase):
         self.assertLess(unload.index("move_partial_pop"), unload.index("add_loyalists = { value = 0.20 culture = cu:zulu }"))
         self.assertNotIn("add_radicals", unload)
         self.assertNotIn("sb_natal_apply_repealed_shepstone_consequences = yes", unload)
+        self.assertNotIn("sb_natal_sync_repealed_shepstone_zulu_movement_attraction", unload)
+        self.assertNotIn("sb_natal_shepstone_repealed_var", unload)
+        self.assertNotIn("sb_shepstone_repeal_colonial_garrison_opposition", unload)
+        self.assertIn("cu:zulu = { add_fervor = 5 }", unload)
         self.assertIn("remove_amendment = yes", unload)
+        self.assertIn("political_movement_pop_attraction_mult = 0.20", object_block("common/static_modifiers/sb_zululand_political_modifiers.txt", "sb_zululand_refugee_recruitment"))
+        unload_btn = object_block("common/scripted_buttons/sb_zululand_chiefdoms_buttons.txt", "je_sb_zululand_unload_refugees_button")
+        unload_effect = unload_btn[unload_btn.index("effect = {"):]
+        self.assertLess(unload_effect.index("custom_tooltip = sb_chiefs_repeal_tt"), unload_effect.index("custom_tooltip = je_sb_zululand_unload_refugees_effect_tt"))
+        self.assertNotIn("sb_chiefs_repeal_attraction_tt", unload_effect)
+        self.assertNotIn("sb_chiefs_garrison_tt", unload_effect)
+        self.assertIn("sb_chiefs_fervour_tt", unload_effect)
+        settlement_loc = text("localization/english/sb_zululand_settlement_l_english.yml")
+        self.assertIn('sb_chiefs_repeal_tt:0 "#bold Repeal the Shepstone System.#!"', settlement_loc)
+        self.assertIn("#v 20%#!", next(line for line in settlement_loc.splitlines() if "sb_chiefs_refugee_attraction_tt:" in line))
+        # Post-Anglo-Zulu Shepstone Crown Colony lock & protectorate/direct-annex decisions.
+        shep = object_block("common/amendments/sb_amendments.txt", "amendment_sb_shepstone_system")
+        self.assertIn("sb_zululand_nal_is_self_governing = yes", shep)
+        self.assertIn("text = sb_natal_shepstone_crown_colony_lock_tt", shep)
+        prot_dec = object_block("common/decisions/sb_natal_interwar_decisions.txt", "decision_sb_natal_unload_refugees_protectorate")
+        self.assertIn("has_variable = sb_natal_gradual_zulu_restoration_var", prot_dec)
+        self.assertIn("has_variable = sb_hamu_residual_handoff_var", prot_dec)
+        self.assertIn("sb_natal_unload_zulu_refugees_protectorate = yes", prot_dec)
+        prot_eff = object_block(path, "sb_natal_unload_zulu_refugees_protectorate")
+        self.assertIn("has_variable = sb_hamu_residual_handoff_var", prot_eff)
+        self.assertIn("cu:zulu = { add_fervor = 5 }", prot_eff)
+        self.assertNotIn("sb_natal_shepstone_repealed_var", prot_eff)
+        self.assertNotIn("sb_natal_sync_repealed_shepstone_zulu_movement_attraction", prot_eff)
+        annex_dec = object_block("common/decisions/sb_natal_interwar_decisions.txt", "decision_sb_natal_repeal_shepstone_direct_annex")
+        self.assertIn("has_variable = sb_zululand_direct_natal_administration_var", annex_dec)
+        self.assertIn("has_variable = sb_natal_zulu_restoration_resolved_var", annex_dec)
+        self.assertIn("legitimacy >= legitimacy_to_repeal_amendment", annex_dec)
+        self.assertIn("sb_natal_repeal_shepstone_direct_annex = yes", annex_dec)
+        annex_eff = object_block(path, "sb_natal_repeal_shepstone_direct_annex")
+        self.assertIn("has_variable = sb_natal_zulu_restoration_resolved_var", annex_eff)
+        self.assertIn("legitimacy >= legitimacy_to_repeal_amendment", annex_eff)
+        self.assertIn("remove_amendment = yes", annex_eff)
+        self.assertIn("sb_natal_schedule_shepstone_repeal_response = yes", annex_eff)
+        restore_shep = object_block("common/scripted_effects/sb_natal_interwar_effects.txt", "sb_natal_restore_shepstone_system")
+        self.assertIn("remove_variable = sb_natal_shepstone_repeal_response_resolved_var", restore_shep)
+        bribe_commit = object_block(path, "sb_zululand_add_bribe_commitment")
+        self.assertIn("sb_zululand_apply_chiefdoms_progress_to_all = yes", bribe_commit)
         valid = object_block("common/scripted_triggers/sb_natal_interwar_triggers.txt", "sb_natal_indenture_program_is_valid")
         self.assertIn("OR = { sb_natal_has_shepstone_system = yes has_journal_entry = je_sb_natal_indenture_program_v2 }", valid)
 
@@ -378,8 +419,110 @@ class ZululandPostwarSettlementTests(unittest.TestCase):
         for side in ("royal","chiefly"):
             self.assertIn(f"sb_zululand_{side}_mobilization = yes",object_block(events_path,"sb_zululand_settlement.110"))
             self.assertIn(f"sb_court_align_{side} = yes",object_block(events_path,"sb_zululand_settlement.112"))
+        from unittest.mock import patch
+        from tests.test_chiefdoms_refinement import Contest, T, defs, entity, source
+        from tests.test_zulu_institutions_laws import statements
+        from tools.check_override_inventory import find_object
+        defection_stmts = statements(find_object(source(events_path), "sb_zululand_settlement.112"))
+        options = [body for key, _, body in defection_stmts if key == "option"]
+        self.assertEqual(2, len(options))
+        live_opt, stale_opt = options
+        self.assertIn(("name", "=", "sb_zululand_settlement.112.a"), live_opt)
+        self.assertIn(("name", "=", "sb_zululand_settlement.112.b"), stale_opt)
+        # Verify visible (top-level, non-hidden_effect) custom_tooltip on every outcome branch and no hidden_trigger inside if/limit.
+        live_if = [body for key, _, body in live_opt if key == "if"]
+        live_else = [body for key, _, body in live_opt if key == "else"]
+        self.assertEqual(1, len(live_if))
+        self.assertEqual(1, len(live_else))
+        self.assertFalse(any(key == "hidden_trigger" for key, _, _ in dict((k, b) for k, _, b in live_if[0])["limit"]))
+        self.assertIn(("custom_tooltip", "=", "sb_zululand_settlement.112.a.chiefs"), live_if[0])
+        self.assertIn(("custom_tooltip", "=", "sb_zululand_settlement.112.a.royals"), live_else[0])
+        self.assertIn(("custom_tooltip", "=", "sb_zululand_settlement.112.a.no_change"), stale_opt)
+        loc = text("localization/english/sb_zululand_settlement_l_english.yml")
+        loc_map = {
+            m.group(1): m.group(2)
+            for m in re.finditer(r'^\s*([A-Za-z0-9_.\-]+):0\s*"([^"]+)"', loc, re.M)
+        }
+        for key in (
+            "sb_zululand_settlement.112.t",
+            "sb_zululand_settlement.112.t.stale",
+            "sb_zululand_settlement.112.d.stale",
+            "sb_zululand_settlement.112.b",
+            "sb_zululand_settlement.112.a.chiefs",
+            "sb_zululand_settlement.112.a.royals",
+            "sb_zululand_settlement.112.a.no_change",
+        ):
+            self.assertIn(key, loc_map)
+        for stale_key in (
+            "sb_zululand_settlement.112.t.stale",
+            "sb_zululand_settlement.112.d.stale",
+            "sb_zululand_settlement.112.b",
+            "sb_zululand_settlement.112.a.no_change",
+        ):
+            self.assertNotIn("[", loc_map[stale_key])
+            self.assertNotIn("]", loc_map[stale_key])
+        sched = object_block(effects_path, "sb_zululand_schedule_next_incident")
+        self.assertIn("sb_zululand_contest_interventions_available = yes", sched)
+        self.assertIn("sb_zululand_defection_candidate = yes", sched)
+        # Runtime check against the event's actual title, desc, option triggers, and hidden_effect guards.
+        from tests.test_chiefdoms_refinement import E
+        def resolve_first_valid(rt, field_name):
+            block = next(b for k, _, b in defection_stmts if k == field_name)
+            fv = next(b for k, _, b in block if k == "first_valid")
+            for k, _, b in fv:
+                if k == "triggered_desc":
+                    trig = next(v for tk, _, v in b if tk == "trigger")
+                    if rt.condition(trig, rt.nal):
+                        return next(v for tk, _, v in b if tk == "desc")
+                elif k == "desc":
+                    return b
+            raise AssertionError(f"No matching desc in {field_name}")
+        def option_trigger(opt):
+            trig = next(b for k, _, b in opt if k == "trigger")
+            ht = [b for k, _, b in trig if k == "hidden_trigger"]
+            return ht[0] if ht else trig
+        live_if_hidden = next(b for k, _, b in live_if[0] if k == "hidden_effect")
+        live_else_hidden = next(b for k, _, b in live_else[0] if k == "hidden_effect")
+        align_effects = {
+            "sb_court_align_chiefly": [("set_variable", "=", [("name", "=", "sb_court_alignment_var"), ("value", "=", "-1")])],
+            "sb_court_align_royal": [("set_variable", "=", [("name", "=", "sb_court_alignment_var"), ("value", "=", "1")])],
+            "sb_institutions_recalculate": [],
+        }
+        with patch.dict(T, defs("common/scripted_triggers/sb_court_politics_triggers.txt")), patch.dict(E, align_effects):
+            rt = Contest()
+            chief = entity("chief", alive=True, age=36, owner=rt.zul, is_in_exile_pool=False, is_in_void=False)
+            chief["vars"].update(
+                sb_court_registered_var=1,
+                sb_court_home_scope=rt.zul,
+                sb_court_representative_var=1,
+                sb_court_represented_weight_var=10,
+                sb_court_alignment_var=0,
+            )
+            rt.nal["vars"]["sb_zululand_defector_scope"] = chief
+            self.assertEqual("sb_zululand_settlement.112.t", resolve_first_valid(rt, "title"))
+            self.assertEqual("sb_zululand_settlement.112.d.usuthu", resolve_first_valid(rt, "desc"))
+            self.assertTrue(rt.condition(option_trigger(live_opt), rt.nal))
+            self.assertFalse(rt.condition(option_trigger(stale_opt), rt.nal))
+            for bidder in (rt.nal, rt.trn):
+                bidder["vars"]["sb_zululand_bribe_target_scope"] = chief
+                self.assertEqual("sb_zululand_settlement.112.t.stale", resolve_first_valid(rt, "title"))
+                self.assertEqual("sb_zululand_settlement.112.d.stale", resolve_first_valid(rt, "desc"))
+                self.assertFalse(rt.condition(option_trigger(live_opt), rt.nal))
+                self.assertTrue(rt.condition(option_trigger(stale_opt), rt.nal))
+                rt.effect(live_if_hidden, rt.nal)
+                rt.effect(live_else_hidden, rt.nal)
+                self.assertEqual(0, chief["vars"]["sb_court_alignment_var"])
+                bidder["vars"].pop("sb_zululand_bribe_target_scope")
+            rt.nal["vars"]["sb_zululand_defection_zibhebhu_var"] = 1
+            self.assertEqual("sb_zululand_settlement.112.d.zibhebhu", resolve_first_valid(rt, "desc"))
+            rt.effect(live_if_hidden, rt.nal)
+            self.assertEqual(-1, chief["vars"]["sb_court_alignment_var"])
+            self.assertEqual("sb_zululand_settlement.112.t.stale", resolve_first_valid(rt, "title"))
+            self.assertEqual("sb_zululand_settlement.112.d.stale", resolve_first_valid(rt, "desc"))
+            self.assertFalse(rt.condition(option_trigger(live_opt), rt.nal))
+            self.assertTrue(rt.condition(option_trigger(stale_opt), rt.nal))
         aid=object_block(effects_path,"sb_zululand_accept_boer_appeal")
-        self.assertIn("population = 500",object_block(effects_path,"sb_zululand_move_boer_volunteers_to_zululand"))
+        self.assertIn("sb_zululand_move_boer_volunteers_to_zululand = yes",aid)
         self.assertIn("name = sb_zululand_boer_commitment_var add = 20",aid)
         self.assertIn("sb_zululand_royal_mobilization = yes",aid)
 
@@ -576,10 +719,15 @@ class ZululandPostwarSettlementTests(unittest.TestCase):
             nested_blocks(scheduler, "limit")[0],
         )
         response = object_block("events/sb_zululand_settlement_events.txt", "sb_zululand_settlement.221")
+        self.assertIn("flavor = sb_zululand_settlement.221.f", response)
+        self.assertNotIn("custom_tooltip = sb_zululand_settlement.221.a.tt", response)
         refusal = next(block for block in nested_blocks(response, "option")
                        if "is_player = yes" in block)
         self.assertIn("set_variable = sb_nrp_union_petition_lapsed_var", refusal)
         self.assertIn("remove_variable = sb_nrp_union_petition_response_pending_var", refusal)
+        # NRP protectorate fallback action must declare a diplomatic action texture.
+        nrp_pact = object_block("common/diplomatic_actions/sb_subject_relationships.txt", "sb_nrp_protectorate")
+        self.assertIn('texture = "gfx/interface/icons/diplomatic_action_icons/protectorate_15.dds"', nrp_pact)
 
     def test_chiefdoms_outcomes_apply_before_notification_and_do_not_repeat(self):
         path="events/sb_zululand_settlement_events.txt"

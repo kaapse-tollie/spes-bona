@@ -619,6 +619,7 @@ sb_natal_process_indenture_cycle = {
 		remove_variable = sb_natal_indenture_cycle_event_pending_var
 		sb_natal_recruit_next_indenture_cohort = yes
 		sb_natal_refresh_indian_origin_population = yes
+		sb_natal_add_indenture_program_costs = yes
 		sb_natal_start_indenture_cycle = yes
 	}
 }
@@ -1077,6 +1078,10 @@ sb_natal_restore_shepstone_system = {
 		}
 	}
 	hidden_effect = {
+		if = {
+			limit = { has_variable = sb_natal_shepstone_repeal_response_resolved_var }
+			remove_variable = sb_natal_shepstone_repeal_response_resolved_var
+		}
 		sb_natal_convert_zulu_population_share_to_peasants_in_natal = yes
 	}
 }

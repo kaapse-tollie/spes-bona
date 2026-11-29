@@ -786,6 +786,11 @@ class NatalInterwarTests(unittest.TestCase):
             process_cycle.index("sb_natal_recruit_next_indenture_cohort = yes"),
         )
         self.assertIn("sb_natal_recruit_next_indenture_cohort = yes", process_cycle)
+        self.assertIn("sb_natal_add_indenture_program_costs = yes", process_cycle)
+        self.assertLess(
+            process_cycle.index("sb_natal_refresh_indian_origin_population = yes"),
+            process_cycle.index("sb_natal_add_indenture_program_costs = yes"),
+        )
         self.assertIn("hidden = yes", tick_event)
         self.assertNotIn("timeout =", journal)
         self.assertNotIn("is_goal_complete", journal)
@@ -911,7 +916,34 @@ class NatalInterwarTests(unittest.TestCase):
             "changing intensity during active recruitment begins a fresh full-month cycle",
             localization.casefold(),
         )
-        self.assertIn("#v 400#!", localization)
+        self.assertIn(
+            "[ROOT.GetCountry.GetCustom('sb_natal_indenture_recruitment_readout')]",
+            localization,
+        )
+        self.assertIn(
+            "[ROOT.GetCountry.GetCustom('sb_natal_indenture_cost_readout')]",
+            localization,
+        )
+        self.assertIn(
+            "ScriptValue('sb_natal_indenture_current_monthly_recruits')",
+            localization,
+        )
+        self.assertIn(
+            "ScriptValue('sb_natal_indenture_current_bureaucracy_cost')",
+            localization,
+        )
+        self.assertIn(
+            "ScriptValue('sb_natal_indenture_current_expenses_cost')",
+            localization,
+        )
+        self.assertIn("hidden_effect = {", outcome_field(journal, "complete", "effect"))
+        indenture_vals = text("common/script_values/sb_natal_indenture_values.txt")
+        for val_name in (
+            "sb_natal_indenture_current_monthly_recruits",
+            "sb_natal_indenture_current_bureaucracy_cost",
+            "sb_natal_indenture_current_expenses_cost",
+        ):
+            self.assertIn(f"{val_name} =", indenture_vals)
         self.assertIn(
             "desc = je_sb_natal_indenture_program_status_intensified", journal
         )

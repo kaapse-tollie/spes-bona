@@ -7,6 +7,21 @@
  }
 }
 
+sb_court_roster_has_house_members = {
+ scope = country
+ saved_scopes = { sb_court_country sb_court_character }
+ is_shown = {
+  exists = scope:sb_court_character
+  scope:sb_court_character ?= {
+   sb_court_member_of_country = yes
+   var:sb_court_following_var > 0
+   has_variable = sb_court_house_leader_var
+   has_variable_list = sb_court_house_members
+   any_in_list = { variable = sb_court_house_members is_character_alive = yes }
+  }
+ }
+}
+
 sb_court_roster_allegiance = {
  scope = country saved_scopes = { sb_court_country sb_court_character }
  is_shown = {
@@ -55,3 +70,81 @@ sb_court_roster_councillor = {
 }
 
 sb_chiefs_roster_country = { scope = country is_shown = { is_country_alive = yes sb_chiefs_contest_country = yes } }
+
+sb_chiefs_roster_neutral = {
+ scope = country saved_scopes = { sb_court_country sb_court_character }
+ is_shown = {
+  exists = scope:sb_court_character
+  scope:sb_court_character ?= {
+   sb_court_member_of_country = yes
+   OR = {
+    AND = { var:sb_court_following_var > 0 has_variable = sb_court_house_leader_var }
+    AND = { var:sb_court_following_var = 0 NOT = { has_variable = sb_court_retired_var } }
+   }
+   NOT = { var:sb_court_alignment_var ?= 1 }
+   NOT = { var:sb_court_alignment_var ?= 2 }
+  }
+ }
+}
+
+sb_chiefs_roster_amakhosi = {
+ scope = country saved_scopes = { sb_court_country sb_court_character }
+ is_shown = {
+  exists = scope:sb_court_character
+  scope:sb_court_character ?= {
+   sb_court_member_of_country = yes
+   OR = {
+    AND = { var:sb_court_following_var > 0 has_variable = sb_court_house_leader_var }
+    AND = { var:sb_court_following_var = 0 NOT = { has_variable = sb_court_retired_var } }
+   }
+   var:sb_court_alignment_var ?= 2
+  }
+ }
+}
+
+sb_chiefs_roster_usuthu = {
+ scope = country saved_scopes = { sb_court_country sb_court_character }
+ is_shown = {
+  exists = scope:sb_court_character
+  scope:sb_court_character ?= {
+   sb_court_member_of_country = yes
+   OR = {
+    AND = { var:sb_court_following_var > 0 has_variable = sb_court_house_leader_var }
+    AND = { var:sb_court_following_var = 0 NOT = { has_variable = sb_court_retired_var } }
+   }
+   var:sb_court_alignment_var ?= 1
+  }
+ }
+}
+
+sb_chiefs_influence_sponsorship = {
+ scope = country
+ is_shown = { c:TRN ?= { has_variable = sb_zululand_usuthu_sponsorship_active_var } }
+}
+
+sb_chiefs_influence_volunteers = {
+ scope = country
+ is_shown = { c:TRN ?= { has_variable = sb_zululand_boer_volunteers_active_var } }
+}
+
+sb_chiefs_influence_patronage = {
+ scope = country
+ is_shown = { c:NAL ?= { has_variable = sb_zululand_chief_patronage_active_var } }
+}
+
+sb_chiefs_influence_policing = {
+ scope = country
+ is_shown = { c:NAL ?= { has_variable = sb_zululand_policing_active_var } }
+}
+
+sb_chiefs_influence_none = {
+ scope = country
+ is_shown = {
+  NOR = {
+   c:TRN ?= { has_variable = sb_zululand_usuthu_sponsorship_active_var }
+   c:TRN ?= { has_variable = sb_zululand_boer_volunteers_active_var }
+   c:NAL ?= { has_variable = sb_zululand_chief_patronage_active_var }
+   c:NAL ?= { has_variable = sb_zululand_policing_active_var }
+  }
+ }
+}

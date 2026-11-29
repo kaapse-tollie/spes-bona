@@ -4,7 +4,7 @@ Read when: Construction queues, resource discovery, markets or payments.
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.2 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -131,3 +131,24 @@ population, workers, employed workers and qualifications. Verify population
 conservation and inherited attributes before replacing a native transfer, and
 leave economic recovery claims pending engine replay. See the
 [refugee-ratio assessment](../compatibility/bst_refuge_workforce_ratio_2026_11_01.md).
+
+A territorial handover can also merge newly transferred arrivals into existing
+destination Pops, so applying a post-transfer percentage can displace
+established residents. Isolate the handover between two censuses, cap eligible
+arrivals by matching seller loss and buyer gain, protect prior residents, and
+carry rounding across cohorts. A same-tick 1.15.2 replay verified headcounts
+and incumbent protection without establishing subsequent food security or
+economic recovery. See the [Swazi cession investigation](../swazi_cession_and_orange_river_food_security_2026_11_26.md).
+
+<a id="econ-09"></a>
+
+## ECON-09 — Colonial frontier eligibility, growth generation and AI budget are separate gates
+
+A legal colonial frontier can remain idle while another state expands rapidly.
+Audit frontier eligibility, national colonial growth generation, the AI's
+simultaneous-colony budget (defined in `00_ai.txt`), target selection and local
+progress speed separately, comparing actual target provinces across dated
+saves. Installed defines establish the AI's concurrency budget and campaign
+replays confirm simultaneous multi-front progress when funded, without
+establishing a universal threshold or guaranteed AI target choice. See the
+[SWA colonisation analysis](../bechuanaland_warren_and_swa_policy_design_2026_11_24.md).

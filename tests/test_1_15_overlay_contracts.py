@@ -21,8 +21,17 @@ class OverlayContracts(unittest.TestCase):
         actual = extract_braced_object(source, source.index(header))
         expected = extract_braced_object(cmf, cmf.index(header))
         spacing = 'blockoverride "progressbars_spacing" { spacing = 6 }'
+        bar_visibility = (
+            'visible = "[And( Not( IsDataModelEmpty( JournalEntry.GetScriptedProgressBars ) ), '
+            "Not( JournalEntry.MakeScope.Var('sb_bechuanaland_hide_influence_bar_var').IsSet ) )]\""
+        )
+        cmf_bar_visibility = 'visible = "[Not( IsDataModelEmpty( JournalEntry.GetScriptedProgressBars ) )]"'
         self.assertEqual(1, actual.count(spacing))
-        self.assertEqual(expected, actual.replace(spacing, 'blockoverride "progressbars_spacing" {}'))
+        self.assertEqual(1, actual.count(bar_visibility))
+        normalized = actual.replace(spacing, 'blockoverride "progressbars_spacing" {}').replace(
+            bar_visibility, cmf_bar_visibility
+        )
+        self.assertEqual(expected, normalized)
         organization = "ComJournalEntryGroupSGui('com_international_organization_journal_entry_group_sgui')"
         situation = "ComJournalEntryGroupSGui('com_international_situation_journal_entry_group_sgui')"
         placements = {

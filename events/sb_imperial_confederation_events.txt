@@ -268,6 +268,7 @@ sb_imperial_confederation.051 = {
 
 	trigger = {
 		has_global_variable = sb_imperial_confederation_scheme_failed_var
+		NOT = { has_global_variable = sb_imperial_confederation_failure_notice_done_var }
 		NOT = { exists = c:SAF }
 		OR = {
 			sb_is_imperial_confederation_owner = yes
@@ -279,27 +280,29 @@ sb_imperial_confederation.051 = {
 		name = sb_imperial_confederation.051.a
 		default_option = yes
 		c:GBR ?= {
-			add_modifier = { name = sb_imperial_confederation_failed_prestige months = 120 }
+			if = {
+				limit = { NOT = { has_modifier = sb_imperial_confederation_failed_prestige } }
+				add_modifier = { name = sb_imperial_confederation_failed_prestige months = 120 }
+			}
 		}
-		if = {
-			limit = { has_global_variable = sb_imperial_confederation_failure_war_var }
-			remove_global_variable = sb_imperial_confederation_failure_war_var
-		}
-		if = {
-			limit = { has_global_variable = sb_imperial_confederation_failure_subject_escape_var }
-			remove_global_variable = sb_imperial_confederation_failure_subject_escape_var
-		}
-		if = {
-			limit = { has_global_variable = sb_imperial_confederation_failure_economic_var }
-			remove_global_variable = sb_imperial_confederation_failure_economic_var
-		}
-		if = {
-			limit = { has_global_variable = sb_imperial_confederation_failure_no_boers_var }
-			remove_global_variable = sb_imperial_confederation_failure_no_boers_var
-		}
-		if = {
-			limit = { has_global_variable = sb_imperial_confederation_scheme_failed_var }
-			remove_global_variable = sb_imperial_confederation_scheme_failed_var
+		hidden_effect = {
+			set_global_variable = sb_imperial_confederation_failure_notice_done_var
+			if = {
+				limit = { has_global_variable = sb_imperial_confederation_failure_war_var }
+				remove_global_variable = sb_imperial_confederation_failure_war_var
+			}
+			if = {
+				limit = { has_global_variable = sb_imperial_confederation_failure_subject_escape_var }
+				remove_global_variable = sb_imperial_confederation_failure_subject_escape_var
+			}
+			if = {
+				limit = { has_global_variable = sb_imperial_confederation_failure_economic_var }
+				remove_global_variable = sb_imperial_confederation_failure_economic_var
+			}
+			if = {
+				limit = { has_global_variable = sb_imperial_confederation_failure_no_boers_var }
+				remove_global_variable = sb_imperial_confederation_failure_no_boers_var
+			}
 		}
 	}
 }

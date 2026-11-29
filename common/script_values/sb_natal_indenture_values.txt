@@ -1,0 +1,61 @@
+# Country scope: live recruitment and summed weekly costs for Natal's indenture JE.
+sb_natal_indenture_scale_factor = {
+	value = 0
+	if = {
+		limit = { has_variable = sb_natal_indian_origin_population_var }
+		add = var:sb_natal_indian_origin_population_var
+		divide = 100000
+		min = 0
+		max = 1
+		multiply = {
+			value = var:sb_natal_indian_origin_population_var
+			divide = 100000
+			min = 0
+			max = 1
+		}
+	}
+}
+
+sb_natal_indenture_current_monthly_recruits = {
+	value = 0
+	if = {
+		limit = { NOT = { has_variable = sb_natal_indenture_suspended_var } }
+		add = 400
+		if = {
+			limit = { has_variable = sb_natal_indenture_intensified_var }
+			multiply = 2
+		}
+	}
+}
+
+sb_natal_indenture_current_bureaucracy_cost = {
+	value = 0
+	if = {
+		limit = { NOT = { has_variable = sb_natal_indenture_suspended_var } }
+		add = 25
+		add = {
+			value = 75
+			multiply = sb_natal_indenture_scale_factor
+		}
+		if = {
+			limit = { has_variable = sb_natal_indenture_intensified_var }
+			multiply = 2
+		}
+	}
+}
+
+sb_natal_indenture_current_expenses_cost = {
+	value = 0
+	if = {
+		limit = { NOT = { has_variable = sb_natal_indenture_suspended_var } }
+		add = 100
+		add = {
+			value = 950
+			multiply = sb_natal_indenture_scale_factor
+		}
+		if = {
+			limit = { has_variable = sb_natal_indenture_intensified_var }
+			multiply = 2
+		}
+	}
+}

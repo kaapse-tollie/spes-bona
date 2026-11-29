@@ -122,6 +122,9 @@ class PlaytestLocAndJePolishTests(unittest.TestCase):
             "je_sb_map_namibian_coast_status_dunes",
             "je_sb_map_namibian_coast_status_corridor",
             "je_sb_map_namibian_coast_status_dangerous",
+            "je_sb_map_namibian_coast_status_coves_dangerous",
+            "je_sb_map_namibian_coast_status_dunes_dangerous",
+            "je_sb_map_namibian_coast_status_corridor_dangerous",
         ):
             self.assertIn(status_key, je)
 
@@ -132,52 +135,65 @@ class PlaytestLocAndJePolishTests(unittest.TestCase):
 
         pulse_block = re.search(r"on_monthly_pulse\s*=\s*\{(.*?)\n\t\}", je, re.S)
         self.assertIsNotNone(pulse_block)
-        dispatched = set(re.findall(r"=\s*(sb_nam\.\d+)", pulse_block.group(1)))
-        self.assertEqual(dispatched, {f"sb_nam.{n:03d}" for n in range(30, 36)})
+        # Normal random_events pool contains ONLY .030-.034; .035 disaster is dispatched solely by effect
+        rand_block = re.search(r"random_events\s*=\s*\{(.*?)\n\t\t\}", pulse_block.group(1), re.S)
+        eff_block = re.search(r"\beffect\s*=\s*\{(.*)\Z", pulse_block.group(1), re.S)
+        self.assertIsNotNone(rand_block)
+        self.assertIsNotNone(eff_block)
+        self.assertEqual(
+            set(re.findall(r"=\s*(sb_nam\.\d+)", rand_block.group(1))),
+            {f"sb_nam.{n:03d}" for n in range(30, 35)},
+        )
+        self.assertNotIn("sb_nam.035", rand_block.group(1))
+        self.assertIn("58 = {", eff_block.group(1))
+        self.assertIn("9942 = { }", eff_block.group(1))
+        self.assertIn("trigger_event = { id = sb_nam.035 popup = yes }", eff_block.group(1))
+        self.assertIn("sb_nam_disaster_done_var", eff_block.group(1))
+        self.assertIn("set_variable = sb_nam_stage_dunes_reached_var", eff_block.group(1))
+        self.assertIn("set_variable = sb_nam_stage_corridor_reached_var", eff_block.group(1))
 
         loc = read_text("localization/english/sb_namibia_l_english.yml")
         loc_map = {
             m.group(1): m.group(2)
             for m in re.finditer(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"([^"]+)"', loc, re.M)
         }
-        expected_flags = {
-            30: ("sb_nam_act1_done_var", None),
-            31: ("sb_nam_act2_done_var", "sb_nam_act1_done_var"),
-            32: ("sb_nam_act3_done_var", "sb_nam_act2_done_var"),
-            33: ("sb_nam_act4_done_var", "sb_nam_act3_done_var"),
-            34: ("sb_nam_optional_event_done_var", "sb_nam_act1_done_var"),
-            35: ("sb_nam_optional_event_done_var", "sb_nam_act2_done_var"),
+        expected_events = {
+            30: ("sb_nam_act1_done_var", None, 3, True),
+            31: ("sb_nam_act2_done_var", "sb_nam_act1_done_var", 3, True),
+            32: ("sb_nam_act3_done_var", "sb_nam_act2_done_var", 3, True),
+            33: ("sb_nam_act4_done_var", "sb_nam_act3_done_var", 3, True),
+            34: ("sb_nam_rival_event_done_var", "sb_nam_act1_done_var", 3, True),
+            35: ("sb_nam_disaster_done_var", None, 2, False),
         }
-        for num, (done_flag, prev_flag) in expected_flags.items():
+        for num, (done_flag, prev_flag, expected_opts, uses_pulse_cd) in expected_events.items():
             eid = f"sb_nam.{num:03d}"
             ev = object_block("events/sb_namibia_events.txt", eid)
-            # Default video window uses minor_left_icon (not left_icon)
             self.assertIn("minor_left_icon = scope:sb_nam_expedition_leader", ev)
             self.assertNotIn("\n\tleft_icon =", ev)
             self.assertIn("NOT = { exists = scope:sb_nam_expedition_leader }", ev)
-            self.assertIn("NOT = { has_variable = sb_nam_survey_event_open_var }", ev)
             self.assertIn("set_variable = sb_nam_survey_event_open_var", ev)
             self.assertIn("remove_variable = sb_nam_survey_event_open_var", ev)
             self.assertIn("after = {", ev)
-            self.assertIn(f"NOT = {{ has_variable = {done_flag} }}", ev)
             self.assertIn(f"set_variable = {done_flag}", ev)
+            if uses_pulse_cd:
+                self.assertIn("NOT = { has_variable = sb_nam_survey_event_open_var }", ev)
+                self.assertIn(f"NOT = {{ has_variable = {done_flag} }}", ev)
+                self.assertIn("sb_nam_pulse_cooldown_var", ev)
             if prev_flag:
                 self.assertIn(f"has_variable = {prev_flag}", ev)
-            self.assertIn("sb_nam_pulse_cooldown_var", ev)
 
             opts = re.findall(r"\n\toption\s*=\s*\{(.*?)\n\t\}", ev, re.S)
-            self.assertEqual(len(opts), 3, f"Expected 3 tradeoff options in {eid}")
+            self.assertEqual(len(opts), expected_opts, f"Expected {expected_opts} options in {eid}")
             has_unconditional_default = any(
                 "default_option = yes" in opt and "\n\t\ttrigger = {" not in opt
                 for opt in opts
             )
             self.assertTrue(has_unconditional_default, f"{eid} needs an unconditional default_option")
 
-            # Every option must declare at least one custom_tooltip
             for idx, opt in enumerate(opts):
                 self.assertIn("custom_tooltip =", opt, f"{eid} option #{idx+1} missing custom_tooltip")
 
-            # Bidirectional check: every hidden_effect in options must be immediately preceded by a matching custom_tooltip
+            # Bidirectional check: every hidden_effect in options must be paired with an exact custom_tooltip
             hidden_count = len(re.findall(r"\bhidden_effect\s*=\s*\{", ev))
             pairs = list(
                 re.finditer(
@@ -222,28 +238,49 @@ class PlaytestLocAndJePolishTests(unittest.TestCase):
                 else:
                     self.assertNotIn("Expedition Peril", tt_text, f"{eid} {tt_key} promises Expedition Peril without effect")
 
-        # Surveyor trait must be checked across the arc and only granted to generals; .031.c uses Prestige, not cash
+        # Guano option (.031.c): 10y +5% Fertilizer Plants throughput, -6/+2 halved to -3/+1 by EITHER surveyor OR explorer
         ev31 = object_block("events/sb_namibia_events.txt", "sb_nam.031")
         self.assertIn("has_role_of_type = general", ev31)
         self.assertIn("add_trait = surveyor", ev31)
         self.assertNotIn("add_treasury =", ev31)
-        self.assertIn("sb_nam_survey_guano_prestige", ev31)
+        self.assertIn("name = sb_nam_survey_guano_fertilizer", ev31)
+        self.assertIn("months = 120", ev31)
+        self.assertRegex(
+            ev31,
+            re.compile(r"OR\s*=\s*\{\s*has_trait\s*=\s*surveyor\s+has_trait\s*=\s*explorer\s*\}", re.S),
+        )
+        mods = read_text("common/static_modifiers/sb_namibia_modifiers.txt")
+        self.assertIn("building_chemical_plant_throughput_add = 0.05", mods)
+        self.assertNotIn("sb_nam_survey_guano_prestige", mods)
+        self.assertNotIn("sb_nam_survey_heroic_rescue_prestige", mods)
+
+        # Disaster event (.035): +4 peril default; emergency resupply keeps -100000 cash (debt allowed),
+        # halves -6/+2 to -3/+1 for EITHER resupply_commander OR dockyard_master, shares stage_dunes_reached latch,
+        # and zeroes AI weight when relief still hits Peril 8.
+        ev35 = object_block("events/sb_namibia_events.txt", "sb_nam.035")
+        self.assertIn("add_treasury = -100000", ev35)
+        self.assertNotIn("gold_reserves", ev35)
+        self.assertIn("has_variable = sb_nam_stage_dunes_reached_var", ev35)
+        self.assertRegex(
+            ev35,
+            re.compile(r"OR\s*=\s*\{\s*has_trait\s*=\s*resupply_commander\s+has_trait\s*=\s*dockyard_master\s*\}", re.S),
+        )
+        self.assertIn("factor = 0", ev35)
+
         self.assertIn("has_trait = surveyor", object_block("events/sb_namibia_events.txt", "sb_nam.030"))
         self.assertIn("has_trait = surveyor", object_block("events/sb_namibia_events.txt", "sb_nam.032"))
         self.assertIn("has_trait = surveyor", object_block("events/sb_namibia_events.txt", "sb_nam.033"))
-        self.assertIn("has_trait = surveyor", object_block("events/sb_namibia_events.txt", "sb_nam.035"))
 
-    def test_sb_nam_011_has_readable_trigger_and_bar_tooltips(self):
+    def test_sb_nam_011_previews_the_charge_and_the_survey_bars(self):
         ev = object_block("events/sb_namibia_events.txt", "sb_nam.011")
-        self.assertIn("text = sb_nam_011_can_pay_tt", ev)
+        self.assertIn("custom_tooltip = sb_nam_011_a_tt", ev)
         loc = read_text("localization/english/sb_namibia_l_english.yml")
         loc_map = {
             m.group(1): m.group(2)
             for m in re.finditer(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"([^"]+)"', loc, re.M)
         }
-        self.assertIn("£100,000", loc_map["sb_nam_011_can_pay_tt"])
-        self.assertIn("[concept_gold_reserves]", loc_map["sb_nam_011_can_pay_tt"])
         self.assertIn("£100,000", loc_map["sb_nam_011_a_tt"])
+        self.assertIn("borrowing any shortfall", loc_map["sb_nam_011_a_tt"])
         self.assertIn("#b Mission Progress#! increases by #p 10#!", loc_map["sb_nam_011_a_tt"])
         self.assertIn("#b Expedition Peril#! decreases by #p 2#!", loc_map["sb_nam_011_a_tt"])
         self.assertIn("No change", loc_map["sb_nam_011_b_tt"])
@@ -288,6 +325,42 @@ class PlaytestLocAndJePolishTests(unittest.TestCase):
         ):
             self.assertNotIn("Once we hold", loc_map[key])
             self.assertNotIn("Once South West Africa is founded", loc_map[key])
+
+    def test_namibia_mission_bar_labels_are_compact_and_sb_nam_016_has_no_retry_text(self):
+        loc = read_text("localization/english/sb_namibia_l_english.yml")
+        loc_map = {
+            m.group(1): m.group(2)
+            for m in re.finditer(r'^\s*([A-Za-z0-9_.\-]+):\d*\s*"([^"]+)"', loc, re.M)
+        }
+        prog_desc = loc_map["sb_namibian_coast_survey_progress_bar_desc"]
+        peril_desc = loc_map["sb_namibian_coast_expedition_peril_bar_desc"]
+        self.assertEqual(
+            "Mission Progress: [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|v0]/30",
+            prog_desc,
+        )
+        self.assertEqual(
+            "Expedition Peril: [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|v0]/8",
+            peril_desc,
+        )
+
+        ev16 = object_block("events/sb_namibia_events.txt", "sb_nam.016")
+        self.assertNotIn("sb_namibian_coast_expedition_cooldown_var", ev16)
+        self.assertIn("sb_nam_close_coastal_race_if_fully_occupied = yes", ev16)
+        complete_survey = object_block("common/scripted_effects/sb_namibia_policy_effects.txt", "sb_nam_complete_coastal_survey")
+        self.assertLess(
+            complete_survey.index("sb_nam_close_coastal_race_if_fully_occupied = yes"),
+            complete_survey.index("trigger_event = { id = sb_nam.016 popup = yes }"),
+        )
+        tt16 = loc_map["sb_nam_016_a_tt"]
+        for forbidden in ("another attempt", "retry", "2 years", "two years"):
+            self.assertNotIn(forbidden, tt16.lower())
+        queue = read_text("Docs/localisation_review_queue.md")
+        for key in (
+            "sb_namibian_coast_survey_progress_bar_desc",
+            "sb_namibian_coast_expedition_peril_bar_desc",
+            "sb_nam_016_a_tt",
+        ):
+            self.assertIn(f"`{key}`", queue)
 
 
 if __name__ == "__main__":

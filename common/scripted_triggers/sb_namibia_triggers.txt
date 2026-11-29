@@ -61,9 +61,9 @@ sb_nam_maps_offer_is_current = {
 
 sb_nam_can_pay_for_maps = {
 	OR = {
+		is_ai = no
 		gold_reserves >= 100000
 		AND = {
-			is_ai = yes
 			credit > 0
 			sb_nam_maps_projected_principal <= { value = credit multiply = 0.30 }
 		}

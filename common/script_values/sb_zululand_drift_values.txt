@@ -21,15 +21,6 @@ sb_zululand_monthly_commitment = {
 	if = { limit = { c:TRN ?= { has_variable = sb_zululand_usuthu_sponsorship_active_var } } add = { value = 2 desc = sb_zululand_drift_sponsorship } }
 	if = { limit = { c:TRN ?= { has_variable = sb_zululand_boer_volunteers_active_var } } add = { value = 3 desc = sb_zululand_drift_volunteers } }
 }
-sb_usuthu_action_attraction = {
-	value = 0
-	if = { limit = { c:TRN ?= { has_variable = sb_zululand_usuthu_sponsorship_active_var } } add = { value = 0.5 desc = sb_usuthu_sponsorship } }
-}
-sb_usuthu_action_activism = {
-	value = 0
-	if = { limit = { c:TRN ?= { has_variable = sb_zululand_boer_volunteers_active_var } } add = { value = 0.2 desc = sb_usuthu_volunteers } }
-	if = { limit = { c:NAL ?= { has_variable = sb_zululand_policing_active_var } } add = { value = -0.2 desc = sb_usuthu_policing } }
-}
 
 sb_zululand_chiefly_support = {
  value = 0
@@ -48,15 +39,11 @@ sb_zululand_chiefly_activism = {
  else = { global_var:sb_zululand_live_zul_scope ?= { every_political_movement = { limit = { is_political_movement_type = movement_sb_zulu_chiefly } add = political_movement_radicalism } } }
 }
 
-sb_zululand_chiefly_action_attraction = {
-	value = 0
-	if = { limit = { c:NAL ?= { has_variable = sb_zululand_chief_patronage_active_var } } add = { value = 0.5 desc = sb_zululand_chiefly_patronage } }
-}
 sb_zululand_bribe_price = {
  # Character scope, used both while ranking candidates and when freezing the quote.
  value = scope:sb_chief_bribe_patron.gold_reserves_limit
  multiply = sb_court_pledge_fraction
- multiply = 0.5
+ multiply = 0.625
 }
 sb_chiefs_tenth_of_credit = { value = credit multiply = 0.10 }
 sb_chiefs_half_of_credit = { value = credit multiply = 0.50 }
@@ -75,6 +62,17 @@ sb_zululand_bribe_payment = {
 	value = var:sb_zululand_bribe_cost_var
 	multiply = -1
 }
+sb_zululand_bribe_payment_2 = { value = var:sb_zululand_bribe_cost_2_var multiply = -1 }
+sb_zululand_bribe_payment_3 = { value = var:sb_zululand_bribe_cost_3_var multiply = -1 }
+sb_zululand_bribe_payment_4 = { value = var:sb_zululand_bribe_cost_4_var multiply = -1 }
+sb_zululand_bribe_payment_5 = { value = var:sb_zululand_bribe_cost_5_var multiply = -1 }
+sb_zululand_bribe_payment_6 = { value = var:sb_zululand_bribe_cost_6_var multiply = -1 }
+sb_zululand_bribe_payment_7 = { value = var:sb_zululand_bribe_cost_7_var multiply = -1 }
+sb_zululand_bribe_payment_8 = { value = var:sb_zululand_bribe_cost_8_var multiply = -1 }
+sb_zululand_bribe_payment_9 = { value = var:sb_zululand_bribe_cost_9_var multiply = -1 }
+sb_zululand_bribe_payment_10 = { value = var:sb_zululand_bribe_cost_10_var multiply = -1 }
+sb_zululand_bribe_payment_11 = { value = var:sb_zululand_bribe_cost_11_var multiply = -1 }
+sb_zululand_bribe_payment_12 = { value = var:sb_zululand_bribe_cost_12_var multiply = -1 }
 
 # Country scope: the payable quote is frozen; reserves and shortfall remain live.
 sb_zululand_bribe_shortfall = {
@@ -82,8 +80,28 @@ sb_zululand_bribe_shortfall = {
  subtract = { value = gold_reserves min = 0 }
  min = 0
 }
+sb_zululand_bribe_shortfall_2 = { value = var:sb_zululand_bribe_cost_2_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_3 = { value = var:sb_zululand_bribe_cost_3_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_4 = { value = var:sb_zululand_bribe_cost_4_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_5 = { value = var:sb_zululand_bribe_cost_5_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_6 = { value = var:sb_zululand_bribe_cost_6_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_7 = { value = var:sb_zululand_bribe_cost_7_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_8 = { value = var:sb_zululand_bribe_cost_8_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_9 = { value = var:sb_zululand_bribe_cost_9_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_10 = { value = var:sb_zululand_bribe_cost_10_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_11 = { value = var:sb_zululand_bribe_cost_11_var subtract = { value = gold_reserves min = 0 } min = 0 }
+sb_zululand_bribe_shortfall_12 = { value = var:sb_zululand_bribe_cost_12_var subtract = { value = gold_reserves min = 0 } min = 0 }
 
 sb_zululand_projected_activism = { value = sb_usuthu_activism multiply = 100 }
+
+sb_chiefs_boer_servicemen = {
+	value = 0
+	every_scope_pop = { limit = { culture = cu:boer is_pop_type = soldiers } add = total_size }
+}
+sb_chiefs_boer_officers = {
+	value = 0
+	every_scope_pop = { limit = { culture = cu:boer is_pop_type = officers } add = total_size }
+}
 
 # State scope. Volunteers may have changed occupation since crossing the frontier.
 sb_nrp_boer_residents = {

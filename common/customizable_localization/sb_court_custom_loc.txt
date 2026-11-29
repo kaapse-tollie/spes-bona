@@ -5,6 +5,47 @@
  text = { localization_key = sb_court_alignment_neutral }
 }
 
+sb_chiefs_movement_support = {
+ type = character
+ text = { trigger = { var:sb_court_alignment_var ?= 1 } localization_key = sb_chiefs_movement_usuthu }
+ text = { trigger = { var:sb_court_alignment_var ?= 2 } localization_key = sb_chiefs_movement_amakhosi }
+ text = { localization_key = sb_chiefs_movement_neutral }
+}
+
+sb_chiefs_roster_entry_summary = {
+ type = character
+ text = { trigger = { var:sb_court_following_var > 0 } localization_key = sb_chiefs_roster_house_summary }
+ text = { localization_key = sb_chiefs_roster_councillor_summary }
+}
+
+sb_chiefs_influence_sponsorship_text = {
+ type = country
+ text = { trigger = { country_definition = cd:TRN } localization_key = sb_chiefs_influence_sponsorship_pos }
+ text = { trigger = { country_definition = cd:NAL } localization_key = sb_chiefs_influence_sponsorship_neg }
+ text = { localization_key = sb_chiefs_influence_sponsorship_rose }
+}
+
+sb_chiefs_influence_volunteers_text = {
+ type = country
+ text = { trigger = { country_definition = cd:TRN } localization_key = sb_chiefs_influence_volunteers_pos }
+ text = { trigger = { country_definition = cd:NAL } localization_key = sb_chiefs_influence_volunteers_neg }
+ text = { localization_key = sb_chiefs_influence_volunteers_rose }
+}
+
+sb_chiefs_influence_patronage_text = {
+ type = country
+ text = { trigger = { country_definition = cd:NAL } localization_key = sb_chiefs_influence_patronage_pos }
+ text = { trigger = { country_definition = cd:TRN } localization_key = sb_chiefs_influence_patronage_neg }
+ text = { localization_key = sb_chiefs_influence_patronage_teal }
+}
+
+sb_chiefs_influence_policing_text = {
+ type = country
+ text = { trigger = { country_definition = cd:NAL } localization_key = sb_chiefs_influence_policing_pos }
+ text = { trigger = { country_definition = cd:TRN } localization_key = sb_chiefs_influence_policing_neg }
+ text = { localization_key = sb_chiefs_influence_policing_teal }
+}
+
 
 # Used with a Character GUI context: name the actual person, including for CAP exiles.
 sb_court_roster_endorsement = {
@@ -147,4 +188,10 @@ sb_prerogative_target_weights = {
  type = country
  text = { trigger = { sb_chiefs_contest_country = yes } localization_key = sb_prerogative_target_chiefs }
  text = { localization_key = sb_prerogative_target_court }
+}
+
+sb_chiefs_amakhosi_conclusion_loc = {
+ type = country
+ text = { trigger = { has_global_variable = sb_chiefs_house_extinct_var } localization_key = je_sb_zululand_chiefdoms_extinction_conclusion }
+ text = { localization_key = je_sb_zululand_chiefdoms_amakhosi_review_conclusion }
 }

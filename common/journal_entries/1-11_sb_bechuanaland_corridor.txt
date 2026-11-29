@@ -15,8 +15,8 @@ je_sb_bechuanaland_corridor = {
 	}
 
 	widget = {
-		gui = "gui/com_journal_injects/injects.gui"
-		name = "com_journal_entry_progress_bars"
+		gui = "gui/sb_bechuanaland_corridor_progress_bars.gui"
+		name = "sb_bechuanaland_corridor_progress_bars"
 		container = "com_custom_widget_container_scripted_progress_bars"
 	}
 
@@ -65,6 +65,19 @@ je_sb_bechuanaland_corridor = {
 	status_desc = {
 		first_valid = {
 			triggered_desc = {
+				trigger = {
+					container:sb_bechuanaland_corridor_state ?= {
+						has_variable = sb_bechuanaland_boers_vs_britain_mode_var
+						has_variable = sb_bechuanaland_swa_removed_non_british_var
+					}
+				}
+				desc = je_sb_bechuanaland_corridor_status_boers_vs_britain_no_swa
+			}
+			triggered_desc = {
+				trigger = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_boers_vs_britain_mode_var } }
+				desc = je_sb_bechuanaland_corridor_status_boers_vs_britain
+			}
+			triggered_desc = {
 				trigger = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_influence_score_var < 0 }
 				desc = je_sb_bechuanaland_corridor_status_swa_advantage
 			}
@@ -82,35 +95,52 @@ je_sb_bechuanaland_corridor = {
 		color = "gold_positive"
 		conclusion_desc = sb_bechuanaland_british_conclusion
 		trigger = {
-			custom_tooltip = {
-				text = je_sb_bechuanaland_corridor_british_victory_tt
-				OR = {
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_victory_var }
-					AND = {
-						NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_victory_var } }
-					NOT = {
-						OR = {
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_decision_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_escalation_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_settlement_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_settlement_pending_var }
-							sb_bechuanaland_swa_overlord_is_british_aligned = yes
-							sb_bechuanaland_sgo_is_british_subject = yes
-							sb_bechuanaland_sgo_is_third_party_subject = yes
+			OR = {
+				custom_tooltip = {
+					text = je_sb_bechuanaland_corridor_british_victory_tt
+					OR = {
+						has_global_variable = sb_bechuanaland_terminal_outcome_british_global_var
+						container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_british_victory_var }
+						sb_bechuanaland_british_unopposed_collapse_met = yes
+						AND = {
+							container_exists = sb_bechuanaland_corridor_state
+							NOT = { c:SAF ?= { is_country_alive = yes } }
+							c:CAP ?= {
+								is_country_alive = yes
+								is_subject_of = c:GBR
+							}
+							NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_victory_var } }
+							NOT = {
+								OR = {
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_decision_pending_var }
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var }
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_escalation_pending_var }
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var }
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_settlement_pending_var }
+									container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_settlement_pending_var }
+									sb_bechuanaland_sgo_is_british_subject = yes
+									sb_bechuanaland_sgo_is_third_party_subject = yes
+								}
+							}
+							NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_resolution_grace_var } }
+							sb_bechuanaland_cap_controls_griqualand_west = yes
+							sb_bechuanaland_cap_controls_nw_corridor = yes
 						}
 					}
-					NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_resolution_grace_var } }
-						sb_bechuanaland_cap_controls_griqualand_west = yes
-						sb_bechuanaland_cap_controls_nw_corridor = yes
-					}
+				}
+				custom_tooltip = {
+					text = je_sb_bechuanaland_corridor_british_power_bloc_victory_tt
+					sb_bechuanaland_british_power_bloc_victory_met = yes
 				}
 			}
 		}
 		effect = {
+			if = {
+				limit = { container_exists = sb_bechuanaland_corridor_state }
+				sb_bechuanaland_close_warren_negotiation = yes
+			}
 			sb_bechuanaland_remove_british_botswana_claim = yes
 			sb_bechuanaland_set_british_crisis_victory = yes
 			sb_bechuanaland_queue_british_settlement_once = yes
@@ -131,30 +161,17 @@ je_sb_bechuanaland_corridor = {
 		color = "blue_negative"
 		conclusion_desc = sb_bechuanaland_boer_swa_conclusion
 		trigger = {
-			custom_tooltip = {
-				text = je_sb_bechuanaland_corridor_boer_swa_victory_tt
-				OR = {
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_victory_var }
-					AND = {
-						NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_victory_var } }
-					NOT = {
-						OR = {
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_decision_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_escalation_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_settlement_pending_var }
-							container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_settlement_pending_var }
-							sb_bechuanaland_swa_overlord_is_british_aligned = yes
-							sb_bechuanaland_sgo_is_british_subject = yes
-							sb_bechuanaland_sgo_is_third_party_subject = yes
-						}
-					}
-					NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_resolution_grace_var } }
-						sb_bechuanaland_sgo_controls_nw_corridor = yes
-					}
+			trigger_if = {
+				limit = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_boers_vs_britain_mode_var } }
+				custom_tooltip = {
+					text = je_sb_bechuanaland_corridor_boer_only_victory_tt
+					sb_bechuanaland_boer_swa_victory_outcome_met = yes
+				}
+			}
+			trigger_else = {
+				custom_tooltip = {
+					text = je_sb_bechuanaland_corridor_boer_swa_victory_tt
+					sb_bechuanaland_boer_swa_victory_outcome_met = yes
 				}
 			}
 		}
@@ -166,13 +183,22 @@ je_sb_bechuanaland_corridor = {
 			first_valid = {
 				triggered_desc = {
 					trigger = {
-						container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_influence_score_var > 0
+						OR = {
+							AND = {
+								has_global_variable = sb_bechuanaland_terminal_outcome_boer_global_var
+								NOT = { has_global_variable = sb_bechuanaland_terminal_outcome_tied_global_var }
+							}
+							container:sb_bechuanaland_corridor_state ?= { var:sb_bechuanaland_influence_score_var > 0 }
+						}
 					}
 					desc = event_effects_sb_bechuanaland_corridor.041_boer_tt
 				}
 				triggered_desc = {
 					trigger = {
-						container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_influence_score_var < 0
+						OR = {
+							has_global_variable = sb_bechuanaland_terminal_outcome_swa_global_var
+							container:sb_bechuanaland_corridor_state ?= { var:sb_bechuanaland_influence_score_var < 0 }
+						}
 					}
 					desc = event_effects_sb_bechuanaland_corridor.041_swa_tt
 				}
@@ -188,6 +214,9 @@ je_sb_bechuanaland_corridor = {
 		flags = { hidden invalid_outcome }
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
+			NOT = { has_global_variable = sb_bechuanaland_terminal_outcome_british_global_var }
+			NOT = { has_global_variable = sb_bechuanaland_terminal_outcome_boer_global_var }
+			NOT = { has_global_variable = sb_bechuanaland_terminal_outcome_swa_global_var }
 			NOT = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_british_victory_var } }
 			NOT = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_boer_swa_victory_var } }
 			NOT = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_unresolved_settlement_pending_var } }
@@ -208,8 +237,8 @@ je_sb_bechuanaland_corridor = {
 			}
 		}
 		effect = {
-			sb_bechuanaland_remove_british_botswana_claim = yes
 			sb_bechuanaland_handle_post_open_lifecycle = yes
+			sb_bechuanaland_remove_british_botswana_claim = yes
 		}
 	}
 

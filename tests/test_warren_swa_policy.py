@@ -46,16 +46,81 @@ class WarrenNegotiationTests(unittest.TestCase):
                 self.assertIn(f"OFFER = {offer}", choice)
                 self.assertNotIn("launch_", choice)
                 self.assertNotIn("change_infamy", choice)
-        for event in ("011", "013"):
-            with self.subTest(event=event):
-                scene = object_block(CORRIDOR_EVENTS, "sb_bechuanaland_corridor." + event)
-                default = nested_blocks(scene, "option")[0]
-                self.assertIn("default_option = yes", default)
-                self.assertIn("sb_bechuanaland_accept_warren_terms = yes", default)
-                self.assertNotIn("launch_", default)
+        opening = object_block(CORRIDOR_EVENTS, "sb_bechuanaland_corridor.011")
+        opening_options = nested_blocks(opening, "option")
+        self.assertEqual(1, len(opening_options))
+        self.assertIn("default_option = yes", opening_options[0])
+        self.assertIn("sb_bechuanaland_consult_warren_sponsor = yes", opening_options[0])
+        self.assertNotIn("sb_bechuanaland_accept_warren_terms", opening_options[0])
+
+        scene = object_block(CORRIDOR_EVENTS, "sb_bechuanaland_corridor.013")
+        default = nested_blocks(scene, "option")[0]
+        self.assertIn("default_option = yes", default)
+        self.assertIn("sb_bechuanaland_accept_warren_terms = yes", default)
+        self.assertIn("sb_warren_boer_yield_weight", default)
+        self.assertNotIn("launch_", default)
         resistance = nested_blocks(scene, "option")[1]
         self.assertIn("sb_bechuanaland_warren_answer_is_current = yes", resistance)
         self.assertIn("sb_bechuanaland_stand_firm_over_warren = yes", resistance)
+        self.assertIn("sb_warren_boer_stand_firm_weight", resistance)
+
+    def test_warren_ai_values_use_normalized_gp_balance_and_regional_proxy_matrix(self):
+        values = text("common/script_values/sb_warren_values.txt")
+        self.assertIn("sb_warren_british_regional_army_pp = {", values)
+        self.assertIn("c:CAP.army_power_projection", values)
+        self.assertIn("c:NAL.army_power_projection", values)
+        self.assertIn("multiply = 0.65", values)
+        self.assertIn("multiply = 0.35", values)
+        self.assertIn("add = -50", values)
+        self.assertIn("min = 2", values)
+        self.assertIn("max = 98", values)
+        self.assertIn("is_player = yes", values)
+        self.assertIn("subtract = sb_warren_boer_stand_firm_weight", values)
+
+    def test_british_allied_sponsor_greys_out_war_options_in_caprivi_and_warren(self):
+        for event_id in ("sb_bechuanaland_corridor.012", "sb_bechuanaland_corridor.031"):
+            options = nested_blocks(object_block(CORRIDOR_EVENTS, event_id), "option")
+            for idx in (0, 1):
+                with self.subTest(event=event_id, option=idx):
+                    self.assertIn("sb_bechuanaland_has_no_british_security_treaty = yes", options[idx])
+                    self.assertIn("show_as_unavailable = { always = yes }", options[idx])
+            self.assertNotIn("show_as_unavailable", options[2])
+        sponsor = object_block(CORRIDOR_TRIGGERS, "sb_bechuanaland_swa_active_sponsor")
+        self.assertNotIn("sb_bechuanaland_has_no_british_security_treaty", sponsor)
+        answer_guard = object_block(CORRIDOR_TRIGGERS, "sb_bechuanaland_warren_answer_is_current")
+        self.assertIn("sb_bechuanaland_warren_sponsor_can_intervene = yes", answer_guard)
+        crisis_core = object_block(CORRIDOR_TRIGGERS, "sb_bechuanaland_crisis_core_is_valid")
+        self.assertIn("sb_bechuanaland_has_no_british_security_treaty = yes", crisis_core)
+
+    def test_swa_transfer_to_gbr_enters_boers_vs_britain_mode_and_hides_bar(self):
+        mode = object_block(CORRIDOR_EFFECTS, "sb_bechuanaland_enter_boers_vs_britain_mode")
+        self.assertIn("set_variable = sb_bechuanaland_boers_vs_britain_mode_var", mode)
+        self.assertIn("name = sb_bechuanaland_influence_score_var value = 40", mode)
+        self.assertIn("remove_involved_country = c:SWA", mode)
+        self.assertIn("remove_involved_country = scope:sb_bechuanaland_removed_swa_overlord", mode)
+        proj = object_block(CORRIDOR_EFFECTS, "sb_bechuanaland_project_corridor_journal")
+        self.assertIn("set_variable = sb_bechuanaland_hide_influence_bar_var", proj)
+        involved = object_block(CORRIDOR_TRIGGERS, "sb_bechuanaland_is_involved_actor")
+        self.assertIn("NOT = { is_subject_of = c:GBR }", involved)
+        self.assertIn("NOT = { sb_bechuanaland_in_boers_vs_britain_mode = yes }", involved)
+        resolve = object_block(CORRIDOR_EFFECTS, "sb_bechuanaland_resolve_crisis_war_at_end")
+        self.assertIn("sb_bechuanaland_enter_boers_vs_britain_mode = yes", resolve)
+        self.assertIn("sb_bechuanaland_clear_kimberley_play_state = yes", resolve)
+        self.assertIn("NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_terminal_evidence_var } }", resolve)
+        backdown = object_block(CORRIDOR_EFFECTS, "sb_bechuanaland_handle_crisis_backdown")
+        self.assertIn("is_diplomatic_play_type = dp_sb_bechuanaland_direct_intervention_locked", backdown)
+        self.assertIn("sb_bechuanaland_enter_boers_vs_britain_mode = yes", backdown)
+        widget = text("gui/sb_bechuanaland_corridor_progress_bars.gui")
+        self.assertIn("sb_bechuanaland_hide_influence_bar_var", widget)
+        outliner = text("gui/zzz_sb_international_situation_outliner.gui")
+        self.assertIn("sb_bechuanaland_hide_influence_bar_var", outliner)
+        custom_loc = text("common/customizable_localization/sb_bechuanaland_corridor_custom_loc.txt")
+        for key in (
+            "sb_bechuanaland_corridor_reason_loc",
+            "sb_bechuanaland_boer_outcome_header_loc",
+            "sb_bechuanaland_boer_outcome_effects_header_loc",
+        ):
+            self.assertIn(key, custom_loc)
 
     def test_replacing_a_lapsed_pledge_invalidates_the_previous_popup(self):
         dispatch = object_block(WARREN, "sb_bechuanaland_open_warren_decision")

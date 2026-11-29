@@ -110,13 +110,13 @@ class CourtPlaytest1830(unittest.TestCase):
 
     def test_roster_has_country_root_and_rejects_expired_character_handles(self):
         rt, king, prince, chief = court()
-        for section in ('allegiance', 'candidate', 'commander', 'councillor', 'member'):
+        for section in ('allegiance', 'candidate', 'commander', 'councillor', 'member', 'has_house_members'):
             self.assertFalse(rt.roster_shown('sb_court_roster_' + section, None))
         self.assertTrue(rt.roster_shown('sb_court_roster_candidate', prince))
         self.assertTrue(rt.roster_shown('sb_court_roster_member', chief))
         gui = (ROOT/'gui/sb_prerogative_progress_bars.gui').read_text(encoding='utf-8-sig') + (ROOT/'gui/sb_court_house_roster.gui').read_text(encoding='utf-8-sig')
         calls = [line for line in gui.splitlines() if "GetScriptedGui('sb_court_roster_" in line]
-        self.assertEqual(5, len(calls))
+        self.assertEqual(7, len(calls))
         for call in calls:
             self.assertTrue('SetRoot(JournalEntry.GetCountry.MakeScope)' in call or 'SetRoot(Country.MakeScope)' in call)
             self.assertNotIn('GetPlayer', call)

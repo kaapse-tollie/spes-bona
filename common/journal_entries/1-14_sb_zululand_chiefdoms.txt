@@ -31,7 +31,11 @@ je_sb_zululand_chiefdoms = {
 	}
 
 	should_be_involved = {
-		OR = { sb_zululand_chiefdoms_involved_actor = yes sb_chiefs_show_extinction_conclusion = yes }
+		OR = {
+			sb_zululand_chiefdoms_involved_actor = yes
+			sb_chiefs_show_extinction_conclusion = yes
+			sb_chiefs_show_settled_conclusion = yes
+		}
 	}
 	should_show_when_not_involved = { always = no }
 	is_shown_when_inactive = { always = no }
@@ -57,7 +61,13 @@ je_sb_zululand_chiefdoms = {
 	status_desc = {
 		first_valid = {
 			triggered_desc = {
-				trigger = { container:sb_zululand_chiefdoms_state.var:sb_zululand_boer_commitment_var >= 100 }
+				trigger = {
+					container_exists = sb_zululand_chiefdoms_state
+					container:sb_zululand_chiefdoms_state = {
+						has_variable = sb_zululand_boer_commitment_var
+						var:sb_zululand_boer_commitment_var >= 100
+					}
+				}
 				desc = je_sb_zululand_chiefdoms_status_committed
 			}
 			triggered_desc = {
@@ -75,12 +85,67 @@ je_sb_zululand_chiefdoms = {
 		}
 	}
 	outcome = {
-		header = je_sb_zululand_chiefdoms_extinction_header
-		effect_header = je_standard_on_completion_header
+		header = je_sb_zululand_chiefdoms_amakhosi_header
+		effect_header = je_sb_zululand_chiefdoms_amakhosi_effects_header
 		color = "gold_positive"
-		conclusion_desc = je_sb_zululand_chiefdoms_extinction_conclusion
-		trigger = { has_global_variable = sb_chiefs_house_extinct_var }
+		conclusion_desc = je_sb_zululand_chiefdoms_amakhosi_conclusion
+		trigger = {
+			OR = {
+				custom_tooltip = {
+					text = sb_chiefs_amakhosi_review_victory_tt
+					hidden_trigger = {
+						c:NAL ?= { has_variable = sb_zululand_zibhebhu_victory_var }
+						NOT = { has_global_variable = sb_chiefs_house_extinct_var }
+					}
+				}
+				custom_tooltip = {
+					text = sb_chiefs_house_extinct_tt
+					hidden_trigger = { has_global_variable = sb_chiefs_house_extinct_var }
+				}
+			}
+		}
 		effect = {}
+		event_outcome_desc = {
+			first_valid = {
+				triggered_desc = {
+					trigger = { always = yes }
+					desc = je_sb_zululand_chiefdoms_amakhosi_outcome_tt
+				}
+			}
+		}
+	}
+	outcome = {
+		header = je_sb_zululand_chiefdoms_usuthu_header
+		effect_header = je_sb_zululand_chiefdoms_usuthu_effects_header
+		color = "blue_negative"
+		conclusion_desc = je_sb_zululand_chiefdoms_usuthu_conclusion
+		trigger = {
+			custom_tooltip = {
+				text = sb_chiefs_usuthu_victory_tt
+				hidden_trigger = { c:NAL ?= { has_variable = sb_zululand_crown_restored_victory_var } }
+			}
+		}
+		effect = {}
+		event_outcome_desc = {
+			first_valid = {
+				triggered_desc = {
+					trigger = {
+						OR = {
+							has_global_variable = sb_nrp_chiefdoms_earned_var
+							AND = {
+								container_exists = sb_zululand_chiefdoms_state
+								container:sb_zululand_chiefdoms_state = { has_variable = sb_zululand_boer_committed_var }
+							}
+						}
+					}
+					desc = je_sb_zululand_chiefdoms_usuthu_boer_committed_outcome_tt
+				}
+				triggered_desc = {
+					trigger = { always = yes }
+					desc = je_sb_zululand_chiefdoms_usuthu_outcome_tt
+				}
+			}
+		}
 	}
 	outcome = {
 		flags = { hidden invalid_outcome }
@@ -88,7 +153,12 @@ je_sb_zululand_chiefdoms = {
 		trigger = {
 			custom_tooltip = {
 				text = sb_chiefs_contest_closed_tt
-				hidden_trigger = { NOT = { sb_zululand_chiefdoms_situation_active = yes } NOT = { has_global_variable = sb_chiefs_house_extinct_var } }
+				hidden_trigger = {
+					NOT = { sb_zululand_chiefdoms_situation_active = yes }
+					NOT = { has_global_variable = sb_chiefs_house_extinct_var }
+					NOT = { c:NAL ?= { has_variable = sb_zululand_zibhebhu_victory_var } }
+					NOT = { c:NAL ?= { has_variable = sb_zululand_crown_restored_victory_var } }
+				}
 			}
 		}
 		effect = {}

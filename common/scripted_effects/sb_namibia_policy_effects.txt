@@ -24,7 +24,10 @@ sb_nam_complete_coastal_survey = {
 		sb_nam_cleanup_coastal_expedition = yes
 		sb_nam_offer_policy_report = yes
 	}
-	else = { trigger_event = { id = sb_nam.016 popup = yes } }
+	else = {
+		sb_nam_close_coastal_race_if_fully_occupied = yes
+		trigger_event = { id = sb_nam.016 popup = yes }
+	}
 }
 
 sb_nam_choose_policy = {

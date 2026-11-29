@@ -246,6 +246,47 @@ je_sb_map_namibian_coast = {
 	status_desc = {
 		first_valid = {
 			triggered_desc = {
+				desc = je_sb_map_namibian_coast_status_corridor_dangerous
+				trigger = {
+					scope:journal_entry = {
+						"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 6
+						OR = {
+							has_variable = sb_nam_stage_corridor_reached_var
+							has_variable = sb_nam_act4_done_var
+							AND = {
+								has_variable = sb_nam_act3_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 20
+							}
+						}
+					}
+				}
+			}
+			triggered_desc = {
+				desc = je_sb_map_namibian_coast_status_dunes_dangerous
+				trigger = {
+					scope:journal_entry = {
+						"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 6
+						OR = {
+							has_variable = sb_nam_stage_dunes_reached_var
+							has_variable = sb_nam_act3_done_var
+							AND = {
+								has_variable = sb_nam_act2_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
+							}
+						}
+					}
+				}
+			}
+			triggered_desc = {
+				desc = je_sb_map_namibian_coast_status_coves_dangerous
+				trigger = {
+					scope:journal_entry = {
+						"scripted_bar_progress(sb_namibian_coast_expedition_peril_bar)" >= 6
+						has_variable = sb_nam_act1_done_var
+					}
+				}
+			}
+			triggered_desc = {
 				desc = je_sb_map_namibian_coast_status_dangerous
 				trigger = {
 					scope:journal_entry = {
@@ -257,8 +298,14 @@ je_sb_map_namibian_coast = {
 				desc = je_sb_map_namibian_coast_status_corridor
 				trigger = {
 					scope:journal_entry = {
-						has_variable = sb_nam_act3_done_var
-						"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 20
+						OR = {
+							has_variable = sb_nam_stage_corridor_reached_var
+							has_variable = sb_nam_act4_done_var
+							AND = {
+								has_variable = sb_nam_act3_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 20
+							}
+						}
 					}
 				}
 			}
@@ -266,8 +313,14 @@ je_sb_map_namibian_coast = {
 				desc = je_sb_map_namibian_coast_status_dunes
 				trigger = {
 					scope:journal_entry = {
-						has_variable = sb_nam_act2_done_var
-						"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
+						OR = {
+							has_variable = sb_nam_stage_dunes_reached_var
+							has_variable = sb_nam_act3_done_var
+							AND = {
+								has_variable = sb_nam_act2_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
+							}
+						}
 					}
 				}
 			}
@@ -276,7 +329,6 @@ je_sb_map_namibian_coast = {
 				trigger = {
 					scope:journal_entry = {
 						has_variable = sb_nam_act1_done_var
-						"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 6
 					}
 				}
 			}
@@ -292,7 +344,58 @@ je_sb_map_namibian_coast = {
 			100 = sb_nam.032 # Act III: Disembarkment & Dunes — Through the Surf, Into the Namib
 			100 = sb_nam.033 # Act IV: Inland Corridor & Locals — Wells and Tracks of the Interior
 			45 = sb_nam.034  # Conditional: Rival Race — Foreign Ensigns on the Horizon
-			60 = sb_nam.035  # Conditional: High-Peril Crisis — Dry Wells and a Missing Party
+		}
+		effect = {
+			# Latch highest geographical act reached so progress setbacks never regress status or disaster setting
+			scope:journal_entry = {
+				if = {
+					limit = {
+						NOT = { has_variable = sb_nam_stage_dunes_reached_var }
+						OR = {
+							has_variable = sb_nam_act3_done_var
+							AND = {
+								has_variable = sb_nam_act2_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 13
+							}
+						}
+					}
+					set_variable = sb_nam_stage_dunes_reached_var
+				}
+				if = {
+					limit = {
+						NOT = { has_variable = sb_nam_stage_corridor_reached_var }
+						OR = {
+							has_variable = sb_nam_act4_done_var
+							AND = {
+								has_variable = sb_nam_act3_done_var
+								"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 20
+							}
+						}
+					}
+					set_variable = sb_nam_stage_corridor_reached_var
+				}
+			}
+			# Independent ~10% cumulative disaster chance over an expected 18-month survey (58/10000 = 0.58%/mo)
+			if = {
+				limit = {
+					any_scope_character = { has_variable = expedition_leader_var }
+					scope:journal_entry = {
+						NOT = { has_variable = sb_nam_disaster_done_var }
+						NOT = { has_variable = sb_nam_survey_event_open_var }
+						"scripted_bar_progress(sb_namibian_coast_survey_progress_bar)" >= 1
+					}
+				}
+				random_list = {
+					58 = {
+						scope:journal_entry = {
+							set_variable = sb_nam_disaster_done_var
+							set_variable = sb_nam_survey_event_open_var
+						}
+						trigger_event = { id = sb_nam.035 popup = yes }
+					}
+					9942 = { }
+				}
+			}
 		}
 	}
 

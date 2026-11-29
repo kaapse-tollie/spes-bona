@@ -121,9 +121,15 @@ class CourtHouseholds(unittest.TestCase):
         rt.backing()
         shown=rt.roster_shown
         self.assertTrue(shown('sb_court_roster_member',head))
+        self.assertTrue(shown('sb_court_roster_has_house_members',head))
         for actor in (prince,junior,outsider):self.assertFalse(shown('sb_court_roster_member',actor))
         self.assertTrue(shown('sb_court_roster_candidate',prince))
         self.assertTrue(shown('sb_court_roster_councillor',outsider))
+        # A house leader with no other living members hides the "Members of ..." dropdown.
+        junior['alive']=False
+        rt.backing()
+        self.assertTrue(shown('sb_court_roster_member',head))
+        self.assertFalse(shown('sb_court_roster_has_house_members',head))
 
     def test_new_representatives_do_not_make_princes_purchasable_or_stale_heads_chargeable(self):
         rt,_,prince,head=court()

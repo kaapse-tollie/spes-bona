@@ -81,11 +81,26 @@ sb_zululand_settlement.110 = {
 sb_zululand_settlement.112 = {
 	type = country_event
 	placement = root
-	title = sb_zululand_settlement.112.t
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { sb_zululand_defection_valid = yes } desc = sb_zululand_settlement.112.t }
+			desc = sb_zululand_settlement.112.t.stale
+		}
+	}
 	desc = {
 		first_valid = {
-			triggered_desc = { trigger = { has_variable = sb_zululand_defection_zibhebhu_var } desc = sb_zululand_settlement.112.d.zibhebhu }
-			desc = sb_zululand_settlement.112.d.usuthu
+			triggered_desc = {
+				trigger = {
+					sb_zululand_defection_valid = yes
+					has_variable = sb_zululand_defection_zibhebhu_var
+				}
+				desc = sb_zululand_settlement.112.d.zibhebhu
+			}
+			triggered_desc = {
+				trigger = { sb_zululand_defection_valid = yes }
+				desc = sb_zululand_settlement.112.d.usuthu
+			}
+			desc = sb_zululand_settlement.112.d.stale
 		}
 	}
 	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
@@ -95,7 +110,7 @@ sb_zululand_settlement.112 = {
 
 	trigger = { country_definition = cd:NAL sb_zululand_chiefdoms_runtime_valid = yes }
 	immediate = {
-		var:sb_zululand_defector_scope ?= { save_scope_as = sb_zululand_defector }
+		if = { limit = { has_variable = sb_zululand_defector_scope } var:sb_zululand_defector_scope ?= { save_scope_as = sb_zululand_defector } }
 		if = {
 			limit = { sb_zululand_defection_favors_zibhebhu = yes }
 			set_variable = sb_zululand_defection_zibhebhu_var
@@ -104,22 +119,39 @@ sb_zululand_settlement.112 = {
 	option = {
 		name = sb_zululand_settlement.112.a
 		default_option = yes
+		trigger = { hidden_trigger = { sb_zululand_defection_valid = yes } }
 		if = {
-			limit = { hidden_trigger = { sb_zululand_contest_interventions_available = yes } }
-			if = {
-				limit = { hidden_trigger = { var:sb_zululand_defector_scope ?= { sb_zululand_neutral_chief = yes } } }
+			limit = { has_variable = sb_zululand_defection_zibhebhu_var }
+			custom_tooltip = sb_zululand_settlement.112.a.chiefs
+			hidden_effect = {
 				if = {
-					limit = { hidden_trigger = { has_variable = sb_zululand_defection_zibhebhu_var } }
-					custom_tooltip = sb_zululand_settlement.112.a.chiefs
-					hidden_effect = { var:sb_zululand_defector_scope = { sb_court_align_chiefly = yes } }
+					limit = { sb_zululand_defection_valid = yes }
+					var:sb_zululand_defector_scope ?= { sb_court_align_chiefly = yes }
+					global_var:sb_zululand_live_zul_scope ?= { sb_institutions_recalculate = yes }
 				}
-				else = {
-					custom_tooltip = sb_zululand_settlement.112.a.royals
-					hidden_effect = { var:sb_zululand_defector_scope = { sb_court_align_royal = yes } }
-				}
-				hidden_effect = { global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes } }
 			}
-			hidden_effect = { remove_variable = sb_zululand_defector_scope }
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.112.a.royals
+			hidden_effect = {
+				if = {
+					limit = { sb_zululand_defection_valid = yes }
+					var:sb_zululand_defector_scope ?= { sb_court_align_royal = yes }
+					global_var:sb_zululand_live_zul_scope ?= { sb_institutions_recalculate = yes }
+				}
+			}
+		}
+		hidden_effect = {
+			if = { limit = { has_variable = sb_zululand_defector_scope } remove_variable = sb_zululand_defector_scope }
+		}
+		sb_zululand_finish_situation_event = yes
+	}
+	option = {
+		name = sb_zululand_settlement.112.b
+		trigger = { hidden_trigger = { sb_zululand_defection_valid = no } }
+		custom_tooltip = sb_zululand_settlement.112.a.no_change
+		hidden_effect = {
+			if = { limit = { has_variable = sb_zululand_defector_scope } remove_variable = sb_zululand_defector_scope }
 		}
 		sb_zululand_finish_situation_event = yes
 	}
@@ -147,13 +179,7 @@ sb_zululand_settlement.115 = {
 		custom_tooltip = sb_zululand_settlement.115.a.tt.commitment
 		custom_tooltip = sb_zululand_settlement.115.a.tt.activism
 		# An offer already open in an older save ran its original immediate block.
-		hidden_effect = {
-			if = {
-				limit = { container:sb_zululand_chiefdoms_state ?= { NOT = { has_variable = sb_chiefs_boer_appeal_accepted_var } } }
-				if = { limit = { sb_chiefs_can_accept_boer_appeal = yes } sb_zululand_accept_boer_appeal = yes }
-				else = { c:NAL ?= { sb_zululand_finish_situation_event = yes } }
-			}
-		}
+		hidden_effect = { sb_zululand_accept_boer_appeal = yes }
 	}
 }
 
@@ -524,17 +550,20 @@ sb_zululand_settlement.221 = {
 	placement = root
 	title = sb_zululand_settlement.221.t
 	desc = sb_zululand_settlement.221.d
+	flavor = sb_zululand_settlement.221.f
 	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "gfx/interface/icons/event_icons/event_map.dds"
 	duration = 3
 	trigger = { country_definition = cd:TRN is_country_alive = yes is_subject = no c:NRP ?= { is_country_alive = yes has_variable = sb_nrp_union_petition_response_pending_var sb_nrp_is_reduced_republic = yes } }
+	immediate = {
+		c:NRP ?= { save_scope_as = sb_nrp_scope }
+	}
 	option = {
 		name = sb_zululand_settlement.221.a
 		trigger = { country_definition = cd:TRN is_country_alive = yes is_subject = no c:NRP ?= { is_country_alive = yes has_variable = sb_nrp_union_petition_response_pending_var sb_nrp_is_reduced_republic = yes } }
 		default_option = yes
-		custom_tooltip = sb_zululand_settlement.221.a.tt
-		c:NRP = { remove_variable = sb_nrp_union_petition_response_pending_var }
+		hidden_effect = { c:NRP = { remove_variable = sb_nrp_union_petition_response_pending_var } }
 		annex = c:NRP
 		ai_chance = { base = 100 }
 	}
@@ -542,14 +571,14 @@ sb_zululand_settlement.221 = {
 		name = sb_zululand_settlement.221.b
 		trigger = { country_definition = cd:TRN is_country_alive = yes is_subject = no is_player = yes c:NRP ?= { is_country_alive = yes has_variable = sb_nrp_union_petition_response_pending_var sb_nrp_is_reduced_republic = yes } }
 		custom_tooltip = sb_zululand_settlement.221.b.tt
-		c:NRP = { remove_variable = sb_nrp_union_petition_response_pending_var set_variable = sb_nrp_union_petition_lapsed_var }
+		hidden_effect = { c:NRP = { remove_variable = sb_nrp_union_petition_response_pending_var set_variable = sb_nrp_union_petition_lapsed_var } }
 		ai_chance = { base = 0 }
 	}
 
 	option = {
 		name = sb_zululand_settlement.221.b
 		trigger = { NOT = { AND = { country_definition = cd:TRN is_country_alive = yes is_subject = no c:NRP ?= { is_country_alive = yes has_variable = sb_nrp_union_petition_response_pending_var sb_nrp_is_reduced_republic = yes } } } }
-		c:NRP ?= { if = { limit = { has_variable = sb_nrp_union_petition_response_pending_var } remove_variable = sb_nrp_union_petition_response_pending_var } set_variable = sb_nrp_union_petition_lapsed_var }
+		hidden_effect = { c:NRP ?= { if = { limit = { has_variable = sb_nrp_union_petition_response_pending_var } remove_variable = sb_nrp_union_petition_response_pending_var } set_variable = sb_nrp_union_petition_lapsed_var } }
 	}
 }
 
@@ -558,33 +587,51 @@ sb_zululand_settlement.116 = {
 	placement = root
 	title = sb_zululand_settlement.116.t
 	desc = sb_zululand_settlement.116.d
+	flavor = sb_zululand_settlement.116.f
 	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
 	icon = "gfx/interface/icons/event_icons/event_map.dds"
 	duration = 3
 	trigger = { has_variable = sb_zululand_bribe_open_var }
-	immediate = { var:sb_zululand_bribe_target_scope ?= { save_scope_as = sb_chief_bribe_candidate } }
+	immediate = {
+		var:sb_zululand_bribe_target_scope ?= { save_scope_as = sb_chief_bribe_candidate }
+		var:sb_zululand_bribe_target_2_scope ?= { save_scope_as = sb_chief_bribe_candidate_2 }
+		var:sb_zululand_bribe_target_3_scope ?= { save_scope_as = sb_chief_bribe_candidate_3 }
+		var:sb_zululand_bribe_target_4_scope ?= { save_scope_as = sb_chief_bribe_candidate_4 }
+		var:sb_zululand_bribe_target_5_scope ?= { save_scope_as = sb_chief_bribe_candidate_5 }
+		var:sb_zululand_bribe_target_6_scope ?= { save_scope_as = sb_chief_bribe_candidate_6 }
+		var:sb_zululand_bribe_target_7_scope ?= { save_scope_as = sb_chief_bribe_candidate_7 }
+		var:sb_zululand_bribe_target_8_scope ?= { save_scope_as = sb_chief_bribe_candidate_8 }
+		var:sb_zululand_bribe_target_9_scope ?= { save_scope_as = sb_chief_bribe_candidate_9 }
+		var:sb_zululand_bribe_target_10_scope ?= { save_scope_as = sb_chief_bribe_candidate_10 }
+		var:sb_zululand_bribe_target_11_scope ?= { save_scope_as = sb_chief_bribe_candidate_11 }
+		var:sb_zululand_bribe_target_12_scope ?= { save_scope_as = sb_chief_bribe_candidate_12 }
+	}
 	option = {
 		name = sb_zululand_settlement.116.a
 		trigger = {
+			hidden_trigger = { NOT = { var:sb_zululand_bribe_page_var ?= 2 } }
 			custom_tooltip = {
-			text = sb_chiefs_intervention_tt
-			hidden_trigger = { has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_var sb_zululand_contest_interventions_available = yes }
-		}
+				text = sb_chiefs_intervention_tt
+				hidden_trigger = { has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_var sb_zululand_bribe_payer_eligible = yes }
+			}
 			custom_tooltip = {
-			text = sb_chiefs_bribe_target_tt
-			hidden_trigger = { var:sb_zululand_bribe_target_scope ?= { sb_zululand_neutral_chief = yes } }
-		}
+				text = sb_chiefs_bribe_target_tt
+				hidden_trigger = { var:sb_zululand_bribe_target_scope ?= { sb_zululand_neutral_chief = yes } }
+			}
 		}
 		custom_tooltip = sb_zululand_settlement.116.a.tt
 		if = {
 			limit = { hidden_trigger = { country_definition = cd:NAL } }
 			custom_tooltip = sb_zululand_settlement.116.a.tt.chiefs
 		}
-		else = { custom_tooltip = sb_zululand_settlement.116.a.tt.royals }
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.a.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
 		hidden_effect = {
 			if = {
 				limit = {
-					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_var sb_zululand_contest_interventions_available = yes
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_var sb_zululand_bribe_payer_eligible = yes
 					var:sb_zululand_bribe_target_scope ?= { sb_zululand_neutral_chief = yes }
 					trigger_if = { limit = { is_ai = yes } sb_chiefs_ai_will_pay_bribe = yes }
 				}
@@ -593,13 +640,504 @@ sb_zululand_settlement.116 = {
 				var:sb_zululand_bribe_target_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
 				sb_zululand_close_bribe_offer = yes
 				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
-				else = { scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
 				add_treasury = scope:sb_chiefs_payment
 				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
 			}
 			else = { sb_zululand_close_bribe_offer = yes }
 		}
 		ai_chance = { base = 0 modifier = { trigger = { sb_chiefs_ai_will_pay_bribe = yes } add = 100 } }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_2
+		trigger = {
+			hidden_trigger = {
+				NOT = { var:sb_zululand_bribe_page_var ?= 2 }
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_2_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_2_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_2.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_2.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_2.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_2_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_2_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_2 }
+				var:sb_zululand_bribe_target_2_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_3
+		trigger = {
+			hidden_trigger = {
+				NOT = { var:sb_zululand_bribe_page_var ?= 2 }
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_3_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_3_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_3.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_3.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_3.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_3_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_3_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_3 }
+				var:sb_zululand_bribe_target_3_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_4
+		trigger = {
+			hidden_trigger = {
+				NOT = { var:sb_zululand_bribe_page_var ?= 2 }
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_4_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_4_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_4.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_4.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_4.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_4_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_4_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_4 }
+				var:sb_zululand_bribe_target_4_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_5
+		trigger = {
+			hidden_trigger = {
+				NOT = { var:sb_zululand_bribe_page_var ?= 2 }
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_5_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_5_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_5.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_5.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_5.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_5_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_5_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_5 }
+				var:sb_zululand_bribe_target_5_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_6
+		trigger = {
+			hidden_trigger = {
+				NOT = { var:sb_zululand_bribe_page_var ?= 2 }
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_6_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_6_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_6.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_6.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_6.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_6_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_6_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_6 }
+				var:sb_zululand_bribe_target_6_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_7
+		trigger = {
+			hidden_trigger = {
+				var:sb_zululand_bribe_page_var ?= 2
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_7_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_7_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_7.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_7.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_7.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_7_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_7_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_7 }
+				var:sb_zululand_bribe_target_7_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_8
+		trigger = {
+			hidden_trigger = {
+				var:sb_zululand_bribe_page_var ?= 2
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_8_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_8_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_8.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_8.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_8.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_8_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_8_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_8 }
+				var:sb_zululand_bribe_target_8_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_9
+		trigger = {
+			hidden_trigger = {
+				var:sb_zululand_bribe_page_var ?= 2
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_9_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_9_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_9.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_9.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_9.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_9_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_9_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_9 }
+				var:sb_zululand_bribe_target_9_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_10
+		trigger = {
+			hidden_trigger = {
+				var:sb_zululand_bribe_page_var ?= 2
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_10_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_10_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_10.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_10.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_10.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_10_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_10_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_10 }
+				var:sb_zululand_bribe_target_10_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_11
+		trigger = {
+			hidden_trigger = {
+				var:sb_zululand_bribe_page_var ?= 2
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_11_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_11_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_11.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_11.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_11.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_11_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_11_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_11 }
+				var:sb_zululand_bribe_target_11_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.opt_12
+		trigger = {
+			hidden_trigger = {
+				var:sb_zululand_bribe_page_var ?= 2
+				has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_12_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_target_12_scope ?= { sb_zululand_neutral_chief = yes }
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.opt_12.tt
+		if = {
+			limit = { hidden_trigger = { country_definition = cd:NAL } }
+			custom_tooltip = sb_zululand_settlement.116.opt_12.tt.chiefs
+		}
+		else = {
+			custom_tooltip = sb_zululand_settlement.116.opt_12.tt.royals
+			custom_tooltip = sb_chiefs_bribe_commit_tt
+		}
+		hidden_effect = {
+			if = {
+				limit = {
+					is_ai = no
+					has_variable = sb_zululand_bribe_open_var has_variable = sb_zululand_bribe_cost_12_var sb_zululand_bribe_payer_eligible = yes
+					var:sb_zululand_bribe_target_12_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+				save_temporary_scope_value_as = { name = sb_chiefs_payment value = sb_zululand_bribe_payment_12 }
+				var:sb_zululand_bribe_target_12_scope = { save_temporary_scope_as = sb_chiefs_paid_chief }
+				sb_zululand_close_bribe_offer = yes
+				if = { limit = { country_definition = cd:NAL } scope:sb_chiefs_paid_chief = { sb_court_align_chiefly = yes } }
+				else = {
+					scope:sb_chiefs_paid_chief = { sb_court_align_royal = yes }
+					sb_zululand_add_bribe_commitment = yes
+				}
+				add_treasury = scope:sb_chiefs_payment
+				global_var:sb_zululand_live_zul_scope = { sb_institutions_recalculate = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.next_page
+		trigger = {
+			hidden_trigger = {
+				is_ai = no
+				has_variable = sb_zululand_bribe_open_var sb_zululand_bribe_payer_eligible = yes
+				NOT = { var:sb_zululand_bribe_page_var ?= 2 }
+				OR = {
+					var:sb_zululand_bribe_target_7_scope ?= { sb_zululand_neutral_chief = yes }
+					var:sb_zululand_bribe_target_8_scope ?= { sb_zululand_neutral_chief = yes }
+					var:sb_zululand_bribe_target_9_scope ?= { sb_zululand_neutral_chief = yes }
+					var:sb_zululand_bribe_target_10_scope ?= { sb_zululand_neutral_chief = yes }
+					var:sb_zululand_bribe_target_11_scope ?= { sb_zululand_neutral_chief = yes }
+					var:sb_zululand_bribe_target_12_scope ?= { sb_zululand_neutral_chief = yes }
+				}
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.next_page.tt
+		hidden_effect = {
+			if = {
+				limit = { is_ai = no has_variable = sb_zululand_bribe_open_var sb_zululand_bribe_payer_eligible = yes }
+				set_variable = { name = sb_zululand_bribe_page_var value = 2 }
+				trigger_event = { id = sb_zululand_settlement.116 popup = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
+	}
+	option = {
+		name = sb_zululand_settlement.116.prev_page
+		trigger = {
+			hidden_trigger = {
+				is_ai = no
+				has_variable = sb_zululand_bribe_open_var sb_zululand_bribe_payer_eligible = yes
+				var:sb_zululand_bribe_page_var ?= 2
+			}
+		}
+		custom_tooltip = sb_zululand_settlement.116.prev_page.tt
+		hidden_effect = {
+			if = {
+				limit = { is_ai = no has_variable = sb_zululand_bribe_open_var sb_zululand_bribe_payer_eligible = yes }
+				set_variable = { name = sb_zululand_bribe_page_var value = 1 }
+				trigger_event = { id = sb_zululand_settlement.116 popup = yes }
+			}
+			else = { sb_zululand_close_bribe_offer = yes }
+		}
+		ai_chance = { base = 0 }
 	}
 	option = {
 		name = sb_zululand_settlement.116.b

@@ -428,7 +428,7 @@ The mathematical annual model is unchanged; its native random-list weights are n
 
 | Scenario | Check | Status |
 |---|---|---|
-| 93. IG exclusions and personal commitments | Industrialists, Intelligentsia and Trade Unions remain constitutionally neutral, including during annual recruitment and NAL/TRN bribe or defection offers. After an IG change, native constitutional movement membership rejects the character immediately and the next backing refresh clears the alignment trait. Personal allegiance, future pledges, prominence and royal claims survive. Other IGs retain the existing opportunities. | Pending DP |
+| 93. House recruitment across IGs | During the Thirteen Chiefs, Natal and Transvaal can each buy an eligible neutral Industrialist, Intelligentsia or Trade Union representative. The annual movement Support roll can draw any of them to either side. Check the alignment trait, the house’s contribution and native movement membership after the next court review. Outside the contest the three IGs follow the domestic neutrality rule. Personal pledges and existing dynastic claims survive. | Pending DP |
 | 94. Chiefly Federalist and Moderate transitions | A Royalist joining amaKhosi becomes Chiefly Federalist; a Chiefly Federalist joining uSuthu becomes Royalist. Moderates convert only when changing alignment with their home country's Thirteen Chiefdoms JE open. Test NAL/TRN actions and CAP exiles; unrelated ideologies, repeated assignments and ordinary monthly refreshes retain their ideology. Inspect Chiefly Federalist's law stances and icon. | Pending DP |
 
 ## 27 October: outcome clicks and harvest rendering — pending DP

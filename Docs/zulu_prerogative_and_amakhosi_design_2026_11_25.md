@@ -122,6 +122,55 @@ For replay, start before partition and check a Cetshwayo court with Hamu and Din
 
 For a future implementation, the opening belongs to the shared settlement choice on live ZUL, including a reconstituted protectorate. The one-time setup should reuse an existing movement without refreshing enthusiasm. Check repeat delivery, an observer opening the journal, departure from and return to an eligible government, and loading with a war already organising. Ordinary institutional setup currently creates all three movements together. Vanilla’s Meiji Restoration, Hail Columbia’s Long Reconstruction, and Gates of the Bosphorus’s Yugoslav journal all demonstrate checking for an existing movement at the political occasion that calls for it. [SB setup](../common/scripted_effects/sb_institutions_effects.txt) · [Meiji Restoration](</Users/depro/Library/Application Support/Steam/steamapps/common/Victoria 3/game/common/journal_entries/00_meiji_restoration.txt>) · [Long Reconstruction](<../../Example Mods/hc - Hail Coloumbia [1.13]/common/journal_entries/usfp_reconstruction.txt>) · [Yugoslav journal](<../../Example Mods/gotb - gates of the bosphorus [1.13]/common/journal_entries/2-02_balkfm_yugoslavia.txt>)
 
+## 27 November 2026 · The skirmish and the founding Landowners
+
+The [1 June 1883 Chiefs checkpoint](<../../../save games/13-chiefs-local_1883_06_01.v3>) is seven days past movement founding. Zibhebhu kaMaphitha rules Zululand. Gwala Mdlalose leads the Landowners. Both are Traditionalists. Of 64,621 Landowner political strength, 6,622 backs the amaKhosi (10.247%) and 8,073 backs the uSuthu (12.492%). The save lists both as influencing the IG. Natal is still waiting for its first incident, so this checkpoint establishes the opening politics only.
+
+### What the skirmish changes
+
+Natal's event `sb_zululand_settlement.110` gives either side an equal chance to win. Acknowledging it during the open contest adds **5 percentage points to the winner's target Activism**, decaying over a year. The journal displays current Activism. A movement at 60% with a 40% target can win, see its target rise to 45%, and still see its current Activism fall. In the event-driven contest, royal restoration tests actual uSuthu Activism. A chiefly win currently leaves that royal target alone. During civil war the chiefly branch also looks only in the original live Zulu country, even when the journal reads amaKhosi from the rebel country. The separate Boer appeal uses the same mobilisation modifier. [Event and options](../events/sb_zululand_settlement_events.txt) · [Mobilisation effects](../common/scripted_effects/sb_zululand_settlement_effects.txt) · [Faction selection and restoration](../common/scripted_effects/sb_chiefdoms_contest_effects.txt)
+
+| Skirmish design | Royal victory | Chiefly victory | What the player sees |
+|---|---|---|---|
+| Preserve the present balance | +5 to the uSuthu target | +5 to the amaKhosi target | The winner's movement lists the skirmish and its expiry. The chiefly result influences chiefly mobilisation. |
+| Give both results a stake in restoration · recommended | +5 to the uSuthu target | +5 to the amaKhosi target and −5 to the uSuthu target | The chiefly result also makes royal restoration harder for a year. Both movement panels can explain their own adjustment. |
+
+In either design, resolve the movement on the same side the journal displays at acknowledgement. Identify the skirmish separately from volunteers. A held notice after settlement should acknowledge the news without promising a live modifier. Distinguish the target adjustment on acknowledgement from the change in actual Activism on a later political update.
+
+### Who speaks for the Landowners
+
+Zibhebhu's vanilla template supplies the Traditionalist ideology and Landowner membership. SB registers him as neutral and gives him chiefly allegiance when he takes the council chair. The allegiance effect only converts a Royalist or an eligible Moderate changing sides. Selecting a head appoints a ruler. The mod already has a personal **Chiefly Federalist** ideology that strongly approves Federated Chiefdoms and Chiefly Council and disapproves of Autocracy. [Zibhebhu's template](</Users/depro/Library/Application Support/Steam/steamapps/common/Victoria 3/game/common/character_templates/country_zul.txt>) · [Court politics](../common/scripted_effects/sb_court_politics_effects.txt) · [Council installation](../common/scripted_effects/sb_chiefs_royal_house_effects.txt) · [Personal ideology](../common/ideologies/sb_court_character_ideologies.txt)
+
+| Founding design | Opening from the June example | Consequence |
+|---|---|---|
+| Zibhebhu holds both offices · adopted | Zibhebhu chairs the council and takes the Landowner leadership at partition. | The IG has an immediate spokesman for Chiefly Council. Gwala gives up the IG leadership. Ordinary succession resumes after the founding appointment. |
+| Preserve the sitting IG leader | Zibhebhu chairs the council. Gwala remains the Landowner leader. | The original political cast survives in office, but a Traditionalist incumbent can keep demanding Autocracy even with both movements pressuring the IG. |
+
+Under either design, give the named Zibhebhu Chiefly Federalist when he first enters SB's court. At partition cover a living Traditionalist already registered in an earlier checkpoint, including a man returned from British custody. His personal conviction and his public declaration can occur at different times. Apply the founding office appointment once. If Zibhebhu is dead or ineligible, use the existing council succession. A replay should inspect the IG's actual preference between Chiefly Council and Autocracy as well as the officeholders. SB already has a precedent for appointing a sitting ruler as an IG leader. [Ruler and IG appointment](../common/scripted_effects/sb_boer_commandant_effects.txt)
+
+### What founding pressure can guarantee
+
+```mermaid
+flowchart LR
+    P["Natal chooses partition"] --> Z["Zibhebhu takes office as Chiefly Federalist"]
+    Z --> L["Founding Landowner leader sets the IG law stance"]
+    P --> M["Found or reuse the amaKhosi movement"]
+    M --> S["Landowner supporters contribute political strength"]
+    S --> I["Native movement pressure on the IG"]
+```
+
+Vanilla requires 10% of an IG's own political strength and allows up to three influencing movements. The movement's `can_pressure_interest_group` trigger is an additional eligibility filter. The scripting reference exposes a pressure reading and no direct appointment of an influencing movement. Measure both pressure and membership in the native influencing list on the paused partition date and at the first political update. The June save verifies the result one week later. If the opening falls short, trial a one-off increase to amaKhosi attraction among aristocrats at partition, ending when Landowner influence is established or after one quarter. This can encourage native pressure while leaving its first appearance an empirical question. Reusing a movement should preserve its supporters. [Vanilla movement schema](</Users/depro/Library/Application Support/Steam/steamapps/common/Victoria 3/game/common/political_movements/political_movements.md>) · [Vanilla political defines](</Users/depro/Library/Application Support/Steam/steamapps/common/Victoria 3/game/common/defines/00_defines.txt>) · [Paradox on movement pressure](https://steamcommunity.com/games/529340/announcements/detail/4706913871766004786)
+
+The two SB movement definitions currently leave the IG pressure filter and their lists of candidate leader ideologies empty. The June checkpoint even records both movements influencing the Intelligentsia at 13.924% each. Restricting corporate pressure changes which IGs can appear on the native list. Buying a chief and winning a chief's personal allegiance use the separate court rules. If pressure should also shape later leadership, an additional option is to let amaKhosi offer Chiefly Federalist and uSuthu offer Royalist to eligible future leaders. Chiefly Federalist currently bars random generation, so local eligibility would need its own check. Hail Columbia's Progressives and Gates of the Bosphorus's Ottomanists illustrate the candidate-list approach. [SB movements](../common/political_movements/sb_zulu_constitutional_movements.txt) · [Court eligibility](../common/scripted_triggers/sb_court_politics_triggers.txt) · [Progressives](<../../Example Mods/hc - Hail Coloumbia [1.13]/common/political_movements/usfp_political_movements.txt>) · [Ottomanists](<../../Example Mods/gotb - gates of the bosphorus [1.13]/common/political_movements/gbbf_political_movements.txt>)
+
+| Status | 27 November decision |
+|---|---|
+| Agreed direction | Zibhebhu needs a chiefly personal ideology. AmaKhosi should pressure the Landowners when founded. Both constitutional movements should be able to pressure a broad range of IGs. |
+| Implemented · DP replay pending | The historical Zibhebhu takes Chiefly Federalist at court registration. Natal's partition gives him the Landowner leadership once if he takes the council chair, including after a return from British custody. |
+| Provisional | Give a chiefly skirmish victory a temporary effect on the uSuthu target as well. |
+| Open | If “ex ID, IN” means exceptions, both movements can pressure the Landowners, Armed Forces, Devout, Rural Folk, Petite Bourgeoisie and Trade Unions. If it gives examples, all eight IGs qualify. House representatives of all eight remain eligible for personal approaches during the contest. |
+| Open in replay | Verify native Landowner influence on the founding day, with an existing movement, and with three strong competitors. Compare both skirmish results before and during a split and after a held notice is reloaded. |
+
 ## DP checkpoint replay
 
 Start with the [June 1882 pre-war save](<../../../save games/anglo-zulu-war-local_1882_06_01.v3>). Compare British protectorate and annexation followed by release. At partition inspect the royal household in exile and the movements’ existing supporters. Return the family, then compare restoration with a living child and extinction when the last child dies. Hold the event across a save and reload and check the concluding journal from Pretoria. In a split, let a royal victory await reunion before the last family death. Both sides should receive the chiefly settlement only once and Transvaal should receive no land. The [December 1870 checkpoint](<../../../save games/pre-kimberly-sb-21-1_1870_12_01.v3>) records a live Hamu bargain. Branch there, let Hamu found NRP before the British victory, then inspect the remaining provinces under each British and Natal choice.

@@ -129,6 +129,9 @@ class Contest:
                     matched=True;self.effect([n for n in v if n[0]!='limit'],ctx,prev)
             elif k=='clear_saved_scope': self.scopes.pop(v,None)
             elif k in ('save_scope_as','save_temporary_scope_as'): self.scopes[v]=ctx
+            elif k=='save_temporary_scope_value_as':
+                args={a:c for a,_,c in v}
+                self.scopes[args['name']]=self.ref(args['value'],ctx,prev)
             elif k=='set_variable':
                 if isinstance(v,str):ctx['vars'][v]=1
                 else:
@@ -165,7 +168,7 @@ class Contest:
                                 pops[int(args['position'])],ctx)
             elif k=='move_partial_pop':
                 args={a:c for a,_,c in v}
-                size=int(args['population']) if 'population' in args else int(ctx['total_size']*float(args['population_ratio']))
+                size=int(self.ref(args['population'],ctx,prev)) if 'population' in args else int(ctx['total_size']*float(args['population_ratio']))
                 ctx['total_size']-=size
                 state=self.ref(args['state'],ctx,prev)
                 state['arrivals']=state.get('arrivals',0)+size
@@ -322,8 +325,29 @@ class ChiefdomsRefinement(unittest.TestCase):
         self.assertNotIn('JournalEntry.GetCountry',shared);self.assertNotIn('GetPlayer',shared)
         self.assertIn("Country.MakeScope.GetList('sb_court_members')",shared)
         self.assertIn("Character.GetIDString",shared)
-        for path in ['gui/sb_prerogative_progress_bars.gui','gui/sb_zululand_chiefdoms_progress_bars.gui']:
-            self.assertIn('sb_court_house_roster = {',source(path))
+        self.assertIn('sb_court_house_roster = {',source('gui/sb_prerogative_progress_bars.gui'))
+        chiefs_gui = source('gui/sb_zululand_chiefdoms_progress_bars.gui')
+        self.assertIn('sb_chiefs_house_roster = {',chiefs_gui)
+        self.assertNotIn('text = "[Country.GetName]"', chiefs_gui)
+        for row in ('sponsorship', 'volunteers', 'patronage', 'policing', 'none'):
+            self.assertIn(f"GetScriptedGui('sb_chiefs_influence_{row}')", chiefs_gui)
+        chiefs_roster = source('gui/sb_chiefs_house_roster.gui')
+        self.assertRegex(chiefs_roster, r'^types sb_chiefs_house_types \{')
+        self.assertNotIn('JournalEntry.GetCountry',chiefs_roster);self.assertNotIn('GetPlayer',chiefs_roster)
+        self.assertNotIn('scrollbox = {', chiefs_roster)
+        self.assertNotIn('sb_court_roster_heading', chiefs_roster)
+        self.assertIn('text = "sb_chiefs_roster_intro"', chiefs_roster)
+        self.assertLess(chiefs_roster.index('sb_chiefs_roster_neutral_heading'), chiefs_roster.index('sb_chiefs_roster_amakhosi_heading'))
+        self.assertLess(chiefs_roster.index('sb_chiefs_roster_amakhosi_heading'), chiefs_roster.index('sb_chiefs_roster_usuthu_heading'))
+        for gui_name in ('sb_chiefs_roster_neutral', 'sb_chiefs_roster_amakhosi', 'sb_chiefs_roster_usuthu'):
+            self.assertIn(gui_name, chiefs_roster)
+        for forbidden in ('sb_court_roster_commitments', 'sb_court_roster_endorsement', 'sb_court_future_pledge_display', 'sb_court_commander_summary'):
+            self.assertNotIn(forbidden, chiefs_roster)
+        fmt = source('gui/sb_textformatting.gui')
+        self.assertIn('name = sb_teal', fmt)
+        self.assertIn('name = sb_rose', fmt)
+        je = source('common/journal_entries/1-14_sb_zululand_chiefdoms.txt')
+        self.assertIn('text = sb_chiefs_house_extinct_tt', je)
     def test_native_test_is_opt_in_and_no_dependency_payload_changed(self):
         decision=source('common/decisions/sb_chiefdoms_test_decisions.txt')
         self.assertIn('has_global_variable = sb_chiefdoms_test_tools_enabled_var',decision)

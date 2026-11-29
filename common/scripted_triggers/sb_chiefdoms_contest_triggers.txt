@@ -150,3 +150,12 @@ sb_chiefs_show_extinction_conclusion = {
  has_global_variable = sb_chiefs_house_extinct_var
  has_journal_entry = je_sb_zululand_chiefdoms
 }
+
+sb_chiefs_show_settled_conclusion = {
+ has_journal_entry = je_sb_zululand_chiefdoms
+ OR = {
+  has_global_variable = sb_chiefs_house_extinct_var
+  c:NAL ?= { has_variable = sb_zululand_zibhebhu_victory_var }
+  c:NAL ?= { has_variable = sb_zululand_crown_restored_victory_var }
+ }
+}

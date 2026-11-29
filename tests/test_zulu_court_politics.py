@@ -146,6 +146,8 @@ class CourtRuntime:
             elif key == 'is_target_in_variable_list':
                 f = dict((k,v) for k,_,v in value)
                 r = any(m is self.ref(f['target'], scope, prev) for m in scope.get('members' if f['name'] == 'sb_court_members' else f['name'], []))
+            elif key == 'has_variable_list':
+                return bool(scope.get(value))
             elif key == 'any_in_list':
                 f = dict((k,v) for k,_,v in value)
                 r = any(self.condition([n for n in value if n[0] != 'variable'], m, scope) for m in scope.get('members' if f['variable'] == 'sb_court_members' else f['variable'], []))

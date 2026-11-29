@@ -37,6 +37,8 @@ This is the pending review register for new or changed non-event/JE localisation
 | `localization/english/sb_zulu_glossary_l_english.yml` | `glossary_sb_umkhosi_desc` | Zulu glossary pilot: nineteenth-century royal first-fruits festival; pending DP prose/render review. |
 | `localization/english/sb_1_15_journal_conclusions_l_english.yml` | `sb_bechuanaland_british_conclusion` | 1.15 outcome conclusion; awaiting DP prose/render review. |
 | `localization/english/sb_1_15_journal_conclusions_l_english.yml` | `sb_bechuanaland_boer_swa_conclusion` | 1.15 outcome conclusion; awaiting DP prose/render review. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `event_effects_sb_bechuanaland_corridor.040_tt` | Updated British settlement preview for Tswana puppet status. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_blocked_by_british_treaty_tt` | Tooltip for greyed-out war options when SWA-O has an alliance or defensive pact with Britain. |
 | `localization/english/sb_1_15_journal_conclusions_l_english.yml` | `sb_bst_oranje_conclusion` | 1.15 outcome conclusion; awaiting DP prose/render review. |
 | `localization/english/sb_1_15_journal_conclusions_l_english.yml` | `sb_bst_basotho_conclusion` | 1.15 outcome conclusion; awaiting DP prose/render review. |
 | `localization/english/sb_contested_crown_l_english.yml` | `sb_court_coalition_recruitment` | 30 October: attraction-only modifier for the one-state recruitment test build; native effects show its current strength. |
@@ -292,7 +294,7 @@ text explains the internal preservation; the only new key is the modifier name.
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `movement_sb_zulu_traditionalist_name` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `sb_firearms_army_reform_locked_tt` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `je_sb_zululand_bribe_chief_button` | Zulu institutional/court implementation; pending DP prose review. |
-| `localization/english/sb_zululand_settlement_l_english.yml` | `je_sb_zululand_bribe_chief_button_desc` | Zulu institutional/court implementation; pending DP prose review. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `je_sb_zululand_bribe_chief_button_desc` | Bribe eligibility across all interest groups in the Thirteen Chiefs. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_zululand_chiefly_patronage` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_zululand_incident_mobilization` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_zululand_refugee_recruitment` | Zulu institutional/court implementation; pending DP prose review. |
@@ -665,6 +667,7 @@ No reviewed namespace was rewritten. Rendering remains pending DP.
 | `localization/english/sb_institutions_l_english.yml` | `sb_ir_army_adjustment` | Active law contribution to Institutional Reach; DP presentation review pending. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_ir_local_police_adjustment` | Active law contribution to Institutional Reach; DP presentation review pending. |
 | `localization/english/sb_firearms_l_english.yml` | `sb_firearms_current_penalties` | Live current penalty heading in the Firearms JE. |
+| `localization/english/sb_firearms_l_english.yml` | `sb_firearms_adoption_bar_market_supply` | Weekly Small Arms market-supply factor in the Firearms progress bar tooltip. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_challenge_threshold_label` | 30 October: separate challenge/succession sections and thresholds; pending DP prose review. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_challenge_summary_royal` | 30 October: separate challenge/succession sections and thresholds; pending DP prose review. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_challenge_rule_royal` | 30 October: separate challenge/succession sections and thresholds; pending DP prose review. |
@@ -673,7 +676,8 @@ No reviewed namespace was rewritten. Rendering remains pending DP.
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_succession_unavailable` | 30 October: separate challenge/succession sections and thresholds; pending DP prose review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_intervention_tt` | 4 November playtest follow-up for DP review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_servicemen_tt` | 4 November playtest follow-up for DP review. |
-| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_bribe_available_tt` | 4 November playtest follow-up for DP review. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_bribe_available_tt` | Eligibility of neutral houses in the Thirteen Chiefs. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_bribe_no_offer_tt` | Separate requirement for an unanswered bribe offer. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_open_bribe_tt` | Price is shown before the bribe is paid. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_police_cost_tt` | 4 November playtest follow-up for DP review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_police_pressure_tt` | 4 November playtest follow-up for DP review. |
@@ -698,9 +702,6 @@ No reviewed namespace was rewritten. Rendering remains pending DP.
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_zulu_loyalists_tt` | 4 November playtest follow-up for DP review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_repeal_tt` | 4 November playtest follow-up for DP review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_repeal_relations_tt` | 4 November playtest follow-up for DP review. |
-| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_fervour_tt` | 4 November playtest follow-up for DP review. |
-| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_repeal_attraction_tt` | 4 November playtest follow-up for DP review. |
-| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_garrison_tt` | 4 November playtest follow-up for DP review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_refugee_attraction_tt` | 4 November playtest follow-up for DP review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_bribe_funds_tt` | 4 November playtest follow-up for DP review. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_bribe_target_tt` | 4 November playtest follow-up for DP review. |
@@ -799,8 +800,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_griqualand_west_l_english.yml` | `sb_griqualand_west_253_boer_aggressor_tt` | Replace plain-text Britain with scoped CAP overlord tag (`sb_gbr_scope`). |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_010_a_tt` | Colonial law petition and the missionary maps offer. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_010_b_tt` | Effect of an explicit refusal on the maps offer. |
-| `localization/english/sb_namibia_l_english.yml` | `sb_nam_011_can_pay_tt` | Gold reserves required for a human Germany, visible when the purchase is unavailable. |
-| `localization/english/sb_namibia_l_english.yml` | `sb_nam_011_a_tt` | Clarify Mission Progress and Expedition Peril effects on `sb_nam.011.a`. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_nam_011_a_tt` | £100,000 purchase with borrowing, Mission Progress gain and Expedition Peril reduction. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_011_b_tt` | State explicit no-cost / no-change outcome on `sb_nam.011.b`. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_017_company_immediate_tt` | Founding concessions, company capacity and charter funding. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_017_ruthless_immediate_tt` | Founding concessions and the separate time-limited Standard of Living loss. |
@@ -814,7 +814,69 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_frontier_generation` | Capital modifier for two open frontiers. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_hydrography_prestige` | Act I Benguela hydrography Prestige modifier. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_charts_prestige` | Act II cove triangulation / priority charts Prestige modifier. |
-| `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_guano_prestige` | Act II guano islets & seal rookeries Prestige modifier. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_guano_fertilizer` | Act II guano islets +5% Fertilizer Plants throughput (10y) modifier. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_natural_history_prestige` | Act III Welwitschia & Namib wildlife Prestige modifier. |
-| `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_heroic_rescue_prestige` | High-peril desert rescue Prestige modifier. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_acclaimed_leader` | Expedition commander acclaim popularity modifier. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_namibian_coast_survey_progress_bar_desc` | Compact single-line Mission Progress bar label (`X/30`) replacing overflowing prose. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_namibian_coast_expedition_peril_bar_desc` | Compact single-line Expedition Peril bar label (`X/8`) replacing overflowing prose. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_nam_016_a_tt` | Flags on the Shore recall tooltip without the obsolete two-year retry text. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_explanation` | Thirteen Chiefdoms movement-only Great Houses roster tooltip. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_neutral_heading` | Thirteen Chiefdoms Neutral sub-dropdown heading. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_amakhosi_heading` | Thirteen Chiefdoms amaKhosi sub-dropdown heading. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_usuthu_heading` | Thirteen Chiefdoms uSuthu sub-dropdown heading. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_movement_usuthu` | Thirteen Chiefdoms movement-only label for uSuthu. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_movement_amakhosi` | Thirteen Chiefdoms movement-only label for amaKhosi. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_movement_neutral` | Thirteen Chiefdoms movement-only label for Neutral. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_entry_text` | Thirteen Chiefdoms roster entry wrapper text. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_house_summary` | Thirteen Chiefdoms house leader summary without succession lines. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_councillor_summary` | Thirteen Chiefdoms unaffiliated councillor summary without succession lines. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_intro` | Thirteen Chiefdoms roster intro replacing floating country label and outer tab. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_sponsorship_line` | Viewer-aware Active foreign influence row for Transvaal Sponsorship. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_volunteers_line` | Viewer-aware Active foreign influence row for Boer Volunteers. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_patronage_line` | Viewer-aware Active foreign influence row for Patronage of the amaKhosi. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_policing_line` | Viewer-aware Active foreign influence row for Colonial Policing. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_none_line` | Empty state for Active foreign influence. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_sponsorship_pos` | Positive colour variant for Transvaal Sponsorship. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_sponsorship_neg` | Negative colour variant for Transvaal Sponsorship. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_sponsorship_rose` | Neutral observer rose variant for Transvaal Sponsorship. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_volunteers_pos` | Positive colour variant for Boer Volunteers. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_volunteers_neg` | Negative colour variant for Boer Volunteers. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_volunteers_rose` | Neutral observer rose variant for Boer Volunteers. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_patronage_pos` | Positive colour variant for Patronage of the amaKhosi. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_patronage_neg` | Negative colour variant for Patronage of the amaKhosi. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_patronage_teal` | Neutral observer teal variant for Patronage of the amaKhosi. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_policing_pos` | Positive colour variant for Colonial Policing. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_policing_neg` | Negative colour variant for Colonial Policing. |
+| `localization/english/sb_chiefdoms_refinement_l_english.yml` | `sb_chiefs_influence_policing_teal` | Neutral observer teal variant for Colonial Policing. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_fervour_tt` | Restored Zulu fervour increase on unloading Zulu refugees. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_bribe_commit_tt` | +2 Boer Commitment tooltip on Transvaal chief bribes. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_house_extinct_tt` | Completion condition tooltip for Royal House extinction outcome. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_shepstone_crown_colony_lock_tt` | Crown Colony repeal lock tooltip on Shepstone System amendment. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `decision_sb_natal_unload_refugees_protectorate` | Post-Anglo-Zulu protectorate decision to unload Zulu refugees and repeal Shepstone. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `decision_sb_natal_unload_refugees_protectorate_desc` | Description for protectorate Unload Zulu Refugees decision. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `decision_sb_natal_unload_refugees_protectorate_possible_tt` | Possible tooltip for protectorate Unload Zulu Refugees decision. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `decision_sb_natal_repeal_shepstone_direct_annex` | Post-Anglo-Zulu direct-annexation decision to repeal Shepstone. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `decision_sb_natal_repeal_shepstone_direct_annex_desc` | Description for direct-annexation Shepstone repeal decision. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `decision_sb_natal_repeal_shepstone_direct_annex_possible_tt` | Possible tooltip for direct-annexation Shepstone repeal decision. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `decision_sb_natal_repeal_shepstone_direct_annex_tt` | Effect tooltip launching The Locations Unmade event. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_indenture_recruitment_active` | Dynamic monthly recruitment readout when active. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_indenture_recruitment_intensified` | Dynamic monthly recruitment readout when intensified. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_indenture_recruitment_suspended` | Dynamic monthly recruitment readout when suspended. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_indenture_cost_active` | Dynamic summed weekly cost readout when active. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_indenture_cost_intensified` | Dynamic summed weekly cost readout when intensified. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_indenture_cost_suspended` | Dynamic summed weekly cost readout when suspended. |
+| `localization/english/sb_natal_interwar_l_english.yml` | `sb_natal_indenture_complete_removes_status_tt` | Disclose Indentured Indian Status removal on indenture completion while keeping running costs hidden. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `je_sb_bechuanaland_send_crisis_support_possible_tt` | Updated crisis-support possible tooltip adding British security-treaty gate. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_corridor_041_swa_sponsor_settlement_tt` | SWA patron settlement fallback tooltip for .041. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_amakhosi_review_victory_tt` | Completion condition tooltip for amaKhosi ten-year review / civil-war victory. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_chiefs_usuthu_victory_tt` | Completion condition tooltip for uSuthu restoration / civil-war victory. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_boer_in_swa_bloc` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_investment_rights` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_mutual_trade` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_military_aid` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_boer_relations_friendly` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_boer_relations_amicable` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_boer_relations_cordial` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_boer_relations_poor` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_boer_relations_cold` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_influence_swa_boer_relations_hostile` | Switched progress-bar hover breakdown to global country scopes so actor names resolve. |

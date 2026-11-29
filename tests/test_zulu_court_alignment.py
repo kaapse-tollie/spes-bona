@@ -7,7 +7,7 @@ from tests.test_zulu_institutions_laws import child, statements
 from tools.check_override_inventory import find_object
 
 
-EXCLUDED = ('ig_industrialists', 'ig_intelligentsia', 'ig_trade_unions')
+NORMALLY_NEUTRAL = ('ig_industrialists', 'ig_intelligentsia', 'ig_trade_unions')
 
 
 def court(ideology='ideology_moderate', alignment=0, contest=False, ig='ig_landowners'):
@@ -17,22 +17,41 @@ def court(ideology='ideology_moderate', alignment=0, contest=False, ig='ig_lando
     rt = ReworkRuntime([king, actor])
     if contest:
         rt.country['journal_entries'] = {'je_sb_zululand_chiefdoms'}
+        rt.global_vars.update(sb_zululand_chiefdoms_open_global_var=1, sb_zululand_live_zul_scope=rt.country)
+        rt.containers['sb_zululand_chiefdoms_state'] = {'vars': {'sb_chiefs_origin_scope': rt.country}}
     return rt, actor
 
 
 class CourtAlignmentTests(unittest.TestCase):
-    def test_excluded_igs_cannot_join_either_constitutional_faction(self):
-        for ig in EXCLUDED:
+    def test_movements_can_recruit_neutral_houses_from_all_three_igs_during_partition(self):
+        movements = definitions('common/political_movements/sb_zulu_constitutional_movements.txt')
+        for ig in NORMALLY_NEUTRAL:
+            for side, alignment in (('royal', 1), ('chiefly', 2)):
+                with self.subTest(ig=ig, side=side):
+                    rt, actor = court(ig=ig, contest=True)
+                    rt.country['movements'] = [{'type': f'movement_sb_zulu_{side}', 'political_movement_support': .5}]
+                    rt.roll = .1
+                    rt.effect(EFFECTS['sb_court_annual_alignment'], rt.country)
+                    rt.backing()
+                    self.assertEqual(alignment, actor['vars']['sb_court_alignment_var'])
+                    self.assertEqual(1, actor['vars']['sb_court_endorsement_var'])
+                    self.assertIn(f'sb_court_alignment_{side}_trait', actor['traits'])
+                    for faction in ('royal', 'chiefly'):
+                        trigger = next(v for k, _, v in movements[f'movement_sb_zulu_{faction}'] if k == 'character_support_trigger')
+                        self.assertEqual(faction == side, rt.condition(trigger, actor))
+
+    def test_three_igs_remain_neutral_outside_the_chiefs_contest(self):
+        for ig in NORMALLY_NEUTRAL:
             for helper in ('sb_court_align_royal', 'sb_court_align_chiefly'):
                 with self.subTest(ig=ig, helper=helper):
-                    rt, actor = court('ideology_royalist', contest=True, ig=ig)
+                    rt, actor = court('ideology_royalist', ig=ig)
                     rt.effect(EFFECTS[helper], actor)
                     self.assertEqual(0, actor['vars']['sb_court_alignment_var'])
                     self.assertEqual('ideology_royalist', actor['ideology'])
                     self.assertIn('sb_court_alignment_neutral_trait', actor['traits'])
 
     def test_new_ig_membership_clears_alignment_but_retains_personal_backing(self):
-        for ig in EXCLUDED:
+        for ig in NORMALLY_NEUTRAL:
             rt, actor = court(alignment=1)
             prince = character('prince', 0, 40, -1, 1)
             prince.update(template='ZUL_mpande_zulu', owner=rt.country)
@@ -56,9 +75,20 @@ class CourtAlignmentTests(unittest.TestCase):
             support = statements(child(movement, 'character_support_trigger'))
             rt, actor = court(alignment=alignment)
             self.assertTrue(rt.condition(support, actor))
-            for ig in EXCLUDED:
+            for ig in NORMALLY_NEUTRAL:
                 actor['interest_group']['type'] = ig
                 self.assertFalse(rt.condition(support, actor))
+
+    def test_partition_uses_the_registered_home_court_on_either_side_of_a_split(self):
+        rt, actor = court(ig='ig_trade_unions', contest=True)
+        rebels = {'id': 'rebels', 'vars': {}}
+        rt.containers['sb_zululand_chiefdoms_state']['vars']['sb_chiefs_rebels_scope'] = rebels
+        for home, eligible in ((rt.country, True), (rebels, True), (rt.scopes['root'], False)):
+            actor['vars']['sb_court_home_scope'] = home
+            self.assertEqual(eligible, rt.condition(TRIGGERS['sb_court_alignment_eligible'], actor))
+        rt.global_vars['sb_zululand_chiefdoms_resolved_global_var'] = 1
+        actor['vars']['sb_court_home_scope'] = rt.country
+        self.assertFalse(rt.condition(TRIGGERS['sb_court_alignment_eligible'], actor))
 
     def test_excluded_dynast_keeps_claim_despite_neutral_alignment(self):
         rt, prince = court('ideology_royalist', alignment=1, ig='ig_industrialists')
@@ -70,8 +100,17 @@ class CourtAlignmentTests(unittest.TestCase):
         self.assertIn('sb_court_claimant_trait', prince['traits'])
         self.assertEqual(prince['prominence']+25,rt.ref('prominence',prince))
 
+    def test_chiefly_declaration_keeps_the_existing_dynasts_claim(self):
+        rt, prince = court(ig='ig_intelligentsia', contest=True)
+        prince['template'] = 'ZUL_mpande_zulu'
+        self.assertTrue(rt.condition(TRIGGERS['sb_court_dynastic_candidate'], prince))
+        rt.effect(EFFECTS['sb_court_align_chiefly'], prince)
+        rt.backing()
+        self.assertEqual(2, prince['vars']['sb_court_alignment_var'])
+        self.assertTrue(rt.condition(TRIGGERS['sb_court_dynastic_candidate'], prince))
+
     def test_registration_and_annual_roll_respect_the_exclusion(self):
-        for ig in EXCLUDED:
+        for ig in NORMALLY_NEUTRAL:
             rt, actor = court(ig=ig)
             rt.scopes['sb_court_country'] = rt.country
             rt.effect([('sb_court_register_character', '=', [

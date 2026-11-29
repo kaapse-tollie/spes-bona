@@ -4,7 +4,7 @@ Read when: Regression design, save inspection, crash attribution or engine repla
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0 builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.2 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -66,7 +66,9 @@ Post-war armies,
 populations and economies may reflect subsequent hiring, migration and AI
 construction. Shared terminal flags cannot identify which branch ran. Preserve
 checkpoints around the relevant transition before autosaves overwrite them,
-and separate observations from inferred sequencing.
+and separate observations from inferred sequencing. Never cite a rotating
+`autosave.v3` as lasting verification evidence: cite a named checkpoint or
+preserve a dated extract and hash so later inspections remain reproducible.
 
 <a id="verify-07"></a>
 

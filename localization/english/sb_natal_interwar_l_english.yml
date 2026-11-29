@@ -36,6 +36,9 @@
  sb_shepstone_repeal_colonial_garrison_opposition:0 "Native Policy Repealed"
  sb_shepstone_repeal_colonial_garrison_opposition_desc:0 "The Colonial Garrison resents the dismantling of the system through which it administered Natal's African population."
  sb_natal_shepstone_repeal_lock_tt:0 "The Shepstone System has been in force for at least #v 25 years#!."
+ # TO REVIEW (non-event/JE keys)
+ sb_natal_shepstone_crown_colony_lock_tt:0 "Natal has Responsible Government or is independent."
+
  sb_shepstone_refusal_zulu_movement_attraction:0 "Rejection of the Shepstone System"
  sb_shepstone_refusal_zulu_movement_attraction_desc:0 "The refusal to establish protected locations has strengthened Zulu national organization against the colonial government."
  sb_shepstone_repeal_zulu_movement_attraction:0 "Repeal of the Shepstone System"
@@ -48,6 +51,14 @@
 
  decision_sb_integrate_restored_zululand:0 "Integrate Restored Zululand"
  decision_sb_integrate_restored_zululand_desc:0 "With the restored kingdom no longer seeking autonomy, bring Zululand back under the direct administration of Natal."
+ # TO REVIEW (non-event/JE keys)
+ decision_sb_natal_unload_refugees_protectorate:0 "Unload Zulu Refugees"
+ decision_sb_natal_unload_refugees_protectorate_desc:0 "Dismantle the Shepstone System and resettle Zulu peasant households across the Tugela into the Zulu protectorate without provoking a wider nationalist crisis in Natal."
+ decision_sb_natal_unload_refugees_protectorate_possible_tt:0 "Natal has Zulu peasant households and Zululand holds territory in Zululand as a direct subject of Natal."
+ decision_sb_natal_repeal_shepstone_direct_annex:0 "Dismantle the Shepstone System"
+ decision_sb_natal_repeal_shepstone_direct_annex_desc:0 "With Zululand under direct Natal administration, repeal the Shepstone locations and confront the colony's resulting political reckoning."
+ decision_sb_natal_repeal_shepstone_direct_annex_possible_tt:0 "Natal directly administers territory in Zululand."
+ decision_sb_natal_repeal_shepstone_direct_annex_tt:0 "Triggers the event #bold The Locations Unmade#!, where Natal must carry through the repeal or restore the locations."
 
  # ### TO REVIEW ###
  je_sb_natal_indenture_program:0 "The Natal Indenture System"
@@ -56,8 +67,17 @@
  je_sb_natal_indenture_program_completion_tt:0 "Indian-origin [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_NATAL').GetName] number ≥ #v 100,000#!."
  je_sb_natal_indenture_program_progress:0 "Indian-origin population: #v [ROOT.GetCountry.MakeScope.Var('sb_natal_indian_origin_population_var').GetValue|K]#! / #v 100K#!"
 
- je_sb_natal_indenture_program_reason:0 "Natal's sugar estates demand steady field labour that neither the small settler population nor African homesteads—sheltered by the Shepstone System on reserved land with cattle of their own—will supply at plantation wages. Seeking a reliable workforce, the colonial government has opened recruiting offices in British India, offering passage to Natal in return for fixed terms of indenture.\n\nThe scheme promises a regular flow of hands, though every arrival increases the cost of recruitment, transport and supervision. Should the burden grow too heavy, recruitment may be suspended without abandoning the colony's target.\n$TOOLTIP_DELIMITER$\n@information! #bold Monthly Recruitment#!\nWhile recruitment is #p active#!, #v 400#! [GetPopType('peasants').GetName] from #v British India#! will move to [GetStateRegion('STATE_NATAL').GetName] after every month and become [GetPopType('laborers').GetName] upon arrival.\n\n#bold Cost of the Scheme#!\nThe scheme initially costs #v 25#! [concept_bureaucracy] and #v £100#! per week. Its cost rises quadratically with Natal's Indian-origin population, reaching #v 100#! [concept_bureaucracy] and #v £1,050#! per week at #v 100,000#! people.\n\n#bold Suspending Recruitment#!\nSuspending the scheme removes its running costs without erasing progress towards the population target.\n\n#bold Intensifying Recruitment#!\nWhile selected, monthly recruitment and all programme costs are doubled."
+ je_sb_natal_indenture_program_reason:0 "Natal's sugar estates demand steady field labour that neither the small settler population nor African homesteads—sheltered by the Shepstone System on reserved land with cattle of their own—will supply at plantation wages. Seeking a reliable workforce, the colonial government has opened recruiting offices in British India, offering passage to Natal in return for fixed terms of indenture.\n\nThe scheme promises a regular flow of hands, though every arrival increases the cost of recruitment, transport and supervision. Should the burden grow too heavy, recruitment may be suspended without abandoning the colony's target.\n$TOOLTIP_DELIMITER$\n@information! #bold Monthly Recruitment#!\n[ROOT.GetCountry.GetCustom('sb_natal_indenture_recruitment_readout')]\n\n#bold Cost of the Scheme#!\nCosts start at #v 25#! [concept_bureaucracy] and #v £100#! per week, scale quadratically with Natal's Indian-origin population (doubled while intensified), and end when the scheme is suspended or completed.\n[ROOT.GetCountry.GetCustom('sb_natal_indenture_cost_readout')]\n\n#bold Suspending Recruitment#!\nSuspending the scheme removes its running costs without erasing progress towards the population target.\n\n#bold Intensifying Recruitment#!\nWhile selected, monthly recruitment and all programme costs are doubled."
  je_sb_natal_indenture_program_v2_reason:0 "$je_sb_natal_indenture_program_reason$"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_natal_indenture_recruitment_active:0 "Recruitment is currently #p active#!: up to #v [ROOT.GetCountry.MakeScope.ScriptValue('sb_natal_indenture_current_monthly_recruits')|0]#! [GetPopType('peasants').GetName] from #v British India#! move to [GetStateRegion('STATE_NATAL').GetName] each month (when an eligible cohort is available) and become [GetPopType('laborers').GetName] upon arrival."
+ sb_natal_indenture_recruitment_intensified:0 "Recruitment is currently #p intensified#!: up to #v [ROOT.GetCountry.MakeScope.ScriptValue('sb_natal_indenture_current_monthly_recruits')|0]#! [GetPopType('peasants').GetName] from #v British India#! move to [GetStateRegion('STATE_NATAL').GetName] each month (when an eligible cohort is available) and become [GetPopType('laborers').GetName] upon arrival."
+ sb_natal_indenture_recruitment_suspended:0 "Recruitment is currently #n suspended#!: #v 0#! [GetPopType('peasants').GetName] are arriving each month. Resume the scheme to continue recruitment."
+ sb_natal_indenture_cost_active:0 "Current total cost: #n [ROOT.GetCountry.MakeScope.ScriptValue('sb_natal_indenture_current_bureaucracy_cost')|1]#! [concept_bureaucracy] and #n £[ROOT.GetCountry.MakeScope.ScriptValue('sb_natal_indenture_current_expenses_cost')|1]#! per week."
+ sb_natal_indenture_cost_intensified:0 "Current total cost (intensified): #n [ROOT.GetCountry.MakeScope.ScriptValue('sb_natal_indenture_current_bureaucracy_cost')|1]#! [concept_bureaucracy] and #n £[ROOT.GetCountry.MakeScope.ScriptValue('sb_natal_indenture_current_expenses_cost')|1]#! per week."
+ sb_natal_indenture_cost_suspended:0 "Current total cost: #v 0#! [concept_bureaucracy] and #v £0#! per week while suspended."
+ sb_natal_indenture_complete_removes_status_tt:0 "Removes the #bold $amendment_sb_natal_indian_indenture_status$#! amendment."
 
  je_sb_natal_indenture_program_status_active:0 "Recruitment in British India is #p active#!."
  je_sb_natal_indenture_program_status_intensified:0 "Recruitment in British India is #p intensified#!."

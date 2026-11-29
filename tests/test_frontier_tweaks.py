@@ -42,6 +42,33 @@ class FrontierTweaksTests(unittest.TestCase):
             penalty,
         )
 
+    def test_firearms_progress_bar_declares_weekly_supply_progress_for_tooltip(self):
+        from tests.test_zulu_institutions_laws import statements
+
+        bar = object_block(
+            "common/scripted_progress_bars/sb_progress_bars.txt",
+            "sb_firearms_adoption_bar",
+        )
+        nodes = statements(bar)
+        self.assertFalse(any(k == "monthly_progress" for k, _, _ in nodes))
+        weekly = next(v for k, _, v in nodes if k == "weekly_progress")
+        outer_if = next(v for k, _, v in weekly if k == "if")
+        outer_limit = next(v for k, _, v in outer_if if k == "limit")
+        self.assertIn(("NOT", "=", [("has_variable", "=", "sb_firearms_modernized_var")]), outer_limit)
+        self.assertIn(("has_variable", "=", "sb_firearms_supply_weeks_var"), outer_limit)
+        self.assertIn(("var:sb_firearms_supply_weeks_var", "<", "260"), outer_limit)
+        condition = next(v for k, _, v in outer_if if k == "progress_condition")
+        self.assertIn(("sb_has_firearms_market_supply", "=", "yes"), next(v for k, _, v in condition if k == "limit"))
+        add_block = next(v for k, _, v in condition if k == "add")
+        self.assertIn(("desc", "=", '"sb_firearms_adoption_bar_market_supply"'), add_block)
+        self.assertIn(("value", "=", "60"), add_block)
+        self.assertIn(("divide", "=", "260"), add_block)
+
+        loc = text("localization/english/sb_firearms_l_english.yml")
+        self.assertIn('sb_firearms_adoption_bar_market_supply:0 "', loc)
+        queue = text("Docs/localisation_review_queue.md")
+        self.assertIn("`sb_firearms_adoption_bar_market_supply`", queue)
+
     def test_bst_starts_with_partial_firearms_progress(self):
         seed = object_block(
             "common/scripted_effects/sb_firearms_effects.txt",
@@ -211,18 +238,26 @@ class FrontierTweaksTests(unittest.TestCase):
         self.assertIn("region_state:CAP ?=", settlement)
         self.assertIn("set_state_type = incorporated", settlement)
 
-    def test_landed_tswana_uses_protectorate_status(self):
+    def test_landed_tswana_uses_puppet_status(self):
         path = "common/scripted_effects/sb_bechuanaland_corridor_effects.txt"
-        for effect_name, overlord in (
-            ("sb_bechuanaland_make_tsw_subject_of_gbr", "GBR"),
-            ("sb_bechuanaland_make_tsw_subject_of_cap", "CAP"),
-        ):
-            effect = object_block(path, effect_name)
-            self.assertIn(f"is_direct_subject_of = c:{overlord}", effect)
-            self.assertIn("type = protectorate", effect)
-            self.assertIn("subject_type_protectorate", effect)
-            self.assertNotIn("type = puppet", effect)
-            self.assertNotIn("subject_type_puppet", effect)
+        gbr_effect = object_block(path, "sb_bechuanaland_make_tsw_subject_of_gbr")
+        self.assertIn("is_direct_subject_of = c:GBR", gbr_effect)
+        self.assertIn("can_have_as_subject = { who = c:TSW type = subject_type_puppet }", gbr_effect)
+        self.assertIn("type = puppet", gbr_effect)
+        self.assertIn("subject_type_puppet", gbr_effect)
+        self.assertNotIn("type = protectorate", gbr_effect)
+        self.assertNotIn("subject_type_protectorate", gbr_effect)
+
+        cap_effect = object_block(path, "sb_bechuanaland_make_tsw_subject_of_cap")
+        self.assertIn("is_direct_subject_of = c:CAP", cap_effect)
+        self.assertIn("can_have_as_subject = { who = c:TSW type = subject_type_puppet }", cap_effect)
+        self.assertIn("type = puppet", cap_effect)
+        self.assertIn("subject_type_puppet", cap_effect)
+        self.assertIn("can_have_as_subject = { who = c:TSW type = subject_type_protectorate }", cap_effect)
+        self.assertIn("sb_bechuanaland_make_tsw_subject_of_gbr = yes", cap_effect)
+
+        settlement = object_block(path, "sb_bechuanaland_apply_british_settlement")
+        self.assertGreaterEqual(settlement.count("is_subject_type = subject_type_puppet"), 2)
 
     def test_grondwet_retains_agrarianism_and_adopts_protectionism(self):
         event = object_block("events/sb_boer_republics_events.txt", "sb_boer_republics.130")

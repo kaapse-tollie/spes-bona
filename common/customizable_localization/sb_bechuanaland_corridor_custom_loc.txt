@@ -1,0 +1,63 @@
+﻿# Spes Bona - Bechuanaland Corridor dynamic Journal Entry localisation
+
+sb_bechuanaland_corridor_reason_loc = {
+	type = journal_entry
+	text = {
+		trigger = {
+			has_variable = sb_bechuanaland_boers_vs_britain_mode_var
+			has_variable = sb_bechuanaland_swa_removed_non_british_var
+		}
+		localization_key = je_sb_bechuanaland_corridor_reason_boers_vs_britain_no_swa
+	}
+	text = {
+		trigger = { has_variable = sb_bechuanaland_boers_vs_britain_mode_var }
+		localization_key = je_sb_bechuanaland_corridor_reason_boers_vs_britain
+	}
+	text = {
+		localization_key = je_sb_bechuanaland_corridor_reason_default
+	}
+}
+
+sb_bechuanaland_boer_actor_name_loc = {
+	type = journal_entry
+	text = {
+		trigger = { has_variable = sb_bechuanaland_boer_actor_scope }
+		localization_key = je_sb_bechuanaland_corridor_boer_actor_named
+	}
+	text = {
+		localization_key = je_sb_bechuanaland_corridor_boer_actor_fallback
+	}
+}
+
+sb_bechuanaland_swa_overlord_name_loc = {
+	type = journal_entry
+	text = {
+		trigger = { has_variable = sb_bechuanaland_swa_overlord_scope }
+		localization_key = je_sb_bechuanaland_corridor_swa_overlord_named
+	}
+	text = {
+		localization_key = je_sb_bechuanaland_corridor_swa_overlord_fallback
+	}
+}
+
+sb_bechuanaland_boer_outcome_header_loc = {
+	type = country
+	text = {
+		trigger = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_boers_vs_britain_mode_var } }
+		localization_key = je_sb_bechuanaland_corridor_boer_only_victory_header
+	}
+	text = {
+		localization_key = je_sb_bechuanaland_corridor_boer_swa_victory_header_default
+	}
+}
+
+sb_bechuanaland_boer_outcome_effects_header_loc = {
+	type = country
+	text = {
+		trigger = { container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_boers_vs_britain_mode_var } }
+		localization_key = je_sb_bechuanaland_corridor_boer_only_victory_effects_header
+	}
+	text = {
+		localization_key = je_sb_bechuanaland_corridor_boer_swa_victory_effects_header_default
+	}
+}

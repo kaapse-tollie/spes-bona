@@ -10,9 +10,12 @@ ALLOWED_CORRIDOR_GLOBALS = {
     "sb_bechuanaland_corridor_watch_global_var",
     "sb_bechuanaland_corridor_open_global_var",
     "sb_bechuanaland_corridor_resolved_global_var",
+    "sb_bechuanaland_boer_actor_global_scope",
+    "sb_bechuanaland_swa_overlord_global_scope",
     "sb_bechuanaland_terminal_outcome_invalid_global_var",
     "sb_bechuanaland_terminal_outcome_british_global_var",
     "sb_bechuanaland_terminal_outcome_boer_global_var",
+    "sb_bechuanaland_terminal_outcome_tied_global_var",
     "sb_bechuanaland_terminal_outcome_swa_global_var",
 }
 
@@ -24,10 +27,10 @@ def text(path: str) -> str:
 class RebaseTests(unittest.TestCase):
     def test_release_metadata_targets_1_15_2_and_cmf_1_67_x(self):
         self.assertIn('supported_version="1.15.2"', text("descriptor.mod"))
-        self.assertIn('version="0.21.3"', text("descriptor.mod"))
+        self.assertIn('version="0.21.4"', text("descriptor.mod"))
         metadata = json.loads(text(".metadata/metadata.json"))
         self.assertEqual("1.15.2", metadata["supported_game_version"])
-        self.assertEqual("0.21.3", metadata["version"])
+        self.assertEqual("0.21.4", metadata["version"])
         relationships = [item for item in metadata["relationships"] if item["id"] == CMF_ID]
         self.assertEqual(["1.67.*"], [item["version"] for item in relationships])
 
@@ -275,7 +278,11 @@ class RebaseTests(unittest.TestCase):
         self.assertIn('name = "com_journal_scripted_buttons"', journal)
         self.assertIn('container = "custom_widget_container_2"', journal)
         self.assertIn("set_variable = com_hide_scripted_buttons", effects)
-        self.assertNotIn("GetGlobalVariable('sb_bechuanaland", localization)
+        global_refs = set(re.findall(r"GetGlobalVariable\('(sb_bechuanaland_[A-Za-z0-9_]+)'\)", localization))
+        self.assertLessEqual(
+            global_refs,
+            {"sb_bechuanaland_boer_actor_global_scope", "sb_bechuanaland_swa_overlord_global_scope"},
+        )
         self.assertIn("JournalEntry.MakeScope.Var('sb_bechuanaland_boer_actor_scope')", localization)
         self.assertIn("JournalEntry.MakeScope.Var('sb_bechuanaland_swa_overlord_scope')", localization)
 

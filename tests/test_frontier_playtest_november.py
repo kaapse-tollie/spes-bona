@@ -3,6 +3,7 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.test_boer_leadership import LeadershipRuntime
 from tests.test_zulu_institutions_laws import GAME, statements
 from tests.test_not_grouping import atoms_in, evaluate
 from tools.check_override_inventory import find_object
@@ -153,6 +154,63 @@ class FrontierPlaytestTests(unittest.TestCase):
         selection = fields(fields(actor, "scope:sb_court_country")[0], "set_variable")[0]
         self.assertEqual(dict((k, v) for k, _, v in selection),
                          {"name": "sb_court_chiefly_head_scope", "value": "prev"})
+
+    def test_zibhebhu_enters_court_as_a_federalist_with_an_unpledged_house(self):
+        roster = body("common/scripted_effects/sb_court_politics_effects.txt", "sb_court_ensure_roster")
+        template = "ZUL_zibhebhu_kamaphitha"
+        entry = next(actor for actor in fields(roster, "every_scope_character")
+                     if fields(fields(actor, "limit")[0], "has_template") == [template])
+        rt = LeadershipRuntime()
+        chief = rt.person("ZUL", template)
+        gate = fields(entry, "limit")[0]
+        self.assertTrue(rt.condition(gate, chief))
+        self.assertEqual(fields(entry, "set_ideology"), ["ideology:ideology_sb_chiefist"])
+        self.assertEqual(fields(fields(entry, "sb_court_register_character")[0], "ALIGNMENT"), ["0"])
+        chief["vars"]["sb_court_registered_var"] = 1
+        self.assertFalse(rt.condition(gate, chief))
+
+    def test_only_the_founding_zibhebhu_takes_the_zulu_landowner_office(self):
+        path = "common/scripted_effects/sb_zululand_settlement_effects.txt"
+        country, op, actions = body(path, "sb_zululand_mark_and_exile_royal_house")[0]
+        after_install = actions.index(("sb_chiefs_install_council", "=", "yes")) + 1
+        before_review = actions.index(("sb_institutions_reconcile", "=", "yes"))
+        founding = [(country, op, actions[after_install:before_review])]
+        zibhebhu = "ZUL_zibhebhu_kamaphitha"
+        for origin, template, selected in (("ZUL", zibhebhu, True), ("GBR", zibhebhu, True),
+                                           ("ZUL", None, True), ("ZUL", zibhebhu, False)):
+            with self.subTest(origin=origin, template=template, selected=selected):
+                rt = LeadershipRuntime()
+                zul = rt.countries["ZUL"]
+                incumbent = rt.person("ZUL", "Gwala", culture="cu:zulu")
+                landowners = incumbent["interest_group"]
+                landowners["leader"] = incumbent
+                chief = rt.person(origin, template, culture="cu:zulu")
+                chief["ideology"] = "ideology_traditionalist"
+                if origin == "GBR":
+                    former_group = chief["interest_group"]
+                    former_group["leader"] = chief
+                    rt.effect([("transfer_character", "=", "c:ZUL")], chief)
+                zul["ruler"] = chief
+                if selected:
+                    zul["vars"]["sb_court_chiefly_head_scope"] = chief
+                rt.effect(founding, rt.countries["NAL"])
+                if template and selected:
+                    self.assertIs(landowners, chief["interest_group"])
+                    self.assertIs(chief, landowners["leader"])
+                    self.assertTrue(chief["politician"])
+                    self.assertEqual("ideology_sb_chiefist", chief["ideology"])
+                    if origin == "GBR":
+                        self.assertIsNone(former_group["leader"])
+
+                    landowners["leader"] = incumbent
+                    zul.update(members=[chief, incumbent], laws={"law_type:law_sb_federated_chiefdoms"})
+                    chief["vars"].update(sb_court_registered_var=1, sb_court_alignment_var=2, sb_court_home_scope=zul)
+                    rt.effect(body("common/scripted_effects/sb_court_politics_effects.txt", "sb_court_select_chiefly_head"), zul)
+                    self.assertIs(chief, zul["ruler"])
+                    self.assertIs(incumbent, landowners["leader"])
+                else:
+                    self.assertIs(incumbent, landowners["leader"])
+                    self.assertEqual("ideology_traditionalist", chief["ideology"])
 
     def test_mandlakazi_shelter_follows_the_actual_person_across_annexation(self):
         path = "common/scripted_effects/sb_zululand_settlement_effects.txt"

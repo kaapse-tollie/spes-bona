@@ -4,7 +4,7 @@ Read when: Counters, projections, snapshots, rankings, arithmetic or random sele
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0 builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.2 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -134,6 +134,13 @@ rewards drawing from the same uncommitted pool can invalidate each other.
 Reserve distinct eligible identities and preview that same set. Ranking alone
 does not protect an identity from eventual selection.
 
+When a one-off incident and a multi-candidate player menu share a candidate
+pool, one-way exclusion is not enough: excluding menu-held candidates from the
+incident without also excluding an already-selected incident target from the
+menu lets merely opening and declining the menu turn the pending one-off
+incident into a permanent no-op. Make exclusions bidirectional or re-arm the
+interrupted incident when no choice consumes the target.
+
 <a id="state-11"></a>
 
 ## STATE-11 — Native random-list weights lose fractional precision
@@ -154,7 +161,10 @@ An unavailable
 `ordered_in_list` position caps at the last available entry. Iterate a bounded
 list once for distinct choices, or exclude a selection before selecting again.
 `check_range_bounds = no` permits a shorter list; it does not make repeated
-positional lookups distinct. Test empty, short, full and oversized lists.
+positional lookups distinct. Test empty, short, full and oversized lists. When
+an interface promises every eligible candidate across a bounded or paginated
+slot cap, verify that the last eligible identity can actually be reached—or
+disclose the shortlist cap explicitly in the UI text.
 
 <a id="state-13"></a>
 
@@ -165,3 +175,17 @@ not count localisation reads. Check GUI, localisation and dependency readers
 before removing state; definition-only symbol checks do not audit variable
 assignments. Remove genuine leftovers from a replaced implementation rather
 than adding dummy reads.
+
+<a id="state-14"></a>
+
+## STATE-14 — Entries inside `random_events` compete for one draw
+
+A weight inside `random_events` shares probability mass with every other
+currently eligible entry in that block. For an independent hazard intended to
+roll at a fixed probability per eligible pulse, give it its own draw rather
+than mixing it into a competing story pool, and count only eligible pulses when
+describing cumulative odds. Because a sibling `effect` block executes
+separately from `random_events`, coordinate popup dispatch explicitly if two
+events must not open on the same pulse. Installed on-action documentation and
+source tests establish the single-draw and sibling-execution rules; campaign
+incidence and simultaneous-popup timing remain engine checks.

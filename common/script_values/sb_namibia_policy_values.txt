@@ -77,3 +77,128 @@ sb_nam_cabinet_preference_total = {
 		}
 	}
 }
+
+# Country scope. Policy weights on a [0, 100] scale (75% cabinet clout, 25% ruler IG when both exist).
+sb_nam_missions_ai_weight = {
+	value = 0
+	if = {
+		limit = { sb_nam_cabinet_preference_total > 0 }
+		every_interest_group = {
+			limit = { is_in_government = yes ig_clout > 0 }
+			add = { value = sb_nam_missions_preference multiply = ig_clout }
+		}
+		if = { limit = { exists = ruler.interest_group } multiply = 75 }
+		else = { multiply = 100 }
+		divide = sb_nam_cabinet_preference_total
+	}
+	if = {
+		limit = { exists = ruler.interest_group }
+		add = {
+			value = ruler.interest_group.sb_nam_missions_preference
+			if = { limit = { sb_nam_cabinet_preference_total > 0 } multiply = 25 }
+			else = { multiply = 100 }
+			divide = {
+				value = 100
+				if = {
+					limit = { sb_nam_can_found_policy_colony = no }
+					subtract = ruler.interest_group.sb_nam_company_preference
+				}
+			}
+		}
+	}
+}
+
+sb_nam_company_ai_weight = {
+	value = 0
+	if = {
+		limit = { sb_nam_can_found_policy_colony = yes }
+		if = {
+			limit = { sb_nam_cabinet_preference_total > 0 }
+			every_interest_group = {
+				limit = { is_in_government = yes ig_clout > 0 }
+				add = { value = sb_nam_company_preference multiply = ig_clout }
+			}
+			if = { limit = { exists = ruler.interest_group } multiply = 75 }
+			else = { multiply = 100 }
+			divide = sb_nam_cabinet_preference_total
+		}
+		if = {
+			limit = { exists = ruler.interest_group }
+			add = {
+				value = ruler.interest_group.sb_nam_company_preference
+				if = { limit = { sb_nam_cabinet_preference_total > 0 } multiply = 25 }
+				else = { multiply = 100 }
+				divide = 100
+			}
+		}
+	}
+}
+
+sb_nam_settler_ai_weight = {
+	value = 0
+	if = {
+		limit = { sb_nam_cabinet_preference_total > 0 }
+		every_interest_group = {
+			limit = { is_in_government = yes ig_clout > 0 }
+			add = { value = sb_nam_settler_preference multiply = ig_clout }
+		}
+		if = { limit = { exists = ruler.interest_group } multiply = 75 }
+		else = { multiply = 100 }
+		divide = sb_nam_cabinet_preference_total
+	}
+	if = {
+		limit = { exists = ruler.interest_group }
+		add = {
+			value = ruler.interest_group.sb_nam_settler_preference
+			if = { limit = { sb_nam_cabinet_preference_total > 0 } multiply = 25 }
+			else = { multiply = 100 }
+			divide = {
+				value = 100
+				if = {
+					limit = { sb_nam_can_found_policy_colony = no }
+					subtract = ruler.interest_group.sb_nam_company_preference
+				}
+			}
+		}
+	}
+}
+
+sb_nam_ruthless_ai_weight = {
+	value = 0
+	if = {
+		limit = { sb_nam_cabinet_preference_total > 0 }
+		every_interest_group = {
+			limit = { is_in_government = yes ig_clout > 0 }
+			add = { value = sb_nam_ruthless_preference multiply = ig_clout }
+		}
+		if = { limit = { exists = ruler.interest_group } multiply = 75 }
+		else = { multiply = 100 }
+		divide = sb_nam_cabinet_preference_total
+	}
+	if = {
+		limit = { exists = ruler.interest_group }
+		add = {
+			value = ruler.interest_group.sb_nam_ruthless_preference
+			if = { limit = { sb_nam_cabinet_preference_total > 0 } multiply = 25 }
+			else = { multiply = 100 }
+			divide = {
+				value = 100
+				if = {
+					limit = { sb_nam_can_found_policy_colony = no }
+					subtract = ruler.interest_group.sb_nam_company_preference
+				}
+			}
+		}
+	}
+}
+
+# Rounded integer and signed remainder [-0.5, +0.5] so literal ai_chance modifiers
+# preserve 0.1% precision identically under round-half-up and round-half-to-even.
+sb_nam_missions_ai_weight_int = { value = sb_nam_missions_ai_weight round = yes }
+sb_nam_missions_ai_weight_rem = { value = sb_nam_missions_ai_weight subtract = sb_nam_missions_ai_weight_int }
+sb_nam_company_ai_weight_int = { value = sb_nam_company_ai_weight round = yes }
+sb_nam_company_ai_weight_rem = { value = sb_nam_company_ai_weight subtract = sb_nam_company_ai_weight_int }
+sb_nam_settler_ai_weight_int = { value = sb_nam_settler_ai_weight round = yes }
+sb_nam_settler_ai_weight_rem = { value = sb_nam_settler_ai_weight subtract = sb_nam_settler_ai_weight_int }
+sb_nam_ruthless_ai_weight_int = { value = sb_nam_ruthless_ai_weight round = yes }
+sb_nam_ruthless_ai_weight_rem = { value = sb_nam_ruthless_ai_weight subtract = sb_nam_ruthless_ai_weight_int }

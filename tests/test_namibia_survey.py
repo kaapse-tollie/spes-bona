@@ -288,8 +288,10 @@ class SurveyRuntime(RefugeeRuntime):
                 for key, _, block in statements(macro):
                     assert key == "modifier"
                     f = fields(block)
+                    assert not isinstance(f["add"], list), "1.15.2 ai_chance add must be a literal number"
+                    add_val = int(f["add"])
                     if self.condition(f["trigger"], self.de):
-                        weight += self.calc(f["add"], self.de) if isinstance(f["add"], list) else int(f["add"])
+                        weight += add_val
             weights.append(int(weight))
         return tuple(round(100 * weight / sum(weights), 1) for weight in weights)
 
@@ -456,6 +458,7 @@ class NamibiaSurveyTests(unittest.TestCase):
     def test_held_or_queued_maps_cannot_pay_on_refusal_end_or_replacement(self):
         for change in ("refusal", "ended", "new survey"):
             world = SurveyRuntime()
+            world.de["is_ai"] = False
             world.effect([DISPATCH], world.de)
             first = world.de["journal_entries"][SURVEY]
             if change == "refusal":
@@ -488,20 +491,20 @@ class NamibiaSurveyTests(unittest.TestCase):
         self.assertIn("remove_variable = " + LEGACY_OFFER, object_block(
             "common/scripted_effects/sb_namibia_effects.txt", "sb_nam_cleanup_coastal_expedition"))
 
-    def test_cash_and_projected_credit_apply_to_choice_weight_and_payment(self):
+    def test_only_ai_borrowing_is_limited_for_the_maps_purchase(self):
         fund, decline = options("sb_nam.011")
         decline_when = fields(fields(decline["ai_chance"])["modifier"])["trigger"]
         for ai, cash, debt, credit, can_pay in (
-                (False, 100000, 0, 0, True), (False, 99999, 0, 1000000, False),
+                (False, 100000, 0, 0, True), (False, 99999, 0, 1000000, True),
+                (False, 0, 0, 0, True), (True, 100000, 0, 0, True),
                 (True, 0, 7596000, 86876000, True), (True, 0, 0, 0, False),
                 (True, 50000, 250000, 1000000, True), (True, 50000, 250001, 1000000, False),
-                (False, 0, 87604636, 95728410, False), (True, 0, 87604636, 95728410, False)):
+                (False, 0, 42_944_381, 81_429_149, True), (True, 0, 42_944_381, 81_429_149, False)):
             with self.subTest(ai=ai, cash=cash, debt=debt):
                 world = SurveyRuntime()
                 world.de.update(is_ai=ai, gold_reserves=cash, principal=debt, credit=credit)
                 world.effect([DISPATCH], world.de)
                 self.assertTrue(world.condition(fields(EVENTS["sb_nam.011"])["trigger"], world.de))
-                self.assertTrue(world.condition(fund["show_as_unavailable"], world.de))
                 journal = world.de["journal_entries"][SURVEY]
                 journal.update({PROGRESS: 7, PERIL: 4})
                 self.assertEqual(world.condition(fund["trigger"], world.de), can_pay)
@@ -514,18 +517,19 @@ class NamibiaSurveyTests(unittest.TestCase):
                 self.assertEqual(world.de["gold_reserves"], cash - (100000 if can_pay else 0))
                 self.assertEqual((journal[PROGRESS], journal[PERIL]), (17, 2) if can_pay else (7, 4))
 
-    def test_funded_maps_apply_once_at_the_limits_of_both_displayed_bars(self):
+    def test_player_can_fund_the_held_february_offer_once_after_reload(self):
         world = SurveyRuntime()
-        world.de.update(is_ai=False, gold_reserves=100000)
-        world.de["journal_entries"][SURVEY].update({PROGRESS: 27, PERIL: 1})
+        world.de.update(is_ai=False, gold_reserves=0, principal=42_944_381, credit=81_429_149)
+        world.de["journal_entries"][SURVEY].update({PROGRESS: 21, PERIL: 1})
         world.effect([DISPATCH], world.de)
         replay = deepcopy(world)
         fund, decline = options("sb_nam.011")
+        self.assertTrue(replay.condition(fund["trigger"], replay.de))
         for option in (fund, fund, decline):
             replay.effect(option["hidden_effect"], replay.de)
         journal = replay.de["journal_entries"][SURVEY]
         self.assertEqual((journal[PROGRESS], journal[PERIL], journal["vars"][OFFER]), (30, 0, 2))
-        self.assertEqual(replay.de["gold_reserves"], 0)
+        self.assertEqual(replay.de["gold_reserves"], -100000)  # The fixture records the treasury debit.
 
     def test_settlers_conserve_free_primary_residents_across_cohorts(self):
         for sizes, expected in (((1800, 800), (1000, 1000)), ((998, 1001), (1000, 999)),
@@ -914,7 +918,20 @@ class NamibiaSurveyTests(unittest.TestCase):
             self.assertEqual(world.policy_odds(), (0, 0, 0, 100) if strict else (29.2, 12.0, 39.8, 19.0))
             world.de["id"] = "GBR"
             cabinet({"armed_forces": .12784, "devout": .13969}, "industrialists")
-            self.assertEqual(world.policy_odds(), (0, 0, 0, 100) if strict else (37.2, 0, 25.1, 37.7))
+            self.assertEqual(world.policy_odds(), (0, 0, 0, 100) if strict else (37.2, 0.0, 25.1, 37.7))
+        # Sub-0.5% and sub-0.05% positive eligible policies must never round down to 0 weight.
+        world.rule = "dynamic_historical"
+        world.de["id"] = "GER"
+        cabinet({"intelligentsia": .45, "devout": .06}, "intelligentsia")
+        low_odds = world.policy_odds()
+        self.assertEqual(low_odds[3], 0.4)
+        cabinet({"intelligentsia": .999, "devout": .001}, "intelligentsia")
+        tiny_odds = world.policy_odds()
+        self.assertEqual(tiny_odds[3], 0.1)
+        # Unavailable company charter must evaluate to 0 (never > 100 from renormalized cabinet denominator).
+        world.de["id"] = "GBR"
+        cabinet({"industrialists": .5}, "industrialists")
+        self.assertEqual(world.ref("sb_nam_company_ai_weight", world.de), 0)
         survey = options("sb_nam.017")
         self.assertEqual([o["name"] for o in survey if o.get("default_option") == "yes"], ["sb_nam.017.a"])
         self.assertEqual([o.get("trigger") for o in survey],

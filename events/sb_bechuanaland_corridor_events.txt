@@ -150,29 +150,6 @@ sb_bechuanaland_corridor.011 = {
 	option = {
 		name = sb_bechuanaland_corridor.011.a
 		default_option = yes
-		custom_tooltip = sb_warren_cape_yield_tt
-		hidden_effect = {
-			if = {
-				limit = { sb_bechuanaland_warren_first_choice_is_current = yes }
-				sb_bechuanaland_accept_warren_terms = yes
-			}
-		}
-		ai_chance = {
-			base = 70
-			modifier = { trigger = { sb_bechuanaland_ai_swa_side_has_player = yes } add = -40 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = 10 }
-		}
-	}
-	option = {
-		name = sb_bechuanaland_corridor.011.b
 		custom_tooltip = sb_warren_ask_tt
 		hidden_effect = {
 			if = {
@@ -181,17 +158,7 @@ sb_bechuanaland_corridor.011 = {
 			}
 		}
 		ai_chance = {
-			base = 30
-			modifier = { trigger = { sb_bechuanaland_ai_swa_side_has_player = yes } add = 40 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = 20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = 20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = 5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = 5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = -10 }
+			base = 100
 		}
 	}
 }
@@ -224,6 +191,13 @@ sb_bechuanaland_corridor.012 = {
 
 	option = {
 		name = sb_bechuanaland_corridor.012.a
+		trigger = {
+			custom_tooltip = {
+				text = sb_bechuanaland_blocked_by_british_treaty_tt
+				sb_bechuanaland_has_no_british_security_treaty = yes
+			}
+		}
+		show_as_unavailable = { always = yes }
 		custom_tooltip = sb_warren_offer_direct_tt
 		hidden_effect = {
 			if = {
@@ -283,6 +257,13 @@ sb_bechuanaland_corridor.012 = {
 	}
 	option = {
 		name = sb_bechuanaland_corridor.012.b
+		trigger = {
+			custom_tooltip = {
+				text = sb_bechuanaland_blocked_by_british_treaty_tt
+				sb_bechuanaland_has_no_british_security_treaty = yes
+			}
+		}
+		show_as_unavailable = { always = yes }
 		custom_tooltip = sb_warren_offer_proxy_tt
 		hidden_effect = {
 			if = {
@@ -464,6 +445,17 @@ sb_bechuanaland_corridor.013 = {
 	flavor = {
 		first_valid = {
 			triggered_desc = {
+				trigger = {
+					sb_bechuanaland_in_boers_vs_britain_mode = yes
+					container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_swa_removed_non_british_var }
+				}
+				desc = sb_bechuanaland_corridor.013.f_boers_only_no_swa
+			}
+			triggered_desc = {
+				trigger = { sb_bechuanaland_in_boers_vs_britain_mode = yes }
+				desc = sb_bechuanaland_corridor.013.f_boers_only
+			}
+			triggered_desc = {
 				trigger = { container:sb_bechuanaland_corridor_state = { var:sb_warren_offer_var = 1 } }
 				desc = sb_bechuanaland_corridor.013.f_direct
 			}
@@ -503,10 +495,8 @@ sb_bechuanaland_corridor.013 = {
 			}
 		}
 		ai_chance = {
-			base = 70
-			modifier = { trigger = { sb_warren_boer_army_ratio <= 0.75 } add = 10 }
-			modifier = { trigger = { sb_warren_boer_army_ratio > 1 } add = -5 }
-			modifier = { trigger = { sb_warren_boer_army_ratio > 2 } add = -10 }
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_warren_boer_yield_weight }
 		}
 	}
 	option = {
@@ -519,10 +509,8 @@ sb_bechuanaland_corridor.013 = {
 			}
 		}
 		ai_chance = {
-			base = 30
-			modifier = { trigger = { sb_warren_boer_army_ratio <= 0.75 } add = -10 }
-			modifier = { trigger = { sb_warren_boer_army_ratio > 1 } add = 5 }
-			modifier = { trigger = { sb_warren_boer_army_ratio > 2 } add = 10 }
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_warren_boer_stand_firm_weight }
 		}
 	}
 }
@@ -1235,9 +1223,28 @@ sb_bechuanaland_corridor.030 = {
 			limit = { sb_bechuanaland_caprivi_decision_window_is_valid = yes }
 			change_infamy = 5
 			if = {
-				limit = { any_country = { sb_bechuanaland_swa_active_sponsor = yes } }
-				every_country = {
+				limit = {
+					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_requester_scope }
+					container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_caprivi_requester_scope = { sb_bechuanaland_swa_active_sponsor = yes }
+				}
+				container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_caprivi_requester_scope = {
+					save_temporary_scope_as = sb_caprivi_requester
+				}
+			}
+			else_if = {
+				limit = {
+					NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_requester_scope } }
+					any_country = { sb_bechuanaland_swa_active_sponsor = yes }
+				}
+				random_country = {
 					limit = { sb_bechuanaland_swa_active_sponsor = yes }
+					save_temporary_scope_as = sb_caprivi_requester
+				}
+			}
+			if = {
+				limit = { exists = scope:sb_caprivi_requester }
+				sb_bechuanaland_reserve_caprivi_decision = yes
+				scope:sb_caprivi_requester = {
 					change_relations = { country = c:GBR value = -5 }
 					trigger_event = { id = sb_bechuanaland_corridor.031 days = 3 popup = yes }
 				}
@@ -1399,15 +1406,28 @@ sb_bechuanaland_corridor.031 = {
 	}
 
 	cancellation_trigger = {
-		NOT = { sb_bechuanaland_caprivi_decision_window_is_valid = yes }
+		OR = {
+			NOT = { sb_bechuanaland_caprivi_decision_window_is_valid = yes }
+			NOT = { sb_bechuanaland_swa_active_sponsor = yes }
+		}
 	}
 
 	option = {
 		name = sb_bechuanaland_corridor.031.a
+		trigger = {
+			custom_tooltip = {
+				text = sb_bechuanaland_blocked_by_british_treaty_tt
+				sb_bechuanaland_has_no_british_security_treaty = yes
+			}
+		}
+		show_as_unavailable = { always = yes }
 		custom_tooltip = sb_bechuanaland_corridor_031_gp_tt
 		custom_tooltip = sb_bechuanaland_influence_swa_maximum_tt
 		if = {
-			limit = { sb_bechuanaland_caprivi_decision_window_is_valid = yes }
+			limit = {
+				sb_bechuanaland_caprivi_decision_window_is_valid = yes
+				sb_bechuanaland_swa_active_sponsor = yes
+			}
 			change_infamy = 20
 			change_relations = { country = c:GBR value = -20 }
 			sb_bechuanaland_queue_caprivi_direct_crisis = yes
@@ -1479,10 +1499,20 @@ sb_bechuanaland_corridor.031 = {
 
 	option = {
 		name = sb_bechuanaland_corridor.031.b
+		trigger = {
+			custom_tooltip = {
+				text = sb_bechuanaland_blocked_by_british_treaty_tt
+				sb_bechuanaland_has_no_british_security_treaty = yes
+			}
+		}
+		show_as_unavailable = { always = yes }
 		custom_tooltip = sb_bechuanaland_corridor_031_proxy_tt
 		custom_tooltip = sb_bechuanaland_influence_swa_gain_40_tt
 		if = {
-			limit = { sb_bechuanaland_caprivi_decision_window_is_valid = yes }
+			limit = {
+				sb_bechuanaland_caprivi_decision_window_is_valid = yes
+				sb_bechuanaland_swa_active_sponsor = yes
+			}
 			change_infamy = 10
 			change_relations = { country = c:GBR value = -5 }
 			sb_bechuanaland_queue_caprivi_proxy_crisis = yes
@@ -1554,7 +1584,10 @@ sb_bechuanaland_corridor.031 = {
 		default_option = yes
 		custom_tooltip = sb_bechuanaland_corridor_031_backdown_tt
 		if = {
-			limit = { sb_bechuanaland_caprivi_decision_window_is_valid = yes }
+			limit = {
+				sb_bechuanaland_caprivi_decision_window_is_valid = yes
+				sb_bechuanaland_swa_active_sponsor = yes
+			}
 			change_relations = { country = c:GBR value = 15 }
 			sb_bechuanaland_shift_boer_influence_5 = yes
 			sb_bechuanaland_finish_caprivi_attempt = yes
@@ -1969,7 +2002,15 @@ sb_bechuanaland_corridor.040 = {
 	placement = root
 
 	title = sb_bechuanaland_corridor.040.t
-	desc = sb_bechuanaland_corridor.040.d
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { sb_bechuanaland_in_boers_vs_britain_mode = yes }
+				desc = sb_bechuanaland_corridor.040.d_boers_only
+			}
+			desc = sb_bechuanaland_corridor.040.d
+		}
+	}
 	flavor = sb_bechuanaland_corridor.040.f
 
 	event_image = {
@@ -2018,7 +2059,22 @@ sb_bechuanaland_corridor.041 = {
 	placement = root
 
 	title = sb_bechuanaland_corridor.041.t
-	desc = sb_bechuanaland_corridor.041.d
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					sb_bechuanaland_in_boers_vs_britain_mode = yes
+					container:sb_bechuanaland_corridor_state ?= { has_variable = sb_bechuanaland_swa_removed_non_british_var }
+				}
+				desc = sb_bechuanaland_corridor.041.d_boers_only_no_swa
+			}
+			triggered_desc = {
+				trigger = { sb_bechuanaland_in_boers_vs_britain_mode = yes }
+				desc = sb_bechuanaland_corridor.041.d_boers_only
+			}
+			desc = sb_bechuanaland_corridor.041.d
+		}
+	}
 	flavor = sb_bechuanaland_corridor.041.f
 
 	event_image = {
@@ -2051,12 +2107,40 @@ sb_bechuanaland_corridor.041 = {
 		name = sb_bechuanaland_corridor.041.a
 		default_option = yes
 		if = {
-			limit = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_influence_score_var > 0 }
+			limit = {
+				OR = {
+					AND = {
+						container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_settled_influence_score_var }
+						container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_settled_influence_score_var > 0
+					}
+					AND = {
+						NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_settled_influence_score_var } }
+						container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_influence_score_var > 0
+					}
+				}
+			}
 			custom_tooltip = sb_bechuanaland_corridor_041_boer_settlement_tt
 		}
 		else_if = {
-			limit = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_influence_score_var < 0 }
-			custom_tooltip = sb_bechuanaland_corridor_041_swa_settlement_tt
+			limit = {
+				OR = {
+					AND = {
+						container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_settled_influence_score_var }
+						container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_settled_influence_score_var < 0
+					}
+					AND = {
+						NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_settled_influence_score_var } }
+						container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_influence_score_var < 0
+					}
+				}
+			}
+			if = {
+				limit = { c:SWA ?= { is_country_alive = yes NOT = { is_subject_of = c:GBR } } }
+				custom_tooltip = sb_bechuanaland_corridor_041_swa_settlement_tt
+			}
+			else = {
+				custom_tooltip = sb_bechuanaland_corridor_041_swa_sponsor_settlement_tt
+			}
 		}
 		else = {
 			custom_tooltip = sb_bechuanaland_corridor_041_tied_settlement_tt

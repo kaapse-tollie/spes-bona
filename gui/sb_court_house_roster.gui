@@ -28,13 +28,14 @@ types sb_court_house_types {
        flowcontainer = {
         datacontext = "[Scope.GetCharacter]"
         visible = "[And(Scope.GetCharacter.IsValid, GetScriptedGui('sb_court_roster_member').IsShown(GuiScope.SetRoot(Country.MakeScope).AddScope('sb_court_country', Country.MakeScope).AddScope('sb_court_character', Character.MakeScope).End))]"
-        direction = vertical
+        direction = vertical ignoreinvisible = yes
         sb_court_character_button = {
          size = { 464 35 }
         }
         textbox = { text = "sb_court_member_summary" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
         textbox = { text = "sb_court_roster_commitments" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
         section_header_button = {
+         visible = "[And(Scope.GetCharacter.IsValid, GetScriptedGui('sb_court_roster_has_house_members').IsShown(GuiScope.SetRoot(Country.MakeScope).AddScope('sb_court_country', Country.MakeScope).AddScope('sb_court_character', Character.MakeScope).End))]"
          size = { 464 35 }
          blockoverride "layout" { }
          blockoverride "left_text" { text = "sb_court_house_members_heading" }
@@ -43,18 +44,19 @@ types sb_court_house_types {
          blockoverride "onclick_showless" { visible = "[GetVariableSystem.Exists(Concatenate('sb_court_house_', Character.GetIDString))]" }
         }
         flowcontainer = {
-         visible = "[GetVariableSystem.Exists(Concatenate('sb_court_house_', Character.GetIDString))]"
-         direction = vertical ignoreinvisible = yes spacing = 4
+         visible = "[And(And(Scope.GetCharacter.IsValid, GetScriptedGui('sb_court_roster_has_house_members').IsShown(GuiScope.SetRoot(Country.MakeScope).AddScope('sb_court_country', Country.MakeScope).AddScope('sb_court_character', Character.MakeScope).End)), GetVariableSystem.Exists(Concatenate('sb_court_house_', Character.GetIDString)))]"
+         direction = vertical ignoreinvisible = yes spacing = 4 margin_left = 16
          datamodel = "[Character.MakeScope.GetList('sb_court_house_members')]"
          item = {
           flowcontainer = {
            datacontext = "[Scope.GetCharacter]"
+           visible = "[And(Scope.GetCharacter.IsValid, Scope.GetCharacter.IsAlive)]"
            direction = vertical spacing = 2
            sb_court_character_button = {
-            size = { 464 35 }
+            size = { 448 35 }
            }
-           textbox = { text = "sb_court_house_member_summary" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
-           textbox = { text = "sb_court_current_roles" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
+           textbox = { text = "sb_court_house_member_summary" autoresize = yes multiline = yes minimumsize = { 448 -1 } maximumsize = { 448 -1 } }
+           textbox = { text = "sb_court_current_roles" autoresize = yes multiline = yes minimumsize = { 448 -1 } maximumsize = { 448 -1 } }
           }
          }
         }

@@ -118,19 +118,19 @@ class CrownTransitions(unittest.TestCase):
             rt = CrownRuntime(tag)
             for hook in (START, START, CHECK):
                 rt.run(hook)
-            self.assertEqual([f'amendment_type:{AMENDMENT}'], rt.amendments())
+            self.assertEqual([], rt.amendments())
             self.assertFalse(rt.condition(TRIGGERS[LOCK], rt.country))
             self.assertEqual(name, rt.forces['name'])
             self.assertEqual({'earned', 'ideology_loyalist', 'ideology_militarist', 'ideology_sb_imperialist',
                               'ideology_patriotic', ANGLO}, rt.forces['ideologies'])
             rt.effect(DEACTIVATE, rt.country)
             rt.country['law'] = 'law_type:' + APPOINTED
-            rt.law_object('law_type:' + MILITARY)['amendments'].clear()
+            rt.law_object('law_type:' + MILITARY)['amendments'].append({'type': f'amendment_type:{AMENDMENT}'})
             rt = deepcopy(rt)  # pending native delivery across a save boundary
             self.assertEqual((CHECK, 1), rt.queued)
             rt.run(rt.queued[0])
             self.assertEqual('law_type:' + MILITARY, rt.country['law'])
-            self.assertEqual([f'amendment_type:{AMENDMENT}'], rt.amendments())
+            self.assertEqual([], rt.amendments())
 
     def test_grant_then_independence_or_transfer_before_or_after_civilian_reform(self):
         for grant, reform in [(False, False), (True, False), (True, True)]:
@@ -207,7 +207,7 @@ class CrownTransitions(unittest.TestCase):
                     rt.run(CHECK)
                     rt.run(CHECK)
                     lock = law == LEGACY and overlord == 'GBR' and subject == 'subject_type_colony'
-                    self.assertEqual(int(lock), len(rt.amendments()))
+                    self.assertEqual([], rt.amendments())
                     self.assertEqual(not lock, rt.condition(TRIGGERS[LOCK], rt.country))
                     self.assertEqual('law_type:' + (MILITARY if law == LEGACY else law), rt.country['law'])
                     self.assertEqual(overlord == 'GBR', ANGLO in rt.forces['ideologies'])
@@ -254,7 +254,7 @@ class CrownTransitions(unittest.TestCase):
         self.assertEqual([(MILITARY, 'bare', MILITARY)], field(amendment, 'allowed_laws'))
         self.assertEqual([('country_liberty_desire_add', '=', '-0.10')], field(amendment, 'modifier'))
         rt = CrownRuntime('CAP')
-        for key in ('would_sponsor', 'can_repeal', 'ai_will_revoke'):
+        for key in ('possible', 'would_sponsor', 'can_repeal', 'ai_will_revoke'):
             self.assertFalse(rt.condition(field(amendment, key), rt.country))
         military_pm = block(GAME, 'common/production_methods/07_government.txt', 'pm_military_bureaucrats')
         self.assertIn((MILITARY, 'bare', MILITARY), field(military_pm, 'unlocking_laws'))
@@ -347,6 +347,6 @@ class CrownTransitions(unittest.TestCase):
                           'relations_threshold:amicable': 50, '"scope:actor.infamy"': 0,
                           'infamy_threshold:infamous': 25, 'infamy_threshold:notorious': 50,
                           'infamy_threshold:pariah': 100})
-        for liberty, expected in [(60, 10), (70, 30)]:
+        for liberty, expected in [(60, 5), (70, 25)]:
             recipient['"scope:actor.liberty_desire"'] = liberty
             self.assertEqual(expected, rt.calc(field(field(request, 'ai'), 'accept_score'), recipient))

@@ -380,12 +380,28 @@ sb_zululand_contest_interventions_available = {
 	}
 }
 
-sb_zululand_can_bribe_chief = {
+sb_zululand_bribe_payer_eligible = {
 	sb_zululand_contest_interventions_available = yes
-	OR = { country_definition = cd:NAL country_definition = cd:TRN }
+	OR = {
+		country_definition = cd:NAL
+		sb_zululand_trn_is_eligible_participant = yes
+	}
+}
+
+sb_zululand_bribable_chief = {
+	sb_zululand_neutral_chief = yes
+	NOT = { c:NAL ?= { has_variable = sb_zululand_defector_scope var:sb_zululand_defector_scope ?= prev } }
+}
+
+sb_zululand_can_bribe_chief = {
+	sb_zululand_bribe_payer_eligible = yes
 	NOT = { has_variable = sb_zululand_bribe_open_var }
+	sb_zululand_has_bribable_chief = yes
+}
+
+sb_zululand_has_bribable_chief = {
 	global_var:sb_zululand_live_zul_scope ?= {
-		any_in_list = { variable = sb_court_members sb_zululand_neutral_chief = yes }
+		any_in_list = { variable = sb_court_members sb_zululand_bribable_chief = yes }
 	}
 }
 
@@ -430,21 +446,18 @@ sb_chiefs_ai_will_pay_bribe = {
 	var:sb_zululand_bribe_target_scope ?= { sb_zululand_neutral_chief = yes }
 }
 
-sb_chiefs_boer_volunteer_donor = {
-	culture = cu:boer
-	is_pop_type = soldiers
-	total_size >= 500
-}
-
 sb_chiefs_can_accept_boer_appeal = {
 	sb_chiefs_trn_can_intervene = yes
-	container:sb_zululand_chiefdoms_state ?= { NOT = { has_variable = sb_chiefs_boer_appeal_accepted_var } }
+	container:sb_zululand_chiefdoms_state ?= {
+		NOR = { has_variable = sb_chiefs_boer_appeal_accepted_var has_variable = sb_chiefs_boer_appeal_declined_var }
+	}
 	trigger_if = {
 		limit = { container:sb_zululand_chiefdoms_state.var:sb_chiefs_rebels_scope ?= { is_country_alive = yes var:sb_court_war_alignment_var ?= 1 } }
 		container:sb_zululand_chiefdoms_state.var:sb_chiefs_rebels_scope = { any_scope_state = { state_region = s:STATE_ZULULAND } }
 	}
 	trigger_else = { global_var:sb_zululand_live_zul_scope ?= { any_scope_state = { state_region = s:STATE_ZULULAND } } }
-	any_scope_pop = { sb_chiefs_boer_volunteer_donor = yes }
+	sb_chiefs_boer_servicemen >= 450
+	sb_chiefs_boer_officers >= 50
 }
 
 # Character scope in a foreign action or tooltip: never relies on a saved ROOT.
@@ -458,4 +471,48 @@ sb_zululand_neutral_chief = {
 	is_in_exile_pool = no
 	is_in_void = no
 	var:sb_court_alignment_var = 0
+}
+
+sb_zululand_defection_candidate = {
+	sb_zululand_neutral_chief = yes
+	NOR = {
+		c:NAL ?= {
+			OR = {
+				AND = { has_variable = sb_zululand_bribe_target_scope var:sb_zululand_bribe_target_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_2_scope var:sb_zululand_bribe_target_2_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_3_scope var:sb_zululand_bribe_target_3_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_4_scope var:sb_zululand_bribe_target_4_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_5_scope var:sb_zululand_bribe_target_5_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_6_scope var:sb_zululand_bribe_target_6_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_7_scope var:sb_zululand_bribe_target_7_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_8_scope var:sb_zululand_bribe_target_8_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_9_scope var:sb_zululand_bribe_target_9_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_10_scope var:sb_zululand_bribe_target_10_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_11_scope var:sb_zululand_bribe_target_11_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_12_scope var:sb_zululand_bribe_target_12_scope ?= prev }
+			}
+		}
+		c:TRN ?= {
+			OR = {
+				AND = { has_variable = sb_zululand_bribe_target_scope var:sb_zululand_bribe_target_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_2_scope var:sb_zululand_bribe_target_2_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_3_scope var:sb_zululand_bribe_target_3_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_4_scope var:sb_zululand_bribe_target_4_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_5_scope var:sb_zululand_bribe_target_5_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_6_scope var:sb_zululand_bribe_target_6_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_7_scope var:sb_zululand_bribe_target_7_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_8_scope var:sb_zululand_bribe_target_8_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_9_scope var:sb_zululand_bribe_target_9_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_10_scope var:sb_zululand_bribe_target_10_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_11_scope var:sb_zululand_bribe_target_11_scope ?= prev }
+				AND = { has_variable = sb_zululand_bribe_target_12_scope var:sb_zululand_bribe_target_12_scope ?= prev }
+			}
+		}
+	}
+}
+
+sb_zululand_defection_valid = {
+	sb_zululand_contest_interventions_available = yes
+	has_variable = sb_zululand_defector_scope
+	var:sb_zululand_defector_scope ?= { sb_zululand_defection_candidate = yes }
 }

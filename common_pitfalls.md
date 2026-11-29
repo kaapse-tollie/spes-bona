@@ -29,7 +29,7 @@ event/journal flavour prose.
 | Templates, identity, careers, traits, succession records or character roles. | [Characters, templates and political roles](Docs/pitfalls/characters.md) | `CHAR` |
 | Laws, movement eligibility, recruitment or political calculations. | [Native laws, movements and political calculations](Docs/pitfalls/politics.md) | `POL` |
 | Diplomatic plays, demands, civil-war callbacks or military allocation. | [Civil wars, diplomatic plays and military allocation](Docs/pitfalls/conflicts.md) | `WAR` |
-| Construction queues, resource discovery, markets or payments. | [Economy, resources and effect semantics](Docs/pitfalls/economy.md) | `ECON` |
+| Construction queues, resource discovery, colonisation, markets or payments. | [Economy, resources and effect semantics](Docs/pitfalls/economy.md) | `ECON` |
 | Overrides, dependency updates, copied definitions or performance. | [Overrides, rebases and performance](Docs/pitfalls/compatibility.md) | `UPSTREAM` |
 | Image reconstruction, compositing, export checks or visual presentation. | [Visual assets and presentation checks](Docs/pitfalls/assets.md) | `ASSET` |
 | Regression design, save inspection, crash attribution or engine replay. | [Verification and diagnosis](Docs/pitfalls/verification.md) | `VERIFY` |
@@ -64,8 +64,8 @@ native inspection of 1.14.5, 1.15.0 and 1.15.2. Treat implementation details as
 version-bound: recheck them against the target build's script documentation, Vanilla and DLC examples, and
 the effective Community Mod Framework (CMF) definitions. Hail Columbia and Gates
 of the Bosphorus provide useful implementation examples, but an example from
-another version is not an API contract. Supporting investigations live in
-[Docs/compatibility/](Docs/compatibility/).
+another version is not an API contract. Supporting investigations live under
+[Docs/](Docs/) and [Docs/compatibility/](Docs/compatibility/).
 
 Each rule retains its own evidence limits. Static validation, source-executed
 tests, save observations and engine replay establish different things; do not
