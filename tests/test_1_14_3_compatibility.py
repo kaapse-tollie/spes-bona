@@ -128,18 +128,14 @@ class CurrentCmfPatchTests(unittest.TestCase):
         self.assertEqual(tokens(cmf_body), tokens(without_cap))
 
     def test_current_patch_identity_and_upstream_contracts(self):
-        self.assertEqual("sb-1.15.2-r1", cmf_patch.REVISION)
+        self.assertEqual("sb-1.15.3-r1", cmf_patch.REVISION)
         patch = cmf_patch.load_patch()
-        self.assertEqual("1.67.9", patch["base_tag"])
-        previous = json.loads((ROOT / "patches/cmf/sb-1.15.1-r2/manifest.json").read_text())
-        for entry in previous["files"]:
-            self.assertIn(entry, patch["files"])
-        self.assertEqual(13, len(patch["files"]))
-        self.assertEqual(25, len(patch["upstream_contracts"]))
-        contracts = {(e["path"], e["key"]): e for e in patch["upstream_contracts"]}
-        for old in previous["upstream_contracts"]:
-            current = contracts[old["path"], old["key"]]
-            self.assertEqual(old["object_sha256"], current["object_sha256"])
+        self.assertEqual("1.68.0", patch["base_tag"])
+        self.assertEqual("b7a4e72a786a10200f4e8f0315f1d66446d452c6", patch["base_commit"])
+        previous = json.loads((ROOT / "patches/cmf/sb-1.15.2-r1/manifest.json").read_text())
+        for field in ("files", "upstream_contracts"):
+            retained = [entry for entry in previous[field] if not entry["path"].startswith("common/parties/")]
+            self.assertCountEqual(retained, patch[field], field)
         self.assertIsNotNone(GAME)
         cmf_patch.verify_upstream(GAME)
         cmf_patch.verify_install(ROOT.parent / "Community Mod Framework")

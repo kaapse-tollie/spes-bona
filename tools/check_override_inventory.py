@@ -13,9 +13,9 @@ import subprocess
 import sys
 
 try:
-    from tools import build_1_14_5_depot_delta, check_1_15_1_target, check_1_15_2_target
+    from tools import build_1_14_5_depot_delta, check_1_15_1_target, check_1_15_2_target, check_1_15_3_target
 except ImportError:
-    import build_1_14_5_depot_delta, check_1_15_1_target, check_1_15_2_target
+    import build_1_14_5_depot_delta, check_1_15_1_target, check_1_15_2_target, check_1_15_3_target
 
 HARD_REPLACE_RE = re.compile(
     r"^[ \t]*(REPLACE|TRY_REPLACE|REPLACE_OR_CREATE):([^\s=]+)\s*=\s*\{", re.MULTILINE
@@ -26,6 +26,12 @@ SKIP_TOP_LEVEL = {".git", ".claude", ".prime"}
 STEAM_APP_ID = "529340"
 CORE_DEPOT_ID = "529341"
 SUPPORTED_TARGETS = {
+    "1.15.3": {
+        "build": "27028128",
+        "branch": "public",
+        "core_depot": CORE_DEPOT_ID,
+        "core_manifest": "8621285068416742654",
+    },
     "1.15.2": {
         "build": "26763837",
         "branch": "public",
@@ -70,12 +76,12 @@ SUPPORTED_TARGETS = {
     }
 }
 CMF_NAME = "Community Mod Framework"
-CMF_VERSION = "1.67.9"
-CMF_COMMIT = "9103c9cb4130d46cb18204d588def1266e5c1555"
-CMF_DEPENDENCY_RANGE = "1.67.*"
-CMF_RELEASE_TAG = "1.67.9"
-CMF_ASSET_NAME = "release-1.67.9.zip"
-CMF_ASSET_SHA256 = "2c702bbf99fd96804366896521832d18519a6a33e94519d49160de0ece7e04ae"
+CMF_VERSION = "1.68.0"
+CMF_COMMIT = "b7a4e72a786a10200f4e8f0315f1d66446d452c6"
+CMF_DEPENDENCY_RANGE = "1.68.*"
+CMF_RELEASE_TAG = "1.68.0"
+CMF_ASSET_NAME = "release-1.68.0.zip"
+CMF_ASSET_SHA256 = "0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde"
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -759,6 +765,7 @@ def validate(
         "1.14.5": build_1_14_5_depot_delta,
         "1.15.1": check_1_15_1_target,
         "1.15.2": check_1_15_2_target,
+        "1.15.3": check_1_15_3_target,
     }.get(target)
     if depot_check is not None:
         try:
@@ -767,7 +774,7 @@ def validate(
             errors.append(f"current {target} depot evidence: {exc}")
     if cmf_root is not None:
         validate_cmf_checkout(cmf_root, errors)
-    if target in {"1.14.2", "1.14.3", "1.14.5", "1.15.1", "1.15.2"}:
+    if target in {"1.14.2", "1.14.3", "1.14.5", "1.15.1", "1.15.2", "1.15.3"}:
         try:
             from tools import cmf_patch
         except ImportError:

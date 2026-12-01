@@ -90,7 +90,7 @@ class FrontierTweaksTests(unittest.TestCase):
             "parent = law_peasant_levies",
             "country_can_only_conscript_peasants_bool = yes",
             "state_conscription_rate_add = 0.60",
-            "country_aristocrats_pol_str_mult = 0.10",
+            "country_aristocrats_pol_str_add = 1.5",
             "unit_morale_loss_mult = 0.1",
             "unit_experience_gain_mult = -0.25",
             "state_building_barrack_max_level_add = 5",

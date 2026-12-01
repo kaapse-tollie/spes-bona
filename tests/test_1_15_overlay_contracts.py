@@ -13,7 +13,7 @@ GAME = find_game_root(None)
 
 @unittest.skipIf(GAME is None, "installed Vanilla sources unavailable")
 class OverlayContracts(unittest.TestCase):
-    def test_shared_outliner_row_only_restores_native_bar_spacing(self):
+    def test_shared_outliner_row_keeps_cmf_spacing_and_sb_bar_visibility(self):
         source = (ROOT / 'gui/zzz_sb_international_situation_outliner.gui').read_text(encoding='utf-8-sig')
         cmf = (ROOT.parent / 'Community Mod Framework/gui/00_com_outliner_ongoing_types.gui').read_text(encoding='utf-8-sig')
         header = 'type com_outliner_entry = journal_entry'
@@ -28,10 +28,11 @@ class OverlayContracts(unittest.TestCase):
         cmf_bar_visibility = 'visible = "[Not( IsDataModelEmpty( JournalEntry.GetScriptedProgressBars ) )]"'
         self.assertEqual(1, actual.count(spacing))
         self.assertEqual(1, actual.count(bar_visibility))
-        normalized = actual.replace(spacing, 'blockoverride "progressbars_spacing" {}').replace(
-            bar_visibility, cmf_bar_visibility
+        expected, count = re.subn(
+            r'blockoverride "progressbars_spacing"\s*\{\s*spacing = 6\s*\}', spacing, expected
         )
-        self.assertEqual(expected, normalized)
+        self.assertEqual(1, count)
+        self.assertEqual(expected, actual.replace(bar_visibility, cmf_bar_visibility))
         organization = "ComJournalEntryGroupSGui('com_international_organization_journal_entry_group_sgui')"
         situation = "ComJournalEntryGroupSGui('com_international_situation_journal_entry_group_sgui')"
         placements = {

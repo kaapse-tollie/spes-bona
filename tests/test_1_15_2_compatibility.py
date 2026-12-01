@@ -6,10 +6,10 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools import check_1_15_2_target as target, cmf_patch
+from tools import check_1_15_2_target as target
 from tools.check_override_inventory import extract_braced_object, find_object
 from tools.validate import find_game_root
-from tests.test_zulu_institutions_laws import child, statements
+from tests.test_zulu_institutions_laws import child, statements, tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME = find_game_root(None)
@@ -21,12 +21,14 @@ def read(root, path):
 
 
 class DepotTests(unittest.TestCase):
-    def test_previous_and_current_manifests_reproduce_reviewed_report(self):
-        if not target.depot.default_manifest_path(target.OLD).is_file():
-            self.skipTest("Historical 1.15.1 manifest unavailable")
+    def test_historical_manifests_reproduce_reviewed_report(self):
+        if not all(target.depot.default_manifest_path(m).is_file() for m in (target.OLD, target.NEW)):
+            self.skipTest("Historical 1.15.1/1.15.2 manifest pair unavailable")
         self.assertEqual(target.OUTPUT.read_text(), target.depot.normalized_json(target.build_delta()))
 
     def test_replacing_a_reviewed_path_with_another_valid_depot_file_fails(self):
+        if not target.depot.default_manifest_path(target.NEW).is_file():
+            self.skipTest("Historical 1.15.2 manifest unavailable")
         data = json.loads(target.OUTPUT.read_text())
         current = target.depot.decode_manifest(target.depot.default_manifest_path(target.NEW), target.NEW)
         replacement = current.records["game/common/laws/01_health_system.txt"]
@@ -76,7 +78,8 @@ class CompatibilityTests(unittest.TestCase):
             self.assertEqual(expected, hashlib.sha256((root / "map_data/provinces.png").read_bytes()).hexdigest())
 
     def test_party_exception_and_weight_reverse_to_the_pristine_cmf_bytes(self):
-        patch = cmf_patch.load_patch()
+        archive = ROOT / "patches/cmf/sb-1.15.2-r1"
+        patch = json.loads((archive / "manifest.json").read_text())
         parties = {e["path"]: e for e in patch["files"] if e["path"].startswith("common/parties/")}
         self.assertEqual({p.relative_to(GAME).as_posix() for p in (GAME / "common/parties").glob("*_party.txt")
                           if (CMF / p.relative_to(GAME)).is_file()}, set(parties))
@@ -84,7 +87,8 @@ class CompatibilityTests(unittest.TestCase):
         for path, entry in parties.items():
             with self.subTest(path=path):
                 # Keep BOMs, tabs, trailing spaces and line endings for the archive hash.
-                patched = (CMF / path).read_bytes().decode()
+                patched = (archive / entry["payload"]).read_bytes().decode()
+                self.assertEqual(tokens(patched.removeprefix("\ufeff")), tokens(read(CMF, path)))
                 native = (GAME / path).read_bytes().decode()
                 name = Path(path).stem.removesuffix("_party")
                 outer = child(patched, "available_for_interest_group")

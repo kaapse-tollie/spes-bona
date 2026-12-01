@@ -785,7 +785,7 @@ class BechuanalandPowerBlocAndInvalidationTests(unittest.TestCase):
         self.assertIn("sb_bechuanaland_caprivi_requester_scope", object_block(EVENTS_PATH, "sb_bechuanaland_corridor.030"))
         self.assertIn("sb_bechuanaland_caprivi_requester_scope", object_block(EFFECTS_PATH, "sb_bechuanaland_reset_caprivi_attempt_country_flags"))
 
-        # .013 ai_chance maps script values through literal scripted_modifier steps (1.15.2 rejects script values in add =).
+        # .013 ai_chance maps script values through literal scripted_modifier steps (1.15.3 requires a literal in add =).
         ev013 = object_block(EVENTS_PATH, "sb_bechuanaland_corridor.013")
         ev013_compact = re.sub(r"\s+", " ", ev013)
         self.assertIn("sb_ai_weight_from_percent = { VALUE = sb_warren_boer_yield_weight }", ev013_compact)
@@ -799,7 +799,7 @@ class BechuanalandPowerBlocAndInvalidationTests(unittest.TestCase):
                             if akey == "modifier":
                                 for mkey, mval in aval:
                                     if mkey == "add":
-                                        self.assertFalse(isinstance(mval, list), "1.15.2 ai_chance add must be a literal number")
+                                        self.assertFalse(isinstance(mval, list), "1.15.3 ai_chance add must be a literal number")
                                         int(mval)
         ai_macro = object_block("common/scripted_modifiers/sb_ai_weight_modifiers.txt", "sb_ai_weight_from_percent")
         ai_macro_nodes = expression(ai_macro)
@@ -808,7 +808,7 @@ class BechuanalandPowerBlocAndInvalidationTests(unittest.TestCase):
             self.assertEqual("modifier", mkey)
             adds = [v for k, v in mbody if k == "add"]
             self.assertEqual(1, len(adds))
-            self.assertFalse(isinstance(adds[0], list), "1.15.2 ai_chance add must be a literal number")
+            self.assertFalse(isinstance(adds[0], list), "1.15.3 ai_chance add must be a literal number")
             self.assertEqual(1, int(adds[0]))
 
         # Boer network rebuild requires unaligned-Boer check on all 3 insertion paths (rejects British-bloc subjects).

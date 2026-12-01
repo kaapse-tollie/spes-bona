@@ -90,18 +90,35 @@ class ReformGateTests(unittest.TestCase):
         self.assertIsNotNone(GAME)
         native = read(GAME, 'common/laws/00_army_model.txt')
         override = read(ROOT, 'common/laws/zz_sb_customary_army_reform.txt')
+        can_enact = '\tcan_enact = {\n'
+        tooltip = (
+            '\t\tcustom_tooltip = {\n'
+            '\t\t\ttext = sb_firearms_army_reform_locked_tt\n'
+            '\t\t\tsb_can_reform_customary_army = yes\n'
+            '\t\t}\n'
+        )
         for law in ('peasant_levies', 'warrior_caste', 'professional_army', 'national_militia', 'mass_conscription'):
             key = 'law_' + law
-            old = find_object(native, key)
-            new = find_object(override, key, directive='REPLACE').removeprefix('REPLACE:')
-            enacted = child(new, 'can_enact')
-            tooltip = child(enacted, 'custom_tooltip')
-            self.assertIn('sb_can_reform_customary_army = yes', tooltip)
-            if '\tcan_enact = {' in old:
-                new = new.replace(tooltip, '')
+            expected = find_object(native, key)
+            if can_enact in expected:
+                expected = expected.replace(can_enact, can_enact + tooltip, 1)
             else:
-                new = new.replace(enacted, '')
-            self.assertEqual(tokens(old), tokens(new), key)
+                expected = expected.removesuffix('\n}') + '\n\n' + can_enact + tooltip + '\t}\n}'
+            self.assertEqual('REPLACE:' + expected, find_object(override, key, directive='REPLACE'), key)
+
+    def test_customary_army_laws_grant_flat_political_strength(self):
+        for filename, key, officers, soldiers, aristocrats in (
+            ('03_sb_amabutho_system.txt', 'law_sb_amabutho_system', '15', '2', '5'),
+            ('04_sb_chiefly_levy.txt', 'law_sb_chiefly_levy', '10', '1', '1.5'),
+        ):
+            with self.subTest(law=key):
+                law = find_object(read(ROOT, 'common/laws/' + filename), key)
+                modifiers = statements(child(law, 'modifier'))
+                self.assertCountEqual([field for field in modifiers if '_pol_str_' in field[0]], [
+                    ('country_officers_pol_str_add', '=', officers),
+                    ('country_soldiers_pol_str_add', '=', soldiers),
+                    ('country_aristocrats_pol_str_add', '=', aristocrats),
+                ])
 
     def test_decree_has_only_owner_active_gate_and_keeps_native_weekly_invalidation_contract(self):
         source = read(GAME, 'common/decrees/00_decree.txt')

@@ -1,4 +1,4 @@
-﻿# Vanilla 1.14.5: ordinary replacement of customary levies requires firearms reform.
+﻿# Vanilla 1.15.3: ordinary replacement of customary levies requires firearms reform.
 
 REPLACE:law_peasant_levies = {
 	group = lawgroup_army_model
@@ -7,12 +7,14 @@ REPLACE:law_peasant_levies = {
 	progressiveness = -50
 
 	modifier = {
+		country_officers_pol_str_add = 10
+		country_soldiers_pol_str_add = 1
+		country_aristocrats_pol_str_add = 2.5
 		country_can_only_conscript_peasants_bool = yes
 		country_can_conscript_protected_subsistence_employment_bool = yes
 		unit_morale_loss_mult = 0.1
 		unit_experience_gain_mult = -0.25
 		state_conscription_rate_add = 0.04
-		country_aristocrats_pol_str_mult = 0.25
 		country_military_goods_cost_mult = -0.1
 		state_building_barrack_max_level_add = 25
 		state_building_conscription_center_max_level_add = 25
@@ -86,12 +88,13 @@ REPLACE:law_warrior_caste = {
 	progressiveness = -50
 
 	modifier = {
+		country_officers_pol_str_add = 15
+		country_soldiers_pol_str_add = 2
 		country_limit_officers_qualifications_to_upper_strata = yes
 		country_can_only_conscript_peasants_bool = yes
 		country_can_conscript_protected_subsistence_employment_bool = yes
 		state_conscription_rate_add = 0.01
 		unit_morale_loss_mult = -0.15
-		country_officers_pol_str_mult = 0.25
 		country_military_goods_cost_mult = -0.1
 		state_building_barrack_max_level_add = 50
 		country_military_wages_mult = 0.25
@@ -136,9 +139,10 @@ REPLACE:law_professional_army = {
 	unlocking_technologies = { military_drill }
 
 	modifier = {
+		country_officers_pol_str_add = 25
+		country_soldiers_pol_str_add = 1.5
 		unit_morale_loss_mult = -0.1
 		state_conscription_rate_add = 0.01
-		country_officers_pol_str_mult = 0.5
 		state_building_barrack_max_level_add = 100
 		state_building_conscription_center_max_level_add = 50
 		unit_experience_gain_mult = 1.0
@@ -234,10 +238,11 @@ REPLACE:law_national_militia = {
 	unlocking_technologies = { mandatory_service }
 
 	modifier = {
+		country_officers_pol_str_add = 5
+		country_soldiers_pol_str_add = 1
 		unit_morale_loss_mult = -0.05
 		state_conscription_rate_add = 0.05
 		country_leverage_resistance_mult = 0.5
-		country_officers_pol_str_mult = -0.25
 		state_building_barrack_max_level_add = 5
 		state_building_conscription_center_max_level_add = 100
 	}
@@ -302,10 +307,11 @@ REPLACE:law_mass_conscription = {
 	unlocking_technologies = { enlistment_offices }
 
 	modifier = {
+		country_officers_pol_str_add = 10
+		country_soldiers_pol_str_add = 1
 		unit_morale_loss_mult = 0.05
 		state_conscription_rate_add = 0.03
 		building_training_rate_mult = 1
-		country_officers_pol_str_mult = 0.25
 		state_building_barrack_max_level_add = 100
 		state_building_conscription_center_max_level_add = 100
 	}
@@ -372,7 +378,6 @@ REPLACE:law_mass_conscription = {
 				}
 				has_law_or_variant = law_type:law_peasant_levies
 			}
-
 			add = 1000
 		}
 	}

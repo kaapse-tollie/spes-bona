@@ -11,8 +11,8 @@ import zipfile
 from tools import sync_cmf
 
 
-VERSION = "1.67.9"
-EXPECTED_RELEASE_SHA256 = "2c702bbf99fd96804366896521832d18519a6a33e94519d49160de0ece7e04ae"
+VERSION = "1.68.0"
+EXPECTED_RELEASE_SHA256 = "0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde"
 
 
 class Response:
@@ -123,7 +123,7 @@ class CmfSynchronizationTests(unittest.TestCase):
         self.assertEqual(EXPECTED_RELEASE_SHA256, sync_cmf.PINNED_SHA256)
         self.assertEqual(
             "https://api.github.com/repos/Victoria-3-Modding-Co-op/"
-            "Community-Mod-Framework/releases/tags/1.67.9",
+            f"Community-Mod-Framework/releases/tags/{VERSION}",
             sync_cmf.tagged_release_url(sync_cmf.PINNED_TAG),
         )
 
@@ -161,9 +161,9 @@ class CmfSynchronizationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary) / "Community Mod Framework"
             make_installed(target, "1.65.0", marker="keep")
-            opener, calls = fake_opener(requested_tag=VERSION, release_tag="1.67.0")
+            opener, calls = fake_opener(requested_tag=VERSION, release_tag="1.68.1")
 
-            with self.assertRaisesRegex(sync_cmf.SyncError, "expected exact tag '1.67.9'"):
+            with self.assertRaisesRegex(sync_cmf.SyncError, f"expected exact tag '{VERSION}'"):
                 sync_cmf.synchronize(
                     target,
                     tag=VERSION,
@@ -268,7 +268,7 @@ class CmfSynchronizationTests(unittest.TestCase):
             target = Path(temporary) / "Community Mod Framework"
             make_installed(target, "1.65.0", marker="keep")
 
-            with self.assertRaisesRegex(sync_cmf.SyncError, "exactly one release-1.67.9.zip"):
+            with self.assertRaisesRegex(sync_cmf.SyncError, f"exactly one release-{VERSION}.zip"):
                 sync_cmf.synchronize(
                     target,
                     tag=VERSION,

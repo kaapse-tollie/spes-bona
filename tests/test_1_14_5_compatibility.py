@@ -10,7 +10,7 @@ from tests.je_outcomes import outcome_field, outcome_nodes
 from tests.test_zulu_institutions_laws import statements
 
 from tools import build_1_14_5_depot_delta as historical_delta
-from tools import check_1_15_2_target as delta
+from tools import check_1_15_3_target as delta
 from tools import check_override_inventory as inventory, validate
 from tests.test_usuthu_movement_contest import parse
 
@@ -34,23 +34,23 @@ def child(nodes, key):
 
 class CurrentTargetTests(unittest.TestCase):
     def test_exact_build_and_manifest_identity(self):
-        self.assertIsNotNone(GAME, "1.15.2 validation requires the installed game")
+        self.assertIsNotNone(GAME, "1.15.3 validation requires the installed game")
         app_path = inventory.find_steam_app_manifest(GAME)
         self.assertIsNotNone(app_path, "current Steam build identity is mandatory")
         app = inventory.parse_vdf(app_path.read_text())["AppState"]
-        self.assertEqual("26763837", app["buildid"])
-        self.assertEqual("5942745929618312121", app["InstalledDepots"]["529341"]["manifest"])
+        self.assertEqual("27028128", app["buildid"])
+        self.assertEqual("8621285068416742654", app["InstalledDepots"]["529341"]["manifest"])
         self.assertEqual("public", app.get("UserConfig", {}).get("BetaKey", "public"))
         settings = json.loads((GAME.parent / "launcher/launcher-settings.json").read_text())
-        self.assertEqual("1.15.2", settings["rawVersion"])
+        self.assertEqual("1.15.3", settings["rawVersion"])
 
     def test_current_manifest_and_installed_payload_are_mandatory(self):
         self.assertIsNotNone(GAME, "current installed payload is mandatory")
         current = delta.depot.decode_manifest(delta.depot.default_manifest_path(delta.NEW), delta.NEW)
         data = json.loads(delta.OUTPUT.read_text())
         self.assertEqual(delta.depot._manifest_summary(delta.NEW), data["new_manifest"])
-        self.assertEqual({"changed": 560, "added": 13}, data["counts"])
-        self.assertEqual(573, len(data["entries"]))
+        self.assertEqual({"changed": 548, "added": 4}, data["counts"])
+        self.assertEqual(552, len(data["entries"]))
         for entry in data["entries"]:
             self.assertEqual(current.records[entry["path"]].evidence(), entry["new"])
         delta.verify_current_target(GAME)
@@ -83,7 +83,7 @@ class CurrentTargetTests(unittest.TestCase):
     def test_retained_historical_pair_reproduces_report(self):
         old_path = historical_delta.depot.default_manifest_path(historical_delta.OLD)
         if not old_path.is_file():
-            self.skipTest("historical 1.14.4 manifest unavailable; current 1.15.2 checks remain mandatory")
+            self.skipTest("historical 1.14.4 manifest unavailable; current 1.15.3 checks remain mandatory")
         self.assertEqual(historical_delta.depot.normalized_json(historical_delta.build_delta()), historical_delta.OUTPUT.read_text())
 
 

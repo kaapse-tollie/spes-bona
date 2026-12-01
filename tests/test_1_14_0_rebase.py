@@ -25,22 +25,22 @@ def text(path: str) -> str:
 
 
 class RebaseTests(unittest.TestCase):
-    def test_release_metadata_targets_1_15_2_and_cmf_1_67_x(self):
-        self.assertIn('supported_version="1.15.2"', text("descriptor.mod"))
-        self.assertIn('version="0.22.0"', text("descriptor.mod"))
+    def test_release_metadata_targets_1_15_3_and_cmf_1_68_x(self):
+        self.assertIn('supported_version="1.15.3"', text("descriptor.mod"))
+        self.assertIn('version="0.22.1"', text("descriptor.mod"))
         metadata = json.loads(text(".metadata/metadata.json"))
-        self.assertEqual("1.15.2", metadata["supported_game_version"])
-        self.assertEqual("0.22.0", metadata["version"])
+        self.assertEqual("1.15.3", metadata["supported_game_version"])
+        self.assertEqual("0.22.1", metadata["version"])
         relationships = [item for item in metadata["relationships"] if item["id"] == CMF_ID]
-        self.assertEqual(["1.67.*"], [item["version"] for item in relationships])
+        self.assertEqual(["1.68.*"], [item["version"] for item in relationships])
 
         inventory = json.loads(text("Docs/compatibility/override_inventory.json"))
-        self.assertEqual("1.15.2", inventory["target_game_version"])
-        self.assertEqual("26763837", inventory["target_steam_build"])
+        self.assertEqual("1.15.3", inventory["target_game_version"])
+        self.assertEqual("27028128", inventory["target_steam_build"])
         self.assertEqual("public", inventory["target_steam_branch"])
         self.assertEqual("529341", inventory["target_core_depot"])
         self.assertEqual(
-            "5942745929618312121", inventory["target_core_depot_manifest"]
+            "8621285068416742654", inventory["target_core_depot_manifest"]
         )
         self.assertEqual(3, inventory["schema_version"])
         self.assertEqual(40, len(inventory["same_path_files"]))
@@ -57,8 +57,10 @@ class RebaseTests(unittest.TestCase):
             + inventory["localization_key_collisions"]
             + inventory["upstream_contracts"]
         )
-        depot = json.loads(text("Docs/compatibility/evidence/1_15_2_implementation/current_target.json"))
-        changed = {item["path"].removeprefix("game/") for item in depot["entries"]}
+        previous = json.loads(text("Docs/compatibility/evidence/1_15_2_implementation/current_target.json"))
+        changed_in_1_15_2 = {item["path"].removeprefix("game/") for item in previous["entries"]}
+        port = json.loads(text("Docs/compatibility/evidence/1_15_3_implementation/current_target.json"))
+        changed_in_1_15_3 = {item["path"].removeprefix("game/") for item in port["entries"]}
         autonomy_overrides = {
             f"common/{folder}/zz_sb_colonial_autonomy.txt"
             for folder in ("diplomatic_actions", "diplomatic_plays", "war_goal_types")
@@ -91,7 +93,10 @@ class RebaseTests(unittest.TestCase):
             source = (entry.get("upstream") or {}).get("path") or entry.get("path")
             if entry.get("upstream_file"):
                 source = "localization/english/" + entry["upstream_file"]
-            if source in changed:
+            if source in changed_in_1_15_3:
+                self.assertEqual("2026-12-01", entry["rebase_date"], source)
+                continue
+            if source in changed_in_1_15_2:
                 self.assertEqual("2026-11-19", entry["rebase_date"], source)
                 continue
             if entry.get("dependency_baseline", {}).get("path") == "common/political_movements/ycom_02_cultural_movement.txt":
@@ -113,7 +118,7 @@ class RebaseTests(unittest.TestCase):
             } else "2026-11-05")
             self.assertIn(entry["rebase_date"], {expected_date, "2026-11-11"})
         self.assertEqual(
-            {"1.15.2"},
+            {"1.15.3"},
             {entry["upstream_version"] for entry in inventory["same_path_files"]},
         )
         self.assertEqual(
@@ -128,16 +133,16 @@ class RebaseTests(unittest.TestCase):
             if item["name"] == "Community Mod Framework"
         ]
         self.assertEqual(1, len(dependencies))
-        self.assertEqual("1.67.9", dependencies[0]["version"])
-        self.assertEqual("1.67.*", dependencies[0]["version_range"])
-        self.assertEqual("1.67.9", dependencies[0]["release_tag"])
-        self.assertEqual("release-1.67.9.zip", dependencies[0]["asset_name"])
+        self.assertEqual("1.68.0", dependencies[0]["version"])
+        self.assertEqual("1.68.*", dependencies[0]["version_range"])
+        self.assertEqual("1.68.0", dependencies[0]["release_tag"])
+        self.assertEqual("release-1.68.0.zip", dependencies[0]["asset_name"])
         self.assertEqual(
-            "9103c9cb4130d46cb18204d588def1266e5c1555",
+            "b7a4e72a786a10200f4e8f0315f1d66446d452c6",
             dependencies[0]["commit"],
         )
         self.assertEqual(
-            "2c702bbf99fd96804366896521832d18519a6a33e94519d49160de0ece7e04ae",
+            "0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde",
             dependencies[0]["asset_sha256"],
         )
 

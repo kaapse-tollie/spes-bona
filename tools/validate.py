@@ -22,7 +22,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 CMF_ID = "com.github.Victoria-3-Modding-Co-op.Community-Mod-Framework"
-CMF_PINNED_VERSION = "1.67.9"
+CMF_PINNED_VERSION = "1.68.0"
 DEFAULT_CMF_ROOT = ROOT.parent / "Community Mod Framework"
 TEXT_ROOTS = ("common", "events", "localization", "map_data")
 TRIGGER_EVENT_RE = re.compile(r"\btrigger_event\s*=\s*\{")
@@ -1250,7 +1250,7 @@ def check_release_invariants() -> Check:
         "sb_bechuanaland_project_corridor_journal = yes",
     ):
         if token not in journal:
-            errors.append(f"Bechuanaland JE is missing its CMF 1.67 journal projection: {token}")
+            errors.append(f"Bechuanaland JE is missing its CMF 1.68 journal projection: {token}")
     for token in (
         "com_set_situation_left_title =",
         "com_set_situation_right_title =",
@@ -1321,7 +1321,7 @@ def check_release_invariants() -> Check:
                 )
 
     detail = f"{war_goal_count} complete scripted war-goal blocks"
-    return Check("1.15.2 release invariants", "FAIL" if errors else "PASS", "; ".join(errors or [detail]))
+    return Check("1.15.3 release invariants", "FAIL" if errors else "PASS", "; ".join(errors or [detail]))
 
 
 def check_local_override_inventory() -> Check:

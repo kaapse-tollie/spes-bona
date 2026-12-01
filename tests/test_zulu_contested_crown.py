@@ -1363,7 +1363,7 @@ class ClaimantContracts(unittest.TestCase):
 
     def test_trial_opposition_stances_and_native_sponsor_limits(self):
         # Arithmetic from the inspected gate, not a claim that this harness creates native wars.
-        pins=json.loads((ROOT/'Docs/compatibility/zulu_contested_crown_contracts_1_15_2.json').read_text())['native_defines']
+        pins=json.loads((ROOT/'Docs/compatibility/zulu_contested_crown_contracts_1_15_3.json').read_text())['native_defines']
         stances={'strongly_disapprove':0,'disapprove':1,'neutral':2,'approve':3,'strongly_approve':4}
         penalty=float(dict((k,v) for k,_,v in definitions('common/static_modifiers/sb_court_dynastic_modifiers.txt')['sb_court_claimant_armed_forces'])['interest_group_approval_add'])
         self.assertEqual(-20,penalty)
@@ -1430,7 +1430,7 @@ class ClaimantContracts(unittest.TestCase):
         self.assertNotIn('sb_court_claimant_mobilisation',movement['modifiers'])
 
     def test_current_native_and_cmf_contracts_are_mandatory_and_match(self):
-        data=json.loads((ROOT/'Docs/compatibility/zulu_contested_crown_contracts_1_15_2.json').read_text())
+        data=json.loads((ROOT/'Docs/compatibility/zulu_contested_crown_contracts_1_15_3.json').read_text())
         self.assertTrue(GAME.is_dir(),'Current game contracts are mandatory, not historical optional evidence')
         for base,items in ((GAME,data['contracts']),(ROOT.parent/'Community Mod Framework',data['cmf_contracts'])):
             for contract in items:

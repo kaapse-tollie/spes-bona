@@ -1,12 +1,12 @@
 # Spes Bona Audit Issues — Open
 
-Last refreshed: 2026-11-22
+Last refreshed: 2026-12-01
 
-Approved implementation baseline: `51c98bf32fc9f9049c99f858f5a558bdfde0dffe`
+Approved implementation baseline: `48afe94` (Spes Bona `0.22.0`)
 
-Current implementation target: Victoria 3 `1.15.2`, Steam build `26763837`, branch `public`, core depot manifest `5942745929618312121`
+Current implementation target: Victoria 3 `1.15.3`, Steam build `27028128`, branch `public`, core depot manifest `8621285068416742654`
 
-Installed dependency: Community Mod Framework `1.67.9`, commit `9103c9cb4130d46cb18204d588def1266e5c1555`, plus `sb-1.15.2-r1`
+Installed dependency: Community Mod Framework `1.68.0`, commit `b7a4e72a786a10200f4e8f0315f1d66446d452c6`, plus `sb-1.15.3-r1`
 
 The [CMF 1.67.9 update](compatibility/cmf_1_67_9_update_2026_11_19.md) moves the four-point bar gap to the shared outliner row. DP’s fresh-campaign visual checks are pending.
 
@@ -22,7 +22,7 @@ reader audit; all 43 focused tests pass. Visual and gameplay acceptance remains 
 The [7 November smoke pass](compatibility/1_15_0_fresh_smoke_bolivia_2026_11_07.md)
 applies to the preceding 1.15.0 target. No save migration is included.
 
-The working-tree port follows the [approved design](compatibility/1_15_0_rebase_design_2026_11_05.md) and [implementation plan](compatibility/1_15_0_implementation_plan.md). Release version is `0.22.0`; source implementation does not certify runtime compatibility. The preceding 1.14.5/CMF 1.66.0 baseline remains recorded in its historical reports.
+The working-tree port follows the [approved design](compatibility/1_15_0_rebase_design_2026_11_05.md) and [implementation plan](compatibility/1_15_0_implementation_plan.md). Release version is `0.22.1`; source implementation does not certify runtime compatibility. The preceding 1.14.5/CMF 1.66.0 baseline remains recorded in its historical reports.
 
 ## Cape Colonial Affairs playtest — 19 November 2026
 
@@ -343,13 +343,13 @@ python3 -B tools/check_override_inventory.py \
 git diff --check
 ```
 
-The direct checker must report zero drift against build `26591675`, branch `public`, core depot manifest `5537848810174326853`, and CMF `1.67.9` plus `sb-1.15.1-r2`. The suite must also verify the depot delta, structured spline merge, localisation review boundaries and queue, subject/war contracts, AI-incorporation overrides, naval-port connectivity, delayed-event lifecycle, changed-file BOM state, and absence of stale live-baseline labels.
+The direct checker must report zero drift against build `27028128`, branch `public`, core depot manifest `8621285068416742654`, and CMF `1.68.0` plus `sb-1.15.3-r1`. The suite must also verify the depot delta, structured spline merge, localisation review boundaries and queue, subject/war contracts, AI-incorporation overrides, naval-port connectivity, delayed-event lifecycle, changed-file BOM state, and absence of stale live-baseline labels.
 
 Installed Tiger 1.19.0 lacks 1.15 JE outcomes and native once-only fields; it is not run as a target validator. See the [schema evidence](compatibility/evidence/1_15_0_implementation/tiger_schema.json). Repository semantic gates remain mandatory. A test that actually fails is a blocker; it cannot be relabelled `Engine pending`.
 
 Release support becomes strict only after every runtime-matrix row is recorded with a fresh campaign on the target build, exact command/save/load order, UTC timestamp, and rotated-log hashes, and fresh logs contain no new SB-authored errors.
 
-Current dependency: CMF `1.67.9` plus `sb-1.15.1-r2`. The patch manifest and expected installed-tree digest are pinned by the compatibility inventory. See the [dependency report](compatibility/cmf_1_67_9_update_2026_11_19.md) and the [game hotfix matrix](compatibility/1_15_1_runtime_matrix.md).
+Current dependency: CMF `1.68.0` plus `sb-1.15.3-r1`. The patch manifest and expected installed-tree digest are pinned by the compatibility inventory. See the [1.15.3 implementation report](compatibility/1_15_3_implementation.md) and the [1.15.3 runtime matrix](compatibility/1_15_3_runtime_matrix.md).
 
 
 ## Resource discovery follow-up — 18 October 2026

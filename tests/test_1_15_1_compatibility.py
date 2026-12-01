@@ -9,7 +9,7 @@ from unittest import mock
 
 from tools import check_1_15_target as previous_target
 from tools import check_1_15_1_target as target
-from tools import check_1_15_2_target as current_target
+from tools import check_1_15_3_target as current_target
 from tools import check_override_inventory as inventory, cmf_patch, validate
 from tests.test_performance_pass import Runtime
 from tests.test_zulu_institutions_laws import child, statements, tokens

@@ -302,7 +302,7 @@ class ChiefdomsRefinement(unittest.TestCase):
         for path in ['zz_sb_cultural_majority_movement_override.txt','zz_sb_cultural_minority_movement_override.txt']:
             self.assertNotIn('sb_chiefs_other_uprising_allowed',source('common/political_movements/'+path))
     def test_new_movement_overrides_only_add_documented_gate_and_usfp_grouping_fix(self):
-        report=json.loads(source('Docs/compatibility/chiefdoms_uprising_contracts_1_15_2.json'))
+        report=json.loads(source('Docs/compatibility/chiefdoms_uprising_contracts_1_15_3.json'))
         out=source('common/political_movements/zzz_sb_chiefdoms_uprising_overrides.txt')
         for row in report['contracts']:
             upstream=(ROOT.parent/'Community Mod Framework'/row['dependency_path']).read_text(encoding='utf-8-sig')

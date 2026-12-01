@@ -6,8 +6,8 @@ from pathlib import Path, PurePosixPath
 import re
 
 
-DEFAULT_MANIFEST = Path(__file__).resolve().parents[1] / "patches/cmf/sb-1.15.2-r1/manifest.json"
-REVISION = "sb-1.15.2-r1"
+DEFAULT_MANIFEST = Path(__file__).resolve().parents[1] / "patches/cmf/sb-1.15.3-r1/manifest.json"
+REVISION = "sb-1.15.3-r1"
 GUI_PATCH_TARGETS = {"gui/com_gui_progressbars.gui"}
 
 

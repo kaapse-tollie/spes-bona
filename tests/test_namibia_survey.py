@@ -292,7 +292,7 @@ class SurveyRuntime(RefugeeRuntime):
                 for key, _, block in statements(macro):
                     assert key == "modifier"
                     f = fields(block)
-                    assert not isinstance(f["add"], list), "1.15.2 ai_chance add must be a literal number"
+                    assert not isinstance(f["add"], list), "1.15.3 ai_chance add must be a literal number"
                     add_val = int(f["add"])
                     if self.condition(f["trigger"], self.de):
                         weight += add_val

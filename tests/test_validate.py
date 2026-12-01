@@ -27,14 +27,14 @@ class RepositoryValidatorTests(unittest.TestCase):
             inventory.write_text(json.dumps({
                 "dependencies": [{
                     "name": "Community Mod Framework",
-                    "version": "1.67.9",
-                    "release_tag": "1.67.9",
-                    "asset_name": "release-1.67.9.zip",
+                    "version": "1.68.0",
+                    "release_tag": "1.68.0",
+                    "asset_name": "release-1.68.0.zip",
                     "asset_sha256": digest,
                 }],
             }))
             command = validate.cmf_sync_command(Path(temporary) / "cmf", inventory)
-            self.assertEqual("1.67.9", command[command.index("--tag") + 1])
+            self.assertEqual("1.68.0", command[command.index("--tag") + 1])
             self.assertEqual(digest, command[command.index("--sha256") + 1])
             self.assertNotIn("--latest", command)
 
