@@ -43,19 +43,13 @@ sb_griqualand_west_save_country_loc_scopes = {
 		}
 		c:GBR = { save_scope_as = sb_gbr_scope }
 	}
-	c:ORA ?= {
-		if = {
-			limit = {
-				OR = {
-					is_country_alive = yes
-					c:TRN ?= {
-						is_country_alive = yes
-						has_variable = sb_oranje_federated_into_trn_var
-					}
-				}
-			}
-			save_scope_as = sb_oranje_country_scope
-		}
+	if = {
+		limit = { c:ORA ?= { is_country_alive = yes } }
+		c:ORA = { save_scope_as = sb_oranje_country_scope }
+	}
+	else_if = {
+		limit = { c:TRN ?= { is_country_alive = yes has_variable = sb_oranje_federated_into_trn_var } }
+		c:TRN = { save_scope_as = sb_oranje_country_scope }
 	}
 
 	if = {
@@ -132,7 +126,7 @@ sb_griqualand_west_grant_oranje_claim = {
 		limit = {
 			c:TRN ?= {
 				is_country_alive = yes
-				has_variable = sb_oranje_federated_into_trn_var
+				hidden_trigger = { has_variable = sb_oranje_federated_into_trn_var }
 			}
 		}
 		c:TRN ?= {
@@ -275,17 +269,16 @@ sb_kimberley_discover_diamonds = {
 		limit = { has_global_variable = sb_kimberley_discovery_pending_var }
 		remove_global_variable = sb_kimberley_discovery_pending_var
 	}
+	if = {
+		limit = { has_global_variable = sb_kimberley_discovery_window_var }
+		remove_global_variable = sb_kimberley_discovery_window_var
+	}
 	set_global_variable = sb_kimberley_discovered_global_var
 	sb_kimberley_discover_initial_diamond_mines_in_kimberley_state = yes
 }
 
 sb_kimberley_discover_direct_owner_diamonds = {
-	if = {
-		limit = { has_global_variable = sb_kimberley_discovery_pending_var }
-		remove_global_variable = sb_kimberley_discovery_pending_var
-	}
-	set_global_variable = sb_kimberley_discovered_global_var
-	sb_kimberley_discover_initial_diamond_mines_in_kimberley_state = yes
+	sb_kimberley_discover_diamonds = yes
 	sb_kimberley_seed_remaining_potential = yes
 }
 
@@ -353,6 +346,7 @@ sb_griqualand_west_clear_crisis_vars = {
 		if = { limit = { has_variable = sb_griqualand_west_ora_submission_war_var } remove_variable = sb_griqualand_west_ora_submission_war_var }
 	}
 	c:WBL ?= {
+		if = { limit = { has_variable = sb_griqualand_submission_refused_var } remove_variable = sb_griqualand_submission_refused_var }
 		if = { limit = { has_variable = sb_griqualand_west_cap_annexation_demand_var } remove_variable = sb_griqualand_west_cap_annexation_demand_var }
 		if = { limit = { has_variable = sb_griqualand_west_ora_submission_demand_var } remove_variable = sb_griqualand_west_ora_submission_demand_var }
 		if = { limit = { has_variable = sb_griqualand_west_trn_submission_demand_var } remove_variable = sb_griqualand_west_trn_submission_demand_var }
@@ -420,26 +414,6 @@ sb_cap_ai_incorporate_griqualand_west = {
 sb_kimberley_finalize_cap_annexation_route = {
 	set_global_variable = sb_kimberley_cap_victory_global_var
 	set_global_variable = sb_bechuanaland_corridor_watch_global_var
-	# If return_state already moved Griqualand, a synthetic surviving WBL may
-	# retain other land. Never annex those unrelated states during story close.
-	c:WBL ?= {
-		if = {
-			limit = {
-				is_country_alive = yes
-				p:x68B5E8.state.owner = c:WBL
-			}
-			c:CAP ?= {
-				if = {
-					limit = { is_country_alive = yes }
-					if = {
-						limit = { c:WBL ?= { is_subject = yes } }
-						transfer_subject = c:WBL
-					}
-					annex = c:WBL
-				}
-			}
-		}
-	}
 	hidden_effect = {
 		sb_cap_ai_incorporate_griqualand_west = yes
 		sb_kimberley_seed_remaining_potential = yes
@@ -452,100 +426,57 @@ sb_kimberley_finalize_cap_annexation_route = {
 }
 
 sb_kimberley_finalize_ora_puppet_route = {
-	set_global_variable = sb_kimberley_boer_victory_global_var
-	set_global_variable = sb_bechuanaland_corridor_watch_global_var
-	c:ORA ?= {
-		if = { limit = { is_country_alive = yes } set_variable = sb_kimberley_ora_claimant_var }
-	}
-	c:WBL ?= {
-		if = {
-			limit = {
-				is_country_alive = yes
-				NOT = { is_subject_of = c:ORA }
-			}
-			c:ORA ?= {
-				if = {
-					limit = {
-						is_country_alive = yes
-						c:WBL ?= { is_subject = yes }
-					}
-					transfer_subject = c:WBL
-				}
-				else_if = {
-					limit = { is_country_alive = yes }
-					create_diplomatic_pact = {
-						country = c:WBL
-						type = puppet
-					}
-				}
-			}
-		}
-		if = {
-			limit = {
-				is_country_alive = yes
-				is_subject_of = c:ORA
-				NOT = { is_subject_type = subject_type_puppet }
-			}
-			change_subject_type = subject_type_puppet
-		}
-	}
-	sb_kimberley_seed_remaining_potential = yes
-	sb_griqualand_west_mark_resolved = yes
-	sb_griqualand_west_clear_crisis_vars = yes
-	c:WBL ?= {
-		if = {
-			limit = { is_country_alive = yes }
-			trigger_event = { id = sb_griqualand_west.260 days = 14 popup = yes }
-		}
-	}
+	sb_kimberley_finalize_puppet_route = { OVERLORD = c:ORA CLAIMANT = sb_kimberley_ora_claimant_var }
 }
 
 sb_kimberley_finalize_trn_puppet_route = {
-	set_global_variable = sb_kimberley_boer_victory_global_var
-	set_global_variable = sb_bechuanaland_corridor_watch_global_var
-	c:TRN ?= {
-		if = { limit = { is_country_alive = yes } set_variable = sb_kimberley_trn_claimant_var }
+	sb_kimberley_finalize_puppet_route = { OVERLORD = c:TRN CLAIMANT = sb_kimberley_trn_claimant_var }
+}
+
+sb_kimberley_finalize_puppet_route = {
+	$OVERLORD$ ?= {
+		if = {
+			limit = {
+				is_country_alive = yes
+				p:x68B5E8.state.owner = c:WBL
+				c:WBL ?= { is_country_alive = yes NOT = { is_direct_subject_of = $OVERLORD$ } }
+				can_have_as_subject = { who = c:WBL type = subject_type_puppet }
+			}
+			if = {
+				limit = { c:WBL = { is_subject = yes } }
+				transfer_subject = c:WBL
+			}
+			else = {
+				create_diplomatic_pact = { country = c:WBL type = puppet }
+			}
+		}
 	}
 	c:WBL ?= {
 		if = {
 			limit = {
 				is_country_alive = yes
-				NOT = { is_subject_of = c:TRN }
-			}
-			c:TRN ?= {
-				if = {
-					limit = {
-						is_country_alive = yes
-						c:WBL ?= { is_subject = yes }
-					}
-					transfer_subject = c:WBL
-				}
-				else_if = {
-					limit = { is_country_alive = yes }
-					create_diplomatic_pact = {
-						country = c:WBL
-						type = puppet
-					}
-				}
-			}
-		}
-		if = {
-			limit = {
-				is_country_alive = yes
-				is_subject_of = c:TRN
+				p:x68B5E8.state.owner = c:WBL
+				is_direct_subject_of = $OVERLORD$
 				NOT = { is_subject_type = subject_type_puppet }
 			}
 			change_subject_type = subject_type_puppet
 		}
 	}
-	sb_kimberley_seed_remaining_potential = yes
-	sb_griqualand_west_mark_resolved = yes
-	sb_griqualand_west_clear_crisis_vars = yes
-	c:WBL ?= {
-		if = {
-			limit = { is_country_alive = yes }
-			trigger_event = { id = sb_griqualand_west.260 days = 14 popup = yes }
+	if = {
+		limit = { p:x68B5E8.state.owner = c:WBL c:WBL ?= { is_country_alive = yes is_direct_subject_of = $OVERLORD$ is_subject_type = subject_type_puppet } }
+		$OVERLORD$ = { set_variable = $CLAIMANT$ }
+		set_global_variable = sb_kimberley_boer_victory_global_var
+		sb_kimberley_finalize_wbl_diamond_mines_route = yes
+	}
+	else_if = {
+		# A finished refusal play settles on actual ownership. A failed .025 acceptance can retry.
+		limit = {
+			OR = {
+				NOT = { p:x68B5E8.state.owner = c:WBL }
+				AND = { has_global_variable = sb_griqualand_refusal_play_scope_global_var global_var:sb_griqualand_refusal_play_scope_global_var ?= root }
+			}
 		}
+		sb_griqualand_west_finalize_refusal_contest = yes
 	}
 }
 
@@ -581,6 +512,10 @@ sb_kimberley_finalize_oranje_protectorate_route = {
 	set_global_variable = sb_bechuanaland_corridor_watch_global_var
 	c:WBL ?= {
 		if = {
+			limit = { is_direct_subject_of = c:ORA }
+			c:ORA ?= { set_variable = sb_kimberley_ora_claimant_var }
+		}
+		else_if = {
 			limit = { is_subject_of = c:TRN }
 			c:TRN ?= { set_variable = sb_kimberley_trn_claimant_var }
 		}
@@ -627,7 +562,7 @@ sb_griqualand_west_finalize_refusal_contest = {
 	else_if = {
 		limit = {
 			p:x68B5E8.state.owner = c:WBL
-			c:WBL ?= { is_subject_of = c:CAP }
+			c:WBL ?= { is_subject_of = c:CAP NOR = { is_direct_subject_of = c:ORA is_direct_subject_of = c:TRN } }
 		}
 		sb_kimberley_finalize_cap_protectorate_route = yes
 	}
@@ -667,6 +602,96 @@ sb_griqualand_west_finalize_refusal_contest = {
 	}
 }
 
+# The popup and the monthly retry both resolve the actors in WBL scope.
+# Oranje annexation also carries a submission marker and takes precedence.
+sb_griqualand_resolve_submission_claimant = {
+	clear_saved_scope = sb_griqualand_refused_claimant
+	clear_saved_scope = sb_griqualand_refused_proxy_backer
+	if = {
+		limit = { has_variable = sb_griqualand_west_cap_annexation_demand_var }
+		c:CAP ?= {
+			if = {
+				limit = { is_country_alive = yes has_claim = s:STATE_GRIQUALAND_WEST }
+				save_temporary_scope_as = sb_griqualand_refused_claimant
+			}
+		}
+	}
+	else_if = {
+		limit = { sb_griqualand_ora_leads_submission_refusal = yes }
+		c:ORA = { save_temporary_scope_as = sb_griqualand_refused_claimant }
+	}
+	else_if = {
+		limit = { sb_griqualand_trn_leads_submission_refusal = yes }
+		c:TRN = { save_temporary_scope_as = sb_griqualand_refused_claimant }
+		if = {
+			limit = {
+				has_variable = sb_griqualand_west_oranje_annexation_demand_var
+				c:ORA ?= { sb_griqualand_is_oranje_annexation_recipient = yes sb_griqualand_oranje_is_trn_partner = yes }
+			}
+			c:ORA = { save_temporary_scope_as = sb_griqualand_refused_proxy_backer }
+		}
+	}
+}
+
+sb_griqualand_try_launch_submission_refusal = {
+	sb_griqualand_resolve_submission_claimant = yes
+	if = {
+		limit = { sb_griqualand_submission_refusal_settles = yes }
+		sb_griqualand_west_finalize_refusal_contest = yes
+	}
+	else_if = {
+		limit = { sb_griqualand_submission_refusal_is_launchable = yes }
+		set_global_variable = sb_griqualand_west_refusal_contest_active_var
+		set_global_variable = sb_griqualand_refusal_launch_pending_global_var
+		scope:sb_griqualand_refused_claimant = { set_variable = sb_griqualand_refusal_launch_lease_var }
+		if = {
+			limit = { has_variable = sb_griqualand_west_oranje_annexation_demand_var }
+			set_variable = sb_griqualand_west_wbl_independent_var
+			scope:sb_griqualand_refused_claimant = {
+				if = {
+					limit = { exists = scope:sb_griqualand_refused_proxy_backer }
+					create_diplomatic_play = {
+						type = dp_sb_griqualand_oranje_independent_return_wbl_proxy_locked
+						target_country = c:WBL
+						target_state = s:STATE_GRIQUALAND_WEST.region_state:WBL
+						add_initiator_backers = { c:ORA }
+						add_war_goal = { holder = c:WBL type = sb_revoke_oranje_griqualand_claim target_country = c:TRN target_state = s:STATE_GRIQUALAND_WEST.region_state:WBL primary_demand = yes }
+					}
+				}
+				else = {
+					create_diplomatic_play = {
+						type = dp_sb_griqualand_oranje_return_wbl_locked
+						target_country = c:WBL
+						target_state = s:STATE_GRIQUALAND_WEST.region_state:WBL
+						add_war_goal = { holder = c:WBL type = sb_griqualand_story_revoke_claim target_country = scope:sb_griqualand_refused_claimant target_state = s:STATE_GRIQUALAND_WEST.region_state:WBL primary_demand = yes }
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = { has_variable = sb_griqualand_west_cap_annexation_demand_var }
+			set_variable = sb_griqualand_west_cap_annexation_war_var
+			c:CAP = {
+				set_variable = sb_griqualand_west_cap_annexation_war_var
+				create_diplomatic_play = {
+					type = dp_sb_griqualand_cap_return_wbl_locked
+					target_country = c:WBL
+					target_state = s:STATE_GRIQUALAND_WEST.region_state:WBL
+					add_war_goal = { holder = c:WBL type = sb_griqualand_story_revoke_claim target_country = c:CAP target_state = s:STATE_GRIQUALAND_WEST.region_state:WBL primary_demand = yes }
+				}
+			}
+		}
+		else = {
+			set_variable = sb_griqualand_west_ora_submission_war_var
+			scope:sb_griqualand_refused_claimant = {
+				set_variable = sb_griqualand_west_ora_submission_war_var
+				create_diplomatic_play = { type = dp_make_protectorate target_country = c:WBL }
+			}
+		}
+		sb_griqualand_refusal_reconcile_launch_failure = yes
+	}
+}
+
 sb_griqualand_refusal_reconcile_launch_failure = {
 	if = {
 		limit = { has_global_variable = sb_griqualand_refusal_launch_pending_global_var }
@@ -683,11 +708,6 @@ sb_griqualand_refusal_reconcile_launch_failure = {
 		c:WBL ?= {
 			if = { limit = { has_variable = sb_griqualand_west_cap_annexation_war_var } remove_variable = sb_griqualand_west_cap_annexation_war_var }
 			if = { limit = { has_variable = sb_griqualand_west_ora_submission_war_var } remove_variable = sb_griqualand_west_ora_submission_war_var }
-			if = {
-				limit = { has_variable = sb_griqualand_west_wbl_independent_var NOT = { has_variable = sb_griqualand_west_cap_annexation_demand_var } NOT = { has_variable = sb_griqualand_west_ora_submission_demand_var } NOT = { has_variable = sb_griqualand_west_trn_submission_demand_var } }
-				remove_variable = sb_griqualand_west_wbl_independent_var
-				set_variable = sb_griqualand_west_oranje_annexation_demand_var
-			}
 		}
 		set_global_variable = sb_griqualand_ingress_delivery_pending_global_var
 		sb_griqualand_rearm_ingress_delivery = yes
@@ -1829,18 +1849,19 @@ sb_griqualand_recover_ingress_delivery = {
 	if = {
 		limit = { has_global_variable = sb_griqualand_ingress_delivery_pending_global_var }
 		if = {
+			limit = { NOT = { p:x68B5E8.state.owner = c:WBL } }
+			sb_griqualand_west_finalize_refusal_contest = yes
+		}
+		else_if = {
+			limit = { c:WBL ?= { has_variable = sb_griqualand_submission_refused_var } }
+			c:WBL = { sb_griqualand_try_launch_submission_refusal = yes }
+		}
+		else_if = {
 			limit = {
 				c:WBL ?= {
-					is_country_alive = yes
+					sb_griqualand_ingress_political_authority = yes
 					NOT = { has_variable = sb_griqualand_ingress_delivery_queued_var }
 					NOT = { has_variable = sb_griqualand_ingress_popup_receipt_var }
-					any_scope_state = { state_region = s:STATE_GRIQUALAND_WEST }
-					OR = {
-						AND = { has_variable = sb_griqualand_west_cap_annexation_demand_var c:CAP ?= { is_country_alive = yes } }
-						AND = { has_variable = sb_griqualand_west_ora_submission_demand_var c:ORA ?= { is_country_alive = yes } }
-						AND = { has_variable = sb_griqualand_west_trn_submission_demand_var c:TRN ?= { is_country_alive = yes } }
-						AND = { has_variable = sb_griqualand_west_oranje_annexation_demand_var OR = { c:ORA ?= { is_country_alive = yes } c:TRN ?= { is_country_alive = yes has_variable = sb_oranje_federated_into_trn_var } } }
-					}
 				}
 			}
 			c:WBL = { set_variable = { name = sb_griqualand_ingress_delivery_queued_var days = 20 } trigger_event = { id = sb_griqualand_west.025 days = 1 popup = yes } }
@@ -2063,6 +2084,14 @@ sb_griqualand_configure_started_aligned_proxy_play = {
 		set_global_variable = { name = sb_griqualand_refusal_play_scope_global_var value = root }
 		remove_global_variable = sb_griqualand_refusal_launch_pending_global_var
 		scope:initiator = { remove_variable = sb_griqualand_refusal_launch_lease_var }
+		c:WBL ?= {
+			if = {
+				limit = { has_variable = sb_griqualand_submission_refused_var }
+				remove_variable = sb_griqualand_submission_refused_var
+				if = { limit = { has_variable = sb_griqualand_west_oranje_annexation_demand_var } remove_variable = sb_griqualand_west_oranje_annexation_demand_var }
+				sb_griqualand_clear_ingress_delivery_lease = yes
+			}
+		}
 		if = {
 			limit = { is_diplomatic_play_type = dp_sb_griqualand_oranje_return_wbl_proxy_locked }
 			add_initiator_backers = { c:ORA }

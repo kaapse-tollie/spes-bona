@@ -786,7 +786,7 @@ class StoryWarRouteTests(unittest.TestCase):
         )
         annex = shortest_block_containing(
             event,
-            "if",
+            "else_if",
             "has_variable = sb_griqualand_west_oranje_annexation_demand_var",
             "annex = root",
         )
@@ -795,7 +795,8 @@ class StoryWarRouteTests(unittest.TestCase):
         self.assertIn("has_global_variable = sb_griqualand_ingress_delivery_pending_global_var", trigger)
         self.assertIn("has_variable = sb_griqualand_ingress_delivery_queued_var", trigger)
         self.assertNotIn("any_scope_state", trigger)
-        self.assertIn("c:ORA ?=", annex)
+        self.assertIn("scope:sb_oranje_country_scope ?=", annex)
+        self.assertIn("sb_griqualand_oranje_annexation_recipient_is_ready = yes", annex)
         self.assertLess(
             annex.index("annex = root"),
             annex.index("sb_kimberley_finalize_direct_boer_route = yes"),

@@ -1,15 +1,12 @@
 ﻿"""Execute court arithmetic/selection from source; native coup/war delivery remains DP's check."""
-from pathlib import Path
 import hashlib
 import json
 import math
 import re
 import unittest
-from tests.test_zulu_institutions_laws import statements, child as script_child
+from unittest.mock import patch
+from tests.test_zulu_institutions_laws import GAME, ROOT, statements, child as script_child
 from tools.check_override_inventory import extract_top_level_blocks
-
-ROOT = Path(__file__).resolve().parents[1]
-GAME = Path.home() / 'Library/Application Support/Steam/steamapps/common/Victoria 3/game'
 
 
 def definitions(path):
@@ -43,7 +40,9 @@ COURT_MODIFIERS = definitions('common/static_modifiers/sb_court_modifiers.txt')
 TRAITS = extract_top_level_blocks((ROOT/'common/character_traits/sb_court_allegiance_traits.txt').read_text(encoding='utf-8-sig'))
 TRAITS.update(extract_top_level_blocks((ROOT/'common/character_traits/sb_court_trader.txt').read_text(encoding='utf-8-sig')))
 # Use the installed native personality definition for the adulthood reward.
-TRAITS['charismatic'] = extract_top_level_blocks((GAME/'common/character_traits/personality_traits.txt').read_text(encoding='utf-8-sig'))['charismatic']
+personalities = GAME / 'common/character_traits/personality_traits.txt' if GAME else None
+if personalities and personalities.is_file():
+    TRAITS['charismatic'] = extract_top_level_blocks(personalities.read_text(encoding='utf-8-sig'))['charismatic']
 TRAIT_MODIFIERS = {name:statements(script_child(body,'character_modifier')) for name,body in TRAITS.items() if 'character_modifier' in body}
 
 
@@ -254,6 +253,10 @@ class CourtRuntime:
             elif key == 'remove_variable': scope['vars'].pop(value, None)
             elif key == 'add_trait':
                 traits = scope.setdefault('traits', set())
+                if value == 'charismatic' and value not in TRAITS:
+                    # SB-only scenarios can record the grant without simulating native replacements.
+                    traits.add(value)
+                    continue
                 replacement = re.search(r'replace\s*=\s*\{([^}]*)\}', TRAITS[value])
                 replaced = replacement.group(1).split() if replacement else []
                 traits.difference_update(replaced)
@@ -476,6 +479,14 @@ class CourtBackingTests(unittest.TestCase):
 
 
 class CourtContractsTests(unittest.TestCase):
+    def test_native_asset_checks_skip_when_vanilla_is_absent(self):
+        with patch(__name__ + '.GAME', None):
+            for check in (self.test_prerogative_scale_has_neutral_centre_and_cap_marker,
+                          self.test_titles_follow_constitution_and_roster_names_actual_allegiance,
+                          self.test_prerogative_uses_japans_gavel_and_one_button_renderer):
+                with self.subTest(check=check.__name__), self.assertRaises(unittest.SkipTest):
+                    check()
+
     def test_only_claimant_card_has_native_bonus_and_forced_faction_ideologies_are_gone(self):
         localization = self.source('localization/english/sb_court_politics_l_english.yml')
         for name, body in TRAITS.items():
@@ -499,6 +510,8 @@ class CourtContractsTests(unittest.TestCase):
         self.assertIn('value = 0.5 min = 0 max = 1', gui)
         self.assertIn('noprogresstexture = "gfx/interface/progressbar/progressbar_green.dds"', gui)
         self.assertIn('value = "[JournalEntry.GetCurrentBarProgress(ScriptedProgressBar.Self)]"', gui)
+        if GAME is None:
+            self.skipTest('Vanilla progress bar assets are unavailable')
         native_gui = (GAME/'gui/shared/progressbars.gui').read_text(encoding='utf-8-sig')
         for asset in re.findall(r'(?:texture|progresstexture|noprogresstexture) = "([^"]+)"', gui):
             self.assertTrue((GAME/asset).is_file(), asset)
@@ -558,6 +571,8 @@ class CourtContractsTests(unittest.TestCase):
         self.assertNotIn('[Character.GetCountry.GetRuler', loc)
         modifiers = self.source('common/static_modifiers/sb_court_modifiers.txt')
         icon = re.search(r'icon = "([^"]+)"', modifiers).group(1)
+        if GAME is None:
+            self.skipTest('Vanilla modifier icons are unavailable')
         self.assertTrue((GAME/icon).is_file())
 
     def test_named_negotiation_requirements_preserve_each_blocker(self):
@@ -594,15 +609,17 @@ class CourtContractsTests(unittest.TestCase):
 
     def test_prerogative_uses_japans_gavel_and_one_button_renderer(self):
         journal = statements(self.source('common/journal_entries/1-03_sb_zulu_kingdom.txt'))
-        japan = extract_top_level_blocks((GAME/'common/journal_entries/00_meiji_restoration.txt').read_text(encoding='utf-8-sig'))['je_meiji_main']
-        icon = next(v for k, _, v in journal if k == 'icon')
-        self.assertEqual(next(v for k, _, v in statements(japan) if k == 'icon'), icon)
-        self.assertTrue((GAME/icon.strip('"')).is_file())
         buttons = [v for k, _, v in journal if k == 'scripted_button']
         self.assertEqual({'sb_court_recognize_successor_button', 'sb_court_introduce_heir_button'}, set(buttons))
         for key, _, value in journal:
             if key == 'widget':
                 self.assertNotIn(('name', '=', '"com_journal_scripted_buttons"'), value)
+        if GAME is None:
+            self.skipTest('Vanilla journal entries and icons are unavailable')
+        japan = extract_top_level_blocks((GAME/'common/journal_entries/00_meiji_restoration.txt').read_text(encoding='utf-8-sig'))['je_meiji_main']
+        icon = next(v for k, _, v in journal if k == 'icon')
+        self.assertEqual(next(v for k, _, v in statements(japan) if k == 'icon'), icon)
+        self.assertTrue((GAME/icon.strip('"')).is_file())
 
 
     def source(self,path): return (ROOT/path).read_text(encoding='utf-8-sig')

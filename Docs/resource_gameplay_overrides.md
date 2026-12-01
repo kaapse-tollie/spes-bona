@@ -36,17 +36,17 @@ technology. A successful survey reveals capacity for the same Diamond Mines
 building used by Kimberley's event-driven 1 + 19 route.
 Iron and coal stages still add usable capacity with an owner-visible notification.
 
-The eight legacy gold/oil callbacks are unchanged. Inspection of the installed native
-capacity effect found that it changes capped capacity rather than undiscovered
-reserves; the earlier description of those callbacks was incorrect. Their separate
-follow-up and verification limits are recorded in the open audit register and the
-[diamond discovery implementation](compatibility/diamond_discovery_2026_10_18.md).
+The seven gold stages require a territorial owner's own technology and block
+while any decentralised country holds land in the region. Each stage adds capped
+Gold Field capacity and posts one toast to the qualifying owner. The Lourenço
+Marques oil stage adds capped capacity at Pumpjacks. Native undiscovered reserves
+are tracked separately in the [open audit register](audit_issues_open.md).
 
 ## Approved overrides
 
 | State | Resource | Research proposal | Live design | Design choice |
 |---|---|---:|---:|---|
-| Bechuanaland | Gold potential | 1 [1–2] | **2** | Use the evidential upper bound because the state otherwise has very little economic differentiation; remains gated by nitroglycerin and engine discovery. |
+| Bechuanaland | Gold potential | 1 [1–2] | **2** | Use the evidential upper bound because the state has little economic differentiation. The regional gold gate opens at Nitroglycerin. |
 | Eastern Cape | Arable | 24 [16–28] | **28** | Use the upper bound to support a state that may be divided among Cape, Xhosa, and Griqualand East owners. |
 | Eastern Cape | Wood | 5 [4–9] | **6** | Small forestry uplift within the historical reconstruction range. |
 | Eastern Cape | Coal | 1 [1–2] | **2** | Use the upper bound for modest extractive depth. |
@@ -139,9 +139,8 @@ Vanilla counts each unsplit parent state once. Old SB includes its scripted addi
 - Technology acquisition, starting-technology catch-up, and later ownership changes
   all call the same idempotent gate effect through
   [`common/on_actions/sb_mineral_discoveries_on_actions.txt`](../common/on_actions/sb_mineral_discoveries_on_actions.txt).
-- Seven gold stages and the Lourenço Marques oil stage retain their existing effects;
-  they do not populate the native undiscovered-reserve field. No gold/oil mechanic
-  changes are included in the diamond revision.
+- A monthly check of the six gold regions catches a final colonial province joining
+  an existing state. Transvaal has separate once-only grants at Dynamite and Pumpjacks.
 - Seven direct iron/coal stages use one-time custom notifications naming
   the state, resource, capacity increase, and technology.
 - Kimberley retains its existing event-led 1 + 19 diamond design.

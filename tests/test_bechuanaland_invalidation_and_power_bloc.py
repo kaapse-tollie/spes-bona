@@ -406,6 +406,36 @@ class BechuanalandPowerBlocAndInvalidationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.ev = TriggerEvaluator()
 
+    def test_blossoming_nationhood_excludes_cape_and_albany_with_boer_primary_culture(self):
+        failure = expression(object_block(
+            "common/scripted_effects/sb_eastern_sphere_effects.txt", "sb_imperial_confederation_fail_scheme"
+        ))
+        modifier = "sb_boer_blossoming_nationhood"
+        (grant,) = [body for key, body in dict(failure)["if"]
+                    if key == "every_country" and ("add_modifier", [("name", modifier)]) in body]
+        limit = dict(grant)["limit"].copy()
+        # Each candidate is a live, independent participant receiving the award for the first time.
+        for prerequisite in [
+            ("sb_is_imperial_confederation_participant", "yes"),
+            ("is_country_alive", "yes"),
+            ("NOT", [("sb_is_imperial_confederation_level_1_british_subject", "yes")]),
+            ("NOT", [("has_modifier", modifier)]),
+        ]:
+            limit.remove(prerequisite)
+        for tag, cultures, qualifies in (
+            ("TRN", {"boer"}, True),
+            ("ORA", {"boer"}, True),
+            ("TRN", {"boer", "anglo_african"}, False),
+            ("CAP", {"anglo_african"}, False),
+            ("CAP", {"boer"}, False),
+            ("CAP", {"anglo_african", "boer"}, False),
+            ("ABY", {"boer"}, False),
+            ("ABY", {"british", "boer"}, False),
+        ):
+            with self.subTest(tag=tag, cultures=cultures):
+                country = Country(tag, primary_cultures=cultures)
+                self.assertEqual(qualifies, self.ev._eval_list(limit, World({tag: country}), country))
+
     def test_sgo_overlord_in_british_power_bloc_is_british_victory_not_invalidation(self):
         # Exact autosave scenario: SGO is a vassal of TRN and TRN enters GBR's power bloc.
         w = base_world()

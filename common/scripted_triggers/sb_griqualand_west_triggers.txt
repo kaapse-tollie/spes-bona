@@ -62,33 +62,195 @@ sb_griqualand_ingress_political_authority = {
 	}
 }
 
-sb_griqualand_ingress_accept_is_ready = {
+sb_griqualand_submission_awaits_answer = {
+	has_global_variable = sb_griqualand_ingress_delivery_pending_global_var
+	has_variable = sb_griqualand_ingress_popup_receipt_var
+	NOT = { has_variable = sb_griqualand_submission_refused_var }
 	sb_griqualand_ingress_political_authority = yes
+}
+
+sb_griqualand_is_oranje_annexation_recipient = {
+	is_country_alive = yes
+	has_claim = s:STATE_GRIQUALAND_WEST
+	OR = {
+		c:ORA ?= this
+		AND = {
+			c:TRN ?= this
+			has_variable = sb_oranje_federated_into_trn_var
+			NOT = { c:ORA ?= { is_country_alive = yes has_claim = s:STATE_GRIQUALAND_WEST } }
+		}
+	}
+}
+
+sb_griqualand_oranje_annexation_recipient_is_ready = {
+	sb_griqualand_is_oranje_annexation_recipient = yes
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+}
+
+sb_griqualand_has_oranje_annexation_recipient = {
+	OR = {
+		c:ORA ?= { sb_griqualand_is_oranje_annexation_recipient = yes }
+		c:TRN ?= { sb_griqualand_is_oranje_annexation_recipient = yes }
+	}
+}
+
+sb_griqualand_oranje_is_trn_partner = {
+	is_direct_subject_of = c:TRN
+	OR = {
+		is_subject_type = subject_type_sb_boer_presidential_union
+		is_subject_type = subject_type_sb_boer_confederal_partner
+	}
+}
+
+sb_griqualand_ingress_accept_is_ready = {
+	hidden_trigger = { sb_griqualand_submission_awaits_answer = yes }
+	p:x68B5E8.state.owner = this
 	is_at_war = no
 	is_active_in_diplomatic_play = no
 	OR = {
-		AND = { has_variable = sb_griqualand_west_cap_annexation_demand_var c:CAP ?= { is_at_war = no is_active_in_diplomatic_play = no } }
-		AND = { has_variable = sb_griqualand_west_ora_submission_demand_var c:ORA ?= { is_at_war = no is_active_in_diplomatic_play = no } }
-		AND = { has_variable = sb_griqualand_west_trn_submission_demand_var c:TRN ?= { is_at_war = no is_active_in_diplomatic_play = no } }
 		AND = {
 			has_variable = sb_griqualand_west_oranje_annexation_demand_var
 			OR = {
-				c:ORA ?= { is_country_alive = yes is_at_war = no is_active_in_diplomatic_play = no has_claim = s:STATE_GRIQUALAND_WEST }
-				c:TRN ?= { is_country_alive = yes is_at_war = no is_active_in_diplomatic_play = no has_claim = s:STATE_GRIQUALAND_WEST has_variable = sb_oranje_federated_into_trn_var }
+				c:ORA ?= { sb_griqualand_oranje_annexation_recipient_is_ready = yes }
+				c:TRN ?= { sb_griqualand_oranje_annexation_recipient_is_ready = yes }
+			}
+		}
+		AND = {
+			NOT = { has_variable = sb_griqualand_west_oranje_annexation_demand_var }
+			OR = {
+				AND = { has_variable = sb_griqualand_west_cap_annexation_demand_var c:CAP ?= { is_at_war = no is_active_in_diplomatic_play = no } }
+				AND = {
+					has_variable = sb_griqualand_west_ora_submission_demand_var
+					c:ORA ?= { is_at_war = no is_active_in_diplomatic_play = no can_have_as_subject = { who = c:WBL type = subject_type_puppet } }
+				}
+				AND = {
+					has_variable = sb_griqualand_west_trn_submission_demand_var
+					c:TRN ?= { is_at_war = no is_active_in_diplomatic_play = no can_have_as_subject = { who = c:WBL type = subject_type_puppet } }
+				}
 			}
 		}
 	}
 }
 
-sb_griqualand_ingress_refusal_is_ready = {
-	sb_griqualand_ingress_political_authority = yes
+# WBL scope. Select the legal launcher without testing temporary obstacles.
+sb_griqualand_ora_leads_submission_refusal = {
+	c:ORA ?= {
+		is_country_alive = yes
+		aggressive_diplomatic_plays_permitted = yes
+	}
+	trigger_if = {
+		limit = { has_variable = sb_griqualand_west_oranje_annexation_demand_var }
+		c:ORA ?= {
+			sb_griqualand_is_oranje_annexation_recipient = yes
+			sb_griqualand_oranje_is_trn_partner = no
+		}
+	}
+	trigger_else = {
+		has_variable = sb_griqualand_west_ora_submission_demand_var
+		c:ORA ?= { can_have_as_subject = { who = c:WBL type = subject_type_protectorate } }
+	}
+}
+
+sb_griqualand_trn_leads_submission_refusal = {
+	c:TRN ?= {
+		is_country_alive = yes
+		aggressive_diplomatic_plays_permitted = yes
+	}
+	trigger_if = {
+		limit = { has_variable = sb_griqualand_west_oranje_annexation_demand_var }
+		OR = {
+			c:TRN ?= { sb_griqualand_is_oranje_annexation_recipient = yes }
+			c:ORA ?= { sb_griqualand_is_oranje_annexation_recipient = yes sb_griqualand_oranje_is_trn_partner = yes }
+		}
+	}
+	trigger_else = {
+		sb_griqualand_ora_leads_submission_refusal = no
+		c:TRN ?= { can_have_as_subject = { who = c:WBL type = subject_type_protectorate } }
+		OR = {
+			has_variable = sb_griqualand_west_trn_submission_demand_var
+			AND = {
+				has_variable = sb_griqualand_west_ora_submission_demand_var
+				c:ORA ?= { is_country_alive = yes sb_griqualand_oranje_is_trn_partner = yes }
+			}
+		}
+	}
+}
+
+# A held .025 must still name the same beneficiary and diplomatic representative.
+sb_griqualand_submission_names_refusal_launcher = {
+	OR = {
+		has_variable = sb_griqualand_west_oranje_annexation_demand_var
+		NOT = { scope:sb_cap_scope ?= { is_country_alive = yes } }
+	}
+}
+
+sb_griqualand_submission_offer_is_current = {
+	trigger_if = {
+		limit = { has_variable = sb_griqualand_west_cap_annexation_demand_var }
+		scope:sb_cap_scope ?= c:CAP
+		scope:sb_demanding_claimant_scope ?= c:CAP
+	}
+	trigger_else = {
+		trigger_if = {
+			limit = { has_variable = sb_griqualand_west_oranje_annexation_demand_var }
+			scope:sb_oranje_country_scope ?= { sb_griqualand_is_oranje_annexation_recipient = yes }
+		}
+		trigger_else_if = {
+			limit = { has_variable = sb_griqualand_west_ora_submission_demand_var }
+			scope:sb_oranje_country_scope ?= c:ORA
+		}
+		trigger_else = { has_variable = sb_griqualand_west_trn_submission_demand_var scope:sb_oranje_country_scope ?= c:TRN }
+		trigger_if = {
+			limit = { sb_griqualand_ora_leads_submission_refusal = yes }
+			scope:sb_oranje_claimant_scope ?= c:ORA
+		}
+		trigger_if = {
+			limit = { sb_griqualand_trn_leads_submission_refusal = yes }
+			scope:sb_oranje_claimant_scope ?= c:TRN
+		}
+		trigger_if = {
+			limit = {
+				sb_griqualand_submission_names_refusal_launcher = yes
+				OR = { sb_griqualand_ora_leads_submission_refusal = yes sb_griqualand_trn_leads_submission_refusal = yes }
+			}
+			scope:sb_oranje_claimant_scope ?= { scope:sb_demanding_claimant_scope ?= this }
+		}
+		trigger_else = { scope:sb_oranje_country_scope ?= { scope:sb_demanding_claimant_scope ?= this } }
+	}
+}
+
+sb_griqualand_submission_refusal_settles = {
+	OR = {
+		is_subject = yes
+		sb_griqualand_ingress_political_authority = no
+		NOT = { p:x68B5E8.state.owner = c:WBL }
+		AND = {
+			has_variable = sb_griqualand_west_cap_annexation_demand_var
+			NOT = { c:CAP ?= { is_country_alive = yes has_claim = s:STATE_GRIQUALAND_WEST } }
+		}
+		AND = {
+			NOT = { has_variable = sb_griqualand_west_cap_annexation_demand_var }
+			sb_griqualand_ora_leads_submission_refusal = no
+			sb_griqualand_trn_leads_submission_refusal = no
+		}
+	}
+}
+
+# WBL is the target. Boer authority was checked when selecting the launcher.
+# The Cape's locked return-state play permits a colonial initiator.
+sb_griqualand_submission_refusal_is_launchable = {
 	is_at_war = no
 	is_active_in_diplomatic_play = no
-	OR = {
-		AND = { has_variable = sb_griqualand_west_cap_annexation_demand_var c:CAP ?= { is_at_war = no is_active_in_diplomatic_play = no aggressive_diplomatic_plays_permitted = yes } }
-		AND = { has_variable = sb_griqualand_west_ora_submission_demand_var c:ORA ?= { is_at_war = no is_active_in_diplomatic_play = no aggressive_diplomatic_plays_permitted = yes } }
-		AND = { has_variable = sb_griqualand_west_trn_submission_demand_var c:TRN ?= { is_at_war = no is_active_in_diplomatic_play = no aggressive_diplomatic_plays_permitted = yes } }
-		AND = { has_variable = sb_griqualand_west_oranje_annexation_demand_var sb_griqualand_current_oranje_claimant_is_launchable = yes }
+	scope:sb_griqualand_refused_claimant ?= {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		NOT = { has_truce_with = c:WBL }
+		NOT = { has_treaty_alliance_with = { TARGET = c:WBL } }
+	}
+	trigger_if = {
+		limit = { exists = scope:sb_griqualand_refused_proxy_backer }
+		scope:sb_griqualand_refused_proxy_backer = { is_at_war = no is_active_in_diplomatic_play = no }
 	}
 }
 

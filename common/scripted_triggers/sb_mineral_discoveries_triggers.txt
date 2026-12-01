@@ -14,8 +14,10 @@ sb_cap_has_northern_cape_foothold = {
 
 sb_can_discover_kimberley_diamonds = {
 	NOT = { has_global_variable = sb_kimberley_discovered_global_var }
-	NOT = { has_global_variable = sb_kimberley_discovery_pending_var }
+	NOT = { has_global_variable = sb_kimberley_discovery_window_var }
 	OR = {
+		# An unanswered discovery stays qualified if the original researcher loses the fields.
+		has_global_variable = sb_kimberley_discovery_pending_var
 		p:x68B5E8.state.owner = {
 			has_technology_researched = mechanical_tools
 		}
@@ -33,6 +35,34 @@ sb_can_discover_kimberley_diamonds = {
 			has_technology_researched = dynamite
 		}
 	}
+}
+
+sb_kimberley_discovery_goes_to_trn = {
+	c:TRN ?= {
+		is_country_alive = yes
+		OR = {
+			has_variable = sb_oranje_federated_into_trn_var
+			c:ORA ?= { is_country_alive = yes sb_griqualand_oranje_is_trn_partner = yes }
+		}
+	}
+}
+
+# Current country is the prospective recipient of the WBL-owned discovery.
+sb_kimberley_is_wbl_discovery_recipient = {
+	p:x68B5E8.state.owner = c:WBL
+	trigger_if = {
+		limit = { sb_cap_has_northern_cape_foothold = yes }
+		c:CAP ?= this
+	}
+	trigger_else_if = {
+		limit = { sb_kimberley_discovery_goes_to_trn = yes }
+		c:TRN ?= this
+	}
+	trigger_else_if = {
+		limit = { c:ORA ?= { is_country_alive = yes } }
+		c:ORA ?= this
+	}
+	trigger_else = { c:WBL ?= this }
 }
 
 sb_cap_has_liberal_franchise_route = {

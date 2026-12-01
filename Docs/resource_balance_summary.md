@@ -27,10 +27,10 @@ tables are indexed in the external
   successful report adds capacity for Diamond Mines. Kimberley's event provides
   its separate 20 levels.
 - Iron and coal additions remain immediately usable and post one-time notifications.
-- The remaining scripted gates retain technology-acquisition, game-start, and
-  state-owner-change hooks. The eight legacy gold/oil stages are unchanged: native
-  inspection found that their capacity effect does not add undiscovered reserves.
-  That separate issue is recorded in the open audit register.
+- Each of the seven gold stages adds regional capacity once a territorial owner
+  has the technology and the last decentralised owner has left the region. The
+  qualifying owner receives a toast. A monthly check covers colonial expansion
+  into an existing state. The Lourenço Marques oil stage still adds capacity at Pumpjacks.
 - Natal coffee, Zululand cotton, and Lourenço Marques cotton remain deliberate crop
   abstractions. Griqualand West and Bechuanaland receive the two approved one-grain
   corrections.

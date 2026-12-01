@@ -7,6 +7,8 @@ import subprocess
 import unittest
 
 from tools import validate
+from tools.check_override_inventory import find_object
+from tests.test_zulu_institutions_laws import statements
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -536,6 +538,26 @@ class NatalZululandStateSplitTests(unittest.TestCase):
             "STATE_MADRAS",
         ):
             self.assertIn(preserved_region, zone)
+
+    def test_krakatoa_halves_only_southern_african_devastation(self):
+        key = "krakatoa_tsunami_effect"
+        override = scoped_block("common/scripted_effects/zz_sb_krakatoa_effects.txt", "REPLACE:" + key)
+        southern = "sr:region_southern_africa"
+        low = [("tsunami_effect", "=", [("value", "=", "5")])]
+        medium = [("tsunami_effect", "=", [("value", "=", "krakatoa_medium_devastation")])]
+        calls = statements(override)
+        self.assertIn((southern, "=", low), calls)
+        self.assertIn(("sr:region_east_africa", "=", medium), calls)
+        self.assertEqual(9, len(calls))
+        game = validate.find_game_root(None)
+        if game:
+            upstream = (game / "common/scripted_effects/00_krakatoa_effects.txt").read_text(encoding="utf-8-sig")
+            expected = statements(find_object(upstream, key))
+            self.assertIn((southern, "=", medium), expected)
+            expected[expected.index((southern, "=", medium))] = (southern, "=", low)
+            self.assertEqual(expected, calls)
+            values = (game / "common/script_values/krakatoa_values.txt").read_text(encoding="utf-8-sig")
+            self.assertRegex(values, r"(?m)^krakatoa_medium_devastation\s*=\s*10\s*$")
 
 
 def scoped_block_from_source(source: str, name: str) -> str:

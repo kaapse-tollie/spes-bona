@@ -1,8 +1,9 @@
 """Source execution for Mpande's sons; native portraits and dates remain DP checks."""
 import unittest
+from unittest.mock import patch
 
 from tests.test_zulu_frontier_followup import FrontierRuntime, block, field
-from tests.test_zulu_court_politics import character, EFFECTS, TRIGGERS
+from tests.test_zulu_court_politics import character, EFFECTS, TRAITS, TRIGGERS
 from tests.test_zulu_recognition_backing import RecognitionRuntime, add
 
 
@@ -28,6 +29,18 @@ def pulse(rt):
 
 
 class PrincesAdulthoodTests(unittest.TestCase):
+    def test_only_native_adulthood_checks_need_vanilla_assets(self):
+        with patch('tests.test_zulu_court_politics.GAME', None), patch.dict(TRAITS):
+            TRAITS.pop('charismatic', None)
+            with self.assertRaises(unittest.SkipTest):
+                self.test_princes_careers_survive_birthdays_and_the_succession_crisis()
+            with self.assertRaises(unittest.SkipTest):
+                self.test_each_son_declares_once_at_adulthood_without_surrendering_his_claim()
+            rt, father, (son, _) = family()
+            son['age'] = 16
+            pulse(rt)
+            self.assertIs(father, son['vars']['sb_court_claimant_scope'])
+
     def test_candidature_and_regency_use_the_same_native_adulthood(self):
         rt, father, (son, _) = family()
         rt.scopes['sb_court_country'] = rt.country
@@ -44,6 +57,8 @@ class PrincesAdulthoodTests(unittest.TestCase):
         from tests.test_zulu_institutions_laws import statements
         from tools.check_override_inventory import find_object
         import re
+        if GAME is None or not (GAME/'common/defines/00_defines.txt').is_file():
+            self.skipTest('Vanilla adulthood defines unavailable')
         defines = (GAME/'common/defines/00_defines.txt').read_text(encoding='utf-8-sig')
         native_age = int(re.search(r"\bADULT_AGE = (\d+)", defines).group(1))
         self.assertEqual(16, native_age)
@@ -63,6 +78,8 @@ class PrincesAdulthoodTests(unittest.TestCase):
             self.assertNotIn('immortal', str(data))
 
     def test_each_son_declares_once_at_adulthood_without_surrendering_his_claim(self):
+        if 'charismatic' not in TRAITS:
+            self.skipTest('Vanilla charismatic trait unavailable')
         rt, father, (elder, younger) = family()
         pulse(rt)
         self.assertNotIn('events', rt.country)

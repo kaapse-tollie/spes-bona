@@ -73,9 +73,10 @@ comparison, not a claim that every level is available in 1836.
 - Eight regions start with **95 hidden diamond levels** in total. An owner who has
   researched the regional technology can discover capacity for Diamond Mines.
 - Technology-gated iron and coal stages remain immediately usable with custom toasts.
-- The legacy gold/oil callbacks retain their existing capacity effects. Native
-  inspection on 18 October found that these do not add undiscovered reserves; the
-  earlier documentation claimed otherwise. This separate issue awaits a scoped fix.
+- The seven gold stages add regional Gold Field capacity. The discovering owner
+  must have the required technology and every fragment in that region must have
+  a non-decentralised owner. The toast reports the region and capacity increase.
+  The Lourenço Marques oil stage adds capped capacity at Pumpjacks.
 - Kimberley uses its pre-existing event path: one initial diamond mine plus nineteen
   additional levels.
 - “Unique-parent Vanilla” counts each unsplit Vanilla parent once. Summing the same
@@ -110,6 +111,10 @@ The remaining scripted stages call the same idempotent effect when:
 
 Each of those stages has one global completion flag. Diamond reserves are recorded
 once per geographic region at campaign start.
+
+For gold, an ownership change also rechecks the other landholders in the region.
+A monthly check of the six gold regions catches the final colonial province
+joining an existing state when no ownership callback runs.
 
 The table lists unchanged resource budgets and eligibility thresholds. Diamond
 entries require a successful survey. The other entries retain their

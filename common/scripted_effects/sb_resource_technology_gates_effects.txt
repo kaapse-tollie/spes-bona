@@ -1,39 +1,10 @@
 ﻿# Spes Bona - technology-gated resource potential
-#
 # Regional diamond surveys are handled separately in sb_diamond_surveys.txt.
-# These remaining legacy gold/oil and iron/coal stages
-# change capacity once per geography; only iron/coal stages post custom notifications.
 
 sb_apply_resource_technology_gates = {
+	sb_apply_gold_technology_gates = yes
+
 	# Nitroglycerin
-	if = {
-		limit = {
-			has_technology_researched = nitroglycerin
-			any_scope_state = { state_region = s:STATE_BECHUANALAND }
-			NOT = { has_global_variable = sb_resource_bechuanaland_gold_nitroglycerin_added_var }
-		}
-		set_global_variable = sb_resource_bechuanaland_gold_nitroglycerin_added_var
-		s:STATE_BECHUANALAND = {
-			change_resource_potential = {
-				type = building_gold_field
-				amount = 2
-			}
-		}
-	}
-	if = {
-		limit = {
-			has_technology_researched = nitroglycerin
-			any_scope_state = { state_region = s:STATE_NORTHERN_TRANSVAAL }
-			NOT = { has_global_variable = sb_resource_northern_transvaal_gold_nitroglycerin_added_var }
-		}
-		set_global_variable = sb_resource_northern_transvaal_gold_nitroglycerin_added_var
-		s:STATE_NORTHERN_TRANSVAAL = {
-			change_resource_potential = {
-				type = building_gold_field
-				amount = 1
-			}
-		}
-	}
 	if = {
 		limit = {
 			has_technology_researched = nitroglycerin
@@ -54,34 +25,6 @@ sb_apply_resource_technology_gates = {
 	if = {
 		limit = {
 			has_technology_researched = dynamite
-			any_scope_state = { state_region = s:STATE_TRANSVAAL }
-			NOT = { has_global_variable = sb_resource_transvaal_gold_dynamite_added_var }
-		}
-		set_global_variable = sb_resource_transvaal_gold_dynamite_added_var
-		s:STATE_TRANSVAAL = {
-			change_resource_potential = {
-				type = building_gold_field
-				amount = 25
-			}
-		}
-	}
-	if = {
-		limit = {
-			has_technology_researched = dynamite
-			any_scope_state = { state_region = s:STATE_EAST_TRANSVAAL }
-			NOT = { has_global_variable = sb_resource_east_transvaal_gold_dynamite_added_var }
-		}
-		set_global_variable = sb_resource_east_transvaal_gold_dynamite_added_var
-		s:STATE_EAST_TRANSVAAL = {
-			change_resource_potential = {
-				type = building_gold_field
-				amount = 4
-			}
-		}
-	}
-	if = {
-		limit = {
-			has_technology_researched = dynamite
 			any_scope_state = { state_region = s:STATE_GRIQUALAND_WEST }
 			NOT = { has_global_variable = sb_griqualand_west_iron_dynamite_seeded_var }
 		}
@@ -99,34 +42,6 @@ sb_apply_resource_technology_gates = {
 	if = {
 		limit = {
 			has_technology_researched = pumpjacks
-			any_scope_state = { state_region = s:STATE_TRANSVAAL }
-			NOT = { has_global_variable = sb_resource_transvaal_gold_pumpjacks_added_var }
-		}
-		set_global_variable = sb_resource_transvaal_gold_pumpjacks_added_var
-		s:STATE_TRANSVAAL = {
-			change_resource_potential = {
-				type = building_gold_field
-				amount = 50
-			}
-		}
-	}
-	if = {
-		limit = {
-			has_technology_researched = pumpjacks
-			any_scope_state = { state_region = s:STATE_ZAMBEZI }
-			NOT = { has_global_variable = sb_resource_zambezi_gold_pumpjacks_added_var }
-		}
-		set_global_variable = sb_resource_zambezi_gold_pumpjacks_added_var
-		s:STATE_ZAMBEZI = {
-			change_resource_potential = {
-				type = building_gold_field
-				amount = 4
-			}
-		}
-	}
-	if = {
-		limit = {
-			has_technology_researched = pumpjacks
 			any_scope_state = { state_region = s:STATE_LOURENCO_MARQUES }
 			NOT = { has_global_variable = sb_resource_lourenco_marques_oil_pumpjacks_added_var }
 		}
@@ -140,20 +55,6 @@ sb_apply_resource_technology_gates = {
 	}
 
 	# Pneumatic tools
-	if = {
-		limit = {
-			has_technology_researched = pneumatic_tools
-			any_scope_state = { state_region = s:STATE_VRYSTAAT }
-			NOT = { has_global_variable = sb_vrystaat_gold_potential_seeded_var }
-		}
-		set_global_variable = sb_vrystaat_gold_potential_seeded_var
-		s:STATE_VRYSTAAT = {
-			change_resource_potential = {
-				type = building_gold_field
-				amount = 4
-			}
-		}
-	}
 	if = {
 		limit = {
 			has_technology_researched = pneumatic_tools
@@ -229,4 +130,62 @@ sb_apply_resource_technology_gates = {
 		}
 		post_notification = sb_resource_zambezi_coal_pneumatic_tools
 	}
+}
+
+# Country scope. Each stage keeps its original global flag across ownership changes.
+sb_apply_gold_technology_gates = {
+	sb_try_unlock_gold = {
+		REGION = STATE_BECHUANALAND TECH = nitroglycerin LEVELS = 2
+		FLAG = sb_resource_bechuanaland_gold_nitroglycerin_added_var
+	}
+	sb_try_unlock_gold = {
+		REGION = STATE_NORTHERN_TRANSVAAL TECH = nitroglycerin LEVELS = 1
+		FLAG = sb_resource_northern_transvaal_gold_nitroglycerin_added_var
+	}
+	sb_try_unlock_gold = {
+		REGION = STATE_TRANSVAAL TECH = dynamite LEVELS = 25
+		FLAG = sb_resource_transvaal_gold_dynamite_added_var
+	}
+	sb_try_unlock_gold = {
+		REGION = STATE_EAST_TRANSVAAL TECH = dynamite LEVELS = 4
+		FLAG = sb_resource_east_transvaal_gold_dynamite_added_var
+	}
+	sb_try_unlock_gold = {
+		REGION = STATE_TRANSVAAL TECH = pumpjacks LEVELS = 50
+		FLAG = sb_resource_transvaal_gold_pumpjacks_added_var
+	}
+	sb_try_unlock_gold = {
+		REGION = STATE_ZAMBEZI TECH = pumpjacks LEVELS = 4
+		FLAG = sb_resource_zambezi_gold_pumpjacks_added_var
+	}
+	sb_try_unlock_gold = {
+		REGION = STATE_VRYSTAAT TECH = pneumatic_tools LEVELS = 4
+		FLAG = sb_vrystaat_gold_potential_seeded_var
+	}
+}
+
+sb_try_unlock_gold = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = $FLAG$ }
+			has_state_in_state_region = $REGION$
+			NOT = { is_country_type = decentralized }
+			has_technology_researched = $TECH$
+			s:$REGION$ = {
+				NOT = { any_scope_state = { owner = { is_country_type = decentralized } } }
+			}
+		}
+		set_global_variable = $FLAG$
+		s:$REGION$ = {
+			change_resource_potential = { type = building_gold_field amount = $LEVELS$ }
+			save_scope_as = sb_gold_found_region
+		}
+		save_scope_value_as = { name = sb_gold_found_levels value = $LEVELS$ }
+		post_notification = sb_resource_gold_discovered
+	}
+}
+
+# State region scope. The owner gaining the last fragment may lack a co-owner's technology.
+sb_recheck_gold_region_owners = {
+	every_scope_state = { owner = { sb_apply_gold_technology_gates = yes } }
 }

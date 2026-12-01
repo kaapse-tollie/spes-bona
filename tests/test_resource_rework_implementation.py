@@ -3,7 +3,10 @@ from pathlib import Path
 import re
 import unittest
 
+from tests.test_zulu_court_politics import with_parameters
+from tests.test_zulu_institutions_laws import statements
 from tools import validate
+from tools.check_override_inventory import find_object
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,6 +107,10 @@ def object_block(source: str, name: str) -> str:
     return validate.extract_braced(source, match.start())
 
 
+def fields(nodes):
+    return {key: value for key, _, value in nodes}
+
+
 def static_resources(state_block: str) -> dict[str, int]:
     result = {ARABLE: int(re.search(r"^\s*arable_land\s*=\s*(\d+)", state_block, re.MULTILINE).group(1))}
     capped_match = re.search(r"^\s*capped_resources\s*=\s*\{", state_block, re.MULTILINE)
@@ -128,21 +135,30 @@ class ResourceReworkImplementationTests(unittest.TestCase):
         cls.on_actions = ON_ACTION_PATH.read_text(encoding="utf-8-sig")
         cls.messages = MESSAGE_PATH.read_text(encoding="utf-8-sig")
 
+    def gate_stages(self):
+        router = statements(find_object(self.gates, "sb_apply_resource_technology_gates"))
+        self.assertIn(("sb_apply_gold_technology_gates", "=", "yes"), router)
+        stages = [body for key, _, body in router if key == "if"]
+        gold = statements(find_object(self.gates, "sb_apply_gold_technology_gates"))
+        for helper, _, arguments in gold:
+            definition = statements(find_object(self.gates, helper))
+            ((key, _, stage),) = with_parameters(definition, arguments)
+            self.assertEqual("if", key)
+            stages.append(stage)
+        self.assertEqual(15, len(stages))
+        return stages
+
     def configured_resources(self) -> dict[str, dict[str, int]]:
         configured = {
             state: defaultdict(int, static_resources(self.states[state]))
             for state in EXPECTED_CONFIGURED
         }
-        effect = object_block(self.gates, "sb_apply_resource_technology_gates")
-        stages = nested_blocks(effect, "if")
-        self.assertEqual(15, len(stages))
-        for stage in stages:
-            state = re.search(r"s:(STATE_[A-Z0-9_]+)", stage).group(1)
-            resource = re.search(r"\btype\s*=\s*(building_[A-Za-z0-9_]+)", stage).group(1)
-            amount = int(re.search(r"\bamount\s*=\s*(\d+)", stage).group(1))
-            if re.search(rf"\badd_resource_potential\s*=\s*{re.escape(resource)}\b", stage):
-                amount += 1
-            configured[state][resource] += amount
+        for stage in self.gate_stages():
+            ((region, _, effects),) = [node for node in stage if node[0].startswith("s:")]
+            change = fields(fields(effects)["change_resource_potential"])
+            resource = change["type"]
+            amount = int(change["amount"]) + (fields(effects).get("add_resource_potential") == resource)
+            configured[region.removeprefix("s:")][resource] += amount
 
         deposits = object_block(SURVEY_PATH.read_text(encoding="utf-8-sig"), "sb_register_diamond_deposits")
         for state, levels in re.findall(r"s:(STATE_\w+)\s*=\s*\{\s*sb_register_diamond_deposit\s*=\s*\{\s*LEVELS = (\d+)", deposits):
@@ -180,23 +196,19 @@ class ResourceReworkImplementationTests(unittest.TestCase):
         ):
             self.assertIn("sb_apply_resource_technology_gates = yes", object_block(self.on_actions, hook))
 
-        effect = object_block(self.gates, "sb_apply_resource_technology_gates")
-        stages = nested_blocks(effect, "if")
-        self.assertEqual(15, len(re.findall(r"\bset_global_variable\s*=", effect)))
-        self.assertEqual(15, len(set(re.findall(r"\bset_global_variable\s*=\s*([A-Za-z0-9_]+)", effect))))
-        self.assertNotIn("force_resource_discovery", effect)
-
-        legacy_gold_oil = []
-        direct = []
+        stages = self.gate_stages()
+        self.assertEqual(15, len({fields(stage)["set_global_variable"] for stage in stages}))
+        self.assertNotIn("force_resource_discovery", self.gates)
+        posted = set()
         for stage in stages:
-            resource = re.search(r"\btype\s*=\s*(building_[A-Za-z0-9_]+)", stage).group(1)
-            (legacy_gold_oil if resource in {GOLD, OIL} else direct).append(stage)
-        self.assertEqual(8, len(legacy_gold_oil))
-        self.assertEqual(7, len(direct))
-        self.assertTrue(all("post_notification" not in stage for stage in legacy_gold_oil))
-        self.assertTrue(all("post_notification" in stage for stage in direct))
-
-        posted = set(re.findall(r"\bpost_notification\s*=\s*(sb_resource_[A-Za-z0-9_]+)", effect))
+            branch = fields(stage)
+            receipt = branch["set_global_variable"]
+            self.assertIn(("NOT", "=", [("has_global_variable", "=", receipt)]), branch["limit"])
+            if receipt == "sb_resource_lourenco_marques_oil_pumpjacks_added_var":
+                self.assertNotIn("post_notification", branch)
+            else:
+                posted.add(branch["post_notification"])
+        self.assertEqual(8, len(posted))  # One shared gold toast and seven iron/coal messages.
         registered = set(re.findall(r"^(sb_resource_[A-Za-z0-9_]+)\s*=\s*\{", self.messages, re.MULTILINE))
         self.assertEqual(posted, registered)
         for message in registered:
