@@ -7,6 +7,7 @@
 - SB requires all Victoria 3 DLC, including DLC whose content SB does not directly use. Design against that baseline; do not add no-DLC alternatives unless DP changes this policy.
 - Use British English in player-facing text and documentation. Preserve script identifiers and quoted upstream names.
 - Existing `# ### REVIEWED ###` markers record DP's approval. Preserve them; changes within reviewed localisation namespaces are limited to spelling, grammar or minor necessary syntax-only compatibility fixes that preserve the approved wording, meaning, tone and intended presentation. `TO REVIEW` prose may be revised within the task's scope; retain its marker until DP approves it. Substantive changes to reviewed text still require DP's replacement or approval. Apply the complete localisation policy below.
+- **Orchestrator / worker split (localisation ownership):** When delegating script, test, or rebase implementation to external coding workers (such as Codex/Astra), workers must **never** edit `localization/`, `Docs/localisation_review_queue.md`, or `../docs/current_todos.md`. Workers emit structured localisation handoffs outside the repository (`/tmp/...`), and the orchestrator authors all player-facing British English prose directly using the Victoria 3 event/JE skills and localisation policy.
 
 ## Read for the task
 

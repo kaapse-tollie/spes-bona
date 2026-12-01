@@ -193,3 +193,21 @@ actual country and subject type, then verify the resulting relationship before
 delivering dependent territorial rewards. The Confederal Partner definition and
 existing Bechuanaland usage establish this source contract; native pact creation
 still requires engine verification.
+
+<a id="war-14"></a>
+
+## WAR-14 — Separate play-phase from active-war predicates and register empty-battle hooks
+
+In 1.15.2–1.15.3, `play_participant_has_war_goal_of_type_against` evaluates
+pre-war diplomatic plays, whereas already-active wars (including `war = yes`
+instant launches or escalation retries) require war-phase predicates. Attach
+all intended demands before escalating on every launch and retry path, and use
+war-phase predicates when reconciling an active war.
+
+Unopposed or empty-side victories dispatch to `on_empty_battle_won`, not
+`on_battle_won`. Any Carlist-style battle-scoring handler (such as 4A Boer
+Guerrilla War skirmish resistance) must subscribe under both bare-key
+`on_battle_won` and bare-key `on_empty_battle_won` so unopposed advances score
+identically while leaving Vanilla Carlist scoring intact. Installed Vanilla
+hooks (`00_code_on_actions.txt` and `03_support_independence.txt`) establish
+these contracts; live battle-tick scoring remains an engine replay check.

@@ -59,8 +59,8 @@ event/journal flavour prose.
 
 ## Evidence and version limits
 
-These lessons come from investigations of Victoria 3 1.14.x and 1.15.0–1.15.2, including
-native inspection of 1.14.5, 1.15.0 and 1.15.2. Treat implementation details as
+These lessons come from investigations of Victoria 3 1.14.x and 1.15.0–1.15.3, including
+native inspection of 1.14.5, 1.15.0, 1.15.2 and 1.15.3. Treat implementation details as
 version-bound: recheck them against the target build's script documentation, Vanilla and DLC examples, and
 the effective Community Mod Framework (CMF) definitions. Hail Columbia and Gates
 of the Bosphorus provide useful implementation examples, but an example from

@@ -34,9 +34,13 @@ semantic compatibility check.
 
 Customisable-localisation
 functions do not accept `REPLACE:` prefixes in the inspected build. A partial
-`INJECT` cannot overwrite an already-read trigger section. Use the supported
-mechanism and inventory any required full shadow rather than assuming a
-familiar prefix works everywhere.
+`INJECT` cannot overwrite an already-read trigger section. Likewise, `on_actions`
+in 1.15.x load by their literal bare keys (for example, `on_empty_battle_won = {
+on_actions = { ... } }`); `INJECT:<on_action>` silently fails to attach, and
+tests that invoke only the child handler miss the broken registration. Use the
+supported mechanism, assert the bare registration block directly in tests, and
+inventory any required full shadow rather than assuming a familiar prefix works
+everywhere.
 
 <a id="upstream-04"></a>
 
@@ -96,3 +100,18 @@ and callbacks can alter later projections even when one visible variable
 changed. Cache only values whose invalidation is understood; do not remove a
 refresh because a simplified test model omits those side effects. Measure
 runtime gains from comparable checkpoints.
+
+<a id="upstream-09"></a>
+
+## UPSTREAM-09 — Intersect dependency overrides by symbol and GUI type, not filename alone
+
+A dependency often redefines Vanilla GUI types or script objects inside
+prefixed filenames (for example, CMF `1.68.0` overrides Vanilla's
+`building_browser_building_item` from `gui/building_browser_panel.gui` inside
+`gui/00_MPM_building_browser_panel.gui`). Comparing only identical filenames
+against a Vanilla patch delta misses upstream additions in those overridden
+types, such as `1.15.3`'s `tooltip_enabled` guard for `ConstructionAmountMenu`.
+During any Vanilla or dependency rebase, scan changed Vanilla files for GUI
+`type` names and keyed symbols redefined by dependencies, not just matching
+paths. Source inspection establishes the missing guard; visual overlap remains
+an in-engine replay check.

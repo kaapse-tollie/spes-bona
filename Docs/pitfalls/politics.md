@@ -203,6 +203,26 @@ legitimacy check for self-governing realms, or post-integration territory
 eligibility) consistently across `can_repeal`, decisions and their backing
 effects. Re-arm repeal responses when an amendment is restored. When disabling
 or retiring an amendment while preserving its parent law, stop future grants
-and explicitly strip existing instances from active saves. Source fixtures and
-installed schemas establish these distinct paths; panel refresh after reload
-still requires engine replay.
+and explicitly strip existing instances from active saves. When restoring a
+pre-war constitutional snapshot (such as after occupation or liberation),
+re-activating missing laws and saved amendments is insufficient: reconcile
+every active amendment and sponsor against the saved snapshot and explicitly
+remove occupation-era amendments attached onto unchanged parent laws before
+clearing the snapshot. Source fixtures and installed schemas establish these
+distinct paths; panel refresh after reload still requires engine replay.
+
+<a id="pol-16"></a>
+
+## POL-16 — Align custom Army Model laws with 1.15.3 flat political strength (`pol_str_add`)
+
+Victoria 3 `1.15.3` replaced percentage officer and aristocrat political
+strength multipliers (`country_*_pol_str_mult`) across all five Vanilla Army
+Model laws with flat additive strength (`country_officers_pol_str_add`,
+`country_soldiers_pol_str_add`, and `country_aristocrats_pol_str_add`). Although
+legacy `_mult` keys still parse, mixing percentage multipliers in custom Army
+Model laws (`law_sb_amabutho_system`, `law_sb_chiefly_levy`) against flat
+Vanilla laws skews military and aristocratic clout relative to Vanilla balance.
+Rebase keyed Vanilla army-law replacements verbatim around SB's `can_enact`
+gate, and keep custom Army Model laws on the flat `pol_str_add` scale unless a
+specific divergence is documented. Source tests verify the modifiers; resulting
+IG clout balance requires in-game replay.
