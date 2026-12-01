@@ -1,0 +1,46 @@
+﻿je_sb_attract_white_labour_button = {
+	name = je_sb_attract_white_labour_button
+	desc = je_sb_attract_white_labour_button_desc
+	visible = { has_journal_entry = je_sb_uitlander_question }
+	possible = {
+		custom_tooltip = {
+			text = sb_rand_recruitment_cooldown_tt
+			NOT = { has_variable = sb_rand_labour_cooldown }
+		}
+		custom_tooltip = {
+			text = sb_rand_eligible_migration_tt
+			any_scope_state = { sb_rand_labour_available = yes }
+		}
+	}
+	effect = {
+		custom_tooltip = sb_rand_labour_recruitment_tt
+		hidden_effect = {
+			random_scope_state = {
+				limit = { sb_rand_labour_available = yes }
+				sb_rand_attract_white_labour = yes
+			}
+		}
+	}
+	ai_chance = { value = 50 }
+}
+
+je_sb_concessions_to_burghers_button = {
+	name = je_sb_concessions_to_burghers_button
+	desc = je_sb_concessions_to_burghers_button_desc
+	visible = { has_journal_entry = je_sb_uitlander_question }
+	cooldown = { months = 24 }
+	effect = {
+		custom_tooltip = sb_rand_burgher_concessions_tt
+		hidden_effect = {
+			set_variable = { name = sb_rand_concession_until value = game_date months = 24 }
+			change_variable = { name = sb_rand_concession_until add = 720 }
+			add_modifier = { name = sb_uitlander_second_rate_cost months = 24 }
+			every_scope_state = { sb_rand_update_state_allowance = yes }
+			every_political_movement = {
+				limit = { is_political_movement_type = movement_sb_uitlander }
+				sb_uitlander_update_movement_modifiers = yes
+			}
+		}
+	}
+	ai_chance = { value = 20 }
+}

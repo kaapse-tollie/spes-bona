@@ -1,0 +1,106 @@
+﻿# Additive adapters. on_become_subject is the native 1.15.2 code hook.
+on_diplomatic_play_started = { on_actions = { sb_bg_play_started } }
+on_diplo_play_join_side = { on_actions = { sb_bg_sides_changed } }
+on_diplo_play_switch_sides = { on_actions = { sb_bg_sides_changed } }
+on_diplo_play_war_start = { on_actions = { sb_bg_sides_changed } }
+on_become_subject = { on_actions = { sb_bg_became_subject } }
+on_become_independent = { on_actions = { sb_bg_left_britain } }
+on_battle_won = { on_actions = { sb_bg_won_battle } }
+on_empty_battle_won = { on_actions = { sb_bg_won_battle } }
+on_war_end = { on_actions = { sb_bg_war_ended } }
+on_diplo_play_back_down = { on_actions = { sb_bg_back_down } }
+on_monthly_pulse = { on_actions = { sb_bg_monthly_pulse } }
+
+sb_bg_play_started = {
+	effect = {
+		if = { limit = { is_diplomatic_play_type = dp_sb_boer_guerrilla_war } sb_bg_bind_play = yes }
+		else = { sb_bg_observe_prewar_play = yes }
+	}
+}
+
+sb_bg_sides_changed = {
+	trigger = { NOT = { is_diplomatic_play_type = dp_sb_boer_guerrilla_war } }
+	effect = { sb_bg_observe_prewar_play = yes }
+}
+
+sb_bg_became_subject = {
+	trigger = {
+		exists = c:GBR
+		OR = { has_variable = sb_bg_subject_acquired has_variable = sb_bg_answered_under_britain sb_bg_is_republic = yes }
+	}
+	effect = {
+		if = {
+			limit = { is_subject_of = c:GBR sb_bg_is_republic = yes NOT = { has_variable = sb_bg_answered_under_britain } }
+			set_variable = sb_bg_subject_acquired
+			sb_bg_watch_republic = yes
+			c:GBR = { sb_bg_queue_council = yes }
+		}
+		else_if = {
+			limit = { NOT = { is_subject_of = c:GBR } }
+			remove_variable = sb_bg_subject_acquired
+			remove_variable = sb_bg_answered_under_britain
+		}
+	}
+}
+
+sb_bg_left_britain = {
+	trigger = {
+		OR = { has_variable = sb_bg_subject_acquired has_variable = sb_bg_answered_under_britain }
+		NOT = { AND = { exists = c:GBR is_subject_of = c:GBR } }
+	}
+	effect = {
+		remove_variable = sb_bg_subject_acquired
+		remove_variable = sb_bg_answered_under_britain
+	}
+}
+
+# Root is the winning country. Count each victory on the saved play's front
+# for its actual side, including an allied army leading the battle.
+sb_bg_won_battle = {
+	trigger = {
+		has_global_variable = sb_bg_skirmish_var
+		scope:state.state_region ?= { sb_bg_is_war_region = yes }
+		scope:battle ?= { sb_bg_is_bound_battle = yes }
+	}
+	effect = {
+		save_temporary_scope_as = sb_bg_battle_winner
+		global_var:sb_bg_play_scope = {
+			if = {
+				limit = { OR = { initiator = scope:sb_bg_battle_winner any_scope_initiator_ally = { this = scope:sb_bg_battle_winner } } }
+				c:GBR = { sb_bg_change_resistance = { AMOUNT = 5 } }
+			}
+			else_if = {
+				limit = { OR = { target = scope:sb_bg_battle_winner any_scope_target_ally = { this = scope:sb_bg_battle_winner } } }
+				c:GBR = { sb_bg_change_resistance = { AMOUNT = -5 } }
+			}
+		}
+	}
+}
+
+sb_bg_war_ended = {
+	trigger = { sb_bg_is_our_play = yes }
+	effect = { c:GBR = { sb_bg_queue_settlement = yes } }
+}
+
+sb_bg_back_down = {
+	trigger = { sb_bg_is_our_play = yes }
+	effect = {
+		if = { limit = { scope:actor ?= c:BCM } c:GBR = { sb_bg_commit_pacification = yes } }
+		else_if = { limit = { scope:actor ?= c:GBR } c:GBR = { sb_bg_commit_liberation = yes } }
+	}
+}
+
+sb_bg_monthly_pulse = {
+	trigger = { OR = { exists = c:GBR global_var:sb_bg_return_shell ?= c:BCM } }
+	effect = {
+		if = {
+			limit = {
+				global_var:sb_bg_return_shell ?= c:BCM
+				c:BCM ?= { var:sb_bg_commando_country ?= this }
+				NOT = { c:GBR ?= { is_country_alive = yes var:sb_bg_commando_country ?= c:BCM } }
+			}
+			c:BCM = { sb_bg_settle_without_britain = yes }
+		}
+		else = { c:GBR ?= { sb_bg_monthly = yes } }
+	}
+}

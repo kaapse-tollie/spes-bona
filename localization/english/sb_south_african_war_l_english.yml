@@ -1,6 +1,178 @@
 ﻿l_english:
+ # ### TO REVIEW ###
+ je_sb_uitlander_question:0 "The Uitlander Question"
+ je_sb_uitlander_question_reason:0 "The Main Reef has transformed the highveld overnight, drawing thousands of miners, engineers, and financiers to Johannesburg. They pay licence fees and fill Pretoria's treasury, yet remain barred from the senior Volksraad. Both mine magnates and trade unionists now press [ROOT.GetCountry.GetName] for citizenship, voting rights, and the freedom to organise."
+ je_sb_uitlander_question_status:0 "Petitions from the Rand demand full civic standing. Reforming citizenship and the franchise will settle the question; legalising labour association eases agitation in the meantime."
+ je_sb_uitlander_question_franchise_tt:0 "Enact [GetLawType('law_racial_segregation').GetName], [GetLawType('law_cultural_exclusion').GetName], or [GetLawType('law_multicultural').GetName], together with [GetLawType('law_wealth_voting').GetName], [GetLawType('law_census_voting').GetName], or [GetLawType('law_universal_suffrage').GetName] (or a variant of each)."
+ je_sb_uitlander_question_settled_tt:0 "The Rand franchise dispute is resolved, allowing the Uitlander Movement to dissolve."
 
-# ### TO REVIEW ###
+ # ### TO REVIEW ###
+ je_sb_jameson_raid:0 "The Jameson Raid"
+ je_sb_jameson_raid_reason:0 "Conspirators in Johannesburg's Reform Committee are quietly gathering rifles while a chartered column stages along the Bechuanaland border. If the network reaches full strength without exposing itself, a sudden rising on the Rand could topple Pretoria from within — though the conspirators remain bitterly divided over which flag would fly above the reef."
+ je_sb_jameson_raid_peril_tt:0 "Peril reaches #v 5#! (exposure takes precedence even if Infiltration also reaches #v 100#!)."
+ je_sb_jameson_raid_infiltration_tt:0 "Infiltration reaches #v 100#! while Peril remains below #v 5#!."
+ je_sb_jameson_raid_mission_tt:0 "Raise Infiltration to #v 100#! without letting Peril reach #v 5#!. Rising Infiltration steadily inflames Uitlander Activism. The plot lapses if both organisers die before the rising, or if the Uitlander Movement is absent for three consecutive monthly checks during planning."
+ je_sb_jameson_raid_window_tt:0 "The Uitlander Movement gains #n +50%#! Activism for #v 26 weeks#!. If it rises in revolution during that window and prevails, the new Rand government will reform the franchise and join Britain's Power Bloc."
+
+ # ### TO REVIEW ###
+ je_sb_republican_rearmament:0 "Rearming the Republic"
+ je_sb_republican_rearmament_reason:0 "The fiasco on the frontier has shattered any illusion of peace with London. Across the districts, commandants are inspecting Mauser shipments, calling up burgher rolls, and demanding that the Volksraad double the republic's fighting strength before imperial divisions reach the Vaal."
+ je_sb_republican_rearmament_status:0 "The initial muster established an Army Power Projection of #v [ROOT.GetCountry.MakeScope.Var('sb_rearmament_baseline').GetValue|1]#!. Expand and equip the forces until that strength is doubled."
+ je_sb_republican_rearmament_waiting_status:0 "The commandants await the first muster return. The first positive weekly reading of Army Power Projection will fix the republic's baseline."
+ je_sb_republican_rearmament_ready_tt:0 "Double the Army Power Projection recorded at the first muster, maintain at least one Barracks, eliminate all Barracks goods shortages and obsolete training methods (No Organisation or Samurai Training), field at least one regular infantry unit, and retire all irregular infantry."
+ je_sb_republican_rearmament_choice_tt:0 "The Volksraad decides whether to issue a pre-emptive ultimatum and meet Britain in arms, or hold the commandos back at the cost of Armed Forces approval."
+
+ # TO REVIEW (non-event/JE keys)
+ je_sb_attract_white_labour_button:0 "Attract Skilled European Labour"
+ je_sb_attract_white_labour_button_desc:0 "Dispatch labour agents to recruit hard-rock miners, mechanics, and engineers for the Witwatersrand. Our first successful commission recruits English workers; later drives draw from across the Cape, Britain, continental Europe, Australia, and America — swelling the mines and the Uitlander rolls alike."
+ sb_rand_recruitment_cooldown_tt:0 "At least #v 18 months#! have passed since our previous successful recruitment drive, or none has yet succeeded."
+ sb_rand_eligible_migration_tt:0 "Our state in Western Transvaal is eligible for mass migration and a qualifying source country can supply migrants (the first drive must draw from an English homeland)."
+ sb_rand_labour_recruitment_tt:0 "Launch a mass migration wave into Western Transvaal. Once confirmed, the next recruitment drive opens after #v 18 months#!."
+ je_sb_concessions_to_burghers_button:0 "Concessions to the Burghers"
+ je_sb_concessions_to_burghers_button_desc:0 "Channel goldfields revenue into burgher farms, rail rebates, and rural patronage while leaving second-rate immigrant citizens to shoulder the squeeze."
+ sb_rand_burgher_concessions_tt:0 "For #v 24 months#!, Boer (or Afrikaner, post-merger) pops gain #p +1#! Standard of Living, second-rate citizens suffer #n -1#! Standard of Living, and the Uitlander Movement gains #v +25%#! Pop Attraction."
+ movement_sb_uitlander:0 "Uitlander Movement"
+ movement_sb_uitlander_name:0 "$movement_sb_uitlander$"
+ movement_sb_uitlander_short:0 "Uitlanders"
+ movement_sb_uitlander_desc:0 "Immigrant miners, clerks, engineers, and mine financiers on the Witwatersrand campaigning for voting rights, civic equality, and legal union organisation."
+ ideology_sb_uitlander:0 "Uitlander Reformism"
+ ideology_sb_uitlander_desc:0 "Advocates broader European citizenship, property-based parliamentary representation, and the right of industrial workers on the goldfields to organise."
+ sb_uitlander_association_relief:0 "Right to Organise on the Rand"
+ sb_uitlander_burgher_allowance:0 "Burgher Subsidies"
+ sb_uitlander_afrikaner_allowance:0 "Afrikaner Burgher Subsidies"
+ sb_uitlander_second_rate_cost:0 "Burden of Burgher Concessions"
+ sb_uitlander_concession_attraction:0 "Uitlander Resentment over Concessions"
+ Leander_Starr:0 "Leander Starr"
+ sb_jameson_infiltration:0 "Infiltration"
+ sb_jameson_infiltration_desc:0 "The readiness of the Johannesburg Reform Committee and frontier staging camps. At #v 100#!, the conspirators have #v 26 weeks#! to ignite an armed rising."
+ sb_jameson_infiltration_weekly_tt:0 "Reform Committee Organisation & Uitlander Activism"
+ sb_jameson_peril:0 "Peril"
+ sb_jameson_peril_desc:0 "Evidence gathered by Pretoria's border patrols and informants. Reaching #v 5#! exposes the conspiracy and forces surrender at Doornkop."
+ sb_jameson_infiltration_activism:0 "Reform Committee Subversion"
+ sb_jameson_flag_agitation:0 "Dispute over the Imperial Flag"
+ sb_jameson_rising_activism:0 "The Johannesburg Appeal"
+ sb_jameson_raid_discredit:0 "Scandal of the Failed Raid"
+ sb_jameson_rhodes_disgraced:0 "Disgraced by the Raid"
+ sb_jameson_seek_london_tt:0 "Appeal to Westminster to intervene on behalf of the Uitlander rising and authorise the Cape Colony to enter the conflict."
+ sb_jameson_safe_letter_tt:0 "Infiltration and Peril remain unchanged."
+ dp_sb_south_african_war:0 "The South African War"
+ dp_sb_south_african_war_desc:0 "Great Britain seeks to reduce the goldfields republic to a British protectorate under a reformed constitution, while the Boer republics strike back across the colonial frontier."
+ dp_sb_south_african_war_tooltip:0 "War goals in this [concept_diplomatic_play] are determined by each belligerent's holdings, alliances, and regional claims."
+ war_goal_sb_boer_regime_change_type_name:0 "Impose Reformed Constitution"
+ war_goal_sb_boer_regime_change_type_desc:0 "Force the target republic to adopt a Parliamentary Republic, Racial Segregation, and the voting franchise set at the start of the play."
+ war_goal_sb_boer_regime_change:0 "Impose Reformed Constitution on [WAR_GOAL_DRAFT.GetTarget.GetName]"
+ war_goal_sb_boer_regime_change_desc:0 "[WAR_GOAL_DRAFT.GetHolder.GetName] demands that [WAR_GOAL_DRAFT.GetTarget.GetName] enact Parliamentary Republic, Racial Segregation, and the agreed Census or Wealth Voting franchise."
+ war_goal_sb_boer_regime_change_sway_desc:0 "Support imposing a British-backed constitutional settlement on [WAR_GOAL_DRAFT.GetTarget.GetName]."
+ sb_saw_republican_mobilisation:0 "The Commando Muster"
+ sb_saw_commandants_heard:0 "Commandants Heeded"
+ sb_saw_commandants_rebuffed:0 "Commandants Overruled"
+ decision_sb_sponsor_dorsland_trek:0 "Sponsor the Dorsland Trek"
+ decision_sb_sponsor_dorsland_trek_desc:0 "Wagon trains bound across the Kalahari thirstland seek Pretoria's blessing to lay out farms and found a Boer frontier republic in the north-west."
+ sb_dorsland_no_claimants_tt:0 "No country holds a claim on Hereroland or Namaqualand."
+ sb_dorsland_trek_founding_tt:0 "Found Republiek Upingtonia in Hereroland with claims on both Hereroland and Namaqualand, drawing #v 2.5%#! of eligible Cape Dutch and Boer pops from Cape Colony, Eastern Cape, and Northern Cape."
+ sb_great_trek_frontier_slice_tt:0 "#v 2.5%#! of eligible Cape Dutch and Boer [Concept('concept_pop', '$concept_pops|q$')] in each Cape-owned state will migrate to the capital of [ROOT.GetCountry.GetName] (or Afrikaners after cultural merger)."
+ sb_great_trek_stage2_completion_ljt:0 "Hereroland"
+ sb_great_trek_stage2_completion_nrd:0 "Zambezi"
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.001.t:0 "A Compact with Johannesburg"
+ sb_jameson_raid.001.d:0 "Envoys from Johannesburg's Reform Committee have sounded out our frontier agents. With rifles smuggled into the reef and a mounted column poised across the Bechuanaland border, they promise that Johannesburg will rise the moment the order is given."
+ sb_jameson_raid.001.f:0 "Behind shuttered blinds in a Kimberley office, two mine directors unroll a map of the reef marked with shaft houses and rail sidings. Nobody puts a signature on the margin; everyone knows that success will be called statesmanship and failure will be disowned before sunrise."
+ sb_jameson_raid.001.a:0 "Quietly lay the groundwork."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.010.t:0 "Surrender at Doornkop"
+ sb_jameson_raid.010.d:0 "Transvaal commandos have cornered and captured the raiding column at Doornkop. The conspiracy lies exposed in full view of London, Cape Town, and Europe, shattering imperial credibility across southern Africa."
+ sb_jameson_raid.010.timeout_t:0 "Johannesburg Keeps Its Counsel"
+ sb_jameson_raid.010.timeout_d:0 "Week after week has passed without a shot fired on the reef. Divided over flags, wages, and the price of rebellion, the Reform Committee has lost its nerve, leaving the frontier column stranded and the plot ruined."
+ sb_jameson_raid.010.defeated_t:0 "Pretoria Holds the Reef"
+ sb_jameson_raid.010.defeated_d:0 "Republican burghers have broken the Uitlander rising and swept the Reform Committee into Pretoria's gaols. Every colonial sponsor who gambled on a swift coup now faces a furious and vindicated republic."
+ sb_jameson_raid.010.f:0 "In Cape Town, a telegraph boy hands a sealed yellow envelope across the club veranda. Before the page is folded back, ministers are already drafting statements swearing they knew nothing of the rifles, the horses, or the cipher wires."
+ sb_jameson_raid.010.a:0 "Brace for the parliamentary inquiry."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.011.t:0 "Johannesburg Rises"
+ sb_jameson_raid.011.d:0 "A manifesto from the Reform Committee is circulating across every shaft head and boarding house on the Witwatersrand, calling on Uitlanders to take up arms and force the Volksraad to open the franchise."
+ sb_jameson_raid.011.f:0 "At shift change along Commissioner Street, men still grey with quartz dust crowd around a timber wagon as broadsheets flutter down from the balcony above. Half the street cheers for a vote; the other half checks whether the field cornets have already cut the road to Pretoria."
+ sb_jameson_raid.011.a:0 "Watch how the reef answers."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.012.t:0 "The Kruger Telegram"
+ sb_jameson_raid.012.d:0 "Word of the foiled raid has drawn an immediate congratulatory telegram from Berlin, praising the republic for repelling armed incursion without calling on friendly powers. Across Europe and London alike, the message lands like a thunderclap."
+ sb_jameson_raid.012.f:0 "The telegraph tape is copied out in neat German hand and laid beside the President's Bible. Before dusk, newsboys in Fleet Street are shouting the same three sentences into a storm of British fury."
+ sb_jameson_raid.012.a:0 "Return our thanks to Berlin."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.013.t:0 "Surrounded on All Sides"
+ sb_jameson_raid.013.d:0 "The Rand government has joined Great Britain's Power Bloc. With the Cape and Natal ports also under British influence, the Orange Free State finds British railways, customs houses, and diplomats closing around every route to the sea."
+ sb_jameson_raid.013.f:0 "In the Raadsaal at Bloemfontein, a burgher traces the railway lines in red chalk from Cape Town, Port Elizabeth, Durban, and now Johannesburg itself. Every track that carries Free State wool to the sea ends under the same flag."
+ sb_jameson_raid.013.a:0 "Sound out London's terms."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.014.t:0 "An Appeal from the Rand"
+ sb_jameson_raid.014.d:0 "The Uitlander rising has broken into open civil war across the Witwatersrand. Delegates from Johannesburg have ridden south to Cape Town, urging the colony to throw its weight behind the rebels before Pretoria can crush them."
+ sb_jameson_raid.014.f:0 "The envoys lay a crumpled cipher telegram beside the ministerial dispatch box. Half the Cabinet gazes towards the railway sidings where volunteers are already assembling; the other half reminds them that Dutch-speaking voters in the Boland will not forgive a war against their northern kin."
+ sb_jameson_raid.014.a:0 "Throw our weight behind the rising."
+ sb_jameson_raid.014.b:0 "Keep the Cape clear of the fighting."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.015.t:0 "Cape Town Requests Authority"
+ sb_jameson_raid.015.d:0 "With civil war erupting on the Witwatersrand, Cape officials have cabled Whitehall for urgent authority to intervene on the Uitlanders' side. As a Crown Colony without independent foreign policy, Cape Town awaits Britain's word."
+ sb_jameson_raid.015.f:0 "Inside the Colonial Office, the cipher clerk pins the Cape telegram next to an Admiralty map of Simon's Town and the Witwatersrand gold returns. Backing the rebels could win the reef in a season — or light a brushfire across the whole subcontinent."
+ sb_jameson_raid.015.a:0 "Intervene for the rebels and authorise the Cape."
+ sb_jameson_raid.015.b:0 "Order Cape Town to stand down."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.020.t:0 "Oil Drums at the Kimberley Depot"
+ sb_jameson_raid.020.d:0 "A freight consignment labelled as mining oil and coke at the Kimberley siding has aroused railway clerks' suspicion. Our agents insist the hidden rifles and Maxim parts must reach Johannesburg before the Committee loses momentum."
+ sb_jameson_raid.020.f:0 "A goods inspector taps a welded iron drum with his spanner and frowns at the hollow metallic rattle inside. Beside the wagon, a company factor offers a crisp bill of lading and waits to see whether the clerk will sign or fetch a crowbar."
+ sb_jameson_raid.020.a:0 "Wave the consignment straight through."
+ sb_jameson_raid.020.b:0 "Hold the crates until scrutiny cools."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.021.t:0 "The Flag Question in Johannesburg"
+ sb_jameson_raid.021.d:0 "A bitter row has split the Reform Committee over what banner should fly if Pretoria falls. Imperial men demand the Union Jack; American engineers and moderate reformers insist they joined only to reform the republic under the Vierkleur."
+ sb_jameson_raid.021.f:0 "Across a baize committee table, a Cornish shaft captain slams a folded British ensign onto the minutes while an American mine manager pushes his chair back and reaches for his hat. Without one flag, half the town will stay indoors."
+ sb_jameson_raid.021.a:0 "Insist on raising the Union Jack."
+ sb_jameson_raid.021.b:0 "Let the reformers keep a reformed Vierkleur."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.022.t:0 "The Telegraph Wire at Pitsani"
+ sb_jameson_raid.022.d:0 "Mounted troopers at the Pitsani border camp are itching to cut the telegraph lines running into Pretoria. Cooler heads warn that severing the wire before Johannesburg confirms its date will leave the column riding blind."
+ sb_jameson_raid.022.f:0 "Out beside the thorn-bush poles, two troopers sit with wire cutters strapped beneath their saddlebags, watching dust devils spin across the Bechuanaland border while the postmaster's brass key clicks out nothing but routine market prices."
+ sb_jameson_raid.022.a:0 "Cut the Pretoria lines early."
+ sb_jameson_raid.022.b:0 "Wait for a confirmed cipher from Johannesburg."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.023.t:0 "Leyds's Border Informants"
+ sb_jameson_raid.023.d:0 "State Attorney Willem Leyds's agents along the western frontier have noticed hundreds of fresh remounts and forage wagons staging near Mafeking. A local broker claims he can purchase their silence — at a steep price."
+ sb_jameson_raid.023.f:0 "The horse dealer's ledger lists ordinary farm geldings, yet every beast carries a fresh company brand and cavalry shoeing. Word has already reached the Zeerust landdrost; only swift gold or swifter riding will outpace his dispatch."
+ sb_jameson_raid.023.a:0 "Buy the informants' silence."
+ sb_jameson_raid.023.b:0 "Keep the funds and press ahead."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.024.t:0 "The Undated Letter of Invitation"
+ sb_jameson_raid.024.d:0 "Leading figures on the Reform Committee have drafted an appeal begging the frontier force to ride in to protect Johannesburg's women and children — with the date left blank for later use. Circulating it quietly to London friends could build momentum, or hand Pretoria damning proof."
+ sb_jameson_raid.024.f:0 "The ink of five prominent signatures dries neatly above a blank space where December ought to stand. One financier mutters that a letter written before the danger begins reads less like a rescue call than an admission of guilt."
+ sb_jameson_raid.024.a:0 "Circulate the letter to our allies."
+ sb_jameson_raid.024.b:0 "Lock the letter away untouched."
+
+ # ### TO REVIEW ###
+ sb_jameson_raid.025.t:0 "Impatience on the Frontier"
+ sb_jameson_raid.025.d:0 "At Pitsani and Mafeking, the officers of the staging column are demanding leave to saddle up and ride for Johannesburg at once, even as frantic wires from the reef warn that the town is nowhere near ready to rise."
+ sb_jameson_raid.025.f:0 "Saddles sit stacked in neat rows outside the camp tents and troopers sharpen sabres nobody expects to use. Inside the command hut, two telegrams lie side by side: one begging for patience, the other promising that the moment is slipping away."
+ sb_jameson_raid.025.a:0 "Give the column its head."
+ sb_jameson_raid.025.b:0 "Wire strict orders to stand fast."
+
+ # ### TO REVIEW ###
+ sb_south_african_war.001.t:0 "Now or Never"
+ sb_south_african_war.001.d:0 "Every district return has reached Pretoria. With the republic's fighting strength doubled, modern rifles in the magazines, and British troopships already bound for the Cape, the commandants urge the Volksraad to strike before the Empire completes its build-up."
+ sb_south_african_war.001.f:0 "Outside the Raadsaal, saddled ponies stamp along the hitching rail while field cornets check Mauser clips against brass belt pouches. Everyone in the chamber knows the gamble: ride now while the passes are open, or wait until red coats line every drift on the Tugela and the Orange."
+ sb_south_african_war.001.a:0 "Issue the ultimatum and call out the commandos."
+ sb_south_african_war.001.a.tt:0 "Great Britain opens the South African War against us. For #v 6 months#!, our Mobilisation Speed, Organisation Gain, Morale Recovery, and Army Movement Speed rise by #p +25%#!, Training Rate increases by #p +250#!, and the Armed Forces gain #p +5#! Approval."
+ sb_south_african_war.001.b:0 "Hold the commandos back."
+
+ # ### TO REVIEW ###
  sb_great_trek.047.t:0 "Lijdensrust"
  sb_great_trek.047.d:0 "With all of Hereroland consolidated under burgher administration, the Volksraad of Republiek Upingtonia has voted to rename the young republic Lijdensrust — a resting place after the long ordeal of the thirstland trek."
  sb_great_trek.047.f:0 "In the whitewashed court-house at Grootfontein, the secretary inks the new heading at the top of the land register before turning straight to the afternoon's claims: borehole rights, wagon tracks to Walvis Bay, and letters from cousins still south of the Orange."

@@ -529,6 +529,40 @@
   ],
   "keyed_overrides": [
     {
+      "mod_path": "common/script_values/zz_sb_guerrilla_occupation.txt",
+      "directive": "REPLACE",
+      "key": "battle_victory_score",
+      "mod_object_sha256": "9e8d8762b59db305af10b102c05e0a07e78ae850e428a4353a30e221fd55c6ba",
+      "scope": "battle-side occupation scoring",
+      "intent": "Cap occupation at zero on the bound southern guerrilla front during the skirmish phase; preserve the Vanilla occupation floor and Carlist cap.",
+      "load_order": "keyed replacement; last effective REPLACE wins",
+      "owner": "Spes Bona maintainers",
+      "rebase_date": "2026-12-01",
+      "upstream": {
+        "path": "common/script_values/occupation_values.txt",
+        "key": "battle_victory_score",
+        "file_sha256": "8a94de8d8549b4e78293d140476edc426b1bea182592f9ffa197b677bc39afdf",
+        "object_sha256": "63b6a38c3ecc5411e4170c3bf82496ef4402b41b2481b36aedc92eb54236597c"
+      }
+    },
+    {
+      "mod_path": "common/scripted_triggers/zz_sb_guerrilla_war_override.txt",
+      "directive": "REPLACE",
+      "key": "is_in_guerilla_war",
+      "mod_object_sha256": "55d2c6561442c50d2ca9ead76635ce947cbd7cec2bcdda55e072bce3a0e711b3",
+      "scope": "battle-condition selection",
+      "intent": "Include skirmishes on the bound southern guerrilla front while retaining the Vanilla Carlist journal and phase conjunction.",
+      "load_order": "keyed replacement; last effective REPLACE wins",
+      "owner": "Spes Bona maintainers",
+      "rebase_date": "2026-12-01",
+      "upstream": {
+        "path": "common/scripted_triggers/ip4_carlist_war_triggers.txt",
+        "key": "is_in_guerilla_war",
+        "file_sha256": "ee37761ca132b73e117ca465fb0cf99de0835d25144518afff74476596067bc4",
+        "object_sha256": "d303721c6b5ddae5e91968fdf3be5ed47f83406d89ee254eb51695f9b6d9d9f7"
+      }
+    },
+    {
       "mod_path": "common/amendments/zz_sb_racialized_subjecthood_override.txt",
       "directive": "REPLACE",
       "key": "amendment_racialized_subjecthood",

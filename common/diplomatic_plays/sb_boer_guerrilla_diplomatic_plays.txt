@@ -1,0 +1,20 @@
+﻿dp_sb_boer_guerrilla_war = {
+	war_goal = sb_boer_guerrilla_liberation
+	requires_interest_marker = no
+	blocked_by_diplomatic_status = no
+	add_infamy_for_starting_initiator_wargoals = no
+	initiator_can_add_war_goals = no
+	target_can_add_war_goals = no
+	texture = "gfx/interface/icons/war_goals/liberate_subject.dds"
+	selectable_in_lens = { always = no }
+	possible = {
+		country_definition = cd:BCM
+		scope:target_country ?= {
+			country_definition = cd:GBR
+			has_variable = sb_bg_active
+		}
+	}
+	on_weekly_pulse = {}
+	on_war_begins = {}
+	on_war_end = {}
+}

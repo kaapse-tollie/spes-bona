@@ -1,0 +1,334 @@
+﻿# The new republic's country scope. The founding households follow the SGO route.
+sb_frontier_settle_trek_republic = {
+	set_country_type = unrecognized
+	sb_normalize_afrikaner_primary = yes
+	# A remote republic can inherit Frontier Colonisation. If it could not
+	# inherit a colonial law before it received land, establish resettlement.
+	if = {
+		limit = { sb_nam_has_any_colonial_law = no }
+		activate_law = law_type:law_colonial_resettlement
+	}
+	capital = {
+		set_state_type = incorporated
+		save_temporary_scope_as = sb_frontier_trek_capital
+	}
+	c:CAP ?= {
+		every_scope_state = {
+			limit = {
+				OR = {
+					state_region = s:STATE_CAPE_COLONY
+					state_region = s:STATE_EASTERN_CAPE
+					state_region = s:STATE_NORTHERN_CAPE
+				}
+			}
+			sb_move_cape_dutch_trek_slice = { DEST = scope:sb_frontier_trek_capital RATIO = 0.025 }
+		}
+	}
+	if = {
+		limit = { NOT = { has_journal_entry = je_sb_great_trek } }
+		add_journal_entry = { type = je_sb_great_trek }
+	}
+}
+
+sb_frontier_initialise_ljt = {
+	if = { limit = { has_state_in_state_region = STATE_HEREROLAND } set_capital = STATE_HEREROLAND }
+	s:STATE_HEREROLAND = { add_claim = c:LJT }
+	s:STATE_NAMAQUALAND = { add_claim = c:LJT }
+	if = {
+		limit = { NOT = { has_technology_researched = sb_namibian_coastal_access } }
+		add_technology_researched = sb_namibian_coastal_access
+	}
+	sb_frontier_settle_trek_republic = yes
+}
+
+# SWA country scope. The Hereroland enclave need not block consolidation.
+sb_frontier_absorb_dorsland_republic = {
+	if = {
+		limit = {
+			country_definition = cd:SWA
+			is_at_war = no
+			is_active_in_diplomatic_play = no
+			p:x7AC3ED.state.owner ?= c:SWA # Windhoek, the SB Hereroland city hub.
+			c:LJT ?= {
+				is_country_alive = yes
+				is_at_war = no
+				is_active_in_diplomatic_play = no
+				has_state_in_state_region = STATE_HEREROLAND
+				NOT = { any_scope_state = { NOT = { state_region = s:STATE_HEREROLAND } } }
+				OR = {
+					is_subject = no
+					is_subject_of = c:SWA
+					AND = { c:SWA = { is_subject = yes } top_overlord ?= c:SWA.top_overlord }
+				}
+				has_variable = sb_ljt_dorsland_origin_var
+				NOR = { has_variable = sb_ljt_saw_restored_var has_variable = sb_ljt_swa_challenged_var }
+			}
+			s:STATE_HEREROLAND.region_state:SWA ?= {
+				any_neighbouring_state = { state_region = s:STATE_HEREROLAND owner = c:LJT }
+			}
+			NOT = { has_global_variable = sb_ljt_absorbed_by_swa }
+		}
+		if = {
+			limit = { c:LJT = { is_player = no } }
+			annex = c:LJT
+			if = {
+				limit = { NOT = { c:LJT ?= { is_country_alive = yes } } }
+				set_global_variable = sb_ljt_absorbed_by_swa
+			}
+		}
+		else_if = {
+			limit = {
+				c:LJT = { is_player = yes NOT = { is_subject_of = c:SWA } }
+				aggressive_diplomatic_plays_permitted = yes
+				relations:c:LJT < relations_threshold:cordial
+				NOR = {
+					is_subject_of = c:LJT
+					has_truce_with = c:LJT
+					is_diplomatic_play_ally_of = c:LJT
+					any_scope_treaty = { binds = c:LJT any_scope_article = { OR = { has_type = alliance has_type = defensive_pact } } }
+					AND = { is_in_same_power_bloc = c:LJT power_bloc ?= { modifier:power_bloc_disallow_war_bool = yes } }
+					c:LJT.overlord ?= { relations:c:SWA >= relations_threshold:cordial }
+					c:LJT.top_overlord ?= { relations:c:SWA >= relations_threshold:cordial }
+				}
+			}
+			if = {
+				limit = { c:LJT = { country_rank <= rank_value:insignificant_power } }
+				create_diplomatic_play = { type = dp_annex_war target_country = c:LJT }
+			}
+			else_if = {
+				limit = { s:STATE_HEREROLAND.region_state:LJT = { has_claim_by = c:SWA is_treaty_port = no } }
+				create_diplomatic_play = { type = dp_return_state target_country = c:LJT target_state = s:STATE_HEREROLAND.region_state:LJT }
+			}
+			else_if = {
+				limit = { s:STATE_HEREROLAND.region_state:LJT = { NOT = { has_claim_by = c:SWA } is_treaty_port = no } }
+				create_diplomatic_play = { type = dp_conquer_state target_country = c:LJT target_state = s:STATE_HEREROLAND.region_state:LJT }
+			}
+		}
+	}
+}
+
+sb_frontier_try_found_nrd = {
+	if = {
+		limit = {
+			country_definition = cd:TRN
+			is_country_alive = yes
+			can_have_subjects = yes
+			has_global_variable = sb_bechuanaland_terminal_outcome_boer_global_var
+			NOT = { has_global_variable = sb_noord_republiek_founded }
+			NOT = { c:NRD ?= { is_country_alive = yes } }
+			s:STATE_ZAMBEZI.region_state:TRN ?= { is_under_colonization = yes }
+			# Ceding the colony must leave a country to serve as its overlord.
+			any_scope_state = { NOT = { state_region = s:STATE_ZAMBEZI } }
+		}
+		create_country = { tag = NRD origin = c:TRN state = s:STATE_ZAMBEZI.region_state:TRN }
+		c:NRD ?= {
+			if = {
+				limit = { is_country_alive = yes has_state_in_state_region = STATE_ZAMBEZI }
+				sb_frontier_commission_nrd = yes
+			}
+		}
+	}
+}
+
+# Assign the pact on the same new republic. If either pact is delayed,
+# its saved founding sponsor must still be TRN before the monthly retry.
+sb_frontier_commission_nrd = {
+	set_variable = { name = sb_nrd_pending_sponsor value = c:TRN }
+	set_country_type = unrecognized
+	if = { limit = { has_state_in_state_region = STATE_ZAMBEZI } set_capital = STATE_ZAMBEZI }
+	s:STATE_ZAMBEZI = { add_claim = c:NRD }
+	sb_frontier_confirm_nrd_protectorate = yes
+}
+
+sb_frontier_confirm_nrd_protectorate = {
+	if = {
+		limit = {
+			country_definition = cd:NRD
+			is_country_alive = yes
+			has_variable = sb_nrd_pending_sponsor
+			var:sb_nrd_pending_sponsor ?= { country_definition = cd:TRN is_country_alive = yes can_have_subjects = yes }
+		}
+		c:TRN = {
+			if = {
+				limit = { c:NRD = { is_subject = no } }
+				if = {
+					limit = { can_have_as_subject = { who = c:NRD type = subject_type_protectorate } }
+					create_diplomatic_pact = { country = c:NRD type = protectorate }
+				}
+				if = {
+					limit = {
+						c:NRD = { is_subject = no }
+						can_have_as_subject = { who = c:NRD type = subject_type_sb_nrp_protectorate }
+					}
+					create_diplomatic_pact = { country = c:NRD type = sb_nrp_protectorate }
+				}
+			}
+		}
+		if = {
+			limit = { sb_nrp_is_trn_protectorate = yes }
+			remove_variable = sb_nrd_pending_sponsor
+			set_global_variable = sb_noord_republiek_founded
+			sb_frontier_settle_trek_republic = yes
+			if = {
+				limit = { has_variable = sb_nrd_pending_war_award_holder }
+				var:sb_nrd_pending_war_award_holder ?= {
+					if = {
+						limit = { is_country_alive = yes }
+						save_temporary_scope_as = sb_frontier_award_holder
+						sb_saw_transfer_nrd_award = yes
+					}
+				}
+				remove_variable = sb_nrd_pending_war_award_holder
+				clear_global_variable_list = sb_saw_bsa_provinces
+			}
+		}
+	}
+	# Another overlord, or the loss of the original TRN, ends this commission.
+	if = {
+		limit = {
+			has_variable = sb_nrd_pending_sponsor
+			OR = {
+				NOT = { var:sb_nrd_pending_sponsor ?= { country_definition = cd:TRN is_country_alive = yes } }
+				AND = { is_subject = yes sb_nrp_is_trn_protectorate = no }
+			}
+		}
+		remove_variable = sb_nrd_pending_sponsor
+		if = {
+			limit = { has_variable = sb_nrd_pending_war_award_holder }
+			remove_variable = sb_nrd_pending_war_award_holder
+			clear_global_variable_list = sb_saw_bsa_provinces
+		}
+	}
+}
+
+# The authenticated crackdown owns its own Inboekstelsel and victory settlement.
+sb_frontier_try_transvaal_succession = {
+	if = {
+		limit = {
+			OR = { country_definition = cd:LYD country_definition = cd:ZPB }
+			is_country_alive = yes
+			is_insurrectionary = no
+			NOT = { c:TRN ?= { is_country_alive = yes } }
+			sb_controls_west_transvaal_core = yes
+			NOT = { container_exists = sb_zpb_crackdown_generation_state }
+			NOT = { c:ZPB ?= { has_variable = sb_zpb_crackdown_play_scope } }
+			NOT = { c:ORA ?= { has_variable = sb_trn_v2_spawn_pending_var NOT = { has_variable = sb_trn_v2_spawned_var } } }
+		}
+		change_tag = TRN
+		sb_saf_remember_current_tag = yes
+		sb_normalize_afrikaner_primary = yes
+	}
+}
+
+# Prefer the historical capital if a received parcel there exists. Native
+# country creation makes the actual seed the capital on the alternative route.
+sb_frontier_select_saw_seed = {
+	clear_saved_scope = sb_frontier_saw_seed
+	ordered_in_global_list = {
+		variable = $LIST$
+		limit = { state.owner = scope:sb_frontier_award_holder }
+		order_by = {
+			value = 0
+			if = { limit = { state.state_region = s:$CAPITAL$ } add = 1 }
+		}
+		position = 0
+		check_range_bounds = no
+		save_temporary_scope_as = sb_frontier_saw_seed
+	}
+}
+
+# Entry scope is the Boer holder of the enforced annexation goal. The war
+# controller has frozen the target's actual provinces before annexation.
+sb_saw_settle_ljt_footprint = {
+	save_temporary_scope_as = sb_frontier_award_holder
+	if = {
+		limit = {
+			NOT = { c:LJT ?= { is_country_alive = yes } }
+			any_in_global_list = { variable = sb_saw_swa_provinces state.owner = scope:sb_frontier_award_holder }
+		}
+		sb_frontier_select_saw_seed = { LIST = sb_saw_swa_provinces CAPITAL = STATE_HEREROLAND }
+		create_country = { tag = LJT origin = scope:sb_frontier_award_holder province = scope:sb_frontier_saw_seed }
+		c:LJT ?= {
+			if = {
+				limit = { is_country_alive = yes scope:sb_frontier_saw_seed.state.owner = this }
+				set_variable = sb_ljt_saw_restored_var
+				sb_frontier_initialise_ljt = yes
+			}
+		}
+	}
+	if = {
+		limit = {
+			c:LJT ?= { sb_frontier_ljt_can_receive_award = { CLAIMANT = scope:sb_frontier_award_holder } }
+			any_in_global_list = {
+				variable = sb_saw_swa_provinces
+				state.owner = scope:sb_frontier_award_holder
+				OR = { state.state_region = s:STATE_HEREROLAND state.state_region = s:STATE_NAMAQUALAND }
+			}
+		}
+		c:LJT = { set_variable = sb_ljt_saw_restored_var }
+		sb_saw_transfer_ljt_award = yes
+	}
+	clear_global_variable_list = sb_saw_swa_provinces
+}
+
+sb_saw_settle_nrd_footprint = {
+	save_temporary_scope_as = sb_frontier_award_holder
+	if = {
+		limit = {
+			NOT = { c:NRD ?= { is_country_alive = yes } }
+			c:TRN ?= { is_country_alive = yes can_have_subjects = yes }
+			any_in_global_list = { variable = sb_saw_bsa_provinces state.owner = scope:sb_frontier_award_holder }
+		}
+		sb_frontier_select_saw_seed = { LIST = sb_saw_bsa_provinces CAPITAL = STATE_ZAMBEZI }
+		create_country = { tag = NRD origin = c:TRN province = scope:sb_frontier_saw_seed }
+		c:NRD ?= {
+			if = {
+				limit = { is_country_alive = yes scope:sb_frontier_saw_seed.state.owner = this }
+				sb_frontier_commission_nrd = yes
+			}
+		}
+	}
+	if = {
+		limit = { c:NRD ?= { is_country_alive = yes sb_nrp_is_trn_protectorate = yes } }
+		sb_saw_transfer_nrd_award = yes
+		clear_global_variable_list = sb_saw_bsa_provinces
+	}
+	else_if = {
+		limit = {
+			c:NRD ?= { is_subject = no has_variable = sb_nrd_pending_sponsor }
+		}
+		c:NRD = { set_variable = { name = sb_nrd_pending_war_award_holder value = scope:sb_frontier_award_holder } }
+	}
+	else = { clear_global_variable_list = sb_saw_bsa_provinces }
+}
+
+sb_saw_transfer_ljt_award = {
+	sb_frontier_deliver_saw_states = { RECIPIENT = LJT LIST = sb_saw_swa_provinces }
+}
+
+sb_saw_transfer_nrd_award = {
+	sb_frontier_deliver_saw_states = { RECIPIENT = NRD LIST = sb_saw_bsa_provinces }
+}
+
+# Goal holder country scope, also entered explicitly from a delayed NRD pact.
+sb_frontier_deliver_saw_states = {
+	every_scope_state = {
+		save_temporary_scope_as = sb_frontier_awarded_state
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = $LIST$
+					count = scope:sb_frontier_awarded_state.num_provinces
+					state = scope:sb_frontier_awarded_state
+				}
+			}
+			set_state_owner = c:$RECIPIENT$
+		}
+		else_if = {
+			limit = {
+				any_in_global_list = { variable = $LIST$ state = scope:sb_frontier_awarded_state }
+			}
+			state_region = { sb_frontier_deliver_split_saw_state = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ } }
+		}
+	}
+}

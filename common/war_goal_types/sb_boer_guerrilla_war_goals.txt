@@ -1,0 +1,70 @@
+﻿# Neither goal self-enforces by occupation timer. The bound play and the
+# district resistance deadline decide which settlement may be committed.
+sb_boer_guerrilla_liberation = {
+	icon = "gfx/interface/icons/war_goals/liberate_subject.dds"
+	kind = custom
+	target_type = country
+	settings = {
+		require_target_be_part_of_war
+		skip_build_list
+		assent_required
+	}
+	execution_priority = 80
+	contestion_type = control_own_capital
+	fill_per_week = 0
+	deplete_per_week = 0
+	possible = { always = no }
+	valid = {
+		OR = {
+			sb_bg_is_bound_demand = { HOLDER = BCM TARGET = GBR }
+			AND = {
+				country_definition = cd:BCM
+				scope:target_country ?= {
+					country_definition = cd:GBR
+					has_variable = sb_bg_active
+					has_variable = sb_bg_launching
+				}
+				NOT = { exists = global_var:sb_bg_play_scope }
+				trigger_if = {
+					limit = { exists = scope:diplomatic_play }
+					scope:diplomatic_play = { is_diplomatic_play_type = dp_sb_boer_guerrilla_war }
+				}
+			}
+		}
+	}
+	maneuvers = { value = 0 }
+	infamy = { value = 0 }
+	on_enforced = {
+		if = {
+			limit = { sb_bg_is_bound_demand = { HOLDER = BCM TARGET = GBR } }
+			c:GBR = { sb_bg_commit_liberation = yes }
+		}
+	}
+	ai = { is_significant_demand = yes }
+}
+
+sb_boer_guerrilla_pacification = {
+	icon = "gfx/interface/icons/war_goals/reduce_autonomy.dds"
+	kind = custom
+	target_type = country
+	settings = {
+		require_target_be_part_of_war
+		skip_build_list
+		assent_required
+	}
+	execution_priority = 80
+	contestion_type = control_own_capital
+	fill_per_week = 0
+	deplete_per_week = 0
+	possible = { always = no }
+	valid = { sb_bg_is_bound_demand = { HOLDER = GBR TARGET = BCM } }
+	maneuvers = { value = 0 }
+	infamy = { value = 0 }
+	on_enforced = {
+		if = {
+			limit = { sb_bg_is_bound_demand = { HOLDER = GBR TARGET = BCM } }
+			c:GBR = { sb_bg_commit_pacification = yes }
+		}
+	}
+	ai = { is_significant_demand = yes }
+}

@@ -129,3 +129,37 @@ decision_sb_delegate_british_south_west_africa = {
 		value = 100
 	}
 }
+
+decision_sb_sponsor_dorsland_trek = {
+	is_shown = {
+		country_definition = cd:TRN
+		NOT = { c:LJT ?= { is_country_alive = yes } }
+		NOT = { has_global_variable = sb_dorsland_trek_founded }
+	}
+	possible = {
+		has_technology_researched = civilizing_mission
+		custom_tooltip = {
+			text = sb_dorsland_no_claimants_tt
+			NOT = {
+				any_country = {
+					OR = { has_claim = s:STATE_HEREROLAND has_claim = s:STATE_NAMAQUALAND }
+				}
+			}
+		}
+	}
+	when_taken = {
+		custom_tooltip = sb_dorsland_trek_founding_tt
+		hidden_effect = {
+			create_country = { tag = LJT origin = c:TRN province = p:x59AF4D }
+			c:LJT ?= {
+				if = {
+					limit = { is_country_alive = yes p:x59AF4D.state.owner = this }
+					set_global_variable = sb_dorsland_trek_founded
+					set_variable = sb_ljt_dorsland_origin_var
+					sb_frontier_initialise_ljt = yes
+				}
+			}
+		}
+	}
+	ai_chance = { value = 100 }
+}

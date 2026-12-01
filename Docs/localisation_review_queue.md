@@ -928,3 +928,115 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_public_approval_desc` | v0.22a timed IG approval modifier description. |
 | `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_bilingual_courts` | v0.22a timed bilingual courts bureaucracy cost modifier name. |
 | `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_bilingual_courts_desc` | v0.22a timed bilingual courts bureaucracy cost modifier description. |
+| `localization/english/sb_south_african_war_l_english.yml` | `je_sb_attract_white_labour_button` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `je_sb_attract_white_labour_button_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_rand_recruitment_cooldown_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_rand_eligible_migration_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_rand_labour_recruitment_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `je_sb_concessions_to_burghers_button` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `je_sb_concessions_to_burghers_button_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_rand_burgher_concessions_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `movement_sb_uitlander` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `movement_sb_uitlander_name` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `movement_sb_uitlander_short` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `movement_sb_uitlander_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `ideology_sb_uitlander` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `ideology_sb_uitlander_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_uitlander_association_relief` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_uitlander_burgher_allowance` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_uitlander_afrikaner_allowance` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_uitlander_second_rate_cost` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_uitlander_concession_attraction` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `Leander_Starr` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_infiltration` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_infiltration_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_infiltration_weekly_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_peril` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_peril_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_infiltration_activism` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_flag_agitation` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_rising_activism` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_raid_discredit` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_rhodes_disgraced` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_seek_london_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_jameson_safe_letter_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `dp_sb_south_african_war` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `dp_sb_south_african_war_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `dp_sb_south_african_war_tooltip` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `war_goal_sb_boer_regime_change_type_name` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `war_goal_sb_boer_regime_change_type_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `war_goal_sb_boer_regime_change` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `war_goal_sb_boer_regime_change_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `war_goal_sb_boer_regime_change_sway_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_saw_republican_mobilisation` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_saw_commandants_heard` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_saw_commandants_rebuffed` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `decision_sb_sponsor_dorsland_trek` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `decision_sb_sponsor_dorsland_trek_desc` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_dorsland_no_claimants_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_dorsland_trek_founding_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_great_trek_frontier_slice_tt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_great_trek_stage2_completion_ljt` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_south_african_war_l_english.yml` | `sb_great_trek_stage2_completion_nrd` | v0.22b Pillars 1-3 (Gold/Uitlander/Raid/SAW/Frontier) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `BCM` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `BCM_ADJ` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_western_commando` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_eastern_commando` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_free_state_commando` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_district_commando` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_resistance_bar` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_resistance_bar_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `SB_BG_SKIRMISH_OCCUPATION` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_scorched_earth` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_scorched_earth_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_scorched_earth_requires_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_scorched_earth_effect_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_camps` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_camps_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_camps_requires_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_camps_effect_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_blockhouse_lines` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_blockhouse_lines_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_blockhouse_lines_requires_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_blockhouse_lines_effect_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_raid_depots` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_raid_depots_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_raid_depots_requires_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_raid_depots_effect_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_requisition_remounts` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_requisition_remounts_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_requisition_remounts_requires_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_requisition_remounts_effect_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_disperse_commandos` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_disperse_commandos_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_disperse_commandos_requires_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_disperse_commandos_effect_tt` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_forage` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_forage_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_depot` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_depot_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_captured_stores` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_captured_stores_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_camp_hardship` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_camp_hardship_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_liberal_backlash` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_liberal_backlash_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_campaign_expenses` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_campaign_expenses_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_skirmish_warfare` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_skirmish_warfare_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_bittereinder_breakout` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `sb_bg_bittereinder_breakout_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `dp_sb_boer_guerrilla_war` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `dp_sb_boer_guerrilla_war_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `dp_sb_boer_guerrilla_war_tooltip` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_liberation_type_name` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_liberation_type_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_liberation` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_liberation_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_liberation_sway_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_pacification_type_name` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_pacification_type_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_pacification` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_pacification_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |
+| `localization/english/sb_boer_guerrilla_l_english.yml` | `war_goal_sb_boer_guerrilla_pacification_sway_desc` | v0.22b Pillar 4 (4A Boer Guerrilla War) non-event/JE key. |

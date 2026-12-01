@@ -1,0 +1,339 @@
+﻿# Country scope is the host, even when another country's charter event calls us.
+sb_ensure_leander_starr_jameson = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_jameson_ever_created_global_var }
+			NOT = { is_template_used = SAF_leander_starr_jameson }
+			NOT = { any_character = { has_template = SAF_leander_starr_jameson is_character_alive = yes } }
+		}
+		create_character = {
+			template = SAF_leander_starr_jameson
+			role = character_role_politician
+			save_scope_as = sb_new_jameson
+		}
+	}
+	if = {
+		limit = { is_template_used = SAF_leander_starr_jameson }
+		set_global_variable = sb_jameson_ever_created_global_var
+	}
+}
+
+sb_jameson_admit_mission = {
+	if = {
+		limit = { p:x04FA29.state.owner ?= { sb_jameson_rand_target_eligible = yes } }
+		p:x04FA29.state.owner = { save_scope_as = sb_jameson_rand_owner }
+	}
+	else = {
+		s:STATE_TRANSVAAL = {
+			ordered_scope_state = {
+				limit = { owner = { sb_jameson_rand_target_eligible = yes } }
+				order_by = num_provinces
+				max = 1
+				owner = { save_scope_as = sb_jameson_rand_owner }
+			}
+		}
+	}
+	if = {
+		limit = { exists = scope:sb_jameson_rand_owner }
+		if = {
+			limit = { c:CAP ?= { sb_jameson_british_aligned = yes sb_cap_is_self_governing_colony = yes } }
+			c:CAP = { save_scope_as = sb_jameson_mission_sponsor }
+		}
+		else = { c:GBR = { save_scope_as = sb_jameson_mission_sponsor } }
+		scope:sb_jameson_mission_sponsor = {
+			# An existing company's operator may have died. Never recreate him.
+			if = {
+				limit = {
+					c:BSA ?= {
+						is_country_alive = yes
+						is_subject_of = c:GBR
+						is_subject_type = subject_type_chartered_company
+						owning_company ?= { is_company_type = company_type:company_sb_british_south_africa_company owner = c:GBR }
+					}
+				}
+				c:BSA = { sb_ensure_leander_starr_jameson = yes }
+			}
+			else = { sb_ensure_leander_starr_jameson = yes }
+		}
+	}
+	if = {
+		limit = { scope:sb_jameson_mission_sponsor ?= { sb_jameson_has_living_organiser = yes } }
+		scope:sb_jameson_rand_owner = {
+			random_political_movement = {
+				limit = { is_political_movement_type = movement_sb_uitlander }
+				set_global_variable = { name = sb_jameson_movement value = this }
+			}
+		}
+		scope:sb_jameson_mission_sponsor = {
+			random_character = {
+				limit = { has_template = SAF_leander_starr_jameson is_character_alive = yes }
+				set_global_variable = { name = sb_jameson_raider value = this }
+			}
+			set_global_variable = sb_jameson_raid_started_global_var
+			set_variable = sb_jameson_planning
+			set_global_variable = { name = sb_jameson_target value = scope:sb_jameson_rand_owner }
+			set_global_variable = { name = sb_jameson_sponsor value = this }
+			add_journal_entry = { type = je_sb_jameson_raid }
+			trigger_event = { id = sb_jameson_raid.001 popup = yes }
+		}
+	}
+}
+
+# Before launch the committee can reorganise. At launch freeze the precise
+# movement for the whole rising; another movement cannot inherit its window.
+sb_jameson_reconcile_mission_movement = {
+	if = {
+		limit = {
+			sb_jameson_mission_context_valid = yes
+			global_var:sb_jameson_target = { sb_jameson_has_bound_movement = no }
+		}
+		global_var:sb_jameson_target = {
+			random_political_movement = {
+				limit = { is_political_movement_type = movement_sb_uitlander }
+				set_global_variable = { name = sb_jameson_movement value = this }
+			}
+		}
+	}
+	if = {
+		limit = {
+			has_variable = sb_jameson_missing_months
+			global_var:sb_jameson_target ?= { sb_jameson_has_bound_movement = yes }
+		}
+		remove_variable = sb_jameson_missing_months
+	}
+}
+
+# The monthly global pulse survives the loss of a country, journal or play.
+sb_jameson_reconcile_campaign = {
+	if = {
+		limit = { OR = { has_global_variable = sb_jameson_rebels has_global_variable = sb_jameson_play_bound } }
+		if = {
+			limit = {
+				NOT = { has_global_variable = sb_jameson_revolution_ended }
+				OR = { has_global_variable = sb_jameson_rising_closed sb_jameson_rising_still_active = no }
+			}
+			sb_jameson_close_campaign = yes
+		}
+	}
+	else_if = {
+		limit = {
+			OR = {
+				NOT = { global_var:sb_jameson_sponsor ?= { is_country_alive = yes } }
+				NOT = { global_var:sb_jameson_target ?= { sb_jameson_unaligned_rand_owner = yes } }
+				sb_jameson_has_living_organiser = no
+				NOR = {
+					global_var:sb_jameson_sponsor ?= { has_variable = sb_jameson_planning has_journal_entry = je_sb_jameson_raid }
+					global_var:sb_jameson_target ?= { has_variable = sb_jameson_revolt_window }
+					has_global_variable = sb_jameson_window_opened
+				}
+			}
+		}
+		sb_jameson_close_campaign = yes
+	}
+	else_if = {
+		# The timed receipt can expire on the same day as the monthly pulse.
+		limit = { has_global_variable = sb_jameson_window_opened global_var:sb_jameson_target = { NOT = { has_variable = sb_jameson_revolt_window } } }
+		sb_jameson_record_failure = { REASON = timeout }
+	}
+	else_if = {
+		limit = { global_var:sb_jameson_sponsor = { has_variable = sb_jameson_planning } }
+		global_var:sb_jameson_sponsor = {
+			sb_jameson_reconcile_mission_movement = yes
+			if = {
+				limit = { global_var:sb_jameson_target = { sb_jameson_has_bound_movement = no } }
+				if = {
+					limit = { has_variable = sb_jameson_missing_months }
+					change_variable = { name = sb_jameson_missing_months add = 1 }
+				}
+				else = { set_variable = { name = sb_jameson_missing_months value = 1 } }
+				if = { limit = { var:sb_jameson_missing_months >= 3 } sb_jameson_close_campaign = yes }
+			}
+		}
+	}
+}
+
+# Sponsor scope. The progress bar is the sole source of infiltration and activism.
+sb_jameson_update_agitation = {
+	global_var:sb_jameson_movement ?= {
+		if = { limit = { has_modifier = sb_jameson_infiltration_activism } remove_modifier = sb_jameson_infiltration_activism }
+		add_modifier = {
+			name = sb_jameson_infiltration_activism
+			multiplier = {
+				value = 0
+				global_var:sb_jameson_sponsor = {
+					je:je_sb_jameson_raid = { add = "scripted_bar_progress(sb_jameson_infiltration)" }
+				}
+				divide = 100
+			}
+		}
+	}
+}
+
+sb_jameson_open_window = {
+	if = {
+		limit = {
+			sb_jameson_planning_valid = yes
+			global_var:sb_jameson_target ?= { sb_jameson_has_bound_movement = yes }
+		}
+		remove_variable = sb_jameson_planning
+		set_global_variable = sb_jameson_window_opened
+		global_var:sb_jameson_movement = {
+			if = { limit = { has_modifier = sb_jameson_infiltration_activism } remove_modifier = sb_jameson_infiltration_activism }
+			add_modifier = { name = sb_jameson_rising_activism days = 182 }
+		}
+		global_var:sb_jameson_target = {
+			set_variable = { name = sb_jameson_revolt_window days = 182 }
+			trigger_event = { on_action = sb_jameson_window_expired days = 182 }
+			trigger_event = { id = sb_jameson_raid.011 popup = yes }
+		}
+	}
+	else_if = {
+		limit = { this ?= global_var:sb_jameson_sponsor has_variable = sb_jameson_planning NOT = { has_global_variable = sb_jameson_rebels } }
+		sb_jameson_close_campaign = yes
+	}
+}
+
+sb_jameson_close_campaign = {
+	global_var:sb_jameson_sponsor ?= {
+		remove_variable = sb_jameson_planning
+		remove_variable = sb_jameson_missing_months
+	}
+	global_var:sb_jameson_movement ?= {
+		if = { limit = { has_modifier = sb_jameson_infiltration_activism } remove_modifier = sb_jameson_infiltration_activism }
+		if = { limit = { has_modifier = sb_jameson_rising_activism } remove_modifier = sb_jameson_rising_activism }
+		if = { limit = { has_modifier = sb_jameson_flag_agitation } remove_modifier = sb_jameson_flag_agitation }
+	}
+	global_var:sb_jameson_target ?= { remove_variable = sb_jameson_revolt_window }
+	remove_global_variable = sb_jameson_sponsor
+	remove_global_variable = sb_jameson_target
+	remove_global_variable = sb_jameson_movement
+	remove_global_variable = sb_jameson_raider
+	remove_global_variable = sb_jameson_rebels
+	remove_global_variable = sb_jameson_rising_play
+	remove_global_variable = sb_jameson_play_bound
+	remove_global_variable = sb_jameson_native_war
+	remove_global_variable = sb_jameson_revolution_ended
+	remove_global_variable = sb_jameson_rising_closed
+	remove_global_variable = sb_jameson_window_opened
+}
+
+# Called only for an authenticated Doornkop, expiry or government victory.
+sb_jameson_record_failure = {
+	if = {
+		limit = { has_global_variable = sb_jameson_sponsor NOT = { has_global_variable = sb_jameson_raid_failed_global_var } }
+		set_global_variable = sb_jameson_raid_failed_global_var
+		set_global_variable = { name = sb_jameson_failure_reason value = flag:$REASON$ }
+		global_var:sb_jameson_sponsor ?= {
+			add_modifier = { name = sb_jameson_raid_discredit months = 24 }
+			trigger_event = { id = sb_jameson_raid.010 popup = yes }
+		}
+		global_var:sb_jameson_raider ?= { if = { limit = { is_character_alive = yes } retire_character = yes } }
+		c:CAP ?= {
+			every_scope_character = {
+				limit = {
+					has_template = SAF_cecil_rhodes
+					is_character_alive = yes
+					OR = {
+						is_ruler_of_own_country = yes
+						AND = { is_interest_group_leader = yes interest_group ?= { is_in_government = yes } }
+					}
+				}
+				add_modifier = { name = sb_jameson_rhodes_disgraced months = 60 }
+				if = { limit = { is_interest_group_leader = yes } remove_as_interest_group_leader = yes }
+				if = { limit = { is_ruler_of_own_country = yes } remove_character_role = character_role_ruler }
+			}
+		}
+		global_var:sb_jameson_target ?= {
+			if = {
+				limit = { sb_uitlander_country_eligible = yes is_subject = no NOT = { is_in_same_power_bloc = c:GBR } }
+				sb_saw_admit_rearmament = yes
+				if = { limit = { c:GER ?= { is_country_alive = yes } } trigger_event = { id = sb_jameson_raid.012 popup = yes } }
+			}
+		}
+		sb_jameson_close_campaign = yes
+	}
+}
+
+# Origin scope. A revolution-start before play-start records the siblings. If
+# play-start was first, the country's live play list already contains the match.
+sb_jameson_register_revolution = {
+	random_civil_war = {
+		limit = { is_civil_war_type = revolution political_movement ?= global_var:sb_jameson_movement }
+		set_global_variable = { name = sb_jameson_native_war value = this }
+	}
+	if = {
+		limit = { exists = global_var:sb_jameson_native_war }
+		set_global_variable = { name = sb_jameson_rebels value = scope:target }
+		scope:target = {
+			every_diplomatic_play = {
+				limit = { is_diplomatic_play_type = dp_revolution initiator = prev target = global_var:sb_jameson_target }
+				sb_jameson_bind_rising_play = yes
+			}
+		}
+	}
+}
+
+sb_jameson_bind_rising_play = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_jameson_rising_play }
+			is_diplomatic_play_type = dp_revolution
+			target ?= global_var:sb_jameson_target
+			initiator ?= global_var:sb_jameson_rebels
+			initiator = { civil_war_origin_country ?= global_var:sb_jameson_target }
+			target = { any_civil_war = { this ?= global_var:sb_jameson_native_war } }
+		}
+		set_global_variable = { name = sb_jameson_rising_play value = this }
+		set_global_variable = sb_jameson_play_bound
+		if = {
+			limit = { sb_jameson_backing_available = yes }
+			c:CAP = { trigger_event = { id = sb_jameson_raid.014 popup = yes } }
+		}
+	}
+}
+
+# Winner country after the originating revolution's end callback confirmed the
+# exact two countries. The game's winning country receives the laws and culture.
+sb_jameson_resolve_victory = {
+	if = {
+		limit = { this ?= global_var:sb_jameson_rebels }
+		set_global_variable = sb_jameson_raid_succeeded_global_var
+		sb_uitlander_settle_revolution = yes
+		set_global_variable = { name = sb_jameson_bloc_settlement_pending value = this }
+		sb_jameson_reconcile_bloc_settlement = yes
+		sb_jameson_close_campaign = yes
+	}
+	else_if = {
+		limit = { this ?= global_var:sb_jameson_target }
+		sb_jameson_record_failure = { REASON = defeated }
+	}
+}
+
+sb_uitlander_settle_revolution = {
+	set_variable = sb_uitlander_settled
+	activate_law = law_type:law_racial_segregation
+	activate_law = law_type:law_wealth_voting
+	if = { limit = { NOT = { country_has_primary_culture = cu:anglo_african } } add_primary_culture = cu:anglo_african }
+}
+
+# Joining uses the actual British-led bloc. If it has dissolved, hold the
+# settlement until Britain leads one again. Check membership before the ORA news.
+sb_jameson_reconcile_bloc_settlement = {
+	if = {
+		limit = { c:GBR ?= { is_power_bloc_leader = yes } }
+		global_var:sb_jameson_bloc_settlement_pending ?= {
+			if = {
+				limit = { NOT = { is_in_same_power_bloc = c:GBR } }
+				if = { limit = { exists = power_bloc } leave_power_bloc = yes }
+				join_power_bloc = c:GBR
+			}
+			if = {
+				limit = { is_in_same_power_bloc = c:GBR }
+				set_global_variable = { name = sb_jameson_rand_winner value = this }
+				remove_global_variable = sb_jameson_bloc_settlement_pending
+				# Native tag succession may still be completing in the winner callback.
+				c:GBR = { trigger_event = { on_action = sb_jameson_check_ora_settlement days = 1 } }
+			}
+		}
+	}
+}

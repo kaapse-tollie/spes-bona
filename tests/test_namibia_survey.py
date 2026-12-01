@@ -42,6 +42,7 @@ EVENTS = {name: statements(object_block(NAMIBIA_EVENTS, name)) for name in ("sb_
 BARS = definitions("common/scripted_progress_bars/sb_namibia_progress_bars.txt")
 POLICIES = definitions(NAMIBIA_POLICIES)
 COAST = definitions("common/scripted_effects/sb_namibia_effects.txt")
+COAST["sb_frontier_absorb_dorsland_republic"] = definitions("common/scripted_effects/sb_frontier_republics_effects.txt")["sb_frontier_absorb_dorsland_republic"]
 OLD_MAPPING = "sb_nam_mapping_permanent_engagement_var"
 COASTAL_REGIONS = {"HEREROLAND", "NAMAQUALAND"}
 COLONISATION_LAWS = {"law_type:law_" + law for law in
@@ -155,6 +156,9 @@ class SurveyRuntime(RefugeeRuntime):
                 passed = scope["id"] == self.ref(value, scope, prev)
             elif key == "is_direct_subject_of":
                 passed = scope.get("overlord") is self.ref(value, scope, prev)
+            elif key == "has_state_in_state_region":
+                region = self.states[value.removeprefix("STATE_")]
+                passed = any(state.get("state_region") is region for state in scope.get("states", []))
             elif key == "has_claim":
                 passed = self.ref(value, scope, prev)["id"] in scope.get("claims", set())
             elif op == "<=" and isinstance(value, list):

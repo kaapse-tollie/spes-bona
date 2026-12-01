@@ -1,0 +1,123 @@
+﻿sb_jameson_unaligned_rand_owner = {
+	sb_uitlander_country_eligible = yes
+	is_subject = no
+	NOT = { is_in_same_power_bloc = c:GBR }
+	NOT = { has_variable = sb_uitlander_settled }
+	sb_uitlander_franchise_settled = no
+}
+
+sb_jameson_rand_target_eligible = {
+	sb_jameson_unaligned_rand_owner = yes
+	sb_has_uitlander_movement = yes
+}
+
+sb_jameson_british_aligned = {
+	is_country_alive = yes
+	OR = { this = c:GBR is_subject_of = c:GBR is_in_same_power_bloc = c:GBR }
+}
+
+sb_jameson_has_living_organiser = {
+	any_character = {
+		is_character_alive = yes
+		OR = {
+			has_template = SAF_leander_starr_jameson
+			AND = {
+				has_template = SAF_cecil_rhodes
+				owner ?= { OR = { this = c:CAP this = c:GBR this = c:BSA } }
+			}
+		}
+	}
+}
+
+sb_jameson_admission_due = {
+	has_global_variable = sb_bechuanaland_terminal_outcome_british_global_var
+	has_global_variable = sb_resource_transvaal_gold_dynamite_added_var
+	has_global_variable = sb_rand_discovery_date
+	NOR = {
+		has_global_variable = sb_rand_raid_grace
+		has_global_variable = sb_jameson_raid_started_global_var
+		has_global_variable = sb_saw_started
+	}
+	c:GBR ?= { is_country_alive = yes }
+	s:STATE_TRANSVAAL = { any_scope_state = { owner = { sb_jameson_rand_target_eligible = yes } } }
+}
+
+sb_jameson_planning_valid = {
+	has_variable = sb_jameson_planning
+	this ?= global_var:sb_jameson_sponsor
+	NOT = { has_global_variable = sb_jameson_rebels }
+	global_var:sb_jameson_target ?= { sb_jameson_unaligned_rand_owner = yes }
+	sb_jameson_has_living_organiser = yes
+}
+
+# The journal may already be closing when its outcome effect runs.
+sb_jameson_mission_context_valid = {
+	has_journal_entry = je_sb_jameson_raid
+	sb_jameson_planning_valid = yes
+}
+
+sb_jameson_has_bound_movement = {
+	exists = global_var:sb_jameson_movement
+	any_political_movement = { this = global_var:sb_jameson_movement }
+}
+
+sb_jameson_mission_live = {
+	sb_jameson_mission_context_valid = yes
+	global_var:sb_jameson_target ?= { sb_jameson_has_bound_movement = yes }
+}
+
+sb_jameson_incident_available = {
+	sb_jameson_mission_live = yes
+	je:je_sb_jameson_raid = {
+		"scripted_bar_progress(sb_jameson_infiltration)" < 100
+		"scripted_bar_progress(sb_jameson_peril)" < 5
+	}
+}
+
+sb_jameson_ora_encircled = {
+	NOT = { has_global_variable = sb_jameson_ora_leverage_delivered }
+	global_var:sb_jameson_rand_winner ?= { is_country_alive = yes is_in_same_power_bloc = c:GBR }
+	c:GBR ?= { is_power_bloc_leader = yes }
+	c:ORA ?= { sb_bechuanaland_is_unaligned_boer_country = yes }
+	# The Cape Colony or Eastern Cape port, and the Natal port.
+	OR = {
+		p:x31E050.state.owner ?= { sb_jameson_british_aligned = yes }
+		p:x8B9EB1.state.owner ?= { sb_jameson_british_aligned = yes }
+	}
+	p:x279045.state.owner ?= { sb_jameson_british_aligned = yes }
+}
+
+sb_jameson_rising_still_active = {
+	global_var:sb_jameson_rebels ?= { is_country_alive = yes }
+	global_var:sb_jameson_target ?= {
+		is_country_alive = yes
+		trigger_if = {
+			limit = { has_global_variable = sb_jameson_play_bound }
+			OR = {
+				AND = {
+					is_diplomatic_play_enemy_of = global_var:sb_jameson_rebels
+					any_diplomatic_play = { this ?= global_var:sb_jameson_rising_play is_war = no }
+				}
+				any_scope_war = { diplomatic_play ?= global_var:sb_jameson_rising_play }
+			}
+		}
+		trigger_else = { any_civil_war = { this ?= global_var:sb_jameson_native_war } }
+	}
+}
+
+# Play-scoped; stale intervention windows cancel when the bound play ends.
+sb_jameson_backing_available = {
+	is_diplomatic_play_type = dp_revolution
+	is_war = no
+	initiator ?= global_var:sb_jameson_rebels
+	target ?= global_var:sb_jameson_target
+	c:CAP ?= { sb_jameson_british_aligned = yes }
+	NOT = {
+		AND = {
+			c:CAP ?= { is_subject_of = c:GBR sb_cap_is_self_governing_colony = no }
+			any_scope_target_ally = { this = c:GBR }
+		}
+	}
+	NOT = { any_scope_target_ally = { this = c:CAP } }
+	NOT = { any_scope_initiator_ally = { this = c:CAP } }
+}

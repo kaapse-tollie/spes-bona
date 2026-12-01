@@ -82,7 +82,7 @@ class BoerAIEconomyBuildoutTests(unittest.TestCase):
                 self.assertEqual(second, allowed(gdp, levels=1))
                 self.assertEqual(second, allowed(gdp, queued=1))
                 self.assertEqual(second, allowed(gdp, levels=2, queued=1))
-        for tag in ("ZUL", "SWZ", "GZA", "BST", "NAL", "NGN", "SAF", "SWA"):
+        for tag in ("ZUL", "SWZ", "GZA", "BST", "NAL", "NGN", "SAF", "SWA", "BCM"):
             self.assertFalse(allowed(99999, tag=tag))
             self.assertTrue(allowed(1, tag=tag, ai=False))
         for tag in ("GBR", "FRA", "POR", "JAP"):

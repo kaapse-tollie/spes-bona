@@ -1,0 +1,129 @@
+﻿on_monthly_pulse = { on_actions = { sb_jameson_monthly } }
+on_revolution_start = { on_actions = { sb_jameson_on_revolution_start } }
+on_diplomatic_play_started = { on_actions = { sb_jameson_on_play_start } }
+on_revolution_end = { on_actions = { sb_jameson_on_revolution_end sb_uitlander_on_independent_end } }
+on_civil_war_won = { on_actions = { sb_jameson_on_winner sb_uitlander_on_independent_win } }
+on_war_end = { on_actions = { sb_jameson_on_play_closed } }
+on_diplo_play_back_down = { on_actions = { sb_jameson_on_play_closed } }
+
+sb_jameson_monthly = {
+	effect = {
+		if = { limit = { sb_jameson_admission_due = yes } sb_jameson_admit_mission = yes }
+		if = {
+			limit = { OR = { has_global_variable = sb_jameson_sponsor has_global_variable = sb_jameson_target has_global_variable = sb_jameson_play_bound } }
+			sb_jameson_reconcile_campaign = yes
+		}
+		if = {
+			limit = { exists = global_var:sb_jameson_bloc_settlement_pending }
+			sb_jameson_reconcile_bloc_settlement = yes
+		}
+		if = {
+			limit = { sb_jameson_ora_encircled = yes }
+			c:ORA = { trigger_event = { id = sb_jameson_raid.013 popup = yes } }
+		}
+	}
+}
+
+sb_jameson_on_revolution_start = {
+	trigger = {
+		has_variable = sb_jameson_revolt_window
+		this ?= global_var:sb_jameson_target
+		sb_jameson_has_living_organiser = yes
+		is_subject = no
+		NOT = { is_in_same_power_bloc = c:GBR }
+		NOT = { has_variable = sb_uitlander_settled }
+		sb_uitlander_franchise_settled = no
+		# Native state allocation can put Pretoria on either side of the split.
+		OR = {
+			has_state_in_state_region = STATE_TRANSVAAL
+			scope:target ?= { has_state_in_state_region = STATE_TRANSVAAL }
+		}
+		NOT = { has_global_variable = sb_jameson_rebels }
+		scope:target ?= {
+			civil_war_origin_country ?= global_var:sb_jameson_target
+			var:civil_war_type_var ?= movement_type:movement_sb_uitlander
+		}
+	}
+	effect = { sb_jameson_register_revolution = yes }
+}
+
+sb_jameson_on_play_start = {
+	trigger = {
+		is_diplomatic_play_type = dp_revolution
+		exists = global_var:sb_jameson_rebels
+		target ?= global_var:sb_jameson_target
+		initiator ?= global_var:sb_jameson_rebels
+	}
+	effect = { sb_jameson_bind_rising_play = yes }
+}
+
+sb_jameson_window_expired = {
+	trigger = {
+		this ?= global_var:sb_jameson_target
+		NOT = { has_global_variable = sb_jameson_play_bound }
+		NOT = { has_global_variable = sb_jameson_rebels }
+	}
+	effect = {
+		if = {
+			limit = { sb_jameson_unaligned_rand_owner = yes sb_jameson_has_living_organiser = yes }
+			sb_jameson_record_failure = { REASON = timeout }
+		}
+		else = { sb_jameson_close_campaign = yes }
+	}
+}
+
+sb_jameson_on_revolution_end = {
+	trigger = {
+		has_global_variable = sb_jameson_rebels
+		this ?= global_var:sb_jameson_target
+		scope:target ?= global_var:sb_jameson_rebels
+	}
+	effect = {
+		set_global_variable = sb_jameson_rising_closed
+		set_global_variable = { name = sb_jameson_revolution_ended days = 1 }
+	}
+}
+
+sb_jameson_on_play_closed = {
+	trigger = { this ?= global_var:sb_jameson_rising_play }
+	# Leave the pair intact for the native revolution-end and winner callbacks.
+	effect = { set_global_variable = sb_jameson_rising_closed }
+}
+
+sb_jameson_on_winner = {
+	trigger = {
+		has_global_variable = sb_jameson_revolution_ended
+		OR = { this ?= global_var:sb_jameson_rebels this ?= global_var:sb_jameson_target }
+	}
+	effect = { sb_jameson_resolve_victory = yes }
+}
+
+# An uprising already under way in an older save can predate the window.
+# Vanilla clears civil_war_type_var on victory, so authenticate the rebel at end.
+sb_uitlander_on_independent_end = {
+	trigger = {
+		scope:target ?= { var:civil_war_type_var ?= movement_type:movement_sb_uitlander }
+		NOT = { scope:target ?= global_var:sb_jameson_rebels }
+	}
+	effect = {
+		if = {
+			limit = { this ?= global_var:sb_jameson_target NOT = { has_global_variable = sb_jameson_rebels } }
+			scope:target = { set_variable = { name = sb_uitlander_independent_rising value = flag:raid_target days = 1 } }
+		}
+		else = { scope:target = { set_variable = { name = sb_uitlander_independent_rising value = flag:domestic days = 1 } } }
+	}
+}
+
+sb_uitlander_on_independent_win = {
+	trigger = { has_variable = sb_uitlander_independent_rising }
+	effect = {
+		if = { limit = { var:sb_uitlander_independent_rising = flag:raid_target } sb_jameson_close_campaign = yes }
+		remove_variable = sb_uitlander_independent_rising
+		sb_uitlander_settle_revolution = yes
+	}
+}
+
+sb_jameson_check_ora_settlement = {
+	trigger = { sb_jameson_ora_encircled = yes }
+	effect = { c:ORA = { trigger_event = { id = sb_jameson_raid.013 popup = yes } } }
+}

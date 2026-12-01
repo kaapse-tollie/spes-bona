@@ -44,7 +44,7 @@ class RebaseTests(unittest.TestCase):
         )
         self.assertEqual(3, inventory["schema_version"])
         self.assertEqual(40, len(inventory["same_path_files"]))
-        self.assertEqual(159, len(inventory["keyed_overrides"]))
+        self.assertEqual(161, len(inventory["keyed_overrides"]))
         self.assertEqual(18, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
         self.assertEqual(8, len(inventory["localization_replace_files"]))
@@ -70,6 +70,7 @@ class RebaseTests(unittest.TestCase):
             "ORA_francis_william_reitz", "ORA_johannes_brand", "TRN_frans_lion_cachet",
             "TRN_jan_viljoen", "TRN_marthinus_wessel_pretorius", "TRN_stephanus_schoeman",
             "TRN_thomas_francois_burgers",
+            "battle_victory_score", "is_in_guerilla_war",
         }
         for entry in reviewed_entries:
             saf_definition = (entry.get("key") == "SAF" and entry.get("mod_path") ==

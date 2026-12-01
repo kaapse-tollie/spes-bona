@@ -1,0 +1,30 @@
+﻿sb_jameson_infiltration = {
+	name = sb_jameson_infiltration
+	desc = sb_jameson_infiltration_desc
+	default_green = yes
+	start_value = 0
+	min_value = 0
+	max_value = 100
+	weekly_progress = {
+		progress_condition = {
+			limit = { owner = { sb_jameson_mission_live = yes } }
+			add = {
+				desc = sb_jameson_infiltration_weekly_tt
+				value = global_var:sb_jameson_movement.political_movement_radicalism
+				min = 0
+				max = 1
+				multiply = 2
+				add = 1
+			}
+		}
+	}
+}
+
+sb_jameson_peril = {
+	name = sb_jameson_peril
+	desc = sb_jameson_peril_desc
+	default_bad = yes
+	start_value = 0
+	min_value = 0
+	max_value = 5
+}

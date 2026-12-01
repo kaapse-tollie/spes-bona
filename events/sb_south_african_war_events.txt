@@ -1,0 +1,32 @@
+﻿namespace = sb_south_african_war
+
+sb_south_african_war.001 = {
+	type = country_event
+	placement = root
+	title = sb_south_african_war.001.t
+	desc = sb_south_african_war.001.d
+	flavor = sb_south_african_war.001.f
+	event_image = { video = "gfx/event_pictures/unspecific_military_parade.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	trigger = { has_variable = sb_rearmament_complete sb_saw_instant_available = yes }
+	cancellation_trigger = { sb_saw_instant_available = no }
+
+	option = {
+		name = sb_south_african_war.001.a
+		trigger = { sb_saw_instant_available = yes }
+		custom_tooltip = sb_south_african_war.001.a.tt
+		hidden_effect = { if = { limit = { sb_saw_instant_available = yes } sb_saw_launch_instant_war = yes } }
+		ai_chance = { base = 75 }
+	}
+	option = {
+		name = sb_south_african_war.001.b
+		default_option = yes
+		if = {
+			limit = { sb_saw_instant_available = yes }
+			ig:ig_armed_forces = { add_modifier = { name = sb_saw_commandants_rebuffed months = 6 } }
+		}
+		ai_chance = { base = 25 }
+	}
+}

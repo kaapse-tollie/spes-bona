@@ -1034,6 +1034,7 @@ sb_bechuanaland_record_boer_swa_terminal_outcome = {
 	else = {
 		# Exact zero belongs to the Boer settlement.
 		set_global_variable = sb_bechuanaland_terminal_outcome_boer_global_var
+		c:TRN ?= { sb_frontier_try_found_nrd = yes }
 		if = {
 			limit = {
 				OR = {
@@ -2736,6 +2737,10 @@ sb_bechuanaland_add_british_boer_subjugation_goals = {
 					target_country = scope:sb_bechuanaland_boer_subjugation_target
 				}
 			}
+			if = {
+				limit = { c:GBR = { play_participant_has_war_goal_of_type_against = { type = make_protectorate target = scope:sb_bechuanaland_boer_subjugation_target } } }
+				sb_saw_register_regime_demand = { PLAY = scope:sb_bechuanaland_crisis_play PRIMARY = no }
+			}
 		}
 		else_if = {
 			limit = {
@@ -2751,6 +2756,10 @@ sb_bechuanaland_add_british_boer_subjugation_goals = {
 					type = transfer_subject
 					target_country = scope:sb_bechuanaland_boer_subjugation_target
 				}
+			}
+			if = {
+				limit = { c:GBR = { play_participant_has_war_goal_of_type_against = { type = transfer_subject target = scope:sb_bechuanaland_boer_subjugation_target } } }
+				sb_saw_register_regime_demand = { PLAY = scope:sb_bechuanaland_crisis_play PRIMARY = no }
 			}
 		}
 	}

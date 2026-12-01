@@ -1,0 +1,148 @@
+﻿je_sb_uitlander_question = {
+	group = je_group_historical_content
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	activation_description = { always = yes }
+	is_shown_when_inactive = { always = no }
+	transferable = no
+	possible = {
+		sb_uitlander_country_eligible = yes
+		NOT = { has_variable = sb_uitlander_settled }
+	}
+	scripted_button = je_sb_attract_white_labour_button
+	scripted_button = je_sb_concessions_to_burghers_button
+	status_desc = { desc = je_sb_uitlander_question_status }
+	immediate = { sb_uitlander_reconcile_movement = yes }
+	on_monthly_pulse = { effect = { sb_uitlander_reconcile_movement = yes } }
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = { text = je_sb_uitlander_question_franchise_tt sb_uitlander_franchise_settled = yes }
+			hidden_trigger = { sb_uitlander_country_eligible = yes sb_uitlander_bound_rising = no }
+		}
+		effect = { set_variable = sb_uitlander_settled }
+		event_outcome_desc = { desc = je_sb_uitlander_question_settled_tt }
+	}
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { sb_uitlander_country_eligible = no sb_uitlander_bound_rising = no }
+	}
+	weight = 100
+}
+
+je_sb_jameson_raid = {
+	activation_description = { always = yes }
+	possible = { has_variable = sb_jameson_planning this ?= global_var:sb_jameson_sponsor }
+	group = je_group_historical_content
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	scripted_progress_bar = sb_jameson_infiltration
+	scripted_progress_bar = sb_jameson_peril
+
+	on_weekly_pulse = {
+		effect = {
+			sb_jameson_reconcile_mission_movement = yes
+			if = { limit = { sb_jameson_mission_live = yes } sb_jameson_update_agitation = yes }
+		}
+	}
+	on_monthly_pulse = {
+		random_events = {
+			chance_to_happen = 100
+			10 = sb_jameson_raid.020
+			10 = sb_jameson_raid.021
+			10 = sb_jameson_raid.022
+			10 = sb_jameson_raid.023
+			10 = sb_jameson_raid.024
+			10 = sb_jameson_raid.025
+		}
+	}
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			sb_jameson_mission_live = yes
+			custom_tooltip = {
+				text = je_sb_jameson_raid_peril_tt
+				scope:journal_entry = { "scripted_bar_progress(sb_jameson_peril)" >= 5 }
+			}
+		}
+		effect = { sb_jameson_record_failure = { REASON = doornkop } }
+	}
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			sb_jameson_mission_live = yes
+			custom_tooltip = {
+				text = je_sb_jameson_raid_infiltration_tt
+				scope:journal_entry = {
+					"scripted_bar_progress(sb_jameson_infiltration)" >= 100
+					"scripted_bar_progress(sb_jameson_peril)" < 5
+				}
+			}
+		}
+		effect = { sb_jameson_open_window = yes }
+	}
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { sb_jameson_mission_context_valid = no }
+		effect = {
+			if = {
+				limit = { this ?= global_var:sb_jameson_sponsor has_variable = sb_jameson_planning NOT = { has_global_variable = sb_jameson_rebels } }
+				sb_jameson_close_campaign = yes
+			}
+		}
+	}
+	weight = 200
+	transferable = no
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+je_sb_republican_rearmament = {
+	group = je_group_historical_content
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	is_shown_when_inactive = { always = no }
+	possible = { has_variable = sb_rearmament_admitted NOT = { has_variable = sb_rearmament_complete } sb_saw_rearmament_target = yes }
+	status_desc = {
+		first_valid = {
+			triggered_desc = { trigger = { has_variable = sb_rearmament_baseline } desc = je_sb_republican_rearmament_status }
+			triggered_desc = { trigger = { always = yes } desc = je_sb_republican_rearmament_waiting_status }
+		}
+	}
+	immediate = { sb_saw_record_baseline = yes }
+	on_weekly_pulse = { effect = { sb_saw_record_baseline = yes } }
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		conclusion_desc = je_standard_completion_conclusion_desc
+		color = "gold_positive"
+		trigger = {
+			sb_saw_rearmament_target = yes
+			custom_tooltip = { text = je_sb_republican_rearmament_ready_tt sb_saw_army_ready = yes }
+		}
+		effect = {
+			set_variable = sb_rearmament_complete
+			trigger_event = { id = sb_south_african_war.001 popup = yes }
+		}
+		event_outcome_desc = { desc = je_sb_republican_rearmament_choice_tt }
+	}
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { sb_saw_rearmament_target = no }
+	}
+	weight = 1000
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	transferable = no
+	can_revolution_inherit = no
+}

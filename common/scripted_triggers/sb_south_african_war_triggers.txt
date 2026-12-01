@@ -1,0 +1,223 @@
+﻿# Country scope. The domestic Rand journal also admits British subjects and bloc members.
+sb_saw_independent_rand_owner = {
+	sb_uitlander_country_eligible = yes
+	is_subject = no
+	NOT = { is_in_same_power_bloc = c:GBR }
+}
+
+sb_saw_rearmament_target = {
+	sb_saw_independent_rand_owner = yes
+	c:GBR ?= { is_country_alive = yes }
+	NOT = { has_global_variable = sb_saw_started }
+}
+
+sb_saw_target_available = {
+	sb_saw_rearmament_target = yes
+	NOT = { has_variable = sb_uitlander_settled }
+	sb_uitlander_franchise_settled = no
+}
+
+sb_saw_can_open_play = {
+	OR = {
+		sb_saw_target_available = yes
+		AND = { has_variable = sb_saw_instant_requested sb_saw_rearmament_target = yes }
+	}
+}
+
+sb_saw_fallback_target = {
+	sb_saw_target_available = yes
+	NOT = { has_truce_with = c:GBR }
+	sb_saw_no_british_confrontation = yes
+}
+
+sb_saw_no_british_confrontation = {
+	NOR = { has_war_with = c:GBR is_diplomatic_play_enemy_of = c:GBR }
+}
+
+sb_saw_instant_available = {
+	sb_saw_rearmament_target = yes
+	sb_saw_no_british_confrontation = yes
+	NOT = { has_variable = sb_saw_instant_requested }
+}
+
+# ORA scope. The principal can be any independent Boer owner of the Rand.
+sb_saw_ora_can_defend = {
+	is_country_alive = yes
+	is_player = no
+	sb_has_boer_or_afrikaner_primary = yes
+	OR = { is_subject = no top_overlord ?= { sb_has_boer_or_afrikaner_primary = yes } }
+	NOR = {
+		this = scope:sb_boer_principal
+		is_subject_of = c:GBR
+		is_in_same_power_bloc = c:GBR
+		top_overlord ?= { is_in_same_power_bloc = c:GBR }
+		has_war_with = scope:sb_boer_principal
+		is_diplomatic_play_enemy_of = scope:sb_boer_principal
+	}
+}
+
+sb_saw_has_defence_treaty = {
+	any_scope_treaty = { binds = scope:sb_boer_principal any_scope_article = { OR = { has_type = defensive_pact has_type = alliance } } }
+}
+
+sb_saw_fallback_due = {
+	c:GBR ?= { is_ai = yes }
+	has_global_variable = sb_rand_discovery_date
+	NOR = {
+		has_global_variable = sb_saw_fallback_wait
+		has_global_variable = sb_saw_started
+		has_global_variable = sb_jameson_sponsor
+		has_global_variable = sb_jameson_raid_succeeded_global_var
+	}
+}
+
+sb_saw_army_ready = {
+	has_variable = sb_rearmament_baseline
+	var:sb_rearmament_baseline > 0
+	army_power_projection >= { value = var:sb_rearmament_baseline multiply = 2 }
+	any_scope_building = { is_building_type = building_barrack }
+	NOT = {
+		any_scope_building = {
+			is_building_type = building_barrack
+			OR = {
+				building_has_goods_shortage = yes
+				has_active_production_method = pm_no_organization
+				has_active_production_method = pm_samurai_training
+			}
+		}
+	}
+	NOT = {
+		any_military_formation = {
+			is_army = yes
+			any_combat_unit = { has_unit_type = unit_type:combat_unit_type_irregular_infantry }
+		}
+	}
+	any_military_formation = {
+		is_army = yes
+		any_combat_unit = {
+			OR = {
+				has_unit_type = unit_type:combat_unit_type_line_infantry
+				has_unit_type = unit_type:combat_unit_type_skirmish_infantry
+				has_unit_type = unit_type:combat_unit_type_trench_infantry
+				has_unit_type = unit_type:combat_unit_type_squad_infantry
+				has_unit_type = unit_type:combat_unit_type_mechanized_infantry
+			}
+		}
+	}
+}
+
+# Play scope. Check the committed allies of this play, including the principal.
+sb_saw_british_side = {
+	OR = { initiator = $COUNTRY$ any_scope_initiator_ally = { this = $COUNTRY$ } }
+	trigger_if = { limit = { is_war = yes } war ?= { is_war_participant = $COUNTRY$ } }
+}
+sb_saw_boer_side = {
+	OR = { target = $COUNTRY$ any_scope_target_ally = { this = $COUNTRY$ } }
+	trigger_if = { limit = { is_war = yes } war ?= { is_war_participant = $COUNTRY$ } }
+}
+
+# Holder scope in the war-goal engine. Each target's reserved franchise belongs
+# to one specific conflict and remains valid after a negotiated subject transfer.
+sb_is_bound_boer_reform_demand = {
+	country_definition = cd:GBR
+	exists = scope:diplomatic_play
+	scope:target_country ?= {
+		is_country_alive = yes
+		var:sb_boer_regime_play ?= scope:diplomatic_play
+		has_variable = sb_boer_regime_franchise
+	}
+	scope:diplomatic_play = {
+		OR = {
+			is_diplomatic_play_type = dp_sb_south_african_war
+			sb_bechuanaland_is_corridor_diplomatic_play = yes
+		}
+	}
+}
+
+# Re-evaluate live demands when a participant joins or leaves. A goal that
+# disappeared with a previous participant cannot suppress the residual demand.
+sb_saw_boer_side_has_substantive_demand = {
+	save_temporary_scope_as = sb_saw_terms_play
+	OR = {
+		target = { sb_saw_holder_has_substantive_demand = yes }
+		any_scope_target_ally = { sb_saw_holder_has_substantive_demand = yes }
+	}
+}
+
+sb_saw_holder_has_substantive_demand = {
+	save_temporary_scope_as = sb_saw_terms_holder
+	scope:sb_saw_terms_play = {
+		OR = {
+			initiator = { sb_saw_has_terms_against_country = yes }
+			any_scope_initiator_ally = { sb_saw_has_terms_against_country = yes }
+		}
+	}
+}
+
+sb_saw_has_terms_against_country = {
+	save_temporary_scope_as = sb_saw_terms_target
+	scope:sb_saw_terms_holder = {
+		OR = {
+			sb_saw_holds_live_goal = { TYPE = return_state }
+			sb_saw_holds_live_goal = { TYPE = conquer_state }
+			sb_saw_holds_live_goal = { TYPE = annex_country }
+			sb_saw_holds_live_goal = { TYPE = transfer_subject }
+			sb_saw_holds_live_goal = { TYPE = liberate_subject }
+			sb_saw_holds_live_goal = { TYPE = revoke_claim }
+		}
+	}
+}
+
+
+sb_saw_holds_live_goal = {
+	sb_saw_participant_has_goal = { PLAY = scope:sb_saw_terms_play TYPE = $TYPE$ TARGET = scope:sb_saw_terms_target }
+}
+
+# The native country predicates search different indexes before and after escalation.
+sb_saw_participant_has_goal = {
+	trigger_if = {
+		limit = { $PLAY$ = { is_war = yes } }
+		save_temporary_scope_as = sb_saw_goal_holder
+		$PLAY$ = { war ?= { is_war_participant = scope:sb_saw_goal_holder has_war_goal = $TYPE$ } }
+		war_participant_has_war_goal_of_type_against = { type = $TYPE$ target = $TARGET$ }
+	}
+	trigger_else = {
+		$PLAY$ = { has_play_goal = $TYPE$ }
+		play_participant_has_war_goal_of_type_against = { type = $TYPE$ target = $TARGET$ }
+	}
+}
+
+# Play scope. A live subject demand stays with its committed holder.
+sb_saw_boers_hold_subject_goal = {
+	OR = {
+		target = { sb_saw_holds_subject_goal = { SUBJECT = $SUBJECT$ } }
+		any_scope_target_ally = { sb_saw_holds_subject_goal = { SUBJECT = $SUBJECT$ } }
+	}
+}
+sb_saw_holds_subject_goal = {
+	OR = {
+		sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = transfer_subject TARGET = $SUBJECT$ }
+		sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = liberate_subject TARGET = $SUBJECT$ }
+	}
+}
+
+# Holder from this partition's receipt. A departed ally, even on a return
+# to the other side, has no right to reserve this state from its next claimant.
+sb_saw_partition_claimant_live = {
+	save_temporary_scope_as = sb_partition_holder
+	scope:sb_saw_play = {
+		OR = {
+			AND = { sb_saw_boer_side = { COUNTRY = scope:sb_partition_holder } sb_saw_british_side = { COUNTRY = scope:sb_state_owner } }
+			AND = { sb_saw_british_side = { COUNTRY = scope:sb_partition_holder } sb_saw_boer_side = { COUNTRY = scope:sb_state_owner } }
+		}
+	}
+	trigger_if = {
+		limit = { scope:sb_demanded_state = { has_claim_by = scope:sb_partition_holder } }
+		sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = return_state TARGET = scope:sb_state_owner }
+	}
+	trigger_else = { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = conquer_state TARGET = scope:sb_state_owner } }
+	trigger_if = {
+		limit = { scope:sb_saw_play = { is_war = yes } }
+		scope:sb_demanded_state = { is_target_of_wargoal = scope:sb_partition_holder }
+	}
+}

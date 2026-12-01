@@ -1,0 +1,211 @@
+﻿# set_owner_of_provinces takes literal map colours. The first two regions
+# cover the Dorsland award. Zambezi, its five map neighbours, and Zambia's
+# three further neighbours cover the company's contiguous colonial frontier.
+# Call only for a merged partition whose former provinces have been received.
+sb_frontier_transfer_awarded_parcel = {
+	if = {
+		limit = {
+			is_target_in_global_variable_list = { name = $LIST$ target = p:$PROVINCE$ }
+			p:$PROVINCE$.state.owner = scope:sb_frontier_award_holder
+		}
+		set_owner_of_provinces = { country = c:$RECIPIENT$ provinces = { $PROVINCE$ } }
+	}
+}
+
+# Groups keep the map data readable. Each colour still gets its own two checks.
+sb_frontier_transfer_eight_parcels = {
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $A$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $B$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $C$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $D$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $E$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $F$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $G$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	sb_frontier_transfer_awarded_parcel = { PROVINCE = $H$ RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+}
+
+sb_frontier_deliver_split_saw_state = {
+	if = {
+		limit = { this = s:STATE_HEREROLAND }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x044063 B = x04B63B C = x05E02E D = x06C424 E = x06E7E7 F = x0A43E7 G = x0B7112 H = x0B876A }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x162888 B = x1904A5 C = x1ECD5B D = x20AAA5 E = x229650 F = x239C9A G = x253319 H = x2AF92F }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x307287 B = x30A6E6 C = x316161 D = x31C0D0 E = x3427F8 F = x3B0BA0 G = x3B58C1 H = x3C1493 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x3D9A9F B = x403D16 C = x4236F1 D = x44827F E = x47C098 F = x4CD75E G = x4E7778 H = x4FDB52 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x5292C6 B = x52CD99 C = x561F11 D = x564386 E = x565EB1 F = x57B67D G = x5901AF H = x596D31 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x59AF4D B = x59DF11 C = x5A22BC D = x5A4493 E = x5A60AE F = x5C7F2F G = x607767 H = x64D01D }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x64E1B5 B = x6B6B85 C = x6D7765 D = x6FBB94 E = x6FE9F7 F = x7089A0 G = x718AF3 H = x7A982D }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x7AC3ED B = x7B118B C = x7D55B9 D = x822432 E = x847069 F = x84AACD G = x86DA45 H = x880037 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x8A73C1 B = x8B2C03 C = x944C62 D = x94ED16 E = x9BAEE0 F = x9E0E3A G = x9E8D05 H = x9F987B }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xA3E79D B = xA5022A C = xA5CD6D D = xA77A64 E = xAC7354 F = xAE2535 G = xAF6FBF H = xB04050 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xB0C050 B = xB1939F C = xB44E98 D = xBC1E8C E = xBE1120 F = xC0F73F G = xC473EF H = xC6B2A3 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xC8BA9F B = xCAF799 C = xCE2A3D D = xD3A784 E = xDB8506 F = xDBAE1E G = xDD25A3 H = xE86D4B }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xED7D31 B = xED8DCE C = xEDB5D6 D = xEF65BA E = xEFB6F7 F = xF300F3 G = xF6513D H = xF74B80 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF75A35 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_NAMAQUALAND }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x0110CC B = x071B9C C = x078A45 D = x14E0BE E = x153812 F = x15D768 G = x1CB738 H = x1FDB07 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x21DD01 B = x2BF7F9 C = x30C050 D = x310FAB E = x3CEB63 F = x461811 G = x495827 H = x4CA340 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x509BE4 B = x53CC81 C = x59895A D = x6D4B24 E = x75A3C7 F = x76EB28 G = x79558D H = x7AC60C }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x7B1965 B = x8031D0 C = x8947C8 D = x8BFB79 E = x8D6395 F = x8FA699 G = x90470A H = x941F1C }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x945542 B = x952547 C = x9C401C D = xA4D764 E = xA675EF F = xA7D909 G = xAD1C61 H = xAE08D3 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xB0C0D0 B = xB1A012 C = xB30706 D = xB4D966 E = xB66BA7 F = xB74897 G = xB81EA9 H = xBA329D }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xBA68AA B = xBEF6A8 C = xBF1B94 D = xC80AD0 E = xCDCBC6 F = xD65EC0 G = xDEAA3C H = xE0CFF7 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xE1AA90 B = xE1E7FB C = xE4DABE D = xE6D4ED E = xEAB4ED F = xEC2F99 G = xEE0812 H = xF0C050 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF47B63 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_ZAMBEZI }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x0C1465 B = x115BA0 C = x13126A D = x13D2E6 E = x177BB7 F = x1C0736 G = x1DDFC8 H = x1E71AD }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x2121F7 B = x24BDE2 C = x261624 D = x26F723 E = x28169C F = x297680 G = x2A4E0D H = x397111 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x3AF96A B = x3B335C C = x3EC9D7 D = x3F5B96 E = x41B56A F = x42B2AD G = x4339A9 H = x4389FD }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x479CCF B = x4F5BA5 C = x503447 D = x540A1A E = x5DC4AA F = x687096 G = x692FBD H = x6BA7ED }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x6CCC83 B = x6CFDCA C = x6FD74E D = x717AEE E = x72538D F = x75DD71 G = x7C01BF H = x7E355F }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x7E3F56 B = x84FBAB C = x86AC48 D = x87A1D6 E = x8AEE59 F = x8BC875 G = x8C071E H = x8CFBA4 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x8FA547 B = x902111 C = x90A011 D = x9389EA E = x9641D5 F = x9BC892 G = x9E48A3 H = x9E9DE0 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x9EE89D B = xA265E8 C = xA55697 D = xA713CF E = xAE5737 F = xAF3E35 G = xB04FCB H = xC5026F }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xC5B524 B = xC7F1A1 C = xC8D3A2 D = xCA6529 E = xCC95E8 F = xCD5A23 G = xCFB732 H = xD09450 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xE640D6 B = xEB2A0C C = xEEF770 D = xF75223 E = xFB6168 F = xFDD3A8 G = xFF008C H = xFFC747 }
+	}
+	else_if = {
+		limit = { this = s:STATE_BOTSWANA }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x036F2B B = x03C203 C = x054B00 D = x05B2DE E = x06D1B1 F = x0906CA G = x0B6737 H = x0C4D4C }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x0CC806 B = x0CE0FB C = x0D58B5 D = x0DDFB8 E = x1109D2 F = x128E49 G = x14CE63 H = x158E45 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x15A746 B = x167727 C = x1707CC D = x1745CC E = x17960C F = x19247C G = x19C463 H = x19C97C }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x1BCFD6 B = x1DC5C0 C = x1DD5DD D = x223C4F E = x246D93 F = x2578E8 G = x26D55C H = x2FE2E3 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x306DC9 B = x31A92F C = x32C840 D = x38C967 E = x3AE92B F = x3C20FD G = x3CE6FF H = x3D4350 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x3D52E8 B = x40B84D C = x4401C5 D = x44CA8D E = x459352 F = x462BFC G = x4C8326 H = x573D63 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x59431C B = x594654 C = x5A7E71 D = x6001D0 E = x698277 F = x700CC8 G = x71C0D0 H = x760E05 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x76FB79 B = x773A13 C = x78A346 D = x7B96B9 E = x7D59A8 F = x7DB4A4 G = x7DE725 H = x7FBDCE }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x819206 B = x8271F9 C = x832BB2 D = x83A6B2 E = x858909 F = x8B4085 G = x8BAD21 H = x8C89B3 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x8DD21F B = x902564 C = x911967 D = x925066 E = x958940 F = x987179 G = x9F9C56 H = x9FFC78 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xA3BC0B B = xA522F8 C = xA557D2 D = xA77BC0 E = xA8ACE2 F = xA8DF8B G = xAB3B20 H = xABB3BC }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xABDEAA B = xB041D0 C = xB0FE54 D = xB11821 E = xB1E75E F = xB6F8AE G = xB71BD8 H = xB82E36 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xBEEEE8 B = xBF4BD6 C = xBF54DA D = xC0E1AD E = xC4A648 F = xC5B1D0 G = xC820AA H = xCA6EA0 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xCCEEA1 B = xD043BF C = xD15F17 D = xD297E1 E = xD552F5 F = xD6F5C7 G = xD8ACEF H = xDAF4AF }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xDB264E B = xDB6DB3 C = xDC9F54 D = xDF3B0C E = xDFBC7F F = xE225A2 G = xEA71CE H = xEF0542 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xF0C0D0 B = xF311B5 C = xF335C3 D = xF4C429 E = xF92485 F = xF94C98 G = xFC89C7 H = xFF8C04 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xFFAA21 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_LOURENCO_MARQUES }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x00BE56 B = x040DB6 C = x0D2E92 D = x17DAE2 E = x195AAF F = x1C2C65 G = x1DAC75 H = x2C2C46 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x3040D0 B = x3083D0 C = x31033A D = x361897 E = x3F9512 F = x4D5FD5 G = x51ECCC H = x54CDC5 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x588497 B = x61DA05 C = x68F4FC D = x6A3989 E = x6E7B6C F = x6FB160 G = x71A3EA H = x72A8B7 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x778C50 B = x77C219 C = x7A8148 D = x7D5F16 E = x7E6D78 F = x89F9FC G = x8DC2A9 H = x93BF4B }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x963178 B = xAAA76B C = xB6C38B D = xBC9845 E = xBCE7FD F = xBD1A31 G = xC41403 H = xD07030 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xE4494C RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF67484 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_NORTHERN_TRANSVAAL }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x24A528 B = x2917E2 C = x336285 D = x3DA2B5 E = x3E338E F = x4760DD G = x5078AD H = x5C4C78 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x775CAE B = x7E986B C = x8CD439 D = x8DF37C E = x9EC141 F = xB19AFE G = xC74943 H = xC9D165 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xCAEAEB B = xD022FF C = xD34CB1 D = xD9521C E = xDABE56 F = xDB7D32 G = xF14024 H = xFF97A1 }
+	}
+	else_if = {
+		limit = { this = s:STATE_ZAMBEZIA }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x0B2E9A B = x1425A8 C = x19FC5A D = x1A4B94 E = x1B94D7 F = x217D32 G = x21A983 H = x277F44 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x27EEEF B = x2AB129 C = x2E9622 D = x2F3673 E = x30B0D0 F = x30D099 G = x357FEE H = x3D83F2 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x3F30D0 B = x3F4206 C = x4065F0 D = x42453B E = x598E16 F = x65E3CE G = x665190 H = x667225 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x6D2A22 B = x6EDE1E C = x71C576 D = x74D030 E = x85EFA4 F = x8D331C G = x90E090 H = x94943F }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xA530D0 B = xB7D0AC C = xCA8CD6 D = xD03083 E = xD3F0C6 F = xD40AFF G = xD7451D H = xE664C9 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xEA6076 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF0ABE1 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF2EC6F RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xFE2942 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_ZAMBIA }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x01DAF2 B = x036962 C = x04EE2A D = x076DB2 E = x0D2021 F = x0EB967 G = x0F41AA H = x0FC828 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x137E0F B = x19D221 C = x1A3936 D = x1B9E38 E = x1EE306 F = x23B4BE G = x28ECB2 H = x28FEA8 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x30DEE0 B = x319C47 C = x31BEE9 D = x339A57 E = x361062 F = x38F842 G = x3F3C71 H = x4060F0 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x42585D B = x46BE86 C = x48173A D = x484D42 E = x4A5DD9 F = x4BCC5E G = x4E7E66 H = x55D19D }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x5A1BF2 B = x5B459D C = x60E9CD D = x62BBF1 E = x69FA4E F = x6D48F8 G = x6D63E8 H = x6EBF71 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x6F3B8C B = x6FBDD5 C = x70FA3C D = x71875F E = x778391 F = x78FFDC G = x79A426 H = x7A1B83 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x7A1E23 B = x7DE1CA C = x7F247F D = x81481F E = x828F71 F = x84DDAA G = x87B33F H = x8866AE }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x887742 B = x8BDDAB C = x8C26BF D = x8D503A E = x8D6CA6 F = x8F6688 G = x8F9EE5 H = x923EAF }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x931020 B = x93D445 C = x9C721A D = xA02031 E = xA430E0 F = xA4660F G = xA63EB3 H = xA9339C }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xB54AA9 B = xC05572 C = xC1847A D = xC29ED3 E = xC5FD71 F = xC8E1C9 G = xCC2E4C H = xCCB8E0 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xCEF8D6 B = xCF60FE C = xD08043 D = xD79E7A E = xD8DF07 F = xD9353E G = xDC956A H = xDD006D }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xDE6D00 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xE24009 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xE7EAB5 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xEBD5BC RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF4B66F RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF9EA9A RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xFB17EB RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_EAST_ANGOLA }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x026C7C B = x038498 C = x03B050 D = x0BB61B E = x13337D F = x13D88A G = x14060C H = x162508 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x18F2DB B = x19017C C = x19E0EC D = x1BA1E9 E = x1BFAF4 F = x1E660F G = x2156A2 H = x223B92 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x228781 B = x240C96 C = x26A913 D = x26E40F E = x2A05BC F = x2C4958 G = x2DA6B2 H = x300F17 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x317712 B = x328C62 C = x32C7A1 D = x35E7D8 E = x38EF9A F = x394358 G = x39697F H = x397ECF }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x3B96EC B = x3CC799 C = x3EB02A D = x3FAA40 E = x42066F F = x44D11A G = x4563FE H = x46904B }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x46D213 B = x4751C5 C = x4B8691 D = x4D5307 E = x5196FE F = x52FB3B G = x566AB9 H = x5C5E88 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x5EAE5F B = x5EC8D3 C = x5EF091 D = x60145A E = x60BAFF F = x610700 G = x61B712 H = x683088 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x6DA2F8 B = x6EF4BD C = x71242E D = x71F000 E = x72404E F = x72E7AB G = x7482EB H = x75CE39 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x75CF43 B = x762355 C = x77427E D = x7C0874 E = x7C5ED1 F = x7E292B G = x7E5C6B H = x7F002D }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x7F4B2D B = x83904E C = x8502C4 D = x864664 E = x88222F F = x8BD90C G = x8CD684 H = x8E5C2C }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x8FD34F B = x9127EF C = x91E34C D = x97A08F E = x987C51 F = x9A6962 G = x9A89E2 H = x9B54A4 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x9BC612 B = x9D299E C = x9E1832 D = x9FF064 E = xA4743F F = xA56219 G = xA58230 H = xA83686 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xAA8201 B = xADB506 C = xAE2519 D = xAEDF8D E = xB3A1E9 F = xB44BFF G = xB5F875 H = xB92820 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xB9B44D B = xBA7076 C = xBC2358 D = xBC2F51 E = xBD3AD2 F = xBF7C79 G = xBFE0EF H = xC0DF70 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xC16219 B = xC5BC31 C = xCB202F D = xCD7DCB E = xCE2E7B F = xD0957F G = xD13871 H = xD442BF }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xD45955 B = xD4E9E2 C = xD7D12D D = xD8809C E = xD8ED0A F = xD964CA G = xD9E162 H = xDA9B9B }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xDACDF2 B = xE63D84 C = xE96E66 D = xEC44B5 E = xECAEC9 F = xEF87AC G = xEFBB62 H = xF08800 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xF0B5C8 B = xF0D700 C = xF186BA D = xF27BBF E = xF62A21 F = xF9B5FA G = xFACD1E H = xFE25B5 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xFE2EC3 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xFF9F41 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_KATANGA }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x024FB7 B = x07301D C = x093D6D D = x105E7E E = x1481BC F = x15E223 G = x186E7B H = x187692 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x1C670A B = x1D29C2 C = x1EE911 D = x2A2A05 E = x2C1E9F F = x2F00E6 G = x3057A4 H = x3141F5 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x36A0BB B = x3788AD C = x3B104F D = x3C9DE6 E = x3FB184 F = x403F31 G = x4575FD H = x47E812 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x4C5E63 B = x4E9500 C = x5361C6 D = x54A236 E = x58502C F = x620629 G = x6268B1 H = x645FCD }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x6C2C7C B = x6C9580 C = x6CFB58 D = x71F6F2 E = x73B1B6 F = x750DF0 G = x75FDD0 H = x78528D }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x786C0E B = x7962AB C = x7AF180 D = x7CD240 E = x7F1BED F = x86D0DF G = x87771C H = x880D71 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x8833BD B = x885EAA C = x8FC2E6 D = x90CE04 E = x93B1F8 F = x99E339 G = x9B45C3 H = x9D5FE0 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xA586BD B = xA936E2 C = xAC4151 D = xAD062C E = xAD40C0 F = xAF4E64 G = xB02110 H = xB2F68E }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xB843E4 B = xB8CA50 C = xB982CA D = xBC39DE E = xBD2B47 F = xC302BC G = xCDD8FC H = xD4C5CC }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xD794FA B = xD9B170 C = xE1BDDB D = xE1ECF8 E = xE5F496 F = xE7A782 G = xEB5598 H = xEC29A0 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xEDCDD6 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF4CEE0 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF51848 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF8E616 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xFA1564 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { this = s:STATE_KAZEMBE }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x194501 B = x2160B0 C = x224E12 D = x23CB5A E = x276350 F = x2AFF3B G = x340195 H = x35B380 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x3B7CF3 B = x3D5129 C = x3EEA34 D = x434520 E = x4E5483 F = x525175 G = x52BDB8 H = x541B6A }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x596FF5 B = x5C7C1D C = x64393D D = x644F6A E = x701744 F = x71C5D6 G = x74BC07 H = x773C55 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x795579 B = x7CA3C6 C = x7DA49F D = x806329 E = x82E9A5 F = x83B741 G = x872195 H = x8D8AA7 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = x8EF620 B = x9625E6 C = x9898C5 D = x99B828 E = x99BE2B F = x9BBF16 G = x9C00BD H = xA0E030 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xA1E594 B = xA8795C C = xA99CF3 D = xAA2629 E = xB6C420 F = xB98531 G = xBE2516 H = xBE2801 }
+		sb_frontier_transfer_eight_parcels = { RECIPIENT = $RECIPIENT$ LIST = $LIST$ A = xBF5420 B = xC03E0B C = xC46105 D = xCF3A49 E = xD2E030 F = xD97719 G = xDE3A4D H = xEC5E35 }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xEFAC92 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF294D4 RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF2A85D RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+		sb_frontier_transfer_awarded_parcel = { PROVINCE = xF94CAC RECIPIENT = $RECIPIENT$ LIST = $LIST$ }
+	}
+	else_if = {
+		limit = { c:$RECIPIENT$ = c:NRD }
+		sb_frontier_deliver_remote_bsa_partition = yes
+	}
+}
+
+# Remote parcels only ever belong to the company's settlement. Keep the
+# recipient and footprint fixed so the generated rows contain only map data.
+sb_frontier_bsa_eight_parcels = {
+	sb_frontier_transfer_eight_parcels = {
+		RECIPIENT = NRD LIST = sb_saw_bsa_provinces
+		A = $A$ B = $B$ C = $C$ D = $D$ E = $E$ F = $F$ G = $G$ H = $H$
+	}
+}
+
+sb_frontier_bsa_parcel = {
+	sb_frontier_transfer_awarded_parcel = { RECIPIENT = NRD LIST = sb_saw_bsa_provinces PROVINCE = $PROVINCE$ }
+}

@@ -104,6 +104,8 @@ class GoldRuntime(CourtRuntime):
                 if value == "sb_resource_gold_discovered":
                     self.gold_toasts.append((scope["id"], self.scopes["sb_gold_found_region"]["id"],
                                             self.scopes["sb_gold_found_levels"]))
+            elif key == "sb_admit_rand_owners":
+                continue  # Domestic journal admission is covered by the WP-B123 suite.
             elif key in ("sb_register_diamond_deposits", "sb_diamond_check_research", "sb_diamond_check_new_owner"):
                 continue  # Covered by test_diamond_discovery.
             else:

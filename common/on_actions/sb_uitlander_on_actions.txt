@@ -1,0 +1,61 @@
+﻿on_monthly_pulse = {
+	on_actions = { sb_on_rand_monthly }
+}
+
+sb_on_rand_monthly = {
+	trigger = { has_global_variable = sb_resource_transvaal_gold_dynamite_added_var }
+	effect = {
+		sb_ensure_rand_discovery_clock = yes
+		sb_admit_rand_owners = yes
+	}
+}
+
+on_state_owner_change = {
+	on_actions = { sb_on_rand_state_owner_change }
+}
+
+sb_on_rand_state_owner_change = {
+	trigger = {
+		OR = {
+			state_region = s:STATE_TRANSVAAL
+			has_modifier = sb_uitlander_burgher_allowance
+			has_modifier = sb_uitlander_afrikaner_allowance
+			owner ?= { has_variable = sb_rand_concession_until }
+		}
+	}
+	effect = {
+		if = {
+			limit = { state_region = s:STATE_TRANSVAAL }
+			sb_admit_rand_owners = yes
+		}
+		# The new owner may have its own grant with a different expiry.
+		if = { limit = { has_modifier = sb_uitlander_burgher_allowance } remove_modifier = sb_uitlander_burgher_allowance }
+		if = { limit = { has_modifier = sb_uitlander_afrikaner_allowance } remove_modifier = sb_uitlander_afrikaner_allowance }
+		sb_rand_update_state_allowance = yes
+	}
+}
+
+on_monthly_pulse_country = {
+	on_actions = { sb_on_rand_concessions_monthly }
+}
+
+sb_on_rand_concessions_monthly = {
+	trigger = { has_global_variable = sb_afrikaner_merger_done has_variable = sb_rand_concession_until }
+	effect = { every_scope_state = { sb_rand_update_state_allowance = yes } }
+}
+
+on_law_activated = {
+	on_actions = { sb_on_rand_association_changed }
+}
+
+sb_on_rand_association_changed = {
+	trigger = { owner = { has_journal_entry = je_sb_uitlander_question } }
+	effect = {
+		owner = {
+			every_political_movement = {
+				limit = { is_political_movement_type = movement_sb_uitlander }
+				sb_uitlander_update_movement_modifiers = yes
+			}
+		}
+	}
+}

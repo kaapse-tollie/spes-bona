@@ -1,8 +1,8 @@
 {
   "version": 1,
   "inventory": {
-    "dispatch_count": 446,
-    "sha256": "043b90d9a16d5a3c1faba80ef44d0090f93e79f71fed06920f2d77bb13914375"
+    "dispatch_count": 451,
+    "sha256": "aa0972c021c380a94727c1299d023ab27d02e936ac2aefb33cb6c41efd5012ff"
   },
   "routes": [
     {
@@ -494,6 +494,22 @@
         "sb_law_journal.006"
       ],
       "rationale": "One-day deferred JE creation only for unfinished-country law callbacks. No trigger blocks scheduling; immediate rechecks startup, current country, law/story eligibility and existing JE. Duplicate deliveries are no-ops; dead or ineligible recipients are discarded without retry. Inboekstelsel reserves its existing seven-day reopening receipt only on successful ready-country activation. Source fixtures cover cancellation and both dispatch/delivery eligibility checks; native scheduling/save-load remain DP gates. See Docs/compatibility/law_callback_readiness_2026_11_07.md."
+    },
+    {
+      "name": "boer_guerrilla_campaign",
+      "classification": "pending-state",
+      "event_ids": [
+        "sb_boer_guerrilla.101",
+        "sb_boer_guerrilla.102",
+        "sb_boer_guerrilla.103",
+        "sb_boer_guerrilla.104"
+      ],
+      "rationale": "Collect the defeated republics, wait for BCM headquarters, settle peace after native callbacks and enforce the campaign deadline.",
+      "lease_marker": "GBR holds sb_bg_council_queued for the first delivery. Subsequent deliveries carry the saved sb_bg_council_serial ticket.",
+      "destination_revalidation": "All four deliveries require GBR. Each later event matches the ticket and its HQ, peace or active-campaign condition.",
+      "cancellation_handling": "Expired or superseded reservations cannot launch the next phase. The monthly campaign handler can recover an outstanding HQ or peace settlement.",
+      "idempotent_outcome": "The council consumes its reservation, the war consumes the HQ wait, and the terminal resolver commits the episode once.",
+      "centralized_cleanup": "sb_bg_finish_episode restores participants and removes active campaign state."
     }
   ]
 }

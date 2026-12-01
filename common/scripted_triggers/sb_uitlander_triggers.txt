@@ -1,0 +1,142 @@
+﻿sb_uitlander_country_eligible = {
+	is_country_alive = yes
+	is_insurrectionary = no
+	NOT = { is_country_type = decentralized }
+	sb_has_boer_or_afrikaner_primary = yes
+	has_state_in_state_region = STATE_TRANSVAAL
+	has_global_variable = sb_resource_transvaal_gold_dynamite_added_var
+}
+
+sb_uitlander_franchise_settled = {
+	OR = {
+		has_law_or_variant = law_type:law_racial_segregation
+		has_law_or_variant = law_type:law_cultural_exclusion
+		has_law_or_variant = law_type:law_multicultural
+	}
+	OR = {
+		has_law_or_variant = law_type:law_wealth_voting
+		has_law_or_variant = law_type:law_census_voting
+		has_law_or_variant = law_type:law_universal_suffrage
+	}
+}
+
+sb_uitlander_free_association = {
+	OR = {
+		has_law_or_variant = law_type:law_right_to_associate
+		has_law_or_variant = law_type:law_factory_councils
+	}
+}
+
+sb_rand_concessions_active = {
+	has_variable = sb_rand_concession_until
+	var:sb_rand_concession_until > game_date
+}
+
+sb_uitlander_bound_rising = {
+	global_var:sb_jameson_target ?= this
+	has_global_variable = sb_jameson_rebels
+}
+
+sb_has_uitlander_movement = {
+	any_political_movement = { is_political_movement_type = movement_sb_uitlander }
+}
+
+sb_uitlander_mining_pop = {
+	state = { state_region = s:STATE_TRANSVAAL }
+	sb_is_republican_settler = no
+	OR = {
+		culture = cu:anglo_african
+		culture = { has_discrimination_trait_group = heritage_group_european }
+	}
+	OR = {
+		pop_employment_building_group = bg_mining
+		pop_employment_building_group = bg_gold_fields
+	}
+}
+
+sb_uitlander_ig = {
+	OR = {
+		is_interest_group_type = ig_trade_unions
+		is_interest_group_type = ig_industrialists
+	}
+}
+
+# Country scope. The button owner is root throughout preflight and execution.
+sb_rand_can_send_migrants = {
+	is_country_alive = yes
+	NOT = { this = root }
+	country_can_have_mass_migration_to = root
+}
+
+sb_rand_source_community = {
+	owner = { sb_rand_can_send_migrants = yes }
+	population_by_culture = { target = cu:$CULTURE$ value > 0 }
+}
+
+# Used once the button has chosen a culture, including its preference for GBR.
+sb_rand_migration_origin = {
+	sb_rand_can_send_migrants = yes
+	any_scope_state = {
+		trigger_if = {
+			limit = { cu:$CULTURE$ = { this = cu:ashkenazi } }
+			OR = {
+				is_in_geographic_region = geographic_region_eastern_europe
+				is_in_geographic_region = geographic_region_russia
+			}
+		}
+		trigger_else_if = {
+			limit = { cu:$CULTURE$ = { this = cu:anglo_african } }
+			owner = { OR = { country_definition = cd:CAP country_definition = cd:NAL } }
+		}
+		trigger_else = { state_region = { is_homeland = cu:$CULTURE$ } }
+		population_by_culture = { target = cu:$CULTURE$ value > 0 }
+	}
+}
+
+# State scope, already restricted to the owner's western Rand partition.
+sb_rand_can_recruit_culture = {
+	NOT = { is_mass_migration_target_for_culture = cu:$CULTURE$ }
+	cu:$CULTURE$ = {
+		culture_can_have_mass_migration_to_country = root
+		trigger_if = {
+			limit = { this = cu:ashkenazi }
+			OR = {
+				any_state_in_eastern_europe = { sb_rand_source_community = { CULTURE = $CULTURE$ } }
+				any_state_in_russia = { sb_rand_source_community = { CULTURE = $CULTURE$ } }
+			}
+		}
+		trigger_else_if = {
+			limit = { this = cu:anglo_african }
+			OR = {
+				c:CAP ?= { sb_rand_migration_origin = { CULTURE = $CULTURE$ } }
+				c:NAL ?= { sb_rand_migration_origin = { CULTURE = $CULTURE$ } }
+			}
+		}
+		trigger_else = {
+			any_scope_homeland_state = { sb_rand_source_community = { CULTURE = $CULTURE$ } }
+		}
+	}
+}
+
+sb_rand_labour_available = {
+	state_region = s:STATE_TRANSVAAL
+	state_is_eligible_as_mass_migration_target = yes
+	trigger_if = {
+		limit = { owner = { NOT = { has_variable = sb_rand_english_recruited } } }
+		sb_rand_can_recruit_culture = { CULTURE = british }
+	}
+	trigger_else = {
+		OR = {
+			sb_rand_can_recruit_culture = { CULTURE = british }
+			sb_rand_can_recruit_culture = { CULTURE = welsh }
+			sb_rand_can_recruit_culture = { CULTURE = ashkenazi }
+			sb_rand_can_recruit_culture = { CULTURE = anglo_african }
+			sb_rand_can_recruit_culture = { CULTURE = scottish }
+			sb_rand_can_recruit_culture = { CULTURE = north_german }
+			sb_rand_can_recruit_culture = { CULTURE = south_german }
+			sb_rand_can_recruit_culture = { CULTURE = australian }
+			sb_rand_can_recruit_culture = { CULTURE = dutch }
+			sb_rand_can_recruit_culture = { CULTURE = yankee }
+		}
+	}
+}

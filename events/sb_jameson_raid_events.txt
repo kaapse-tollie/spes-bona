@@ -1,0 +1,388 @@
+﻿namespace = sb_jameson_raid
+
+sb_jameson_raid.001 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.001.t
+	desc = sb_jameson_raid.001.d
+	flavor = sb_jameson_raid.001.f
+	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	option = {
+		name = sb_jameson_raid.001.a
+		default_option = yes
+		custom_tooltip = je_sb_jameson_raid_mission_tt
+	}
+}
+
+sb_jameson_raid.010 = {
+	type = country_event
+	placement = root
+	title = {
+		first_valid = {
+			triggered_desc = { trigger = { global_var:sb_jameson_failure_reason = flag:timeout } desc = sb_jameson_raid.010.timeout_t }
+			triggered_desc = { trigger = { global_var:sb_jameson_failure_reason = flag:defeated } desc = sb_jameson_raid.010.defeated_t }
+			desc = sb_jameson_raid.010.t
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { global_var:sb_jameson_failure_reason = flag:timeout } desc = sb_jameson_raid.010.timeout_d }
+			triggered_desc = { trigger = { global_var:sb_jameson_failure_reason = flag:defeated } desc = sb_jameson_raid.010.defeated_d }
+			desc = sb_jameson_raid.010.d
+		}
+	}
+	flavor = sb_jameson_raid.010.f
+	event_image = { video = "gfx/event_pictures/africa_leader_arguing.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	option = {
+		name = sb_jameson_raid.010.a
+		default_option = yes
+	}
+}
+
+sb_jameson_raid.011 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.011.t
+	desc = sb_jameson_raid.011.d
+	flavor = sb_jameson_raid.011.f
+	event_image = { video = "gfx/event_pictures/africa_public_protest.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	option = {
+		name = sb_jameson_raid.011.a
+		default_option = yes
+		custom_tooltip = je_sb_jameson_raid_window_tt
+	}
+}
+
+sb_jameson_raid.012 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.012.t
+	desc = sb_jameson_raid.012.d
+	flavor = sb_jameson_raid.012.f
+	event_image = { video = "gfx/event_pictures/africa_city_center.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	trigger = { c:GER ?= { is_country_alive = yes } }
+
+	option = {
+		name = sb_jameson_raid.012.a
+		default_option = yes
+	}
+}
+
+sb_jameson_raid.013 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.013.t
+	desc = sb_jameson_raid.013.d
+	flavor = sb_jameson_raid.013.f
+	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	trigger = { country_definition = cd:ORA sb_jameson_ora_encircled = yes }
+	immediate = {
+		if = {
+			limit = { sb_jameson_ora_encircled = yes }
+			c:GBR.power_bloc ?= {
+				add_leverage = { target = c:ORA value = 200 }
+				set_global_variable = sb_jameson_ora_leverage_delivered
+			}
+		}
+	}
+
+	option = {
+		name = sb_jameson_raid.013.a
+		default_option = yes
+	}
+}
+
+sb_jameson_raid.014 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.014.t
+	desc = sb_jameson_raid.014.d
+	flavor = sb_jameson_raid.014.f
+	event_image = { video = "gfx/event_pictures/africa_public_protest.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	trigger = {
+		country_definition = cd:CAP
+		global_var:sb_jameson_rising_play ?= { sb_jameson_backing_available = yes }
+	}
+	cancellation_trigger = {
+		NOT = { global_var:sb_jameson_rising_play ?= { sb_jameson_backing_available = yes } }
+	}
+
+	option = {
+		name = sb_jameson_raid.014.a
+		default_option = yes
+		if = {
+			limit = { is_subject_of = c:GBR sb_cap_is_self_governing_colony = no }
+			custom_tooltip = sb_jameson_seek_london_tt
+			c:GBR = { trigger_event = { id = sb_jameson_raid.015 popup = yes } }
+		}
+		else = { global_var:sb_jameson_rising_play = { add_initiator_backers = { c:CAP } } }
+		ai_chance = { base = 90 }
+	}
+
+	option = {
+		name = sb_jameson_raid.014.b
+		ai_chance = { base = 10 }
+	}
+}
+
+sb_jameson_raid.015 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.015.t
+	desc = sb_jameson_raid.015.d
+	flavor = sb_jameson_raid.015.f
+	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	trigger = {
+		country_definition = cd:GBR
+		c:CAP ?= { is_subject_of = c:GBR sb_cap_is_self_governing_colony = no }
+		global_var:sb_jameson_rising_play ?= { sb_jameson_backing_available = yes }
+	}
+	cancellation_trigger = {
+		NAND = {
+			c:CAP ?= { is_subject_of = c:GBR sb_cap_is_self_governing_colony = no }
+			global_var:sb_jameson_rising_play ?= { sb_jameson_backing_available = yes }
+		}
+	}
+
+	option = {
+		name = sb_jameson_raid.015.a
+		default_option = yes
+		global_var:sb_jameson_rising_play = {
+			if = {
+				limit = { NOT = { any_scope_initiator_ally = { this = c:GBR } } NOT = { any_scope_target_ally = { this = c:GBR } } }
+				add_initiator_backers = { c:GBR }
+			}
+			if = {
+				limit = {
+					any_scope_initiator_ally = { this = c:GBR }
+					NOT = { any_scope_initiator_ally = { this = c:CAP } }
+				}
+				add_initiator_backers = { c:CAP }
+			}
+		}
+		ai_chance = { base = 90 }
+	}
+
+	option = {
+		name = sb_jameson_raid.015.b
+		ai_chance = { base = 10 }
+	}
+}
+
+sb_jameson_raid.020 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.020.t
+	desc = sb_jameson_raid.020.d
+	flavor = sb_jameson_raid.020.f
+	event_image = { video = "gfx/event_pictures/africa_construction_colony.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	cooldown = { months = 9 }
+	trigger = { sb_jameson_incident_available = yes }
+	cancellation_trigger = { sb_jameson_incident_available = no }
+
+	option = {
+		name = sb_jameson_raid.020.a
+		default_option = yes
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = 12 }
+			add_progress = { name = sb_jameson_peril value = 1 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_jameson_raid.020.b
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_peril value = -1 }
+		}
+		ai_chance = { base = 50 }
+	}
+}
+
+sb_jameson_raid.021 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.021.t
+	desc = sb_jameson_raid.021.d
+	flavor = sb_jameson_raid.021.f
+	event_image = { video = "gfx/event_pictures/africa_public_protest.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	cooldown = { months = 9 }
+	trigger = { sb_jameson_incident_available = yes }
+	cancellation_trigger = { sb_jameson_incident_available = no }
+
+	option = {
+		name = sb_jameson_raid.021.a
+		default_option = yes
+		global_var:sb_jameson_movement = { add_modifier = { name = sb_jameson_flag_agitation months = 6 } }
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = 10 }
+			add_progress = { name = sb_jameson_peril value = 1 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_jameson_raid.021.b
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = 5 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+}
+
+sb_jameson_raid.022 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.022.t
+	desc = sb_jameson_raid.022.d
+	flavor = sb_jameson_raid.022.f
+	event_image = { video = "gfx/event_pictures/africa_desert_expedition.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	cooldown = { months = 9 }
+	trigger = { sb_jameson_incident_available = yes }
+	cancellation_trigger = { sb_jameson_incident_available = no }
+
+	option = {
+		name = sb_jameson_raid.022.a
+		default_option = yes
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = 10 }
+			add_progress = { name = sb_jameson_peril value = 1 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_jameson_raid.022.b
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_peril value = -1 }
+		}
+		ai_chance = { base = 50 }
+	}
+}
+
+sb_jameson_raid.023 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.023.t
+	desc = sb_jameson_raid.023.d
+	flavor = sb_jameson_raid.023.f
+	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	cooldown = { months = 9 }
+	trigger = { sb_jameson_incident_available = yes }
+	cancellation_trigger = { sb_jameson_incident_available = no }
+
+	option = {
+		name = sb_jameson_raid.023.a
+		default_option = yes
+		add_treasury = -5000
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_peril value = -1 }
+		}
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_jameson_raid.023.b
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = 6 }
+			add_progress = { name = sb_jameson_peril value = 1 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+}
+
+sb_jameson_raid.024 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.024.t
+	desc = sb_jameson_raid.024.d
+	flavor = sb_jameson_raid.024.f
+	event_image = { video = "gfx/event_pictures/africa_city_center.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	cooldown = { months = 9 }
+	trigger = { sb_jameson_incident_available = yes }
+	cancellation_trigger = { sb_jameson_incident_available = no }
+
+	option = {
+		name = sb_jameson_raid.024.a
+		default_option = yes
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = 8 }
+			add_progress = { name = sb_jameson_peril value = 1 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_jameson_raid.024.b
+		custom_tooltip = sb_jameson_safe_letter_tt
+		ai_chance = { base = 50 }
+	}
+}
+
+sb_jameson_raid.025 = {
+	type = country_event
+	placement = root
+	title = sb_jameson_raid.025.t
+	desc = sb_jameson_raid.025.d
+	flavor = sb_jameson_raid.025.f
+	event_image = { video = "gfx/event_pictures/africa_desert_expedition.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	cooldown = { months = 9 }
+	trigger = { sb_jameson_incident_available = yes }
+	cancellation_trigger = { sb_jameson_incident_available = no }
+
+	option = {
+		name = sb_jameson_raid.025.a
+		default_option = yes
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = 18 }
+			add_progress = { name = sb_jameson_peril value = 2 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_jameson_raid.025.b
+		je:je_sb_jameson_raid = {
+			add_progress = { name = sb_jameson_infiltration value = -6 }
+			add_progress = { name = sb_jameson_peril value = -1 }
+		}
+		hidden_effect = { sb_jameson_update_agitation = yes }
+		ai_chance = { base = 50 }
+	}
+}

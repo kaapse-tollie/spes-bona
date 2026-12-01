@@ -1,0 +1,205 @@
+﻿# All callbacks route through the current western partitions, regardless of their root.
+sb_admit_rand_owners = {
+	s:STATE_TRANSVAAL = {
+		every_scope_state = {
+			owner = {
+				if = {
+					limit = {
+						sb_uitlander_country_eligible = yes
+						NOR = {
+							has_variable = sb_uitlander_settled
+							has_journal_entry = je_sb_uitlander_question
+						}
+					}
+					add_journal_entry = { type = je_sb_uitlander_question }
+				}
+			}
+		}
+	}
+}
+
+sb_uitlander_reconcile_movement = {
+	# An active cooldown identifies the successful recruiter in older saves.
+	if = {
+		limit = { has_variable = sb_rand_labour_cooldown NOT = { has_variable = sb_rand_english_recruited } }
+		set_variable = sb_rand_english_recruited
+	}
+	if = {
+		limit = {
+			sb_uitlander_country_eligible = yes
+			sb_has_uitlander_movement = no
+			NOT = { has_variable = sb_uitlander_settled }
+			any_scope_state = {
+				state_region = s:STATE_TRANSVAAL
+				any_scope_pop = { sb_uitlander_mining_pop = yes }
+			}
+		}
+		create_political_movement = { type = movement_sb_uitlander }
+	}
+	every_political_movement = {
+		limit = { is_political_movement_type = movement_sb_uitlander }
+		sb_uitlander_update_movement_modifiers = yes
+	}
+}
+
+# Movement scope, including a movement created part-way through a concession.
+sb_uitlander_update_movement_modifiers = {
+	if = {
+		limit = {
+			owner = { sb_uitlander_free_association = yes }
+			NOT = { has_modifier = sb_uitlander_association_relief }
+		}
+		add_modifier = { name = sb_uitlander_association_relief }
+	}
+	else_if = {
+		limit = {
+			has_modifier = sb_uitlander_association_relief
+			owner = { sb_uitlander_free_association = no }
+		}
+		remove_modifier = sb_uitlander_association_relief
+	}
+	if = {
+		limit = {
+			owner = { sb_rand_concessions_active = yes }
+			NOT = { has_modifier = sb_uitlander_concession_attraction }
+		}
+		add_modifier = { name = sb_uitlander_concession_attraction days = sb_rand_concession_days_left }
+	}
+}
+
+# State scope. A change of owner or the culture merger can change the beneficiary.
+sb_rand_update_state_allowance = {
+	if = {
+		limit = {
+			has_modifier = sb_uitlander_burgher_allowance
+			OR = {
+				has_global_variable = sb_afrikaner_merger_done
+				NOT = { owner ?= { sb_rand_concessions_active = yes } }
+			}
+		}
+		remove_modifier = sb_uitlander_burgher_allowance
+	}
+	if = {
+		limit = {
+			has_modifier = sb_uitlander_afrikaner_allowance
+			NOT = { owner ?= { sb_rand_concessions_active = yes } }
+		}
+		remove_modifier = sb_uitlander_afrikaner_allowance
+	}
+	if = {
+		limit = { owner ?= { sb_rand_concessions_active = yes } }
+		if = {
+			limit = {
+				has_global_variable = sb_afrikaner_merger_done
+				NOT = { has_modifier = sb_uitlander_afrikaner_allowance }
+			}
+			add_modifier = { name = sb_uitlander_afrikaner_allowance days = sb_rand_concession_days_left }
+		}
+		else_if = {
+			limit = {
+				NOT = { has_global_variable = sb_afrikaner_merger_done }
+				NOT = { has_modifier = sb_uitlander_burgher_allowance }
+			}
+			add_modifier = { name = sb_uitlander_burgher_allowance days = sb_rand_concession_days_left }
+		}
+	}
+}
+
+# State scope. The postcondition distinguishes a successful migration from an engine refusal.
+sb_rand_start_migration = {
+	if = {
+		limit = {
+			cu:$CULTURE$ = { this = cu:british }
+			c:GBR ?= { sb_rand_migration_origin = { CULTURE = $CULTURE$ } }
+		}
+		c:GBR = { save_scope_as = sb_rand_origin }
+	}
+	else = {
+		random_country = {
+			limit = { sb_rand_migration_origin = { CULTURE = $CULTURE$ } }
+			save_scope_as = sb_rand_origin
+		}
+	}
+	if = {
+		limit = {
+			exists = scope:sb_rand_origin
+			NOT = { is_mass_migration_target_for_culture = cu:$CULTURE$ }
+		}
+		create_mass_migration = { origin = scope:sb_rand_origin culture = cu:$CULTURE$ }
+		if = {
+			limit = { is_mass_migration_target_for_culture = cu:$CULTURE$ }
+			owner = {
+				set_variable = sb_rand_english_recruited
+				set_variable = { name = sb_rand_labour_cooldown months = 18 }
+			}
+		}
+	}
+}
+
+# The census groups England/Wales and the German states. Give each row its full
+# weight even when only one culture in the pair has an eligible origin.
+sb_rand_recruit_from_pair = {
+	random_list = {
+		1 = {
+			trigger = { sb_rand_can_recruit_culture = { CULTURE = $FIRST$ } }
+			sb_rand_start_migration = { CULTURE = $FIRST$ }
+		}
+		1 = {
+			trigger = { sb_rand_can_recruit_culture = { CULTURE = $SECOND$ } }
+			sb_rand_start_migration = { CULTURE = $SECOND$ }
+		}
+	}
+}
+
+sb_rand_attract_white_labour = {
+	if = {
+		limit = { owner = { NOT = { has_variable = sb_rand_english_recruited } } }
+		sb_rand_start_migration = { CULTURE = british }
+	}
+	else = {
+		random_list = {
+			124 = {
+				trigger = {
+					OR = {
+						sb_rand_can_recruit_culture = { CULTURE = british }
+						sb_rand_can_recruit_culture = { CULTURE = welsh }
+					}
+				}
+				sb_rand_recruit_from_pair = { FIRST = british SECOND = welsh }
+			}
+			33 = {
+				trigger = { sb_rand_can_recruit_culture = { CULTURE = ashkenazi } }
+				sb_rand_start_migration = { CULTURE = ashkenazi }
+			}
+			30 = {
+				trigger = { sb_rand_can_recruit_culture = { CULTURE = anglo_african } }
+				sb_rand_start_migration = { CULTURE = anglo_african }
+			}
+			29 = {
+				trigger = { sb_rand_can_recruit_culture = { CULTURE = scottish } }
+				sb_rand_start_migration = { CULTURE = scottish }
+			}
+			23 = {
+				trigger = {
+					OR = {
+						sb_rand_can_recruit_culture = { CULTURE = north_german }
+						sb_rand_can_recruit_culture = { CULTURE = south_german }
+					}
+				}
+				sb_rand_recruit_from_pair = { FIRST = north_german SECOND = south_german }
+			}
+			9 = {
+				trigger = { sb_rand_can_recruit_culture = { CULTURE = australian } }
+				sb_rand_start_migration = { CULTURE = australian }
+			}
+			8 = {
+				trigger = { sb_rand_can_recruit_culture = { CULTURE = dutch } }
+				sb_rand_start_migration = { CULTURE = dutch }
+			}
+			6 = {
+				trigger = { sb_rand_can_recruit_culture = { CULTURE = yankee } }
+				sb_rand_start_migration = { CULTURE = yankee }
+			}
+		}
+	}
+}

@@ -1,0 +1,678 @@
+﻿# Surviving Rand government, including calls from a foreign event root.
+sb_saw_admit_rearmament = {
+	if = {
+		limit = {
+			has_global_variable = sb_jameson_raid_failed_global_var
+			sb_saw_rearmament_target = yes
+			NOT = { has_variable = sb_rearmament_admitted }
+		}
+		set_variable = sb_rearmament_admitted
+		save_temporary_scope_as = sb_boer_principal
+		sb_saw_reserve_ora_defence = yes
+		sb_saw_record_baseline = yes
+		add_journal_entry = { type = je_sb_republican_rearmament }
+	}
+}
+
+sb_saw_record_baseline = {
+	if = {
+		limit = { NOT = { has_variable = sb_rearmament_baseline } army_power_projection > 0 }
+		set_variable = { name = sb_rearmament_baseline value = army_power_projection }
+	}
+}
+
+# Freeze the demand before native validation. CAP supplies the franchise only
+# when on Britain's side; the corridor may put Britain on either side.
+sb_saw_register_regime_demand = {
+	save_temporary_scope_as = sb_reform_target
+	$PLAY$ = { save_temporary_scope_as = sb_reform_play }
+	if = {
+		limit = {
+			# Both franchises disallow Command Economy. The demand specifies no replacement economic law.
+			NOT = { has_law_or_variant = law_type:law_command_economy }
+			NOT = { var:sb_boer_regime_play ?= scope:sb_reform_play }
+		}
+		set_variable = { name = sb_boer_regime_play value = scope:sb_reform_play }
+		set_variable = { name = sb_boer_regime_franchise value = law_type:law_wealth_voting }
+		if = {
+			limit = {
+				c:CAP ?= {
+					is_country_alive = yes
+					OR = {
+						has_law_or_variant = law_type:law_census_voting
+						has_law_or_variant = law_type:law_wealth_voting
+					}
+				}
+				scope:sb_reform_play = {
+					OR = {
+						AND = { sb_saw_british_side = { COUNTRY = c:GBR } sb_saw_british_side = { COUNTRY = c:CAP } }
+						AND = { sb_saw_boer_side = { COUNTRY = c:GBR } sb_saw_boer_side = { COUNTRY = c:CAP } }
+					}
+				}
+			}
+			if = {
+				limit = { c:CAP = { has_law_or_variant = law_type:law_census_voting } }
+				set_variable = { name = sb_boer_regime_franchise value = law_type:law_census_voting }
+			}
+		}
+		else_if = {
+			limit = { c:GBR = { has_law_or_variant = law_type:law_census_voting } }
+			set_variable = { name = sb_boer_regime_franchise value = law_type:law_census_voting }
+		}
+	}
+	if = {
+		limit = {
+			var:sb_boer_regime_play ?= scope:sb_reform_play
+			c:GBR = { NOT = { sb_saw_participant_has_goal = { PLAY = scope:sb_reform_play TYPE = sb_boer_regime_change TARGET = scope:sb_reform_target } } }
+		}
+		scope:sb_reform_play = {
+			add_war_goal = {
+				holder = c:GBR type = sb_boer_regime_change target_country = scope:sb_reform_target
+				primary_demand = $PRIMARY$
+			}
+		}
+		if = {
+			limit = { c:GBR = { NOT = { sb_saw_participant_has_goal = { PLAY = scope:sb_reform_play TYPE = sb_boer_regime_change TARGET = scope:sb_reform_target } } } }
+			remove_variable = sb_boer_regime_play
+			remove_variable = sb_boer_regime_franchise
+		}
+	}
+}
+
+sb_install_boer_regime_settlement = {
+	if = { limit = { NOT = { has_law = var:sb_boer_regime_franchise } } activate_law = var:sb_boer_regime_franchise }
+	if = { limit = { NOT = { has_law = law_type:law_parliamentary_republic } } activate_law = law_type:law_parliamentary_republic }
+	if = { limit = { NOT = { has_law = law_type:law_racial_segregation } } activate_law = law_type:law_racial_segregation }
+	if = {
+		limit = {
+			has_law = var:sb_boer_regime_franchise
+			has_law = law_type:law_parliamentary_republic
+			has_law = law_type:law_racial_segregation
+		}
+		set_variable = sb_boer_regime_settlement_delivered
+	}
+}
+
+# One month-end selection, one named government. Defer a truce with that
+# government instead of scheduling an attack on a different partition.
+sb_saw_queue_british_fallback = {
+	if = {
+		limit = { c:GBR = { is_ai = yes } sb_saw_fallback_due = yes }
+		if = {
+			limit = { p:x04FA29.state.owner ?= { sb_saw_target_available = yes } }
+			p:x04FA29.state.owner = { save_scope_as = sb_boer_principal }
+		}
+		else = {
+			s:STATE_TRANSVAAL = {
+				ordered_scope_state = {
+					limit = { owner = { sb_saw_target_available = yes } }
+					order_by = num_provinces position = 0 check_range_bounds = no
+					owner = { save_scope_as = sb_boer_principal }
+				}
+			}
+		}
+		if = {
+			limit = { scope:sb_boer_principal ?= { sb_saw_fallback_target = yes } }
+			c:GBR = { trigger_event = { on_action = sb_saw_deliver_british_fallback days = 1 } }
+		}
+	}
+}
+
+sb_saw_launch_instant_war = {
+	save_scope_as = sb_boer_principal
+	set_variable = { name = sb_saw_instant_requested days = 7 }
+	sb_saw_reserve_ora_defence = yes
+	c:GBR = {
+		sb_saw_create_british_play = yes
+		trigger_event = { on_action = sb_saw_verify_instant_launch days = 1 }
+	}
+}
+
+# Start as a play so all demands can be attached before the instant escalation.
+sb_saw_create_british_play = {
+	if = {
+		limit = { c:ORA ?= { sb_saw_ora_can_defend = yes var:sb_saw_promised_defender ?= scope:sb_boer_principal } }
+		create_diplomatic_play = {
+			type = dp_sb_south_african_war target_country = scope:sb_boer_principal
+			add_target_backers = { c:ORA }
+		}
+	}
+	else = { create_diplomatic_play = { type = dp_sb_south_african_war target_country = scope:sb_boer_principal } }
+	sb_saw_find_launched_play = yes
+}
+
+# Refresh the compact before launch, then reserve only a confirmed article.
+sb_saw_reserve_ora_defence = {
+	c:ORA ?= {
+		if = {
+			limit = { sb_saw_ora_can_defend = yes }
+			remove_variable = sb_saw_promised_defender
+			if = {
+				limit = { sb_saw_has_defence_treaty = no }
+				create_treaty = {
+					first_country = scope:sb_boer_principal second_country = c:ORA
+					is_draft = no binding_period = { years = 5 }
+					articles_to_create = { { article = defensive_pact } }
+				}
+			}
+			if = {
+				limit = { sb_saw_has_defence_treaty = yes }
+				set_variable = { name = sb_saw_promised_defender value = scope:sb_boer_principal days = 7 }
+			}
+		}
+	}
+}
+
+# Authenticated play start. This also runs for the delayed escalation retry.
+sb_saw_configure_start = {
+	save_scope_as = sb_saw_play
+	set_global_variable = sb_saw_started
+	set_global_variable = { name = sb_saw_play value = scope:sb_saw_play }
+	target = {
+		save_scope_as = sb_boer_principal
+		if = { limit = { NOR = { country_definition = cd:TRN country_definition = cd:ORA } } change_infamy = 20 }
+		if = {
+			limit = { has_variable = sb_saw_instant_requested }
+			add_modifier = { name = sb_saw_republican_mobilisation months = 6 }
+			ig:ig_armed_forces = { add_modifier = { name = sb_saw_commandants_heard months = 6 } }
+		}
+	}
+	if = {
+		limit = {
+			c:ORA ?= {
+				sb_saw_ora_can_defend = yes
+				OR = {
+					var:sb_saw_promised_defender ?= scope:sb_boer_principal
+					sb_saw_has_defence_treaty = yes
+				}
+			}
+			NOT = { sb_saw_british_side = { COUNTRY = c:ORA } }
+			NOT = { sb_saw_boer_side = { COUNTRY = c:ORA } }
+		}
+		add_target_backers = { c:ORA }
+	}
+	sb_saw_reconcile_war_goals = yes
+	if = { limit = { target = { has_variable = sb_saw_instant_requested } } sb_saw_escalate_instant_play = yes }
+}
+
+sb_saw_escalate_instant_play = {
+	if = { limit = { is_war = no } set_war = yes }
+	if = { limit = { is_war = yes } target = { remove_variable = sb_saw_instant_requested } }
+}
+
+# All helpers below operate on the bound play or on a named holder/target.
+sb_saw_add_country_goal = {
+	if = {
+		limit = { $HOLDER$ = { NOT = { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = $TYPE$ TARGET = $TARGET$ } } } }
+		add_war_goal = { holder = $HOLDER$ type = $TYPE$ target_country = $TARGET$ primary_demand = $PRIMARY$ }
+	}
+}
+
+sb_saw_add_british_demands = {
+	save_temporary_scope_as = sb_subjugation_target
+	if = {
+		limit = {
+			sb_has_boer_or_afrikaner_primary = yes
+			NOT = { is_country_type = decentralized }
+			is_insurrectionary = no
+		}
+		if = {
+			limit = { is_subject = no c:GBR = { can_have_as_subject = { who = scope:sb_subjugation_target type = subject_type_protectorate } } }
+			scope:sb_saw_play = { sb_saw_add_country_goal = { HOLDER = c:GBR TYPE = make_protectorate TARGET = scope:sb_subjugation_target PRIMARY = $PRIMARY$ } }
+		}
+		else_if = {
+			limit = { is_subject = yes sb_bechuanaland_subject_can_be_transferred = yes c:GBR = { can_transfer_subject = scope:sb_subjugation_target } }
+			scope:sb_saw_play = { sb_saw_add_country_goal = { HOLDER = c:GBR TYPE = transfer_subject TARGET = scope:sb_subjugation_target PRIMARY = $PRIMARY$ } }
+		}
+		if = {
+			limit = {
+				c:GBR = {
+					OR = {
+						sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = make_protectorate TARGET = scope:sb_subjugation_target }
+						sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = transfer_subject TARGET = scope:sb_subjugation_target }
+					}
+				}
+			}
+			sb_saw_register_regime_demand = { PLAY = scope:sb_saw_play PRIMARY = $PRIMARY$ }
+		}
+	}
+}
+
+# The native participant query identifies a holder/type/country, but two of
+# that country's partitions can carry the same type. The locked SAW play has
+# only scripted state terms. Rebuild these two types after a diplomatic removal
+# or side change, before occupation progress begins, then mark the new receipts.
+sb_saw_reset_partition_demands = {
+	while = {
+		limit = {
+			trigger_if = { limit = { is_war = yes } war ?= { has_war_goal = $TYPE$ } }
+			trigger_else = { has_play_goal = $TYPE$ }
+		}
+		remove_war_goal = { who = initiator type = $TYPE$ }
+		remove_war_goal = { who = target type = $TYPE$ }
+	}
+}
+
+sb_saw_add_state_demand = {
+	save_temporary_scope_as = sb_demanded_state
+	owner = { save_temporary_scope_as = sb_state_owner }
+	if = {
+		limit = {
+			scope:sb_saw_play = {
+				OR = {
+					AND = { sb_saw_boer_side = { COUNTRY = $HOLDER$ } sb_saw_british_side = { COUNTRY = scope:sb_state_owner } }
+					AND = { sb_saw_british_side = { COUNTRY = $HOLDER$ } sb_saw_boer_side = { COUNTRY = scope:sb_state_owner } }
+				}
+			}
+			NOT = { AND = { scope:sb_state_owner = c:SWA global_var:sb_saw_swa_recipient ?= $HOLDER$ } }
+			NOT = { AND = { scope:sb_state_owner = c:BSA global_var:sb_saw_bsa_recipient ?= $HOLDER$ } }
+		}
+		if = { limit = { has_claim_by = $HOLDER$ } sb_saw_ensure_partition_goal = { HOLDER = $HOLDER$ TYPE = return_state } }
+		else = { sb_saw_ensure_partition_goal = { HOLDER = $HOLDER$ TYPE = conquer_state } }
+	}
+}
+
+sb_saw_ensure_partition_goal = {
+	if = {
+		limit = {
+			has_global_variable = sb_saw_partition_revision
+			NOT = { var:sb_saw_partition_revision ?= global_var:sb_saw_partition_revision }
+		}
+		clear_variable_list = sb_saw_state_claimants
+		set_variable = { name = sb_saw_partition_revision value = global_var:sb_saw_partition_revision }
+	}
+	every_in_list = {
+		variable = sb_saw_state_claimants
+		limit = { sb_saw_partition_claimant_live = no }
+		save_temporary_scope_as = sb_departed_claimant
+		scope:sb_demanded_state = { remove_list_variable = { name = sb_saw_state_claimants target = scope:sb_departed_claimant } }
+	}
+	if = {
+		limit = { NOT = { any_in_list = { variable = sb_saw_state_claimants sb_saw_partition_claimant_live = yes } } }
+		scope:sb_saw_play = { add_war_goal = { holder = $HOLDER$ type = $TYPE$ target_country = scope:sb_state_owner target_state = scope:sb_demanded_state } }
+		if = {
+			limit = {
+				$HOLDER$ = { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = $TYPE$ TARGET = scope:sb_state_owner } }
+			}
+			add_to_variable_list = { name = sb_saw_state_claimants target = $HOLDER$ }
+		}
+	}
+}
+
+sb_saw_add_subject_demand = {
+	if = {
+		limit = {
+			sb_saw_british_side = { COUNTRY = $SUBJECT$ }
+			$SUBJECT$ ?= { is_subject = yes }
+			sb_saw_british_side = { COUNTRY = $SUBJECT$.overlord }
+			NOT = { sb_saw_boers_hold_subject_goal = { SUBJECT = $SUBJECT$ } }
+		}
+		if = {
+			limit = {
+				NOT = { $SUBJECT$ = { country_definition = cd:SGO } }
+				$SUBJECT$ = { sb_bechuanaland_subject_can_be_transferred = yes }
+				scope:sb_saw_claimant = { can_transfer_subject = $SUBJECT$ }
+			}
+			sb_saw_add_country_goal = { HOLDER = scope:sb_saw_claimant TYPE = transfer_subject TARGET = $SUBJECT$ PRIMARY = no }
+		}
+		if = {
+			limit = { scope:sb_saw_claimant = { NOT = { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = transfer_subject TARGET = $SUBJECT$ } } } }
+			sb_saw_add_country_goal = { HOLDER = scope:sb_saw_claimant TYPE = liberate_subject TARGET = $SUBJECT$ PRIMARY = no }
+		}
+	}
+}
+
+sb_saw_add_frontier_annexation = {
+	if = {
+		limit = {
+			has_global_variable = sb_saw_$LAND$_recipient
+			NOR = { has_global_variable = sb_saw_$LAND$_enforced has_global_variable = sb_saw_$LAND$_handed_over }
+			NAND = {
+				sb_saw_british_side = { COUNTRY = c:$TAG$ }
+				sb_saw_boer_side = { COUNTRY = global_var:sb_saw_$LAND$_recipient }
+				global_var:sb_saw_$LAND$_target ?= c:$TAG$
+				global_var:sb_saw_$LAND$_recipient ?= {
+					sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = annex_country TARGET = c:$TAG$ }
+				}
+			}
+		}
+		remove_global_variable = sb_saw_$LAND$_recipient
+		remove_global_variable = sb_saw_$LAND$_target
+		clear_global_variable_list = sb_saw_$LAND$_provinces
+	}
+	if = {
+		limit = {
+			sb_saw_british_side = { COUNTRY = c:$TAG$ }
+			sb_saw_boer_side = { COUNTRY = scope:sb_saw_claimant }
+			NOR = { has_global_variable = sb_saw_$LAND$_recipient has_global_variable = sb_saw_$LAND$_enforced has_global_variable = sb_saw_$LAND$_handed_over }
+			OR = {
+				AND = {
+					c:$TAG$ = c:SWA
+					OR = {
+						NOT = { c:LJT ?= { is_country_alive = yes } }
+						c:LJT ?= { sb_frontier_ljt_can_receive_award = { CLAIMANT = scope:sb_saw_claimant } }
+					}
+					OR = {
+						c:SWA = { has_state_in_state_region = STATE_HEREROLAND }
+						c:SWA = { has_state_in_state_region = STATE_NAMAQUALAND }
+					}
+				}
+				# The conqueror can demand BSA even when NRD cannot receive its land.
+				c:$TAG$ = c:BSA
+			}
+		}
+		sb_saw_add_country_goal = { HOLDER = scope:sb_saw_claimant TYPE = annex_country TARGET = c:$TAG$ PRIMARY = no }
+		if = {
+			limit = { scope:sb_saw_claimant = { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = annex_country TARGET = c:$TAG$ } } }
+			set_global_variable = { name = sb_saw_$LAND$_recipient value = scope:sb_saw_claimant }
+			set_global_variable = { name = sb_saw_$LAND$_target value = c:$TAG$ }
+			if = {
+				limit = { c:$TAG$ = { country_definition = cd:SWA } }
+				every_province_in_africa = {
+					limit = { state.owner = c:SWA OR = { state.state_region = s:STATE_HEREROLAND state.state_region = s:STATE_NAMAQUALAND } }
+					add_to_global_variable_list = { name = sb_saw_swa_provinces target = this }
+				}
+			}
+			else = {
+				# Test for a BSA state on the continent before its one-time province sweep.
+				sb_saw_snapshot_bsa_continent = { CONTINENT = africa }
+				sb_saw_snapshot_bsa_continent = { CONTINENT = europe }
+				sb_saw_snapshot_bsa_continent = { CONTINENT = asia }
+				sb_saw_snapshot_bsa_continent = { CONTINENT = north_america }
+				sb_saw_snapshot_bsa_continent = { CONTINENT = south_america }
+				sb_saw_snapshot_bsa_continent = { CONTINENT = central_america }
+			}
+		}
+	}
+}
+
+sb_saw_snapshot_bsa_continent = {
+	if = {
+		limit = { c:BSA = { any_scope_state = { is_in_geographic_region = geographic_region_$CONTINENT$ } } }
+		every_province_in_$CONTINENT$ = {
+			limit = { state.owner = c:BSA }
+			add_to_global_variable_list = { name = sb_saw_bsa_provinces target = this }
+		}
+	}
+}
+
+# Select a claimant for unreserved demands from the committed Boer side.
+sb_saw_select_claimant = {
+	target = { save_temporary_scope_as = sb_saw_claimant }
+	ordered_scope_target_ally = {
+		limit = {
+			sb_has_boer_or_afrikaner_primary = yes
+			OR = {
+				army_power_projection > scope:sb_boer_principal.army_power_projection
+				scope:sb_saw_play = { NOT = { sb_saw_boer_side = { COUNTRY = scope:sb_boer_principal } } }
+			}
+			trigger_if = { limit = { scope:sb_saw_play = { is_war = yes } } any_scope_war = { diplomatic_play ?= scope:sb_saw_play } }
+		}
+		order_by = army_power_projection position = 0 check_range_bounds = no
+		save_temporary_scope_as = sb_saw_claimant
+	}
+	if = {
+		limit = {
+			global_var:sb_sgo_founder ?= { is_country_alive = yes sb_has_boer_or_afrikaner_primary = yes }
+			sb_saw_boer_side = { COUNTRY = global_var:sb_sgo_founder }
+		}
+		global_var:sb_sgo_founder = { save_temporary_scope_as = sb_saw_claimant }
+	}
+}
+
+# An ORA or NRP partition, for example, is admitted by its current side, even
+# if another tag now owns the remainder of Zululand.
+sb_saw_reconcile_war_goals = {
+	save_temporary_scope_as = sb_saw_play
+	if = {
+		limit = { has_global_variable = sb_saw_partition_refresh_pending }
+		remove_global_variable = sb_saw_partition_refresh_pending
+		sb_saw_reset_partition_demands = { TYPE = return_state }
+		sb_saw_reset_partition_demands = { TYPE = conquer_state }
+		if = {
+			limit = { has_global_variable = sb_saw_partition_revision }
+			change_global_variable = { name = sb_saw_partition_revision add = 1 }
+		}
+		else = { set_global_variable = { name = sb_saw_partition_revision value = 1 } }
+	}
+	target = { save_temporary_scope_as = sb_boer_principal sb_saw_add_british_demands = { PRIMARY = yes } }
+	every_scope_target_ally = {
+		limit = {
+			NOT = { this = scope:sb_boer_principal }
+			trigger_if = { limit = { scope:sb_saw_play = { is_war = yes } } any_scope_war = { diplomatic_play ?= scope:sb_saw_play } }
+		}
+		sb_saw_add_british_demands = { PRIMARY = no }
+	}
+	if = {
+		limit = {
+			c:GBR = {
+				sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = sb_boer_regime_change TARGET = scope:sb_boer_principal }
+				sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = make_protectorate TARGET = scope:sb_boer_principal }
+				sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = sb_story_humiliation TARGET = scope:sb_boer_principal }
+			}
+		}
+		remove_war_goal = { who = c:GBR type = sb_story_humiliation }
+	}
+	sb_saw_select_claimant = yes
+	if = {
+		limit = { sb_saw_boer_side = { COUNTRY = scope:sb_saw_claimant } }
+		sb_saw_add_subject_demand = { SUBJECT = c:SGO }
+		sb_saw_add_subject_demand = { SUBJECT = c:NAL }
+		sb_saw_add_subject_demand = { SUBJECT = c:CAP }
+		sb_saw_add_subject_demand = { SUBJECT = c:TSW }
+		sb_saw_add_subject_demand = { SUBJECT = c:ORA }
+	}
+	sb_saw_add_frontier_annexation = { TAG = SWA LAND = swa }
+	sb_saw_add_frontier_annexation = { TAG = BSA LAND = bsa }
+	if = {
+		limit = { sb_saw_boer_side = { COUNTRY = c:TRN } }
+		c:TRN = {
+			save_temporary_scope_as = sb_saw_zar
+			if = { limit = { NOT = { has_variable = sb_saw_trn_infamy } } set_variable = sb_saw_trn_infamy change_infamy = 20 }
+		}
+	}
+	else = { target = { save_temporary_scope_as = sb_saw_zar } }
+	if = {
+		limit = { sb_saw_boer_side = { COUNTRY = c:ORA } }
+		c:ORA = {
+			if = {
+				limit = { NOT = { has_variable = sb_saw_ora_infamy } }
+				set_variable = sb_saw_ora_infamy
+				change_infamy = 5
+			}
+		}
+		s:STATE_GRIQUALAND_WEST = {
+			every_scope_state = {
+				owner = { save_temporary_scope_as = sb_griqualand_owner }
+				if = {
+					limit = { scope:sb_saw_play = { sb_saw_british_side = { COUNTRY = scope:sb_griqualand_owner } } }
+					sb_saw_add_state_demand = { HOLDER = c:ORA }
+				}
+			}
+		}
+		if = {
+			limit = { sb_saw_british_side = { COUNTRY = c:BST } }
+			sb_saw_add_country_goal = { HOLDER = c:ORA TYPE = annex_country TARGET = c:BST PRIMARY = no }
+		}
+	}
+	# NAL needs a partition of its own or a Zulu opponent. Prefer NAL if both
+	# are British co-belligerents and it already administers part of the region.
+	if = {
+		limit = {
+			sb_saw_british_side = { COUNTRY = c:NAL }
+			OR = { c:NAL = { has_state_in_state_region = STATE_ZULULAND } sb_saw_boer_side = { COUNTRY = c:ZUL } }
+		}
+		c:NAL = { save_temporary_scope_as = sb_british_zulu_claimant }
+	}
+	else_if = { limit = { sb_saw_british_side = { COUNTRY = c:ZUL } } c:ZUL = { save_temporary_scope_as = sb_british_zulu_claimant } }
+	if = {
+		limit = { exists = scope:sb_british_zulu_claimant }
+		s:STATE_ZULULAND = {
+			every_scope_state = {
+				owner = { save_temporary_scope_as = sb_zulu_owner }
+				if = {
+					limit = { scope:sb_saw_play = { sb_saw_boer_side = { COUNTRY = scope:sb_zulu_owner } } }
+					sb_saw_add_state_demand = { HOLDER = scope:sb_british_zulu_claimant }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { sb_saw_boer_side = { COUNTRY = c:NRP } }
+		c:NRP = { save_temporary_scope_as = sb_boer_zulu_claimant }
+	}
+	else_if = {
+		limit = { scope:sb_saw_zar = { has_variable = sb_saw_inherited_nrp } }
+		scope:sb_saw_zar = { save_temporary_scope_as = sb_boer_zulu_claimant }
+	}
+	if = {
+		limit = { exists = scope:sb_boer_zulu_claimant }
+		if = {
+			limit = { sb_saw_british_side = { COUNTRY = c:ZUL } }
+			s:STATE_ZULULAND.region_state:ZUL ?= { sb_saw_add_state_demand = { HOLDER = scope:sb_boer_zulu_claimant } }
+		}
+		if = {
+			limit = {
+				sb_saw_british_side = { COUNTRY = c:NAL }
+				c:NAL ?= { OR = { has_variable = sb_saw_natal_annexed_zululand has_variable = sb_zululand_direct_natal_administration_var } }
+				NOT = { c:ZUL ?= { is_country_alive = yes } }
+			}
+			s:STATE_ZULULAND.region_state:NAL ?= { sb_saw_add_state_demand = { HOLDER = scope:sb_boer_zulu_claimant } }
+		}
+	}
+	if = {
+		limit = { sb_saw_british_side = { COUNTRY = c:SWZ } }
+		c:SWZ = {
+			if = {
+				limit = { has_state_in_state_region = STATE_EAST_TRANSVAAL }
+				s:STATE_EAST_TRANSVAAL.region_state:SWZ = { sb_saw_add_state_demand = { HOLDER = scope:sb_saw_zar } }
+			}
+			else = { capital = { sb_saw_add_state_demand = { HOLDER = scope:sb_saw_zar } } }
+		}
+	}
+	if = {
+		limit = { sb_saw_british_side = { COUNTRY = c:CAP } exists = s:STATE_BECHUANALAND.region_state:CAP }
+		s:STATE_BECHUANALAND.region_state:CAP = { save_temporary_scope_as = sb_saw_cape_corridor }
+		s:STATE_BECHUANALAND = {
+			ordered_scope_state = {
+				order_by = owner.army_power_projection
+				owner = { save_temporary_scope_as = sb_saw_corridor_owner }
+				if = {
+					limit = {
+						scope:sb_saw_corridor_owner = { sb_has_boer_or_afrikaner_primary = yes }
+						scope:sb_saw_play = { sb_saw_boer_side = { COUNTRY = scope:sb_saw_corridor_owner } }
+					}
+					save_temporary_scope_as = sb_saw_boer_corridor
+					sb_saw_add_corridor_terms = { CLAIMANT = c:CAP OWNER = scope:sb_saw_corridor_owner PARTITION = scope:sb_saw_boer_corridor }
+					sb_saw_add_corridor_terms = { CLAIMANT = scope:sb_saw_corridor_owner OWNER = c:CAP PARTITION = scope:sb_saw_cape_corridor }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { sb_saw_boer_side_has_substantive_demand = no }
+		sb_saw_add_country_goal = { HOLDER = scope:sb_boer_principal TYPE = humiliation TARGET = c:GBR PRIMARY = yes }
+	}
+	else_if = {
+		limit = { scope:sb_boer_principal = { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = humiliation TARGET = c:GBR } } }
+		remove_war_goal = { who = scope:sb_boer_principal type = humiliation }
+	}
+}
+
+# Only the final on_wargoal_enforced callback reaches this helper. A timer or
+# mere restoration of pre-war ownership never vests a right to the footprint.
+sb_saw_register_frontier_settlement = {
+	if = {
+		limit = {
+			exists = scope:actor
+			exists = scope:target
+			global_var:sb_saw_$LAND$_target ?= scope:target
+			global_var:sb_saw_$LAND$_recipient ?= scope:actor
+			NOT = { has_global_variable = sb_saw_$LAND$_enforced }
+		}
+		set_global_variable = { name = sb_saw_$LAND$_enforced days = 3 }
+		scope:actor = { trigger_event = { on_action = $DELIVERY$ days = 1 } }
+	}
+}
+
+sb_saw_deliver_frontier_footprint = {
+	save_temporary_scope_as = sb_saw_annexation_recipient
+	if = {
+		limit = {
+			this ?= global_var:sb_saw_$LAND$_recipient
+			has_global_variable = sb_saw_$LAND$_enforced
+			NOT = { has_global_variable = sb_saw_$LAND$_handed_over }
+			NOT = { c:$TAG$ ?= { is_country_alive = yes } }
+			any_in_global_list = { variable = sb_saw_$LAND$_provinces state.owner = scope:sb_saw_annexation_recipient }
+		}
+		set_global_variable = sb_saw_$LAND$_handed_over
+		$SETTLEMENT$ = yes
+	}
+}
+
+
+# Some event-time wars can advance to the war object before the DP-start
+# adapter observes the play. Resolve both native indexes before any retry.
+sb_saw_find_launched_play = {
+	if = {
+		limit = { NOT = { has_global_variable = sb_saw_started } }
+		every_diplomatic_play = {
+			limit = { is_war = no is_diplomatic_play_type = dp_sb_south_african_war initiator_is = c:GBR target_is = scope:sb_boer_principal }
+			sb_saw_configure_start = yes
+		}
+		if = {
+			limit = { NOT = { has_global_variable = sb_saw_started } }
+			every_scope_war = {
+				limit = { diplomatic_play = { is_diplomatic_play_type = dp_sb_south_african_war initiator_is = c:GBR target_is = scope:sb_boer_principal } }
+				diplomatic_play = { sb_saw_configure_start = yes }
+			}
+		}
+	}
+}
+
+# Existing claims can survive the corridor settlement. One outstanding claim
+# supports the claimant's return demand and the present owner's counter-demand.
+sb_saw_add_corridor_terms = {
+	if = {
+		limit = { $CLAIMANT$ = { has_claim = s:STATE_BECHUANALAND } }
+		$PARTITION$ = { sb_saw_add_state_demand = { HOLDER = $CLAIMANT$ } }
+		if = {
+			limit = { $OWNER$ = { NOT = { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_play TYPE = revoke_claim TARGET = $CLAIMANT$ } } } }
+			scope:sb_saw_play = {
+				add_war_goal = { holder = $OWNER$ type = revoke_claim target_country = $CLAIMANT$ target_state = $PARTITION$ }
+			}
+		}
+	}
+}
+
+
+# Direct story annexations record these rights at their own write sites.
+# For a native annexation, bind the holder's demand to its actual play before
+# occupation, and require both retirement and receipt of a former province.
+sb_saw_bind_zulu_frontier_annexation = {
+	save_temporary_scope_as = sb_saw_annexation_play
+	if = {
+		limit = {
+			c:$HOLDER$ ?= { is_country_alive = yes sb_saw_participant_has_goal = { PLAY = scope:sb_saw_annexation_play TYPE = annex_country TARGET = c:$TARGET$ } }
+			c:$TARGET$ ?= { is_country_alive = yes }
+			OR = {
+				AND = { sb_saw_british_side = { COUNTRY = c:$HOLDER$ } sb_saw_boer_side = { COUNTRY = c:$TARGET$ } }
+				AND = { sb_saw_boer_side = { COUNTRY = c:$HOLDER$ } sb_saw_british_side = { COUNTRY = c:$TARGET$ } }
+			}
+		}
+		if = {
+			limit = { c:$HOLDER$ = { NOT = { var:sb_saw_zululand_annexation_play ?= scope:sb_saw_annexation_play } } }
+			random_province_in_southern_africa_old = {
+				limit = { state.owner = c:$TARGET$ state.state_region = s:STATE_ZULULAND }
+				save_temporary_scope_as = sb_saw_annexation_probe
+			}
+			if = {
+				limit = { scope:sb_saw_annexation_probe.state.owner ?= c:$TARGET$ }
+				c:$HOLDER$ = {
+					set_variable = { name = sb_saw_zululand_annexation_play value = scope:sb_saw_annexation_play }
+					set_variable = { name = sb_saw_zululand_annexation_probe value = scope:sb_saw_annexation_probe }
+				}
+			}
+		}
+	}
+}

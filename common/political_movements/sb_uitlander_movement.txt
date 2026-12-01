@@ -1,0 +1,46 @@
+﻿movement_sb_uitlander = {
+	category = movement_category_ideological
+	ideology = ideology_sb_uitlander
+	creation_trigger = { always = no }
+	creation_weight = { value = 0 }
+	on_created = { sb_uitlander_update_movement_modifiers = yes }
+	disband_trigger = {
+		owner = {
+			sb_uitlander_bound_rising = no
+			OR = {
+				has_variable = sb_uitlander_settled
+				sb_uitlander_country_eligible = no
+			}
+		}
+	}
+
+	can_pressure_interest_group = { sb_uitlander_ig = yes }
+	character_support_trigger = { scope:interest_group ?= { sb_uitlander_ig = yes } }
+	character_support_weight = { value = 100 }
+	pop_support_trigger = { sb_uitlander_mining_pop = yes }
+	pop_support_weight = { add = { value = 100 desc = "POP_BASE_SUPPORT" } }
+
+	revolution = {
+		possible = {
+			this ?= global_var:sb_jameson_movement
+			owner = {
+				this ?= global_var:sb_jameson_target
+				OR = {
+					sb_uitlander_bound_rising = yes
+					AND = {
+						has_journal_entry = je_sb_uitlander_question
+						has_variable = sb_jameson_revolt_window
+						sb_jameson_unaligned_rand_owner = yes
+						sb_jameson_has_living_organiser = yes
+					}
+				}
+			}
+		}
+		interest_group_can_join = { sb_uitlander_ig = yes }
+		weight = { value = 100 }
+		state_weight = {
+			value = 1
+			if = { limit = { state_region = s:STATE_TRANSVAAL } add = 4 }
+		}
+	}
+}

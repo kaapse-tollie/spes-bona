@@ -1,0 +1,1285 @@
+﻿# Capture in the actual play and inspect only its two committed sides.
+sb_bg_observe_prewar_play = {
+	save_temporary_scope_as = sb_bg_prewar_play
+	if = {
+		limit = { OR = { initiator = c:GBR any_scope_initiator_ally = { this = c:GBR } } }
+		target ?= { sb_bg_snapshot_opponent = yes }
+		every_scope_target_ally = { sb_bg_snapshot_opponent = yes }
+	}
+	else_if = {
+		limit = { OR = { target = c:GBR any_scope_target_ally = { this = c:GBR } } }
+		initiator ?= { sb_bg_snapshot_opponent = yes }
+		every_scope_initiator_ally = { sb_bg_snapshot_opponent = yes }
+	}
+}
+
+sb_bg_clear_snapshot = {
+	clear_variable_list = sb_bg_snapshot_plays
+	clear_variable_list = sb_bg_prewar_laws
+	clear_variable_list = sb_bg_prewar_amendments
+	clear_variable_map = sb_bg_amendment_types
+	clear_variable_map = sb_bg_parent_laws
+	clear_variable_map = sb_bg_sponsors
+	remove_variable = sb_bg_prewar_country_type
+}
+
+# Overlapping British wars share the earliest still-live pre-war constitution.
+sb_bg_snapshot_opponent = {
+	if = {
+		limit = {
+			sb_bg_is_republic = yes
+			# A second conflict cannot replace the constitution already owed
+			# to a member of a continuing guerrilla settlement.
+			NOT = {
+				c:GBR = {
+					has_variable = sb_bg_active
+					is_target_in_variable_list = { name = sb_bg_members target = prev }
+				}
+			}
+		}
+		sb_bg_watch_republic = yes
+		if = {
+			limit = { sb_bg_has_live_prewar_play = no }
+			sb_bg_clear_snapshot = yes
+			save_temporary_scope_as = sb_bg_republic
+			sb_bg_snapshot_type = { TYPE = recognized }
+			sb_bg_snapshot_type = { TYPE = unrecognized }
+			sb_bg_snapshot_type = { TYPE = colonial }
+			sb_bg_snapshot_type = { TYPE = company }
+			sb_bg_snapshot_type = { TYPE = decentralized }
+			set_variable = { name = sb_bg_amendment_index value = 0 }
+			every_active_law = {
+				save_temporary_scope_as = sb_bg_law
+				scope:sb_bg_republic = {
+					add_to_variable_list = { name = sb_bg_prewar_laws target = scope:sb_bg_law.type }
+				}
+				every_scope_amendment = {
+					save_temporary_scope_as = sb_bg_amendment
+					scope:sb_bg_republic = {
+						# Generic amendments can occur on more than one law with different sponsors.
+						change_variable = { name = sb_bg_amendment_index add = 1 }
+						add_to_variable_list = { name = sb_bg_prewar_amendments target = var:sb_bg_amendment_index }
+						add_to_variable_map = { name = sb_bg_amendment_types key = var:sb_bg_amendment_index value = scope:sb_bg_amendment.type }
+						add_to_variable_map = { name = sb_bg_parent_laws key = var:sb_bg_amendment_index value = scope:sb_bg_law.type }
+						if = {
+							limit = { exists = scope:sb_bg_amendment.sponsor }
+							add_to_variable_map = { name = sb_bg_sponsors key = var:sb_bg_amendment_index value = scope:sb_bg_amendment.sponsor }
+						}
+					}
+				}
+			}
+			remove_variable = sb_bg_amendment_index
+		}
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = sb_bg_snapshot_plays target = scope:sb_bg_prewar_play } } }
+			add_to_variable_list = { name = sb_bg_snapshot_plays target = scope:sb_bg_prewar_play }
+		}
+	}
+}
+
+# Only these few countries need peacetime snapshot expiry or Level-1 retries.
+sb_bg_watch_republic = {
+	save_temporary_scope_as = sb_bg_observed
+	c:GBR = {
+		if = {
+			limit = { NOT = { is_target_in_variable_list = { name = sb_bg_observed_republics target = scope:sb_bg_observed } } }
+			add_to_variable_list = { name = sb_bg_observed_republics target = scope:sb_bg_observed }
+		}
+	}
+}
+
+sb_bg_snapshot_type = {
+	if = { limit = { is_country_type = $TYPE$ } set_variable = { name = sb_bg_prewar_country_type value = flag:$TYPE$ } }
+}
+
+sb_bg_restore_type = {
+	if = {
+		limit = { var:sb_bg_prewar_country_type = flag:$TYPE$ NOT = { is_country_type = $TYPE$ } }
+		set_country_type = $TYPE$
+	}
+}
+
+sb_bg_restore_republic = {
+	if = { limit = { is_subject = yes } make_independent = yes }
+	if = { limit = { has_variable = sb_british_garrison_var } sb_stand_down_british_garrison = yes }
+	sb_end_crown_appointments = yes
+	remove_variable = sb_crown_administration_initialized_var
+	if = {
+		limit = { has_variable = sb_bg_prewar_country_type }
+		sb_bg_restore_type = { TYPE = recognized }
+		sb_bg_restore_type = { TYPE = unrecognized }
+		sb_bg_restore_type = { TYPE = colonial }
+		sb_bg_restore_type = { TYPE = company }
+		sb_bg_restore_type = { TYPE = decentralized }
+	}
+	save_temporary_scope_as = sb_bg_republic
+	every_in_list = {
+		variable = sb_bg_prewar_laws
+		save_temporary_scope_as = sb_bg_law_type
+		scope:sb_bg_republic = {
+			if = { limit = { NOT = { has_law = scope:sb_bg_law_type } } activate_law = scope:sb_bg_law_type }
+		}
+	}
+	# Legacy snapshots used the amendment type itself as the record key.
+	every_in_list = {
+		variable = sb_bg_prewar_amendments
+		save_temporary_scope_as = sb_bg_record
+		scope:sb_bg_republic = {
+			if = {
+				limit = { NOT = { is_key_in_variable_map = { name = sb_bg_amendment_types target = scope:sb_bg_record } } }
+				add_to_variable_map = { name = sb_bg_amendment_types key = scope:sb_bg_record value = scope:sb_bg_record }
+			}
+		}
+	}
+	# A peaceful acquisition can have no pre-war snapshot at all.
+	if = {
+		limit = { any_in_list = { variable = sb_bg_prewar_laws always = yes } }
+		every_active_law = {
+			save_temporary_scope_as = sb_bg_law
+			every_scope_amendment = {
+				save_temporary_scope_as = sb_bg_amendment
+				if = {
+					limit = {
+						scope:sb_bg_republic = {
+							NOT = {
+								any_in_list = {
+									variable = sb_bg_prewar_amendments
+									save_temporary_scope_as = sb_bg_record
+									scope:sb_bg_amendment.type = "scope:sb_bg_republic.variable_map(sb_bg_amendment_types|scope:sb_bg_record)"
+									scope:sb_bg_law.type = "scope:sb_bg_republic.variable_map(sb_bg_parent_laws|scope:sb_bg_record)"
+									trigger_if = {
+										limit = { scope:sb_bg_republic = { is_key_in_variable_map = { name = sb_bg_sponsors target = scope:sb_bg_record } } }
+										scope:sb_bg_amendment.sponsor ?= "scope:sb_bg_republic.variable_map(sb_bg_sponsors|scope:sb_bg_record)"
+									}
+								}
+							}
+						}
+					}
+					remove_amendment = yes
+				}
+			}
+		}
+	}
+	every_in_list = {
+		variable = sb_bg_prewar_amendments
+		save_temporary_scope_as = sb_bg_record
+		scope:sb_bg_republic = {
+			every_active_law = {
+				limit = {
+					type = "scope:sb_bg_republic.variable_map(sb_bg_parent_laws|scope:sb_bg_record)"
+					NOT = { has_amendment = "scope:sb_bg_republic.variable_map(sb_bg_amendment_types|scope:sb_bg_record)" }
+				}
+				if = {
+					limit = { scope:sb_bg_republic = { is_key_in_variable_map = { name = sb_bg_sponsors target = scope:sb_bg_record } } }
+					add_amendment = { type = "scope:sb_bg_republic.variable_map(sb_bg_amendment_types|scope:sb_bg_record)" sponsor = "scope:sb_bg_republic.variable_map(sb_bg_sponsors|scope:sb_bg_record)" }
+				}
+				# Native add_amendment requires a sponsor when recreating an instance.
+				else = { add_amendment = { type = "scope:sb_bg_republic.variable_map(sb_bg_amendment_types|scope:sb_bg_record)" sponsor = scope:sb_bg_republic.ig:ig_rural_folk } }
+			}
+		}
+	}
+	remove_variable = sb_bg_answered_under_britain
+}
+
+# Wait a day for a multi-country peace to finish assigning subject pacts.
+sb_bg_queue_council = {
+	if = {
+		limit = {
+			NOR = { has_variable = sb_bg_active has_variable = sb_bg_council_queued exists = var:sb_bg_council_host }
+			any_subject_or_below = { sb_bg_is_council_member = yes }
+		}
+		set_variable = { name = sb_bg_council_queued days = 3 }
+		trigger_event = { id = sb_boer_guerrilla.101 days = 1 }
+	}
+}
+
+sb_bg_convene_council = {
+	remove_variable = sb_bg_council_queued
+	if = {
+		limit = {
+			NOR = { has_variable = sb_bg_active exists = var:sb_bg_council_host }
+			any_subject_or_below = { sb_bg_is_council_member = yes }
+		}
+		if = {
+			limit = { any_subject_or_below = { sb_bg_is_council_member = yes is_player = yes } }
+			random_subject_or_below = { limit = { sb_bg_is_council_member = yes is_player = yes } save_temporary_scope_as = sb_bg_host }
+		}
+		else = { random_subject_or_below = { limit = { sb_bg_is_council_member = yes } save_temporary_scope_as = sb_bg_host } }
+		scope:sb_bg_host ?= {
+			c:GBR = {
+				set_variable = { name = sb_bg_council_host value = scope:sb_bg_host }
+				if = { limit = { NOT = { has_variable = sb_bg_council_serial } } set_variable = { name = sb_bg_council_serial value = 0 } }
+				change_variable = { name = sb_bg_council_serial add = 1 }
+				save_scope_value_as = { name = sb_bg_ticket value = var:sb_bg_council_serial }
+			}
+			trigger_event = { id = sb_boer_guerrilla.001 popup = yes }
+		}
+	}
+}
+
+# Both options recheck the reservation after time spent in the popup.
+sb_bg_decline_council = {
+	if = {
+		limit = { sb_bg_can_answer_council = yes }
+		remove_modifier = sb_boer_blossoming_nationhood
+		remove_variable = sb_bg_subject_acquired
+		set_variable = sb_bg_answered_under_britain
+		sb_bg_watch_republic = yes
+		sb_bg_clear_snapshot = yes
+		c:GBR = { remove_variable = sb_bg_council_host sb_bg_queue_council = yes }
+	}
+}
+
+sb_bg_accept_council = {
+	if = {
+		limit = { sb_bg_can_answer_council = yes }
+		save_temporary_scope_as = sb_bg_volunteering_country
+		c:GBR = {
+			set_variable = sb_bg_active
+			every_subject_or_below = {
+				limit = { sb_bg_is_council_member = yes }
+				save_temporary_scope_as = sb_bg_member
+				c:GBR = { add_to_variable_list = { name = sb_bg_members target = scope:sb_bg_member } }
+				remove_variable = sb_bg_subject_acquired
+				set_variable = sb_bg_answered_under_britain
+				sb_bg_watch_republic = yes
+			}
+			sb_bg_create_parcels = yes
+			if = {
+				limit = { exists = c:BCM var:sb_bg_commando_country ?= c:BCM c:BCM = { is_country_alive = yes } NOT = { has_variable = sb_bg_return_attempts } }
+				if = {
+					limit = { scope:sb_bg_volunteering_country = { is_player = yes } }
+					set_variable = { name = sb_bg_player_home value = scope:sb_bg_volunteering_country }
+					c:BCM = { set_variable = { name = sb_bg_player_home value = scope:sb_bg_volunteering_country } }
+					scope:sb_bg_volunteering_country = { play_as = c:BCM }
+				}
+				set_variable = { name = sb_bg_waiting_for_hq days = 45 }
+				trigger_event = { id = sb_boer_guerrilla.102 days = 1 }
+			}
+			else = {
+				# No admissible seed. The preceding peace stands.
+				every_in_list = { variable = sb_bg_members remove_modifier = sb_boer_blossoming_nationhood }
+				sb_bg_finish_episode = yes
+			}
+		}
+	}
+}
+
+sb_bg_launch_war = {
+	if = {
+		limit = {
+			has_variable = sb_bg_active
+			NOR = { has_variable = sb_bg_bound has_variable = sb_bg_committed has_variable = sb_bg_launching has_variable = sb_bg_cleaning }
+			exists = c:BCM
+			var:sb_bg_commando_country ?= c:BCM
+			c:BCM = { is_country_alive = yes exists = capital.land_hq }
+		}
+		sb_bg_muster = yes
+		set_variable = sb_bg_launching
+		c:BCM = { create_diplomatic_play = { type = dp_sb_boer_guerrilla_war target_country = c:GBR war = yes } }
+		# Some creation paths expose the play before sending the start callback.
+		sb_bg_find_created_play = yes
+		if = {
+			limit = { has_variable = sb_bg_launching NOT = { has_variable = sb_bg_bound } }
+			c:BCM = { create_diplomatic_play = { type = dp_sb_boer_guerrilla_war target_country = c:GBR escalation = 80 } }
+			sb_bg_find_created_play = yes
+		}
+		if = {
+			limit = { has_variable = sb_bg_launching }
+			remove_variable = sb_bg_launching
+			sb_bg_finish_episode = yes
+		}
+	}
+}
+
+sb_bg_find_created_play = {
+	if = {
+		limit = { has_variable = sb_bg_launching }
+		every_diplomatic_play = {
+			limit = { is_diplomatic_play_type = dp_sb_boer_guerrilla_war initiator = c:BCM target = c:GBR }
+			sb_bg_bind_play = yes
+		}
+		if = {
+			limit = { has_variable = sb_bg_launching }
+			every_scope_war = {
+				diplomatic_play ?= { sb_bg_bind_play = yes }
+			}
+		}
+	}
+}
+
+sb_bg_bind_play = {
+	if = {
+		limit = {
+			is_diplomatic_play_type = dp_sb_boer_guerrilla_war
+			initiator = c:BCM
+			target = c:GBR
+			c:GBR = { has_variable = sb_bg_active has_variable = sb_bg_launching NOT = { has_variable = sb_bg_bound } }
+		}
+		set_global_variable = { name = sb_bg_play_scope value = this }
+		c:GBR = { set_variable = sb_bg_bound remove_variable = sb_bg_launching }
+		add_war_goal = { holder = c:GBR target_country = c:BCM type = sb_boer_guerrilla_pacification primary_demand = yes }
+		set_global_variable = sb_bg_skirmish_var
+		c:GBR = {
+			set_variable = { name = sb_bg_resistance_var value = 50 }
+			set_variable = { name = sb_guerrilla_harshness_var value = 0 }
+			set_variable = { name = sb_bg_deadline months = 24 }
+			save_scope_value_as = { name = sb_bg_ticket value = var:sb_bg_council_serial }
+			trigger_event = { id = sb_boer_guerrilla.104 months = 24 }
+			remove_variable = sb_bg_waiting_for_hq
+			sb_bg_start_campaign_expenses = yes
+			if = { limit = { NOT = { has_journal_entry = je_sb_bittereinder_resistance } } add_journal_entry = { type = je_sb_bittereinder_resistance } }
+		}
+		c:BCM = { add_journal_entry = { type = je_sb_bittereinder_resistance } }
+	}
+}
+
+# resolve_play_for grants the winning side's demands. The same exact-play
+# enforcement and back-down adapters record both scripted and ordinary peace.
+sb_bg_request_pacification = {
+	global_var:sb_bg_play_scope ?= { if = { limit = { sb_bg_is_our_play = yes } resolve_play_for = c:GBR } }
+}
+
+sb_bg_resolve_deadline = {
+	if = {
+		limit = { sb_bg_campaign_open = yes global_var:sb_bg_play_scope ?= { sb_bg_is_our_play = yes } }
+		if = { limit = { var:sb_bg_resistance_var >= 50 } global_var:sb_bg_play_scope = { resolve_play_for = c:BCM } }
+		else = { sb_bg_request_pacification = yes }
+	}
+}
+
+# Reserve final enforcement before any subject, player or province changes.
+sb_bg_commit_liberation = {
+	if = {
+		limit = { has_variable = sb_bg_active NOR = { has_variable = sb_bg_committed has_variable = sb_bg_cleaning } }
+		set_variable = sb_bg_committed
+		set_variable = sb_bg_liberating
+		sb_bg_queue_settlement = yes
+	}
+}
+
+sb_bg_commit_pacification = {
+	if = {
+		limit = { has_variable = sb_bg_active NOR = { has_variable = sb_bg_committed has_variable = sb_bg_cleaning } }
+		set_variable = sb_bg_committed
+		set_variable = sb_bg_pacifying
+		sb_bg_queue_settlement = yes
+	}
+}
+
+# Vanilla may still be enumerating goals, players and participants in this tick.
+sb_bg_queue_settlement = {
+	if = {
+		limit = { NOT = { has_variable = sb_bg_peace_pending } }
+		set_variable = sb_bg_peace_pending
+		save_scope_value_as = { name = sb_bg_ticket value = var:sb_bg_council_serial }
+		trigger_event = { id = sb_boer_guerrilla.103 days = 1 }
+	}
+}
+
+sb_bg_install_level_one = {
+	save_temporary_scope_as = sb_bg_member
+	if = {
+		limit = { c:GBR = { can_have_as_subject = { who = scope:sb_bg_member type = subject_type_$PACT$ } } }
+		if = {
+			limit = { is_subject = yes NOT = { is_direct_subject_of = c:GBR } }
+			c:GBR = { transfer_subject = scope:sb_bg_member }
+		}
+		if = {
+			limit = { is_subject = no }
+			c:GBR = { create_diplomatic_pact = { country = scope:sb_bg_member type = $PACT$ } }
+		}
+		if = {
+			limit = { is_direct_subject_of = c:GBR NOT = { is_subject_type = subject_type_$PACT$ } }
+			change_subject_type = subject_type_$PACT$
+		}
+	}
+	if = {
+		limit = { is_direct_subject_of = c:GBR is_subject_type = subject_type_$PACT$ }
+		remove_variable = sb_bg_level_one_pending
+	}
+	else = { set_variable = sb_bg_level_one_pending }
+}
+
+sb_bg_pacify_member = {
+	if = {
+		limit = { OR = { is_country_type = colonial is_country_type = company } }
+		sb_bg_install_level_one = { PACT = colony }
+	}
+	else = { sb_bg_install_level_one = { PACT = puppet } }
+}
+
+sb_bg_finish_episode = {
+	if = {
+		limit = { has_variable = sb_bg_active NOT = { has_variable = sb_bg_cleaning } }
+		set_variable = sb_bg_cleaning
+		# Freeze membership before freeing an overlord can change a junior
+		# republic's British relationship. Never free a third party's new subject.
+		every_in_list = {
+			variable = sb_bg_members
+			limit = { is_country_alive = yes is_subject_of = c:GBR }
+			add_to_temporary_list = sb_bg_settling_republics
+		}
+		if = {
+			limit = { has_variable = sb_bg_liberating }
+			every_in_list = { list = sb_bg_settling_republics sb_bg_restore_republic = yes }
+		}
+		sb_bg_return_commanders = yes
+		sb_bg_clear_campaign_actions = yes
+		if = { limit = { NOT = { has_variable = sb_bg_return_attempts } } sb_bg_return_parcels = yes }
+		if = {
+			limit = { has_variable = sb_bg_pacifying }
+			every_in_list = {
+				list = sb_bg_settling_republics
+				sb_bg_pacify_member = yes
+			}
+			every_in_list = { variable = sb_bg_members limit = { is_country_alive = yes has_modifier = sb_boer_blossoming_nationhood } remove_modifier = sb_boer_blossoming_nationhood }
+			set_variable = { name = sb_bg_last_result value = flag:pacification }
+			trigger_event = { id = sb_boer_guerrilla.010 popup = yes }
+		}
+		else_if = {
+			limit = { has_variable = sb_bg_liberating }
+			set_variable = { name = sb_bg_last_result value = flag:liberation }
+			if = {
+				limit = { var:sb_bg_council_host ?= { is_country_alive = yes is_in_list = sb_bg_settling_republics } }
+				var:sb_bg_council_host = { trigger_event = { id = sb_boer_guerrilla.011 popup = yes } }
+			}
+			else = { random_in_list = { list = sb_bg_settling_republics trigger_event = { id = sb_boer_guerrilla.011 popup = yes } } }
+		}
+		else = { set_variable = { name = sb_bg_last_result value = flag:inconclusive } }
+		every_in_list = { variable = sb_bg_members sb_bg_clear_snapshot = yes }
+		remove_global_variable = sb_bg_skirmish_var
+		remove_global_variable = sb_bg_play_scope
+		remove_variable = sb_bg_deadline
+		remove_variable = sb_bg_resistance_var
+		remove_variable = sb_bg_council_host
+		remove_variable = sb_bg_launching
+		remove_variable = sb_bg_bound
+		remove_variable = sb_bg_waiting_for_hq
+		remove_variable = sb_bg_liberating
+		remove_variable = sb_bg_committed
+		remove_variable = sb_bg_peace_pending
+		if = { limit = { NOT = { has_variable = sb_bg_return_attempts } } sb_bg_close_episode = yes }
+	}
+}
+
+sb_bg_close_episode = {
+	clear_variable_list = sb_bg_members
+	remove_variable = sb_bg_pacifying
+	remove_variable = sb_bg_active
+	remove_variable = sb_bg_cleaning
+}
+
+# Candidate country. A failed native handoff leaves BCM human and permits the next seat.
+sb_bg_try_player_seat = {
+	if = {
+		limit = { c:BCM = { is_player = yes } is_country_alive = yes is_player = no }
+		save_temporary_scope_as = sb_bg_home
+		c:BCM = { play_as = scope:sb_bg_home }
+	}
+}
+
+sb_bg_return_player = {
+	if = {
+		limit = { var:sb_bg_commando_country ?= c:BCM c:BCM ?= { is_player = yes } }
+		var:sb_bg_player_home ?= { sb_bg_try_player_seat = yes }
+		if = {
+			limit = { NOT = { var:sb_bg_player_home ?= var:sb_bg_anchor_owner } }
+			var:sb_bg_anchor_owner ?= { sb_bg_try_player_seat = yes }
+		}
+		every_in_list = {
+			variable = sb_bg_members
+			limit = { NOR = { prev.var:sb_bg_player_home ?= this prev.var:sb_bg_anchor_owner ?= this } }
+			sb_bg_try_player_seat = yes
+		}
+		c:GBR ?= { sb_bg_try_player_seat = yes }
+		if = {
+			limit = { c:BCM = { is_player = yes } }
+			c:CAP ?= { if = { limit = { sb_bg_is_return_colony = yes } sb_bg_try_player_seat = yes } }
+			c:ABY ?= { if = { limit = { sb_bg_is_return_colony = yes } sb_bg_try_player_seat = yes } }
+			c:NAL ?= {
+				if = {
+					limit = { has_variable = sb_natalia_british_colony_resolved_var sb_bg_is_return_colony = yes }
+					sb_bg_try_player_seat = yes
+				}
+			}
+		}
+	}
+}
+
+sb_bg_monthly = {
+	# Older campaigns kept all return receipts on Britain.
+	if = {
+		limit = {
+			var:sb_bg_commando_country ?= c:BCM
+			c:BCM ?= { NOT = { has_variable = sb_bg_commando_country } }
+		}
+		sb_bg_copy_return_receipts = { DESTINATION = c:BCM }
+	}
+	# Expire only observed constitutions. Keep a capitulated republic's
+	# snapshot through the peace tick and while it waits for its council.
+	every_in_list = {
+		variable = sb_bg_observed_republics
+		if = {
+			limit = { NOT = { is_country_alive = yes } }
+			add_to_temporary_list = sb_bg_forget
+		}
+		else_if = {
+			limit = {
+				NOT = { is_subject_of = c:GBR }
+				NOT = { c:GBR = { is_target_in_variable_list = { name = sb_bg_members target = prev } } }
+			}
+			remove_variable = sb_bg_answered_under_britain
+			remove_variable = sb_bg_subject_acquired
+			remove_variable = sb_bg_level_one_pending
+			if = {
+				limit = { sb_bg_has_live_prewar_play = no }
+				sb_bg_clear_snapshot = yes
+				add_to_temporary_list = sb_bg_forget
+			}
+		}
+		else_if = {
+			limit = { has_variable = sb_bg_level_one_pending is_subject_of = c:GBR }
+			sb_bg_pacify_member = yes
+		}
+		else_if = {
+			limit = { has_variable = sb_bg_subject_acquired NOT = { has_modifier = sb_boer_blossoming_nationhood } }
+			remove_variable = sb_bg_subject_acquired
+		}
+	}
+	every_in_list = {
+		list = sb_bg_forget
+		c:GBR = { remove_list_variable = { name = sb_bg_observed_republics target = prev } }
+	}
+	if = {
+		limit = { has_variable = sb_bg_active }
+		if = {
+			limit = { has_variable = sb_bg_cleaning }
+			if = { limit = { var:sb_bg_return_attempts < 3 } change_variable = { name = sb_bg_return_attempts add = 1 } }
+			sb_bg_return_parcels = yes
+			if = { limit = { NOT = { has_variable = sb_bg_return_attempts } } sb_bg_close_episode = yes }
+		}
+		else_if = {
+			limit = { has_variable = sb_bg_peace_pending }
+			# Give enforcements later in the same tick their full opportunity.
+			save_scope_value_as = { name = sb_bg_ticket value = var:sb_bg_council_serial }
+			trigger_event = { id = sb_boer_guerrilla.103 days = 1 }
+		}
+		else_if = {
+			limit = { has_variable = sb_bg_bound }
+			if = {
+				limit = {
+					NOR = {
+						any_diplomatic_play = { sb_bg_is_our_play = yes }
+						any_scope_war = { diplomatic_play ?= { sb_bg_is_our_play = yes } }
+					}
+				}
+				sb_bg_queue_settlement = yes
+			}
+			else_if = {
+				limit = { NOT = { has_variable = sb_bg_deadline } }
+				sb_bg_resolve_deadline = yes
+			}
+		}
+		else_if = { limit = { has_variable = sb_bg_waiting_for_hq } sb_bg_launch_war = yes }
+		else = { sb_bg_finish_episode = yes }
+	}
+	else = {
+		if = {
+			limit = { has_variable = sb_bg_council_host NOT = { var:sb_bg_council_host ?= { sb_bg_is_council_member = yes } } }
+			remove_variable = sb_bg_council_host
+		}
+		sb_bg_queue_council = yes
+	}
+}
+
+# GBR owns the records throughout. The order also determines the founding parcel.
+# Each city marks the known seat of a capital split and is never a transfer target.
+sb_bg_each_parcel = {
+	p:x04FA29 = { save_temporary_scope_as = sb_bg_fixed_city }
+	$ACTION$ = { ID = xA84679 REGION = STATE_TRANSVAAL }
+	p:xF95B36 = { save_temporary_scope_as = sb_bg_fixed_city }
+	$ACTION$ = { ID = x0A09B9 REGION = STATE_VRYSTAAT }
+	p:x91CA59 = { save_temporary_scope_as = sb_bg_fixed_city }
+	$ACTION$ = { ID = xBD0AEB REGION = STATE_EAST_TRANSVAAL }
+	p:x4760DD = { save_temporary_scope_as = sb_bg_fixed_city }
+	$ACTION$ = { ID = xD34CB1 REGION = STATE_NORTHERN_TRANSVAAL }
+	p:x5B124F = { save_temporary_scope_as = sb_bg_fixed_city }
+	$ACTION$ = { ID = x11A090 REGION = STATE_NATAL }
+	$ACTION$ = { ID = xB1F868 REGION = STATE_NATAL }
+	$ACTION$ = { ID = xCD31DB REGION = STATE_NATAL }
+	p:x41C070 = { save_temporary_scope_as = sb_bg_fixed_city }
+	$ACTION$ = { ID = x1A084B REGION = STATE_ZULULAND }
+	$ACTION$ = { ID = xBFA16B REGION = STATE_ZULULAND }
+	$ACTION$ = { ID = xE882CE REGION = STATE_ZULULAND }
+	p:xF06050 = { save_temporary_scope_as = sb_bg_fixed_city }
+	$ACTION$ = { ID = xE1EAA4 REGION = STATE_DRAKENSBERG }
+}
+
+sb_bg_snapshot_parcel = {
+	if = {
+		limit = {
+			p:$ID$.state ?= { state_region = s:$REGION$ num_provinces > 1 }
+			is_target_in_variable_list = { name = sb_bg_members target = p:$ID$.state.owner }
+			OR = { p:$ID$.state = { is_capital = no } scope:sb_bg_fixed_city.state = p:$ID$.state }
+		}
+		set_variable = { name = sb_bg_owner_$ID$ value = p:$ID$.state.owner }
+	}
+}
+
+sb_bg_acquire_parcel = {
+	if = {
+		limit = {
+			NOT = { has_variable = sb_bg_creation_failed }
+			exists = var:sb_bg_owner_$ID$
+			p:$ID$.state.owner = var:sb_bg_owner_$ID$
+			is_target_in_variable_list = { name = sb_bg_members target = p:$ID$.state.owner }
+			p:$ID$.state = { num_provinces > 1 }
+			OR = { p:$ID$.state = { is_capital = no } scope:sb_bg_fixed_city.state = p:$ID$.state }
+		}
+		if = {
+			limit = { NOT = { exists = c:BCM } }
+			create_country = {
+				tag = BCM
+				origin = var:sb_bg_owner_$ID$
+				province = p:$ID$
+			}
+			if = {
+				limit = {
+					c:BCM ?= { is_country_alive = yes }
+					p:$ID$.state.owner = c:BCM
+				}
+				set_variable = { name = sb_bg_commando_country value = c:BCM }
+				c:BCM = { set_capital = $REGION$ sb_normalize_afrikaner_primary = yes }
+			}
+		}
+		else_if = {
+			limit = { var:sb_bg_commando_country ?= c:BCM }
+			s:$REGION$ = { set_owner_of_provinces = { country = c:BCM provinces = { $ID$ } } }
+		}
+		if = {
+			limit = { exists = c:BCM var:sb_bg_commando_country ?= c:BCM p:$ID$.state.owner = c:BCM }
+			add_to_variable_list = { name = sb_bg_parcels target = p:$ID$ }
+			if = {
+				limit = { NOT = { is_target_in_variable_list = { name = sb_bg_districts target = s:$REGION$ } } }
+				add_to_variable_list = { name = sb_bg_districts target = s:$REGION$ }
+				p:$ID$.state = { set_variable = { name = sb_bg_recruiting_home value = c:GBR.var:sb_bg_owner_$ID$ } }
+			}
+		}
+		else = { set_variable = sb_bg_creation_failed }
+	}
+}
+
+sb_bg_create_parcels = {
+	if = {
+		limit = {
+			country_definition = cd:GBR
+			NOT = { exists = c:BCM }
+			NOT = { has_variable = sb_bg_creating_parcels }
+		}
+		set_variable = sb_bg_creating_parcels
+		sb_bg_each_parcel = { ACTION = sb_bg_snapshot_parcel }
+		sb_bg_each_parcel = { ACTION = sb_bg_acquire_parcel }
+		if = {
+			limit = { var:sb_bg_commando_country ?= c:BCM }
+			sb_bg_copy_return_receipts = { DESTINATION = c:BCM }
+		}
+		if = {
+			limit = { OR = { has_variable = sb_bg_creation_failed NOT = { exists = var:sb_bg_commando_country } } }
+			# Nobody has been transferred into BCM at this point.
+			sb_bg_return_parcels = yes
+		}
+		remove_variable = sb_bg_creating_parcels
+		remove_variable = sb_bg_creation_failed
+	}
+}
+
+# The same frozen receipts can outlive Britain. BCM keeps a copy until it
+# dissolves. If Britain disappears, a surviving government executes the returns.
+sb_bg_copy_return_receipts = {
+	set_global_variable = { name = sb_bg_return_shell value = var:sb_bg_commando_country }
+	$DESTINATION$ = {
+		save_temporary_scope_as = sb_bg_receipt_holder
+		clear_variable_list = sb_bg_members
+		clear_variable_list = sb_bg_parcels
+		clear_variable_list = sb_bg_returnable_parcels
+		remove_variable = sb_bg_return_attempts
+		remove_variable = sb_bg_player_home
+		set_variable = { name = sb_bg_commando_country value = prev.var:sb_bg_commando_country }
+	}
+	if = {
+		limit = { exists = var:sb_bg_player_home }
+		scope:sb_bg_receipt_holder = { set_variable = { name = sb_bg_player_home value = prev.var:sb_bg_player_home } }
+	}
+	every_in_list = {
+		variable = sb_bg_members
+		scope:sb_bg_receipt_holder = { add_to_variable_list = { name = sb_bg_members target = prev } }
+	}
+	sb_bg_each_parcel = { ACTION = sb_bg_copy_parcel_receipt }
+}
+
+sb_bg_copy_parcel_receipt = {
+	if = {
+		limit = { is_target_in_variable_list = { name = sb_bg_parcels target = p:$ID$ } p:$ID$.state ?= { state_region = s:$REGION$ } }
+		scope:sb_bg_receipt_holder = {
+			add_to_variable_list = { name = sb_bg_parcels target = p:$ID$ }
+			remove_variable = sb_bg_owner_$ID$
+			if = {
+				limit = { exists = prev.var:sb_bg_owner_$ID$ }
+				set_variable = { name = sb_bg_owner_$ID$ value = prev.var:sb_bg_owner_$ID$ }
+			}
+		}
+	}
+}
+
+# BCM after the disappearance of its British controller. Keep the original
+# parcels and player reservation on a living recipient through the final annexation.
+sb_bg_settle_without_britain = {
+	if = {
+		limit = { NOT = { var:sb_bg_return_authority ?= { is_country_alive = yes } } }
+		clear_saved_scope = sb_bg_authority
+		random_in_list = { variable = sb_bg_members limit = { is_country_alive = yes } save_temporary_scope_as = sb_bg_authority }
+		if = {
+			limit = { NOT = { exists = scope:sb_bg_authority } }
+			if = { limit = { c:CAP ?= { sb_bg_is_return_colony = yes } } c:CAP = { save_temporary_scope_as = sb_bg_authority } }
+			else_if = { limit = { c:ABY ?= { sb_bg_is_return_colony = yes } } c:ABY = { save_temporary_scope_as = sb_bg_authority } }
+			else_if = {
+				limit = { c:NAL ?= { has_variable = sb_natalia_british_colony_resolved_var sb_bg_is_return_colony = yes } }
+				c:NAL = { save_temporary_scope_as = sb_bg_authority }
+			}
+		}
+		if = {
+			limit = { exists = scope:sb_bg_authority }
+			set_variable = { name = sb_bg_return_authority value = scope:sb_bg_authority }
+			sb_bg_copy_return_receipts = { DESTINATION = scope:sb_bg_authority }
+			every_scope_character = {
+				limit = { has_variable = sb_bg_officer_home }
+				scope:sb_bg_authority = { add_to_variable_list = { name = sb_bg_officers target = prev } }
+			}
+			scope:sb_bg_authority = { sb_bg_return_commanders = yes }
+			remove_global_variable = sb_bg_skirmish_var
+			remove_global_variable = sb_bg_play_scope
+		}
+	}
+	var:sb_bg_return_authority ?= {
+		if = { limit = { has_variable = sb_bg_return_attempts var:sb_bg_return_attempts < 3 } change_variable = { name = sb_bg_return_attempts add = 1 } }
+		sb_bg_return_parcels = yes
+		if = { limit = { NOT = { has_variable = sb_bg_return_attempts } } sb_bg_close_episode = yes }
+	}
+}
+
+# Freeze custody once. A later British or third-party conquest is never reclaimed.
+sb_bg_record_returnable_parcel = {
+	if = {
+		limit = { is_target_in_variable_list = { name = sb_bg_parcels target = p:$ID$ } p:$ID$.state ?= { has_variable = sb_bg_recruiting_home } }
+		p:$ID$.state = { remove_variable = sb_bg_recruiting_home }
+	}
+	if = {
+		limit = {
+			is_target_in_variable_list = { name = sb_bg_parcels target = p:$ID$ }
+			p:$ID$.state ?= { state_region = s:$REGION$ }
+			exists = var:sb_bg_commando_country
+			p:$ID$.state.owner = var:sb_bg_commando_country
+		}
+		add_to_variable_list = { name = sb_bg_returnable_parcels target = p:$ID$ }
+	}
+	else = { remove_variable = sb_bg_owner_$ID$ }
+}
+
+sb_bg_release_parcel_receipt = {
+	remove_list_variable = { name = sb_bg_returnable_parcels target = p:$ID$ }
+	remove_variable = sb_bg_owner_$ID$
+}
+
+# Keep one province in BCM until every other return has succeeded. Its original
+# owner can receive the last province by annexation even when the engine refuses
+# to transfer the last province of a live country.
+sb_bg_select_return_anchor = {
+	if = {
+		limit = { is_target_in_variable_list = { name = sb_bg_returnable_parcels target = p:$ID$ } }
+		if = {
+			limit = {
+				OR = {
+					NOT = { p:$ID$.state ?= { state_region = s:$REGION$ } }
+					NOT = { p:$ID$.state.owner ?= var:sb_bg_commando_country }
+				}
+			}
+			sb_bg_release_parcel_receipt = { ID = $ID$ }
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { has_variable = sb_bg_anchor }
+					AND = { NOT = { has_variable = sb_bg_anchor_owner } var:sb_bg_owner_$ID$ ?= { is_country_alive = yes } }
+				}
+			}
+			set_variable = { name = sb_bg_anchor value = p:$ID$ }
+			if = {
+				limit = { var:sb_bg_owner_$ID$ ?= { is_country_alive = yes } }
+				set_variable = { name = sb_bg_anchor_owner value = var:sb_bg_owner_$ID$ }
+			}
+		}
+	}
+}
+
+sb_bg_repatriate_parcel = {
+	if = {
+		limit = {
+			is_target_in_variable_list = { name = sb_bg_returnable_parcels target = p:$ID$ }
+			NOT = { var:sb_bg_anchor ?= p:$ID$ }
+		}
+		if = {
+			limit = { var:sb_bg_owner_$ID$ ?= { is_country_alive = yes } }
+			var:sb_bg_owner_$ID$ = { save_temporary_scope_as = sb_bg_recipient }
+		}
+		else = { save_temporary_scope_as = sb_bg_recipient }
+		if = {
+			limit = { exists = scope:sb_bg_custodian p:$ID$.state.owner ?= scope:sb_bg_custodian NOT = { p:$ID$.state.owner = scope:sb_bg_recipient } }
+			s:$REGION$ = { set_owner_of_provinces = { country = scope:sb_bg_recipient provinces = { $ID$ } } }
+		}
+		if = {
+			limit = { p:$ID$.state.owner ?= scope:sb_bg_recipient }
+			sb_bg_release_parcel_receipt = { ID = $ID$ }
+		}
+		else_if = {
+			# A third party took the parcel, or the last permitted attempt left it with the fallback government.
+			limit = {
+				OR = {
+					NOT = { exists = scope:sb_bg_custodian }
+					NOT = { p:$ID$.state.owner ?= scope:sb_bg_custodian }
+					AND = { var:sb_bg_return_attempts >= 3 NOT = { var:sb_bg_commando_country ?= { is_country_alive = yes } } }
+				}
+			}
+			sb_bg_release_parcel_receipt = { ID = $ID$ }
+		}
+	}
+}
+
+sb_bg_return_parcels = {
+	if = {
+		limit = { NOT = { has_variable = sb_bg_return_attempts } }
+		set_variable = { name = sb_bg_return_attempts value = 0 }
+		sb_bg_each_parcel = { ACTION = sb_bg_record_returnable_parcel }
+	}
+	if = {
+		limit = { c:BCM ?= { is_country_alive = yes } var:sb_bg_commando_country ?= c:BCM }
+		remove_variable = sb_bg_anchor
+		remove_variable = sb_bg_anchor_owner
+		sb_bg_each_parcel = { ACTION = sb_bg_select_return_anchor }
+		sb_bg_return_player = yes
+		if = {
+			limit = { c:BCM = { is_player = no } }
+			c:BCM = { save_temporary_scope_as = sb_bg_custodian }
+			sb_bg_each_parcel = { ACTION = sb_bg_repatriate_parcel }
+			# If the shell gained other land, return the anchor separately and leave
+			# that land to Britain on pacification.
+			if = {
+				limit = {
+					has_variable = sb_bg_pacifying
+					has_variable = sb_bg_anchor
+					sb_bg_has_non_anchor_returns = no
+					c:BCM = { OR = { any_scope_state = { count >= 2 } any_scope_state = { num_provinces > 1 } } }
+				}
+				remove_variable = sb_bg_anchor
+				remove_variable = sb_bg_anchor_owner
+				sb_bg_each_parcel = { ACTION = sb_bg_repatriate_parcel }
+			}
+			if = {
+				limit = {
+					c:BCM = { is_player = no }
+					OR = {
+						sb_bg_has_non_anchor_returns = no
+						var:sb_bg_return_attempts >= 3
+					}
+				}
+				# At the retry cap Britain takes custody of a pacified shell.
+				if = {
+					limit = {
+						var:sb_bg_anchor_owner ?= { is_country_alive = yes }
+						NOT = { AND = { has_variable = sb_bg_pacifying sb_bg_has_non_anchor_returns = yes } }
+					}
+					var:sb_bg_anchor_owner = { save_temporary_scope_as = sb_bg_custodian }
+				}
+				else = { save_temporary_scope_as = sb_bg_custodian }
+				scope:sb_bg_custodian = { annex = c:BCM }
+				if = {
+					limit = { var:sb_bg_return_attempts >= 3 c:BCM ?= { is_country_alive = yes is_player = no } NOT = { scope:sb_bg_custodian = this } }
+					save_temporary_scope_as = sb_bg_custodian
+					annex = c:BCM
+				}
+				if = {
+					limit = { NOT = { var:sb_bg_commando_country ?= { is_country_alive = yes } } }
+					set_variable = { name = sb_bg_parcel_receiver value = scope:sb_bg_custodian }
+				}
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { AND = { c:BCM ?= { is_country_alive = yes } var:sb_bg_commando_country ?= c:BCM } } }
+		remove_variable = sb_bg_anchor
+		# An outside annexation or retag ends this episode's custody.
+		clear_saved_scope = sb_bg_custodian
+		var:sb_bg_parcel_receiver ?= {
+			if = { limit = { is_country_alive = yes } save_temporary_scope_as = sb_bg_custodian }
+		}
+		sb_bg_each_parcel = { ACTION = sb_bg_repatriate_parcel }
+		if = {
+			limit = { NOT = { any_in_list = { variable = sb_bg_returnable_parcels always = yes } } }
+			clear_variable_list = sb_bg_districts
+			clear_variable_list = sb_bg_parcels
+			clear_variable_list = sb_bg_returnable_parcels
+			remove_variable = sb_bg_anchor_owner
+			remove_variable = sb_bg_commando_country
+			remove_global_variable = sb_bg_return_shell
+			remove_variable = sb_bg_parcel_receiver
+			remove_variable = sb_bg_player_home
+			remove_variable = sb_bg_return_attempts
+		}
+	}
+}
+
+# BCM scope. An attached officer keeps his own identity and country of origin.
+# For an unused template, use its sixteenth birthday (Vanilla ADULT_AGE) and
+# historical lifespan for a first appearance. A living in-campaign officer can return later.
+sb_bg_assign_officer = {
+	clear_saved_scope = sb_bg_officer
+	random_character = {
+		limit = {
+			has_template = $TEMPLATE$
+			is_character_alive = yes
+			is_adult = yes
+			exists = owner
+			is_in_void = no
+			is_in_exile_pool = no
+			is_ruler_of_own_country = no
+			NOT = { has_role_of_type = heir }
+		}
+		save_scope_as = sb_bg_officer
+		if = {
+			limit = { NOT = { owner = c:BCM } }
+			set_variable = { name = sb_bg_officer_home value = owner }
+			if = { limit = { exists = commander_military_formation } set_variable = { name = sb_bg_old_formation value = commander_military_formation } }
+			if = { limit = { NOT = { has_role_of_type = general } } set_variable = sb_bg_temporary_commission }
+			if = { limit = { exists = commander_military_formation } unassign_from_formation = yes }
+			transfer_character = c:BCM
+		}
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:sb_bg_officer }
+			NOT = { is_template_used = $TEMPLATE$ }
+			game_date >= $ADULT$
+			game_date < $DEATH$
+		}
+		create_character = {
+			template = $TEMPLATE$
+			save_scope_as = sb_bg_officer
+		}
+		scope:sb_bg_officer ?= {
+			set_variable = { name = sb_bg_officer_home value = scope:sb_bg_recruiting_state.var:sb_bg_recruiting_home }
+		}
+	}
+	else_if = {
+		limit = { NOT = { exists = scope:sb_bg_officer } always = $REPLACEMENT$ }
+		create_character = {
+			is_general = yes
+			age = { 25 45 }
+			save_scope_as = sb_bg_officer
+		}
+	}
+	scope:sb_bg_officer ?= {
+		if = {
+			limit = { owner ?= c:BCM }
+			if = { limit = { NOT = { has_role_of_type = general } } add_character_role = general }
+			transfer_to_formation = scope:sb_bg_formation
+			if = {
+				limit = { has_variable = sb_bg_officer_home }
+				c:GBR = { add_to_variable_list = { name = sb_bg_officers target = scope:sb_bg_officer } }
+			}
+		}
+	}
+}
+
+# BCM country scope with the actual recruiting state selected. With no cavalry
+# technology the third battalion also serves on foot.
+sb_bg_raise_commando = {
+	clear_saved_scope = sb_bg_formation
+	create_military_formation = {
+		type = army
+		hq_region = sr:region_southern_africa
+		name = $NAME$
+		save_scope_as = sb_bg_formation
+		combat_unit = { type = scope:sb_bg_infantry state_region = scope:sb_bg_recruiting_state.state_region count = 2 }
+		combat_unit = { type = scope:sb_bg_support state_region = scope:sb_bg_recruiting_state.state_region count = 1 }
+	}
+	if = {
+		limit = { exists = scope:sb_bg_formation }
+		scope:sb_bg_formation = { set_variable = { name = sb_bg_recruiting_region value = scope:sb_bg_recruiting_state.state_region } }
+		sb_bg_assign_officer = { TEMPLATE = $TEMPLATE$ ADULT = $ADULT$ DEATH = $DEATH$ REPLACEMENT = yes }
+	}
+}
+
+sb_bg_muster = {
+	if = {
+		limit = {
+			var:sb_bg_commando_country ?= c:BCM
+			c:BCM ?= { is_country_alive = yes exists = capital.land_hq }
+			NOT = { has_variable = sb_bg_mustered }
+		}
+		set_variable = sb_bg_mustered
+		every_in_list = {
+			variable = sb_bg_districts
+			region_state:BCM ?= {
+				add_modifier = { name = sb_bg_forage }
+				add_modifier = { name = sb_bg_depot }
+			}
+		}
+		c:BCM = {
+			if = {
+				limit = { has_technology_researched = general_staff }
+				unit_type:combat_unit_type_skirmish_infantry = { save_temporary_scope_as = sb_bg_infantry }
+			}
+			else_if = {
+				limit = { has_technology_researched = line_infantry }
+				unit_type:combat_unit_type_line_infantry = { save_temporary_scope_as = sb_bg_infantry }
+			}
+			else = { unit_type:combat_unit_type_irregular_infantry = { save_temporary_scope_as = sb_bg_infantry } }
+			if = {
+				limit = { has_technology_researched = line_infantry }
+				unit_type:combat_unit_type_dragoons = { save_temporary_scope_as = sb_bg_support }
+			}
+			else_if = {
+				limit = { has_technology_researched = standing_army }
+				unit_type:combat_unit_type_hussars = { save_temporary_scope_as = sb_bg_support }
+			}
+			else = { unit_type:combat_unit_type_irregular_infantry = { save_temporary_scope_as = sb_bg_support } }
+
+			if = {
+				limit = { exists = s:STATE_TRANSVAAL.region_state:BCM }
+				s:STATE_TRANSVAAL.region_state:BCM = { save_temporary_scope_as = sb_bg_recruiting_state }
+				sb_bg_raise_commando = { NAME = sb_bg_western_commando TEMPLATE = BCM_koos_de_la_rey ADULT = 1863.10.22 DEATH = 1914.9.15 }
+			}
+			if = {
+				limit = { exists = s:STATE_EAST_TRANSVAAL.region_state:BCM }
+				s:STATE_EAST_TRANSVAAL.region_state:BCM = { save_temporary_scope_as = sb_bg_recruiting_state }
+				sb_bg_raise_commando = { NAME = sb_bg_eastern_commando TEMPLATE = BCM_louis_botha ADULT = 1878.9.27 DEATH = 1919.8.27 }
+			}
+			if = {
+				limit = { exists = s:STATE_VRYSTAAT.region_state:BCM }
+				s:STATE_VRYSTAAT.region_state:BCM = { save_temporary_scope_as = sb_bg_recruiting_state }
+				sb_bg_raise_commando = { NAME = sb_bg_free_state_commando TEMPLATE = BCM_christiaan_de_wet ADULT = 1870.10.7 DEATH = 1922.2.3 }
+			}
+			if = {
+				limit = { NOT = { any_military_formation = { has_variable = sb_bg_recruiting_region } } }
+				capital = { save_temporary_scope_as = sb_bg_recruiting_state }
+				sb_bg_raise_commando = { NAME = sb_bg_district_commando TEMPLATE = BCM_koos_de_la_rey ADULT = 1863.10.22 DEATH = 1914.9.15 }
+			}
+		}
+	}
+}
+
+# Called once, at the breakout. Smuts joins an existing district commando.
+sb_bg_call_up_smuts = {
+	var:sb_bg_commando_country ?= {
+		random_military_formation = {
+			limit = { is_army = yes exists = var:sb_bg_recruiting_region.region_state:BCM }
+			save_scope_as = sb_bg_formation
+			var:sb_bg_recruiting_region.region_state:BCM = { save_temporary_scope_as = sb_bg_recruiting_state }
+			c:BCM = { sb_bg_assign_officer = { TEMPLATE = BCM_jan_smuts ADULT = 1886.5.24 DEATH = 1950.9.11 REPLACEMENT = no } }
+		}
+	}
+}
+
+sb_bg_return_commanders = {
+	every_in_list = {
+		variable = sb_bg_officers
+		limit = { is_character_alive = yes }
+		if = {
+			limit = { owner ?= prev.var:sb_bg_commando_country var:sb_bg_officer_home ?= { is_country_alive = yes } }
+			if = { limit = { exists = commander_military_formation } unassign_from_formation = yes }
+			transfer_character = var:sb_bg_officer_home
+			if = {
+				limit = { has_variable = sb_bg_temporary_commission has_role_of_type = general }
+				remove_character_role = general
+			}
+			else_if = {
+				limit = { has_role_of_type = general exists = var:sb_bg_old_formation var:sb_bg_old_formation.owner = owner }
+				transfer_to_formation = var:sb_bg_old_formation
+			}
+		}
+		remove_variable = sb_bg_officer_home
+		remove_variable = sb_bg_old_formation
+		remove_variable = sb_bg_temporary_commission
+	}
+	clear_variable_list = sb_bg_officers
+	remove_variable = sb_bg_mustered
+}
+
+# The largest eligible split is named in the button preview and reselected on click.
+sb_bg_issue_order = {
+	if = {
+		limit = { sb_bg_can_issue_order = { TAG = $TAG$ AVAILABLE = $AVAILABLE$ } }
+		c:BCM = {
+			ordered_scope_state = {
+				limit = { sb_bg_order_district = { AVAILABLE = $AVAILABLE$ } }
+				order_by = state_population
+				position = 0
+				check_range_bounds = no
+				custom_tooltip = $TOOLTIP$
+				hidden_effect = { $APPLY$ = yes }
+			}
+		}
+	}
+}
+
+sb_bg_do_scorched_earth = {
+	if = { limit = { has_modifier = sb_bg_forage } remove_modifier = sb_bg_forage }
+	add_devastation = 10
+	c:GBR = {
+		add_to_variable_list = { name = sb_bg_scorched_regions target = prev.state_region }
+		change_variable = { name = sb_guerrilla_harshness_var add = 1 }
+		change_variable = { name = sb_bg_campaign_cost add = -100 }
+		sb_bg_refresh_expenses = yes
+		sb_bg_change_resistance = { AMOUNT = -8 }
+	}
+}
+
+sb_bg_do_camps = {
+	if = { limit = { has_modifier = sb_bg_forage } remove_modifier = sb_bg_forage }
+	add_modifier = { name = sb_bg_camp_hardship months = 12 }
+	c:GBR = {
+		add_to_variable_list = { name = sb_bg_camp_regions target = prev.state_region }
+		change_variable = { name = sb_guerrilla_harshness_var add = 2 }
+		change_variable = { name = sb_bg_campaign_cost add = -200 }
+		sb_bg_refresh_expenses = yes
+		if = {
+			limit = { NOT = { has_variable = sb_bg_hobhouse_reported } }
+			set_variable = sb_bg_hobhouse_reported
+			ig:ig_intelligentsia = { add_modifier = { name = sb_bg_liberal_backlash months = 12 } }
+			trigger_event = { id = sb_boer_guerrilla.003 popup = yes }
+		}
+		sb_bg_change_resistance = { AMOUNT = -12 }
+	}
+}
+
+sb_bg_do_blockhouse_lines = {
+	if = { limit = { has_modifier = sb_bg_depot } remove_modifier = sb_bg_depot }
+	c:GBR = {
+		add_treasury = -20000
+		add_to_variable_list = { name = sb_bg_blockhouse_regions target = prev.state_region }
+		sb_bg_change_resistance = { AMOUNT = -6 }
+	}
+}
+
+sb_bg_do_raid_depots = {
+	add_modifier = { name = sb_bg_captured_stores days = 60 }
+	c:BCM = { set_variable = { name = sb_bg_raid_cooldown days = 90 } }
+	c:GBR = { sb_bg_change_resistance = { AMOUNT = 6 } }
+}
+
+sb_bg_do_requisition_remounts = {
+	remove_modifier = sb_bg_forage
+	c:GBR = {
+		add_to_variable_list = { name = sb_bg_requisitioned_regions target = prev.state_region }
+		sb_bg_change_resistance = { AMOUNT = 4 }
+	}
+}
+
+# Timed modifiers do not support formation scope. Keep the 60-day order on BCM
+# with the actual army as its value; the JE applies native formation recovery weekly.
+sb_bg_do_disperse_commandos = {
+	state_region = { save_temporary_scope_as = sb_bg_recovery_region }
+	c:BCM = {
+		ordered_scope_army = {
+			limit = {
+				var:sb_bg_recruiting_region ?= scope:sb_bg_recovery_region
+				any_combat_unit = { always = yes }
+			}
+			order_by = { value = 100 subtract = organization }
+			position = 0
+			check_range_bounds = no
+			c:BCM = { set_variable = { name = sb_bg_recovering_army value = prev days = 60 } }
+		}
+		set_variable = { name = sb_bg_disperse_cooldown days = 120 }
+	}
+}
+
+sb_bg_start_campaign_expenses = {
+	set_variable = { name = sb_bg_campaign_cost value = 0 }
+	every_in_list = {
+		variable = sb_bg_districts
+		c:GBR = { change_variable = { name = sb_bg_campaign_cost add = 300 } }
+	}
+	sb_bg_refresh_expenses = yes
+	c:BCM = { add_modifier = { name = sb_bg_skirmish_warfare } }
+}
+
+sb_bg_refresh_expenses = {
+	if = { limit = { has_modifier = sb_bg_campaign_expenses } remove_modifier = sb_bg_campaign_expenses }
+	if = {
+		limit = { var:sb_bg_campaign_cost > 0 }
+		add_modifier = { name = sb_bg_campaign_expenses multiplier = var:sb_bg_campaign_cost }
+	}
+}
+
+sb_bg_change_resistance = {
+	if = {
+		limit = {
+			has_global_variable = sb_bg_skirmish_var
+			sb_bg_campaign_open = yes
+			has_variable = sb_bg_resistance_var
+		}
+		change_variable = { name = sb_bg_resistance_var add = $AMOUNT$ }
+		clamp_variable = { name = sb_bg_resistance_var min = 0 max = 100 }
+		je:je_sb_bittereinder_resistance ?= {
+			set_bar_progress = { name = sb_bg_resistance_bar value = c:GBR.var:sb_bg_resistance_var }
+		}
+		c:BCM ?= {
+			je:je_sb_bittereinder_resistance ?= {
+				set_bar_progress = { name = sb_bg_resistance_bar value = c:GBR.var:sb_bg_resistance_var }
+			}
+		}
+		if = { limit = { var:sb_bg_resistance_var >= 100 } sb_bg_begin_breakout = yes }
+		else_if = { limit = { var:sb_bg_resistance_var <= 0 } sb_bg_request_pacification = yes }
+	}
+}
+
+sb_bg_begin_breakout = {
+	if = {
+		limit = { has_global_variable = sb_bg_skirmish_var c:BCM ?= { is_country_alive = yes } }
+		remove_global_variable = sb_bg_skirmish_var
+		c:BCM = {
+			if = { limit = { has_modifier = sb_bg_skirmish_warfare } remove_modifier = sb_bg_skirmish_warfare }
+			add_modifier = { name = sb_bg_bittereinder_breakout }
+			trigger_event = { id = sb_boer_guerrilla.002 popup = yes }
+		}
+		sb_bg_call_up_smuts = yes
+	}
+}
+
+# Called before participants or parcels move. Camp hardship and British political
+# criticism have their own one-year terms; all military orders end with the war.
+sb_bg_clear_campaign_actions = {
+	if = { limit = { has_modifier = sb_bg_campaign_expenses } remove_modifier = sb_bg_campaign_expenses }
+	if = { limit = { has_variable = sb_bg_campaign_cost } remove_variable = sb_bg_campaign_cost }
+	if = { limit = { has_variable = sb_bg_hobhouse_reported } remove_variable = sb_bg_hobhouse_reported }
+	if = { limit = { has_variable_list = sb_bg_camp_regions } clear_variable_list = sb_bg_camp_regions }
+	if = { limit = { has_variable_list = sb_bg_scorched_regions } clear_variable_list = sb_bg_scorched_regions }
+	if = { limit = { has_variable_list = sb_bg_blockhouse_regions } clear_variable_list = sb_bg_blockhouse_regions }
+	if = { limit = { has_variable_list = sb_bg_requisitioned_regions } clear_variable_list = sb_bg_requisitioned_regions }
+	c:BCM ?= {
+		if = { limit = { has_modifier = sb_bg_skirmish_warfare } remove_modifier = sb_bg_skirmish_warfare }
+		if = { limit = { has_modifier = sb_bg_bittereinder_breakout } remove_modifier = sb_bg_bittereinder_breakout }
+		if = { limit = { has_variable = sb_bg_recovering_army } remove_variable = sb_bg_recovering_army }
+		if = { limit = { has_variable = sb_bg_disperse_cooldown } remove_variable = sb_bg_disperse_cooldown }
+		if = { limit = { has_variable = sb_bg_raid_cooldown } remove_variable = sb_bg_raid_cooldown }
+	}
+	every_in_list = {
+		variable = sb_bg_districts
+		every_scope_state = {
+			if = { limit = { has_modifier = sb_bg_forage } remove_modifier = sb_bg_forage }
+			if = { limit = { has_modifier = sb_bg_depot } remove_modifier = sb_bg_depot }
+			if = { limit = { has_modifier = sb_bg_captured_stores } remove_modifier = sb_bg_captured_stores }
+		}
+	}
+}

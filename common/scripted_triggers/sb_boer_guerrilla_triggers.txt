@@ -1,0 +1,184 @@
+﻿# Country scope. A republic may retain its old primary or use the merged culture.
+sb_bg_is_republic = {
+	is_country_alive = yes
+	sb_has_boer_or_afrikaner_primary = yes
+	has_modifier = sb_boer_blossoming_nationhood
+	NOR = {
+		country_definition = cd:CAP
+		country_definition = cd:ABY
+		country_definition = cd:BCM
+	}
+}
+
+sb_bg_is_council_member = {
+	sb_bg_is_republic = yes
+	is_subject_of = c:GBR
+	has_variable = sb_bg_subject_acquired
+	NOT = { has_variable = sb_bg_answered_under_britain }
+}
+
+# Named Cape/Natal seats come after the republics and Britain in the handoff.
+sb_bg_is_return_colony = {
+	is_country_alive = yes
+	OR = {
+		AND = { exists = c:GBR is_subject_of = c:GBR }
+		AND = { NOT = { c:GBR ?= { is_country_alive = yes } } is_country_type = colonial }
+	}
+}
+
+sb_bg_can_answer_council = {
+	sb_bg_is_council_member = yes
+	exists = scope:sb_bg_ticket
+	c:GBR ?= {
+		NOT = { has_variable = sb_bg_active }
+		var:sb_bg_council_host ?= prev
+		var:sb_bg_council_serial = scope:sb_bg_ticket
+	}
+}
+
+# Play scope, including callbacks whose root is a battle winner or a country.
+sb_bg_is_our_play = {
+	is_diplomatic_play_type = dp_sb_boer_guerrilla_war
+	initiator = c:BCM
+	target = c:GBR
+	c:GBR ?= { has_variable = sb_bg_active }
+	exists = global_var:sb_bg_play_scope
+	this = global_var:sb_bg_play_scope
+}
+
+# A war can outlive its entry in the global diplomatic-play iterator.
+sb_bg_has_live_prewar_play = {
+	any_in_list = {
+		variable = sb_bg_snapshot_plays
+		save_temporary_scope_as = sb_bg_previous_play
+		OR = {
+			any_diplomatic_play = { this = scope:sb_bg_previous_play }
+			c:GBR = { any_scope_war = { diplomatic_play = scope:sb_bg_previous_play } }
+		}
+	}
+}
+
+# State-region scope for both occupation and the post-battle resistance change.
+sb_bg_is_war_region = {
+	OR = {
+		this = s:STATE_TRANSVAAL
+		this = s:STATE_EAST_TRANSVAAL
+		this = s:STATE_NORTHERN_TRANSVAAL
+		this = s:STATE_VRYSTAAT
+		this = s:STATE_DRAKENSBERG
+		this = s:STATE_NATAL
+		this = s:STATE_ZULULAND
+	}
+}
+
+# Battle scope. A British participant or a southern location alone would also
+# match engagements in another war fought during the same episode.
+sb_bg_is_bound_battle = {
+	exists = global_var:sb_bg_play_scope.war
+	exists = front
+	front = { save_temporary_scope_as = sb_bg_current_front }
+	global_var:sb_bg_play_scope.war = {
+		any_scope_front = { this = scope:sb_bg_current_front }
+	}
+}
+
+# Battle-side scope. The occupation value enters directly, while the
+# battle-condition trigger returns here from scope:character.owner via root.
+sb_bg_is_skirmish_battle_side = {
+	has_global_variable = sb_bg_skirmish_var
+	exists = province.state.state_region
+	province.state.state_region = { sb_bg_is_war_region = yes }
+	exists = battle
+	battle = { sb_bg_is_bound_battle = yes }
+}
+
+# War goal callbacks run on the holder. The play's opening demand has one
+# earlier validation before on_diplomatic_play_started can persist the play.
+sb_bg_is_bound_demand = {
+	country_definition = cd:$HOLDER$
+	scope:target_country ?= { country_definition = cd:$TARGET$ }
+	c:GBR ?= { has_variable = sb_bg_active }
+	exists = global_var:sb_bg_play_scope
+	exists = scope:diplomatic_play
+	scope:diplomatic_play = global_var:sb_bg_play_scope
+}
+
+# GBR owns the result receipt, including the day between peace and execution.
+sb_bg_campaign_open = {
+	has_variable = sb_bg_active
+	NOR = { has_variable = sb_bg_committed has_variable = sb_bg_peace_pending has_variable = sb_bg_cleaning }
+}
+
+sb_bg_has_non_anchor_returns = {
+	any_in_list = { variable = sb_bg_returnable_parcels NOT = { prev.var:sb_bg_anchor ?= this } }
+}
+
+# Journal buttons belong to a country. Revalidate the war and the district on click.
+sb_bg_can_issue_order = {
+	country_definition = cd:$TAG$
+	has_journal_entry = je_sb_bittereinder_resistance
+	has_global_variable = sb_bg_skirmish_var
+	c:GBR ?= { sb_bg_campaign_open = yes }
+	exists = global_var:sb_bg_play_scope.war
+	c:BCM ?= { any_scope_state = { sb_bg_order_district = { AVAILABLE = $AVAILABLE$ } } }
+}
+
+sb_bg_order_district = {
+	owner ?= c:BCM
+	c:GBR = { is_target_in_variable_list = { name = sb_bg_districts target = prev.state_region } }
+	$AVAILABLE$ = yes
+}
+
+sb_bg_scorched_earth_available = {
+	c:GBR = { NOT = { is_target_in_variable_list = { name = sb_bg_scorched_regions target = prev.state_region } } }
+}
+
+sb_bg_camps_available = {
+	c:GBR = { NOT = { is_target_in_variable_list = { name = sb_bg_camp_regions target = prev.state_region } } }
+}
+
+sb_bg_blockhouse_lines_available = {
+	c:GBR = {
+		gold_reserves >= 20000
+		NOT = { is_target_in_variable_list = { name = sb_bg_blockhouse_regions target = prev.state_region } }
+	}
+}
+
+sb_bg_raid_depots_available = {
+	save_temporary_scope_as = sb_bg_raid_district
+	global_var:sb_bg_play_scope.war = {
+		any_scope_front = { any_scope_state = { this = scope:sb_bg_raid_district } }
+	}
+	c:BCM = {
+		NOT = { has_variable = sb_bg_raid_cooldown }
+		any_scope_army = {
+			var:sb_bg_recruiting_region ?= scope:sb_bg_raid_district.state_region
+			is_mobilized = yes
+			organization > 0
+			any_combat_unit = { always = yes }
+			any_scope_general = { is_in_battle = no }
+		}
+	}
+}
+
+sb_bg_requisition_remounts_available = {
+	has_modifier = sb_bg_forage
+	c:GBR = {
+		NOR = {
+			is_target_in_variable_list = { name = sb_bg_requisitioned_regions target = prev.state_region }
+			is_target_in_variable_list = { name = sb_bg_scorched_regions target = prev.state_region }
+			is_target_in_variable_list = { name = sb_bg_camp_regions target = prev.state_region }
+		}
+	}
+}
+
+sb_bg_disperse_commandos_available = {
+	state_region = { save_temporary_scope_as = sb_bg_disperse_region }
+	c:BCM = {
+		NOT = { has_variable = sb_bg_disperse_cooldown }
+		any_scope_army = {
+			var:sb_bg_recruiting_region ?= scope:sb_bg_disperse_region
+			any_combat_unit = { always = yes }
+		}
+	}
+}

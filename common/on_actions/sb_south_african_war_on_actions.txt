@@ -1,0 +1,150 @@
+﻿on_monthly_pulse = { on_actions = { sb_saw_check_british_fallback sb_saw_reconcile_active_war } }
+sb_saw_reconcile_active_war = {
+	trigger = {
+		exists = global_var:sb_saw_play
+		c:GBR ?= { any_scope_war = { diplomatic_play ?= global_var:sb_saw_play } }
+	}
+	effect = { global_var:sb_saw_play = { sb_saw_reconcile_war_goals = yes } }
+}
+sb_saw_check_british_fallback = {
+	trigger = { c:GBR ?= { is_ai = yes } sb_saw_fallback_due = yes }
+	effect = { c:GBR = { sb_saw_queue_british_fallback = yes } }
+}
+sb_saw_deliver_british_fallback = {
+	trigger = {
+		this = c:GBR c:GBR = { is_ai = yes }
+		sb_saw_fallback_due = yes
+		scope:sb_boer_principal ?= { sb_saw_fallback_target = yes }
+	}
+	effect = {
+		c:GBR = {
+			if = {
+				limit = { is_ai = yes }
+				sb_saw_reserve_ora_defence = yes
+				sb_saw_create_british_play = yes
+			}
+		}
+	}
+}
+
+sb_saw_verify_instant_launch = {
+	trigger = { this = c:GBR }
+	effect = {
+		sb_saw_find_launched_play = yes
+		if = {
+			limit = {
+				NOT = { has_global_variable = sb_saw_started }
+				scope:sb_boer_principal ?= { has_variable = sb_saw_instant_requested sb_saw_rearmament_target = yes sb_saw_no_british_confrontation = yes }
+			}
+			sb_saw_reserve_ora_defence = yes
+			sb_saw_create_british_play = yes
+		}
+		if = {
+			limit = { global_var:sb_saw_play ?= { is_diplomatic_play_type = dp_sb_south_african_war initiator_is = c:GBR target_is = scope:sb_boer_principal is_war = no } }
+			global_var:sb_saw_play = { sb_saw_escalate_instant_play = yes }
+		}
+	}
+}
+
+on_diplomatic_play_started = { on_actions = { sb_saw_play_started sb_saw_note_zulu_frontier_annexation } }
+on_wargoal_added = { on_actions = { sb_saw_note_zulu_frontier_annexation } }
+sb_saw_play_started = {
+	trigger = {
+		is_diplomatic_play_type = dp_sb_south_african_war
+		initiator_is = c:GBR
+		target ?= { sb_saw_can_open_play = yes }
+		NOT = { has_global_variable = sb_saw_started }
+	}
+	effect = { sb_saw_configure_start = yes }
+}
+on_diplo_play_join_side = { on_actions = { sb_saw_update_goals } }
+on_diplo_play_abandon_side = { on_actions = { sb_saw_refresh_removed_terms } }
+on_diplo_play_switch_sides = { on_actions = { sb_saw_refresh_removed_terms } }
+on_wargoal_removed = { on_actions = { sb_saw_refresh_removed_terms } }
+on_diplo_play_war_start = { on_actions = { sb_saw_update_goals sb_saw_note_zulu_frontier_annexation } }
+sb_saw_update_goals = {
+	trigger = { is_diplomatic_play_type = dp_sb_south_african_war this ?= global_var:sb_saw_play }
+	effect = { sb_saw_reconcile_war_goals = yes }
+}
+
+sb_saw_refresh_removed_terms = {
+	trigger = { this ?= global_var:sb_saw_play is_war = no }
+	# Let the engine finish withdrawing the participant and removing its demands.
+	effect = { set_global_variable = sb_saw_partition_refresh_pending }
+}
+
+on_wargoal_enforced = { on_actions = { sb_saw_final_goal sb_saw_confirm_zulu_frontier_annexation } }
+sb_saw_final_goal = {
+	trigger = {
+		scope:diplomatic_play ?= { is_diplomatic_play_type = dp_sb_south_african_war this ?= global_var:sb_saw_play }
+	}
+	effect = {
+		sb_saw_register_frontier_settlement = { LAND = swa DELIVERY = sb_saw_deliver_swa_footprint }
+		sb_saw_register_frontier_settlement = { LAND = bsa DELIVERY = sb_saw_deliver_bsa_footprint }
+	}
+}
+# The native annexation can complete after the final callback. Recheck once on
+# the following day. An old war cannot authorise a later independent conquest.
+sb_saw_deliver_swa_footprint = { effect = { sb_saw_deliver_frontier_footprint = { TAG = SWA LAND = swa SETTLEMENT = sb_saw_settle_ljt_footprint } } }
+sb_saw_deliver_bsa_footprint = { effect = { sb_saw_deliver_frontier_footprint = { TAG = BSA LAND = bsa SETTLEMENT = sb_saw_settle_nrd_footprint } } }
+on_war_end = { on_actions = { sb_saw_play_closed } }
+on_diplo_play_back_down = { on_actions = { sb_saw_play_closed } }
+sb_saw_play_closed = {
+	trigger = { is_diplomatic_play_type = dp_sb_south_african_war this ?= global_var:sb_saw_play }
+	effect = {
+		remove_global_variable = sb_saw_partition_refresh_pending
+		c:GBR = { trigger_event = { on_action = sb_saw_release_footprints days = 4 } }
+	}
+}
+sb_saw_release_footprints = {
+	effect = {
+		if = {
+			limit = { NOT = { has_global_variable = sb_saw_swa_handed_over } }
+			clear_global_variable_list = sb_saw_swa_provinces
+		}
+		if = {
+			limit = { NOT = { has_global_variable = sb_saw_bsa_handed_over } }
+			clear_global_variable_list = sb_saw_bsa_provinces
+		}
+	}
+}
+
+sb_saw_note_zulu_frontier_annexation = {
+	trigger = {
+		save_temporary_scope_as = sb_saw_annexation_play
+		OR = {
+			AND = { c:NRP ?= { is_country_alive = yes } c:TRN ?= { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_annexation_play TYPE = annex_country TARGET = c:NRP } } }
+			AND = { c:ZUL ?= { is_country_alive = yes } c:NAL ?= { sb_saw_participant_has_goal = { PLAY = scope:sb_saw_annexation_play TYPE = annex_country TARGET = c:ZUL } } }
+		}
+	}
+	effect = {
+		sb_saw_bind_zulu_frontier_annexation = { HOLDER = TRN TARGET = NRP }
+		sb_saw_bind_zulu_frontier_annexation = { HOLDER = NAL TARGET = ZUL }
+	}
+}
+sb_saw_confirm_zulu_frontier_annexation = {
+	trigger = {
+		exists = scope:diplomatic_play
+		scope:actor ?= { var:sb_saw_zululand_annexation_play ?= scope:diplomatic_play }
+		OR = {
+			AND = { scope:actor ?= c:TRN scope:target ?= { country_definition = cd:NRP } }
+			AND = { scope:actor ?= c:NAL scope:target ?= { country_definition = cd:ZUL } }
+		}
+	}
+	effect = { scope:actor = { trigger_event = { on_action = sb_saw_record_zulu_frontier_annexation days = 1 } } }
+}
+sb_saw_record_zulu_frontier_annexation = {
+	effect = {
+		if = {
+			limit = { var:sb_saw_zululand_annexation_probe.state.owner ?= this }
+			if = {
+				limit = { country_definition = cd:TRN NOT = { c:NRP ?= { is_country_alive = yes } } }
+				set_variable = sb_saw_inherited_nrp
+			}
+			else_if = {
+				limit = { country_definition = cd:NAL NOT = { c:ZUL ?= { is_country_alive = yes } } }
+				set_variable = sb_saw_natal_annexed_zululand
+			}
+		}
+	}
+}

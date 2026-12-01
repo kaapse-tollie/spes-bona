@@ -1,0 +1,34 @@
+﻿on_colony_created = { on_actions = { sb_on_noord_republiek_colony } }
+sb_on_noord_republiek_colony = {
+	trigger = { state_region = s:STATE_ZAMBEZI owner = c:TRN }
+	effect = { owner = { sb_frontier_try_found_nrd = yes } }
+}
+
+on_state_owner_change = { on_actions = { sb_on_transvaal_succession } }
+sb_on_transvaal_succession = {
+	trigger = { state_region = s:STATE_TRANSVAAL }
+	effect = { owner ?= { sb_frontier_try_transvaal_succession = yes } }
+}
+
+on_diplomatic_play_started = { on_actions = { sb_on_dorsland_challenge } }
+sb_on_dorsland_challenge = {
+	trigger = {
+		initiator_is = c:SWA target_is = c:LJT
+		target = { is_player = yes has_variable = sb_ljt_dorsland_origin_var }
+		OR = { is_diplomatic_play_type = dp_annex_war is_diplomatic_play_type = dp_return_state is_diplomatic_play_type = dp_conquer_state }
+	}
+	effect = { target = { set_variable = sb_ljt_swa_challenged_var } }
+}
+
+# Recovers a pre-existing Zambezi colony, a delayed protectorate pact and
+# succession after the last province merges or a reserved founding route closes.
+on_monthly_pulse = { on_actions = { sb_on_frontier_republics_monthly } }
+sb_on_frontier_republics_monthly = {
+	effect = {
+		c:TRN ?= { sb_frontier_try_found_nrd = yes }
+		c:NRD ?= { sb_frontier_confirm_nrd_protectorate = yes }
+		c:SWA ?= { sb_frontier_absorb_dorsland_republic = yes }
+		c:LYD ?= { sb_frontier_try_transvaal_succession = yes }
+		c:ZPB ?= { sb_frontier_try_transvaal_succession = yes }
+	}
+}

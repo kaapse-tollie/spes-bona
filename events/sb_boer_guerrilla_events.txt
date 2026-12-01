@@ -1,0 +1,169 @@
+﻿namespace = sb_boer_guerrilla
+
+# Kroonstad Council
+sb_boer_guerrilla.001 = {
+	type = country_event
+	placement = root
+	title = sb_boer_guerrilla.001.t
+	desc = sb_boer_guerrilla.001.d
+	flavor = sb_boer_guerrilla.001.f
+	event_image = { video = "africa_diplomats_negotiating" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 1
+
+	trigger = { sb_bg_can_answer_council = yes }
+	cancellation_trigger = { sb_bg_can_answer_council = no }
+	option = {
+		name = sb_boer_guerrilla.001.a
+		custom_tooltip = sb_boer_guerrilla.001.a.tt
+		hidden_effect = { sb_bg_accept_council = yes }
+		ai_chance = {
+			base = 65
+			modifier = {
+				trigger = {
+					OR = {
+						liberty_desire >= 50
+						ig:ig_armed_forces ?= {
+							is_in_government = yes
+							has_ideology = ideology:ideology_sb_boer_commando_republicanism
+						}
+					}
+				}
+				add = 100
+			}
+		}
+	}
+	option = {
+		name = sb_boer_guerrilla.001.b
+		default_option = yes
+		custom_tooltip = sb_boer_guerrilla.001.b.tt
+		hidden_effect = { sb_bg_decline_council = yes }
+		ai_chance = { base = 35 }
+	}
+}
+
+# Bittereinder Breakout
+sb_boer_guerrilla.002 = {
+	type = country_event
+	placement = root
+	title = sb_boer_guerrilla.002.t
+	desc = sb_boer_guerrilla.002.d
+	flavor = sb_boer_guerrilla.002.f
+	event_image = { video = "africa_leader_arguing" }
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 1
+
+	trigger = { country_definition = cd:BCM has_modifier = sb_bg_bittereinder_breakout }
+	cancellation_trigger = { NOT = { c:GBR ?= { has_variable = sb_bg_active } } }
+	option = {
+		name = sb_boer_guerrilla.002.a
+		default_option = yes
+		custom_tooltip = sb_boer_guerrilla.002.a.tt
+	}
+}
+
+# The camp reports
+sb_boer_guerrilla.003 = {
+	type = country_event
+	placement = root
+	title = sb_boer_guerrilla.003.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { game_date >= 1880.4.9 game_date < 1926.6.8 }
+				desc = sb_boer_guerrilla.003.d.hobhouse
+			}
+			triggered_desc = { trigger = { always = yes } desc = sb_boer_guerrilla.003.d }
+		}
+	}
+	flavor = sb_boer_guerrilla.003.f
+	event_image = { video = "unspecific_sick_in_hospital" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 1
+
+	trigger = { country_definition = cd:GBR }
+	option = {
+		name = sb_boer_guerrilla.003.a
+		default_option = yes
+		custom_tooltip = sb_boer_guerrilla.003.a.tt
+	}
+}
+
+# Vereeniging
+sb_boer_guerrilla.010 = {
+	type = country_event
+	placement = root
+	title = sb_boer_guerrilla.010.t
+	desc = sb_boer_guerrilla.010.d
+	flavor = sb_boer_guerrilla.010.f
+	event_image = { video = "unspecific_signed_contract" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 1
+
+	trigger = { country_definition = cd:GBR }
+	option = { name = sb_boer_guerrilla.010.a default_option = yes }
+}
+
+# Bittereinder Victory
+sb_boer_guerrilla.011 = {
+	type = country_event
+	placement = root
+	title = sb_boer_guerrilla.011.t
+	desc = sb_boer_guerrilla.011.d
+	flavor = sb_boer_guerrilla.011.f
+	event_image = { video = "africa_prosperous_farm" }
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 1
+
+	option = { name = sb_boer_guerrilla.011.a default_option = yes }
+}
+
+# Britain collects the complete peace settlement before choosing the council host.
+sb_boer_guerrilla.101 = {
+	type = country_event
+	hidden = yes
+	trigger = { country_definition = cd:GBR has_variable = sb_bg_council_queued }
+	immediate = { sb_bg_convene_council = yes }
+}
+
+# A newly created state's HQ can appear after the native country creation tick.
+sb_boer_guerrilla.102 = {
+	type = country_event
+	hidden = yes
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_bg_active
+		has_variable = sb_bg_waiting_for_hq
+		var:sb_bg_council_serial = scope:sb_bg_ticket
+	}
+	immediate = { sb_bg_launch_war = yes }
+}
+
+# Allow final goal callbacks in either order relative to on_war_end.
+sb_boer_guerrilla.103 = {
+	type = country_event
+	hidden = yes
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_bg_peace_pending
+		var:sb_bg_council_serial = scope:sb_bg_ticket
+	}
+	immediate = { sb_bg_finish_episode = yes }
+}
+
+# Resolve on the actual anniversary even when the war began between monthly pulses.
+sb_boer_guerrilla.104 = {
+	type = country_event
+	hidden = yes
+	trigger = {
+		country_definition = cd:GBR
+		sb_bg_campaign_open = yes
+		var:sb_bg_council_serial = scope:sb_bg_ticket
+	}
+	immediate = { sb_bg_resolve_deadline = yes }
+}

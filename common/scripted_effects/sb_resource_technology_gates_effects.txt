@@ -180,8 +180,24 @@ sb_try_unlock_gold = {
 			change_resource_potential = { type = building_gold_field amount = $LEVELS$ }
 			save_scope_as = sb_gold_found_region
 		}
+		sb_ensure_rand_discovery_clock = yes
 		save_scope_value_as = { name = sb_gold_found_levels value = $LEVELS$ }
 		post_notification = sb_resource_gold_discovered
+	}
+}
+
+# The other resource stages cannot start this clock before the western dynamite unlock.
+# Also called on the regional pulse to initialise saves predating the discovery date.
+sb_ensure_rand_discovery_clock = {
+	if = {
+		limit = {
+			has_global_variable = sb_resource_transvaal_gold_dynamite_added_var
+			NOT = { has_global_variable = sb_rand_discovery_date }
+		}
+		set_global_variable = { name = sb_rand_discovery_date value = game_date }
+		set_global_variable = { name = sb_rand_raid_grace months = 18 }
+		set_global_variable = { name = sb_saw_fallback_wait years = 13 }
+		sb_admit_rand_owners = yes
 	}
 }
 

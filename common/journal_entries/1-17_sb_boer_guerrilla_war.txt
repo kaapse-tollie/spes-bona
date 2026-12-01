@@ -1,0 +1,46 @@
+﻿je_sb_bittereinder_resistance = {
+	group = je_group_historical_content
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	activation_description = { always = yes }
+	is_shown_when_inactive = { always = no }
+	possible = {
+		OR = { country_definition = cd:GBR country_definition = cd:BCM }
+		c:GBR ?= { has_variable = sb_bg_active }
+	}
+	transferable = no
+	scripted_progress_bar = sb_bg_resistance_bar
+	scripted_button = sb_bg_scorched_earth
+	scripted_button = sb_bg_camps
+	scripted_button = sb_bg_blockhouse_lines
+	scripted_button = sb_bg_raid_depots
+	scripted_button = sb_bg_requisition_remounts
+	scripted_button = sb_bg_disperse_commandos
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { c:BCM ?= { has_modifier = sb_bg_bittereinder_breakout } }
+				desc = je_sb_bittereinder_resistance_breakout
+			}
+			triggered_desc = { trigger = { always = yes } desc = je_sb_bittereinder_resistance_skirmish }
+		}
+	}
+	on_weekly_pulse = {
+		effect = {
+			if = {
+				limit = {
+					country_definition = cd:BCM
+					c:GBR ?= { sb_bg_campaign_open = yes }
+					var:sb_bg_recovering_army ?= { owner = c:BCM }
+				}
+				var:sb_bg_recovering_army = { add_organization = 5 }
+			}
+		}
+	}
+	outcome = {
+		flags = { hidden }
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = { NOT = { c:GBR ?= { has_variable = sb_bg_active } } }
+	}
+	weight = 100
+}
