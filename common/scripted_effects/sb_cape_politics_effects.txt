@@ -79,10 +79,36 @@ sb_cape_repair_balance_band = {
 	}
 }
 
+sb_cape_publish_politics_outcome = {
+	set_global_variable = { name = sb_cape_politics_outcome value = $OUTCOME$ }
+	sb_refresh_all_afrikaner_bond_programmes = yes
+}
+
+# Older saves may have acknowledged the conclusion before the global result existed.
+sb_cape_recover_politics_outcome = {
+	if = {
+		limit = { has_variable = sb_cape_liberal_resolved_var }
+		sb_cape_publish_politics_outcome = { OUTCOME = flag:liberal }
+	}
+	else_if = {
+		limit = { has_variable = sb_cape_compromise_victory_var }
+		sb_cape_publish_politics_outcome = { OUTCOME = flag:balanced }
+	}
+	else_if = {
+		limit = { has_variable = sb_cape_settler_victory_var }
+		sb_cape_publish_politics_outcome = { OUTCOME = flag:settler }
+	}
+	else_if = {
+		limit = { has_modifier = sb_cape_bitter_settlement }
+		sb_cape_publish_politics_outcome = { OUTCOME = flag:timeout }
+	}
+}
+
 # Every Cape conclusion keeps the original homeland → event → cleanup order.
 # Only the dispatch is visible; rewards remain owned by the event option.
 sb_cape_finish_politics = {
 	hidden_effect = {
+		sb_cape_publish_politics_outcome = { OUTCOME = $OUTCOME$ }
 		if = {
 			limit = {
 				game_date < 1880.1.1
@@ -140,5 +166,13 @@ sb_cape_finish_politics = {
 		remove_variable = sb_cape_tensions_initialized_var
 		remove_variable = sb_cape_tensions_event_pending_var
 		remove_variable = sb_albany_crisis_var
+	}
+}
+
+sb_add_cape_settler_primary = {
+	sb_save_local_settler_culture = { NAME = sb_cape_settler_culture }
+	if = {
+		limit = { NOT = { country_has_primary_culture = scope:sb_cape_settler_culture } }
+		add_primary_culture = scope:sb_cape_settler_culture
 	}
 }

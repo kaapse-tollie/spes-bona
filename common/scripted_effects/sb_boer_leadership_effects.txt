@@ -16,16 +16,17 @@ sb_move_boer_politician = {
 # with Boer politicians and clear displaced startup characters silently.
 sb_replace_non_boer_startup_characters = {
 	if = {
-		limit = { country_has_primary_culture = cu:boer }
+		limit = { sb_has_boer_or_afrikaner_primary = yes }
+		sb_save_republican_culture = { NAME = sb_replacement_politician_culture }
 		if = {
 			limit = {
 				ruler ?= {
 					is_historical = no
-					NOT = { culture = cu:boer }
+					sb_is_republican_settler = no
 				}
 			}
 			create_character = {
-				culture = cu:boer
+				culture = scope:sb_replacement_politician_culture
 				religion = rel:protestant
 				ruler = yes
 				ig_leader = yes
@@ -37,13 +38,13 @@ sb_replace_non_boer_startup_characters = {
 				leader ?= {
 					is_historical = no
 					is_ruler_of_own_country = no
-					NOT = { culture = cu:boer }
+					sb_is_republican_settler = no
 				}
 			}
 			save_scope_as = sb_boer_replacement_ig
 			owner = {
 				create_character = {
-					culture = cu:boer
+					culture = scope:sb_replacement_politician_culture
 					religion = rel:protestant
 					ig_leader = yes
 					interest_group = scope:sb_boer_replacement_ig
@@ -56,7 +57,7 @@ sb_replace_non_boer_startup_characters = {
 				is_ruler_of_own_country = no
 				is_interest_group_leader = no
 				NOT = { has_role_of_type = agitator }
-				NOT = { culture = cu:boer }
+				sb_is_republican_settler = no
 			}
 			kill_character = { hidden = yes }
 		}

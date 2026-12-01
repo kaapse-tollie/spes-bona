@@ -150,7 +150,7 @@ sb_martinus_reconcile_coercive_generation = {
 					if = { limit = { has_variable = sb_martinus_zpb_response_queued_var } remove_variable = sb_martinus_zpb_response_queued_var }
 				}
 				if = {
-					limit = { has_variable = sb_martinus_nal_response_pending_var NOT = { c:NAL ?= { country_definition = cd:NAL is_country_alive = yes is_subject = no country_has_primary_culture = cu:boer } } }
+					limit = { has_variable = sb_martinus_nal_response_pending_var NOT = { c:NAL ?= { country_definition = cd:NAL is_country_alive = yes is_subject = no sb_has_boer_or_afrikaner_primary = yes } } }
 					remove_variable = sb_martinus_nal_response_pending_var
 					if = { limit = { has_variable = sb_martinus_nal_response_queued_var } remove_variable = sb_martinus_nal_response_queued_var }
 				}
@@ -412,7 +412,7 @@ sb_martinus_create_presidential_union_with_natalia = {
 			c:NAL ?= {
 				is_country_alive = yes
 				is_subject = no
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				has_variable = sb_martinus_natalia_union_pending_var
 			}
 		}
@@ -609,7 +609,7 @@ sb_martinus_break_boer_war_path_compacts = {
 				is_subject = no
 				is_at_war = no
 				is_active_in_diplomatic_play = no
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				has_variable = sb_martinus_backed_ora_var
 				has_variable = sb_martinus_backed_ora_generation_scope
 				var:sb_martinus_backed_ora_generation_scope = c:TRN.var:sb_martinus_story_generation_scope
@@ -853,7 +853,7 @@ sb_martinus_normalize_ora_foreign_union = {
 				is_subject_type = subject_type_sb_boer_confederal_partner
 			}
 			overlord = {
-				NOT = { country_has_primary_culture = cu:boer }
+				NOT = { sb_has_boer_or_afrikaner_primary = yes }
 			}
 		}
 

@@ -1,0 +1,110 @@
+﻿# Country scope unless stated otherwise.
+sb_is_independent_british_natal = {
+	is_subject = no
+	has_variable = sb_natalia_british_colony_resolved_var
+}
+
+# Country-definition scope. Both Natalias take the separate Natal settlement.
+sb_saf_is_boer_founder_definition = {
+	OR = {
+		this = cd:ORA
+		this = cd:TRN
+		this = cd:ZPB
+		this = cd:LYD
+		this = cd:KLR
+		this = cd:SGO
+		this = cd:NRP
+		this = cd:LJT
+		this = cd:NRD
+	}
+}
+
+sb_saf_has_imperial_settlement = {
+	OR = {
+		has_variable = sb_confederated_south_africa_var
+		has_variable = sb_federated_south_africa_var
+		has_variable = sb_union_south_africa_var
+		is_subject_type = subject_type_dominion
+		is_subject_type = subject_type_sb_dominion
+	}
+}
+
+# In a formation preview the actor is the founder. In a release preview the
+# releaser is both actor and overlord. A live flag has a target country.
+sb_saf_is_formation_preview = {
+	exists = scope:initiator
+	NOT = { exists = scope:target }
+	NOT = { scope:overlord ?= this }
+	NOT = { country_definition = cd:SAF }
+}
+
+sb_saf_uses_settlement_flag = {
+	OR = {
+		country_definition = cd:SAF
+		sb_saf_is_formation_preview = yes
+	}
+	OR = {
+		is_subject = no
+		sb_saf_has_imperial_settlement = yes
+	}
+}
+
+# CAPE is the actual Cape, or the newly formed country if CAP has just retagged.
+# The global conclusion wins over all evidence retained by an older country.
+sb_saf_cape_settlement_is_settler = {
+	trigger_if = {
+		limit = { has_global_variable = sb_cape_politics_outcome }
+		global_var:sb_cape_politics_outcome ?= flag:settler
+	}
+	trigger_else = { $CAPE$ ?= { has_variable = sb_cape_settler_victory_var } }
+}
+
+sb_saf_cape_has_passed_franchise = {
+	OR = {
+		has_variable = sb_cape_franchise_weakened_var
+		active_law:lawgroup_citizenship ?= { sb_has_cape_qualified_franchise_amendment = yes }
+	}
+}
+
+sb_saf_cape_settlement_is_liberal = {
+	trigger_if = {
+		limit = { has_global_variable = sb_cape_politics_outcome }
+		global_var:sb_cape_politics_outcome ?= flag:liberal
+	}
+	trigger_else = {
+		OR = {
+			$CAPE$ ?= { has_variable = sb_cape_liberal_resolved_var }
+			AND = {
+				NOT = {
+					$CAPE$ ?= {
+						OR = {
+							has_variable = sb_cape_compromise_victory_var
+							has_variable = sb_cape_settler_victory_var
+							has_modifier = sb_cape_bitter_settlement
+						}
+					}
+				}
+				OR = {
+					has_global_variable = sb_cape_cqf_ever_passed
+					$CAPE$ ?= { sb_saf_cape_has_passed_franchise = yes }
+				}
+			}
+		}
+	}
+}
+
+# A prospective founder does not yet have a frozen settlement.
+sb_saf_preview_uses_cape_outcome = {
+	OR = { country_definition = cd:CAP sb_saf_has_imperial_settlement = yes }
+}
+
+sb_saf_needs_founder_snapshot = {
+	NOT = { country_definition = cd:SAF }
+	NOT = { var:sb_saf_flag_founder ?= country_definition }
+	OR = {
+		has_variable = sb_saf_flag_founder
+		country_has_primary_culture = cu:british
+		country_has_primary_culture = cu:anglo_african
+		sb_has_dutch_settler_primary = yes
+	}
+}

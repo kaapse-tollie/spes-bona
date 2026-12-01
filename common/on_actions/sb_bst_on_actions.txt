@@ -122,7 +122,7 @@ sb_on_bst_monthly_pulse_country = {
 
 		if = {
 			limit = {
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				NOT = { has_variable = sb_ora_annexed_bst_var }
 				NOT = { has_variable = sb_settled_drakensberg_var }
 				NOT = { c:BST ?= { is_country_alive = yes } }
@@ -133,7 +133,7 @@ sb_on_bst_monthly_pulse_country = {
 
 		if = {
 			limit = {
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				has_variable = sb_ora_annexed_bst_var
 				sb_bst_holds_drakensberg = yes
 				NOT = { has_journal_entry = je_sb_settle_drakensberg }

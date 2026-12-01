@@ -89,7 +89,7 @@ sb_transition_ruler_landowner_leadership = {
 sb_refresh_boer_commandant_general_government = {
 	if = {
 		limit = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			has_law = law_type:law_sb_commandant_general_republic
 			NOT = { has_government_type = gov_boer_commandant_general_republic }
 		}
@@ -118,7 +118,7 @@ sb_apply_boer_commandant_general_baseline = {
 sb_ensure_boer_supremacist_movement = {
 	if = {
 		limit = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = {
 				any_political_movement = {
 					is_political_movement_type = movement_cultural_majority
@@ -132,7 +132,7 @@ sb_ensure_boer_supremacist_movement = {
 sb_ensure_boer_republic_starting_commando = {
 	if = {
 		limit = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_definition = cd:TRN }
 			army_size <= 0
 		}
@@ -186,7 +186,7 @@ sb_ensure_boer_republic_starting_commando = {
 sb_ensure_boer_anti_british_lobby = {
 	if = {
 		limit = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = {
 				any_political_lobby = {
 					is_political_lobby_type = lobby_anti_country
@@ -205,6 +205,7 @@ sb_ensure_boer_anti_british_lobby = {
 }
 
 sb_apply_boer_republic_spawn_setup = {
+	sb_normalize_afrikaner_primary = yes
 	# ZPB/LYD need their commando before the baseline commissions a ruler.
 	sb_ensure_boer_republic_starting_commando = yes
 	sb_apply_boer_commandant_general_baseline = yes
@@ -228,7 +229,7 @@ sb_apply_boer_republic_spawn_setup = {
 		}
 	if = {
 		limit = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { has_law = law_type:law_national_militia }
 		}
 		activate_law = law_type:law_national_militia

@@ -39,7 +39,7 @@ class BoundaryRuntime(LaterCourtRuntime):
                     self.used_templates.add(name)
                 assert scope is self.nrp and spec['ig_leader'] == spec['ruler'] == 'yes'
                 assert spec['interest_group'] == 'ig_armed_forces'
-                actor = {'template': name, 'culture': spec['culture'], 'owner': scope, 'alive': True,
+                actor = {'template': name, 'culture': self.ref(spec['culture'], scope, prev), 'owner': scope, 'alive': True,
                          'historical': spec.get('historical') == 'yes', 'ig_leader': True, 'vars': {}}
                 scope['characters'].append(actor)
                 scope['ruler'] = actor
@@ -220,23 +220,35 @@ class NRPBoundaryTests(unittest.TestCase):
         self.assertEqual('NRP_lucas_meyer', rt.nrp['ruler']['template'])
         self.assertEqual(1, len(rt.nrp['characters']))
 
-    def test_only_surviving_boer_households_fill_the_concession(self):
-        for already_there, donors, expected in ((0,[350,150],500),(204,[185,300],500),
-                                                (88,[70,50],208),(520,[100],520)):
-            with self.subTest(already_there=already_there,donors=donors):
-                rt = BoundaryRuntime()
-                source = rt.country['states'][0]
-                source.update(owner=rt.country, pops=[{'culture':'cu:boer','total_size':n} for n in donors])
-                tswana = {'culture':'cu:tswana','total_size':8873}
-                source['pops'].append(tswana)
-                rt.nrp_state['pops'] = [{'culture':'cu:boer','total_size':already_there}]
-                move = [('sb_nrp_settle_boer_households','=',[('TARGET','=','500')])]
-                for _ in range(2):
-                    rt.effect(move,source)
-                actual = sum(p['total_size'] for p in rt.nrp_state['pops'])
-                self.assertEqual(expected,actual)
-                self.assertEqual(sum(donors)+already_there,actual + sum(p['total_size'] for p in source['pops'] if p['culture']=='cu:boer'))
-                self.assertEqual(8873,tswana['total_size'])
+    def test_post_merger_commandant_keeps_his_identity(self):
+        rt = BoundaryRuntime()
+        rt.global_vars['sb_afrikaner_merger_done'] = 1
+        rt.nrp['game_date'] = 19020808  # Beyond Meyer's lifetime.
+        rt.run('sb_nrp_install_founding_commandant', rt.nrp)
+        founder = rt.nrp['ruler']
+        self.assertEqual('cu:afrikaner', founder['culture'])
+        rt.run('sb_nrp_install_founding_commandant', rt.nrp)
+        self.assertIs(founder, rt.nrp['ruler'])
+
+    def test_only_surviving_republican_households_fill_the_concession(self):
+        for culture in ('cu:boer', 'cu:afrikaner'):
+            for already_there, donors, expected in ((0, [350, 150], 500), (204, [185, 300], 500),
+                                                    (88, [70, 50], 208), (520, [100], 520)):
+                with self.subTest(culture=culture, already_there=already_there, donors=donors):
+                    rt = BoundaryRuntime()
+                    source = rt.country['states'][0]
+                    source.update(owner=rt.country, pops=[{'culture': culture, 'total_size': n} for n in donors])
+                    tswana = {'culture': 'cu:tswana', 'total_size': 8873}
+                    source['pops'].append(tswana)
+                    rt.nrp_state['pops'] = [{'culture': culture, 'total_size': already_there}]
+                    move = [('sb_nrp_settle_boer_households', '=', [('TARGET', '=', '500')])]
+                    for _ in range(2):
+                        rt.effect(move, source)
+                    arrived = sum(p['total_size'] for p in rt.nrp_state['pops'] if p['culture'] == culture)
+                    self.assertEqual(expected, arrived)
+                    stayed = sum(p['total_size'] for p in source['pops'] if p['culture'] == culture)
+                    self.assertEqual(sum(donors) + already_there, arrived + stayed)
+                    self.assertEqual(8873, tswana['total_size'])
 
     def test_land_grant_settles_the_dispatch_once_from_the_surviving_grantor(self):
         for annexed in (False, True):

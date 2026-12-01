@@ -18,6 +18,7 @@ T = defs('common/scripted_triggers/sb_chiefdoms_contest_triggers.txt')
 T.update({k:v for k,v in defs('common/scripted_triggers/sb_zululand_settlement_triggers.txt').items() if k != 'sb_zululand_chiefdoms_situation_active'})
 T.update(defs('common/scripted_triggers/sb_hamu_bargain_triggers.txt'))
 T.update(defs('common/scripted_triggers/sb_game_rule_triggers.txt'))
+T.update(defs('common/scripted_triggers/sb_dutch_settler_triggers.txt'))
 
 def entity(name, **fields): return dict(id=name, vars={}, **fields)
 

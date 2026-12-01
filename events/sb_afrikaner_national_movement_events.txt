@@ -1,0 +1,312 @@
+﻿namespace = sb_afrikaner_national_movement
+
+# The Awakening of the Taal
+sb_afrikaner_national_movement.001 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.001.t
+	desc = sb_afrikaner_national_movement.001.d
+	flavor = sb_afrikaner_national_movement.001.f
+	event_image = { video = "ip3_agitator_reading_manifesto" }
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		sb_afrikaner_cape_or_republic_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_cape_or_republic_scene = no }
+
+	option = {
+		name = sb_afrikaner_national_movement.001.a
+		default_option = yes
+	}
+}
+
+# The Koplesboeke of Dorp Street
+sb_afrikaner_national_movement.010 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.010.t
+	desc = sb_afrikaner_national_movement.010.d
+	flavor = sb_afrikaner_national_movement.010.f
+	event_image = { video = "middleeast_islam" }
+	icon = "gfx/interface/icons/law_icons/religious_schools.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once_globally = yes
+
+	trigger = {
+		sb_afrikaner_koplesboeke_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_koplesboeke_scene = no }
+
+	option = {
+		name = sb_afrikaner_national_movement.010.a
+		default_option = yes
+		custom_tooltip = sb_afrikaner_national_movement.010.literacy_tt
+		hidden_effect = {
+			every_scope_pop = {
+				limit = { OR = { culture = cu:cape_creole culture = cu:cape_dutch } }
+				set_pop_literacy = { literacy_rate = { value = literacy_rate add = 0.02 max = 1 } }
+			}
+		}
+		add_modifier = { name = sb_bond_civic_associations months = 36 }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_cape_liberal MODIFIER = sb_bond_franchise_campaign }
+		cu:cape_dutch = { add_fervor = -5 }
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.010.b
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_language_campaign }
+		add_radicals = { culture = cu:cape_creole value = 0.05 }
+	}
+}
+
+# Di Patriot of Paarl
+sb_afrikaner_national_movement.011 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.011.t
+	desc = sb_afrikaner_national_movement.011.d
+	flavor = sb_afrikaner_national_movement.011.f
+	event_image = { video = "ep1_printing_press" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once_globally = yes
+
+	trigger = {
+		sb_afrikaner_cape_or_republic_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_cape_or_republic_scene = no }
+
+	option = {
+		name = sb_afrikaner_national_movement.011.a
+		default_option = yes
+		cu:boer = { add_fervor = 10 }
+		cu:cape_dutch = { add_fervor = 10 }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_language_campaign }
+		if = {
+			limit = { country_definition = cd:CAP }
+			add_radicals = { culture = cu:anglo_african interest_group = ig:ig_petty_bourgeoisie value = 0.05 }
+			add_radicals = { culture = cu:anglo_african interest_group = ig:ig_intelligentsia value = 0.05 }
+		}
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.011.b
+		add_modifier = { name = sb_bond_classical_dutch months = 36 }
+		ig:ig_devout ?= { add_modifier = { name = sb_bond_public_approval months = 36 } }
+	}
+}
+
+# The Richmond Congress
+sb_afrikaner_national_movement.012 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.012.t
+	desc = sb_afrikaner_national_movement.012.d
+	flavor = sb_afrikaner_national_movement.012.f
+	event_image = { video = "europenorthamerica_capitalists_meeting" }
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once_globally = yes
+
+	trigger = {
+		sb_afrikaner_richmond_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_richmond_scene = no }
+
+	option = {
+		name = sb_afrikaner_national_movement.012.a
+		default_option = yes
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_parliamentary_line }
+		add_loyalists = { interest_group = ig:ig_landowners value = 0.05 }
+		add_loyalists = { interest_group = ig:ig_rural_folk value = 0.05 }
+		if = {
+			limit = { c:GBR ?= { is_country_alive = yes } }
+			change_relations = { country = c:GBR value = 5 }
+		}
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.012.b
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_protest_meetings }
+		cu:boer = { add_fervor = 5 }
+		cu:cape_dutch = { add_fervor = 5 }
+		if = {
+			limit = { c:GBR ?= { is_country_alive = yes } }
+			change_relations = { country = c:GBR value = -5 }
+		}
+	}
+}
+
+# The Taal in Court and Chamber
+sb_afrikaner_national_movement.013 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.013.t
+	desc = sb_afrikaner_national_movement.013.d
+	flavor = sb_afrikaner_national_movement.013.f
+	event_image = { video = "unspecific_politicians_arguing" }
+	icon = "gfx/interface/icons/law_icons/appointed_bureaucrats.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		sb_afrikaner_cape_or_union_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_cape_or_union_scene = no }
+
+	option = {
+		name = sb_afrikaner_national_movement.013.a
+		default_option = yes
+		add_radicals = { culture = cu:boer value = -0.05 }
+		add_radicals = { culture = cu:cape_dutch value = -0.05 }
+		add_radicals = { culture = cu:anglo_african value = 0.03 }
+		add_modifier = { name = sb_bond_bilingual_courts months = 36 }
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.013.b
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_protest_meetings }
+		add_radicals = { culture = cu:boer value = 0.05 }
+		add_radicals = { culture = cu:cape_dutch value = 0.05 }
+	}
+}
+
+# The Ballot and the Mosque
+sb_afrikaner_national_movement.014 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.014.t
+	desc = sb_afrikaner_national_movement.014.d
+	flavor = sb_afrikaner_national_movement.014.f
+	event_image = { video = "southamerica_election" }
+	icon = "gfx/interface/icons/law_icons/universal_suffrage.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once_globally = yes
+
+	trigger = {
+		sb_afrikaner_ballot_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_ballot_scene = no }
+
+	option = {
+		name = sb_afrikaner_national_movement.014.a
+		default_option = yes
+		add_loyalists = { culture = cu:cape_creole value = 0.05 }
+		add_modifier = { name = sb_bond_civic_associations months = 36 }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_cape_liberal MODIFIER = sb_bond_franchise_campaign }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_protest_meetings }
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.014.b
+		add_radicals = { culture = cu:cape_creole value = 0.05 }
+		add_loyalists = { culture = cu:cape_dutch value = 0.05 }
+		add_modifier = { name = sb_bond_civic_associations multiplier = -1 months = 36 }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_language_campaign }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_cape_liberal MODIFIER = sb_bond_restricted_rolls }
+	}
+}
+
+# The African Political Organisation
+sb_afrikaner_national_movement.015 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.015.t
+	desc = sb_afrikaner_national_movement.015.d
+	flavor = sb_afrikaner_national_movement.015.f
+	event_image = { video = "unspecific_ruler_speaking_to_people" }
+	icon = "gfx/interface/icons/law_icons/right_of_assembly.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once_globally = yes
+
+	trigger = {
+		sb_afrikaner_apo_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_apo_scene = no }
+	immediate = { hidden_effect = { set_global_variable = sb_afrikaner_apo_organised } }
+
+	option = {
+		name = sb_afrikaner_national_movement.015.a
+		default_option = yes
+		add_loyalists = { culture = cu:cape_creole value = 0.05 }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_protest_meetings }
+		if = {
+			limit = { c:GBR ?= { is_country_alive = yes } }
+			c:GBR = { ig:ig_intelligentsia ?= { add_modifier = { name = sb_bond_public_approval months = 36 } } }
+		}
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.015.b
+		add_loyalists = { culture = cu:cape_dutch value = 0.05 }
+		add_radicals = { culture = cu:cape_creole value = 0.05 }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_cape_liberal MODIFIER = sb_bond_franchise_campaign }
+	}
+}
+
+# Straatpraatjes
+sb_afrikaner_national_movement.016 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.016.t
+	desc = sb_afrikaner_national_movement.016.d
+	flavor = sb_afrikaner_national_movement.016.f
+	event_image = { video = "ep1_printing_press" }
+	icon = "gfx/interface/icons/law_icons/protected_speech.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once_globally = yes
+
+	trigger = {
+		sb_afrikaner_straatpraatjes_scene = yes
+	}
+	cancellation_trigger = { sb_afrikaner_straatpraatjes_scene = no }
+
+	option = {
+		name = sb_afrikaner_national_movement.016.a
+		default_option = yes
+		add_radicals = { culture = cu:cape_creole value = -0.05 }
+		cu:cape_dutch = { add_fervor = -5 }
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.016.b
+		add_radicals = { culture = cu:cape_creole value = 0.05 }
+		sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_language_campaign }
+	}
+}
+
+# One People, One Tongue
+sb_afrikaner_national_movement.100 = {
+	type = country_event
+	placement = root
+	title = sb_afrikaner_national_movement.100.t
+	desc = sb_afrikaner_national_movement.100.d
+	flavor = sb_afrikaner_national_movement.100.f
+	event_image = { video = "ep2_intellectual_writer" }
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once_globally = yes
+
+	trigger = {
+		country_definition = cd:SAF
+		is_country_alive = yes
+		has_global_variable = sb_afrikaner_merger_done
+	}
+
+	option = {
+		name = sb_afrikaner_national_movement.100.a
+		default_option = yes
+	}
+}

@@ -96,7 +96,7 @@ class PortParityTests(unittest.TestCase):
         sb = parse(read(ROOT, "common/diplomatic_actions/zz_sb_stake_colonial_claim_override.txt"))
         regions = [("state_region", "=", "s:STATE_" + name) for name in BOER_REGIONS]
         guard = ("NOT", "=", [("AND", "=", [
-            ("scope:country", "=", [("country_has_primary_culture", "=", "cu:boer")]),
+            ("scope:country", "=", [("sb_has_boer_or_afrikaner_primary", "=", "yes")]),
             ("OR", "=", regions),
         ])])
         selection = child(sb, "second_state_trigger")

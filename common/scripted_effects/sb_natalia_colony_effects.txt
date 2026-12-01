@@ -219,10 +219,12 @@ sb_apply_british_natal_colony_setup = {
 		remove_primary_culture = cu:british
 	}
 	if = {
-		limit = {
-			country_has_primary_culture = cu:boer
-		}
+		limit = { country_has_primary_culture = cu:boer }
 		remove_primary_culture = cu:boer
+	}
+	if = {
+		limit = { country_has_primary_culture = cu:afrikaner }
+		remove_primary_culture = cu:afrikaner
 	}
 	if = {
 		limit = { NOT = { has_variable = sb_crown_administration_initialized_var } }
@@ -361,7 +363,7 @@ sb_mark_natalia_boer_leadership_for_deferred_exile = {
 				}
 			}
 			exists = ruler
-			ruler = { culture = cu:boer }
+			ruler = { sb_is_republican_settler = yes }
 		}
 		ruler = {
 			set_variable = sb_klip_river_deferred_exile_var
@@ -375,13 +377,13 @@ sb_mark_natalia_boer_leadership_for_deferred_exile = {
 				}
 			}
 			any_scope_character = {
-				culture = cu:boer
+				sb_is_republican_settler = yes
 				is_character_alive = yes
 			}
 		}
 		random_scope_character = {
 			limit = {
-				culture = cu:boer
+				sb_is_republican_settler = yes
 				is_character_alive = yes
 			}
 			set_variable = sb_klip_river_deferred_exile_var
@@ -421,7 +423,7 @@ sb_exile_natalia_boer_leadership = {
 			NOT = { exists = scope:natal_exiled_leader }
 			exists = ruler
 			ruler = {
-				culture = cu:boer
+				sb_is_republican_settler = yes
 			}
 		}
 		ruler = {
@@ -746,7 +748,7 @@ sb_klip_river_distribute_boer_emigrants = {
 			}
 			every_scope_state = {
 				every_scope_pop = {
-					limit = { culture = cu:boer }
+					limit = { sb_is_republican_settler = yes }
 					save_temporary_scope_value_as = {
 						name = sb_natal_refugee_departing
 						value = { value = total_size multiply = 0.95 floor = yes }

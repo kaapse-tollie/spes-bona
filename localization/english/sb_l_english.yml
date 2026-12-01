@@ -59,7 +59,7 @@ je_sb_cape_politics_reason:0 "Cape Town and the eastern frontier no longer accep
  je_sb_cape_politics_settler_advantage:0 "The settler party holds the advantage."
  je_sb_cape_politics_balance:0 "Neither camp commands the colony."
  event_effects_sb_cape.100_tt:0 "• [GetCulture('cape_creole').GetName] becomes a #v Primary Culture#!, if it is not one already\n• [ROOT.GetCountry.GetNameNoFormatting] gains [GetStaticModifier('sb_cape_liberal_victory').GetName] for #v 10 years#!\n• The Eastern Cape separatist movement is checked for #v 10 years#!, and Robert Godlonton is discredited if he remains an agitator\n• If settled before #v 1880#!, [GetStateRegion('STATE_EASTERN_CAPE').GetName], [GetStateRegion('STATE_CAPE_COLONY').GetName], and [GetStateRegion('STATE_NORTHERN_CAPE').GetName] become [GetCulture('anglo_african').GetName] [Concept('concept_homeland', '$concept_homelands|q$')]"
- event_effects_sb_cape.101_tt:0 "• [GetCulture('boer').GetName] becomes a #v Primary Culture#! under [GetLawType('law_racial_segregation').GetName] or [GetLawType('law_national_supremacy').GetName], if it is not one already\n• [ROOT.GetCountry.GetNameNoFormatting] gains the permanent [GetStaticModifier('sb_settler_victory').GetName] modifier\n• The Cape Liberal Movement is checked for #v 10 years#!\n• If settled before #v 1880#!, [GetStateRegion('STATE_EASTERN_CAPE').GetName], [GetStateRegion('STATE_CAPE_COLONY').GetName], and [GetStateRegion('STATE_NORTHERN_CAPE').GetName] become [GetCulture('anglo_african').GetName] [Concept('concept_homeland', '$concept_homelands|q$')]"
+ event_effects_sb_cape.101_tt:0 "• [GetCulture('cape_dutch').GetName] (or [GetCulture('afrikaner').GetName] after merger) becomes a #v Primary Culture#! under [GetLawType('law_racial_segregation').GetName] or [GetLawType('law_national_supremacy').GetName], if it is not one already\n• [ROOT.GetCountry.GetNameNoFormatting] gains the permanent [GetStaticModifier('sb_settler_victory').GetName] modifier\n• The Cape Liberal Movement is checked for #v 10 years#!\n• If settled before #v 1880#!, [GetStateRegion('STATE_EASTERN_CAPE').GetName], [GetStateRegion('STATE_CAPE_COLONY').GetName], and [GetStateRegion('STATE_NORTHERN_CAPE').GetName] become [GetCulture('anglo_african').GetName] [Concept('concept_homeland', '$concept_homelands|q$')]"
  event_effects_sb_cape.102_tt:0 "• [ROOT.GetCountry.GetNameNoFormatting] gains [GetStaticModifier('sb_cape_frontier_compromise').GetName] for #v 10 years#!\n• #p 5%#! of [Concept('concept_pop', '$concept_pops|q$')] become more [concept_loyalist]\n• If settled before #v 1880#!, [GetStateRegion('STATE_EASTERN_CAPE').GetName], [GetStateRegion('STATE_CAPE_COLONY').GetName], and [GetStateRegion('STATE_NORTHERN_CAPE').GetName] become [GetCulture('anglo_african').GetName] [Concept('concept_homeland', '$concept_homelands|q$')]"
  event_effects_sb_cape.104_tt:0 "• [ROOT.GetCountry.GetNameNoFormatting] gains the decaying [GetStaticModifier('sb_cape_bitter_settlement').GetName] modifier for #v 10 years#!\n• If settled before #v 1880#!, [GetStateRegion('STATE_EASTERN_CAPE').GetName], [GetStateRegion('STATE_CAPE_COLONY').GetName], and [GetStateRegion('STATE_NORTHERN_CAPE').GetName] become [GetCulture('anglo_african').GetName] [Concept('concept_homeland', '$concept_homelands|q$')]"
  event_effects_sb_cape.125_tt:0 "$event_effects_sb_cape.101_tt$"
@@ -605,7 +605,7 @@ subject_type_sb_cape_confederal_dependency_no_icon:0 "$sb_cape_confederal_depend
  Wodehouse:0 "Wodehouse"
 
  # Character names (only keys not in vanilla)
- Afrikaner:0 "Afrikaner"
+ sb_oorlam_afrikaner:0 "Afrikaner"
  Jan_Jonker:0 "Jan Jonker"
  Sarhili:0 "Sarhili"
  DUrban:0 "D'Urban"
@@ -683,7 +683,19 @@ sb_scramble_for_africa_colonial_growth_desc:0 "The scramble for African colonies
 # ### TO REVIEW ###
  je_sb_pacifying_eastern_transvaal:0 "Pacifying Eastern Transvaal"
  je_sb_pacifying_eastern_transvaal_reason:0 "Having kept the Commandant-General's frontier mandate, Transvaal cannot leave the eastern highveld unsettled. If the republic is to claim that country as truly its own, it must command the region and plant a durable Boer community there."
- je_sb_pacifying_eastern_transvaal_status:0 "Bring all of [GetStateRegion('STATE_EAST_TRANSVAAL').GetName] under Transvaal control and raise its [GetCulture('boer').GetName] population to at least #v 15%#!."
+ je_sb_pacifying_eastern_transvaal_status:0 "Bring all of [GetStateRegion('STATE_EAST_TRANSVAAL').GetName] under Transvaal control and raise its combined [GetCulture('boer').GetName] and [GetCulture('afrikaner').GetName] population to at least #v 15%#!."
 
 # TO REVIEW (non-event/JE keys)
  sb_natalia_port_natal_before_ultimatum_tt:0 "Britain has not sent its ultimatum to Natalia."
+ sb_republican_settler_share_10_tt:0 "[GetCulture('boer').GetName] and [GetCulture('afrikaner').GetName] [Concept('concept_pop', '$concept_pops|q$')] together make up at least #v 10%#! of this state's population."
+ sb_republican_settler_share_15_tt:0 "[GetCulture('boer').GetName] and [GetCulture('afrikaner').GetName] [Concept('concept_pop', '$concept_pops|q$')] together make up at least #v 15%#! of this state's population."
+ LJT:0 "Republiek Upingtonia"
+ LJT_ADJ:0 "Upingtonian"
+ dyn_c_sb_lijdensrust:0 "Lijdensrust"
+ dyn_c_sb_lijdensrust_adj:0 "Lijdensrust"
+ NRD:0 "Noord Republiek"
+ NRD_ADJ:0 "North Republican"
+ dyn_c_sb_natal:0 "Natal"
+ dyn_c_sb_natal_adj:0 "Natalian"
+ dyn_c_sb_federation_of_southern_africa:0 "Federation of Southern Africa"
+ dyn_c_sb_federation_of_southern_africa_adj:0 "South African"

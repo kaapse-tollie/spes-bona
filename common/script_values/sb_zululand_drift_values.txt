@@ -96,17 +96,17 @@ sb_zululand_projected_activism = { value = sb_usuthu_activism multiply = 100 }
 
 sb_chiefs_boer_servicemen = {
 	value = 0
-	every_scope_pop = { limit = { culture = cu:boer is_pop_type = soldiers } add = total_size }
+	every_scope_pop = { limit = { sb_is_republican_settler = yes is_pop_type = soldiers } add = total_size }
 }
 sb_chiefs_boer_officers = {
 	value = 0
-	every_scope_pop = { limit = { culture = cu:boer is_pop_type = officers } add = total_size }
+	every_scope_pop = { limit = { sb_is_republican_settler = yes is_pop_type = officers } add = total_size }
 }
 
 # State scope. Volunteers may have changed occupation since crossing the frontier.
 sb_nrp_boer_residents = {
  value = 0
- every_scope_pop = { limit = { culture = cu:boer } add = total_size }
+ every_scope_pop = { limit = { sb_is_republican_settler = yes } add = total_size }
 }
 
 # Natal's own Zulu radicals drive Dynamic AI; Strict retains the three-year delay.

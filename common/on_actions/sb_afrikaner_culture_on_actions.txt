@@ -1,0 +1,124 @@
+﻿on_character_creation = {
+	on_actions = { sb_on_afrikaner_character_creation }
+}
+
+sb_on_afrikaner_character_creation = {
+	trigger = {
+		has_global_variable = sb_afrikaner_merger_done
+		OR = { culture = cu:cape_dutch culture = cu:boer }
+	}
+	effect = { change_character_culture = cu:afrikaner }
+}
+
+# All four release callbacks have the releasing country as root.
+on_country_released_as_independent = {
+	on_actions = { sb_on_afrikaner_country_released }
+}
+on_country_released_as_own_subject = {
+	on_actions = { sb_on_afrikaner_country_released }
+}
+on_country_released_as_company_subject = {
+	on_actions = { sb_on_afrikaner_country_released }
+}
+on_country_released_as_overlord_subject = {
+	on_actions = { sb_on_afrikaner_country_released }
+}
+
+sb_on_afrikaner_country_released = {
+	effect = { scope:target ?= { sb_normalize_afrikaner_primary = yes } }
+}
+
+sb_on_afrikaner_country_formed = {
+	effect = { sb_normalize_afrikaner_primary = yes }
+}
+
+on_national_awakening_started = {
+	on_actions = { sb_on_boer_national_awakening }
+}
+sb_on_boer_national_awakening = {
+	trigger = { this = cu:boer }
+	effect = { sb_start_afrikaner_national_movement = yes }
+}
+
+on_acquired_technology = {
+	on_actions = { sb_on_afrikaner_republic_technology }
+}
+sb_on_afrikaner_republic_technology = {
+	trigger = {
+		NOT = { has_global_variable = sb_afrikaner_bond_started }
+		sb_is_afrikaner_boer_polity = yes
+		has_technology_researched = nationalism
+	}
+	effect = { sb_start_afrikaner_national_movement = yes }
+}
+
+# One world pulse, including late foundations and SAF formed by either route.
+on_monthly_pulse = {
+	on_actions = { sb_on_cape_political_legacy sb_on_afrikaner_bond_monthly }
+}
+sb_on_afrikaner_bond_monthly = {
+	trigger = {
+		NOT = { has_global_variable = sb_afrikaner_merger_done }
+		OR = {
+			has_global_variable = sb_afrikaner_bond_started
+			cu:boer = { culture_has_national_awakening = yes }
+		}
+	}
+	effect = {
+		if = {
+			limit = { has_global_variable = sb_afrikaner_bond_started }
+			set_global_variable = { name = sb_afrikaner_unity value = sb_afrikaner_unity_next }
+			sb_admit_afrikaner_bond_chapters = yes
+		}
+		else = { sb_start_afrikaner_national_movement = yes }
+	}
+}
+
+sb_on_cape_political_legacy = {
+	trigger = {
+		OR = {
+			NOT = { has_global_variable = sb_cape_politics_outcome }
+			NOT = { has_global_variable = sb_cape_cqf_ever_passed }
+		}
+	}
+	effect = {
+		if = {
+			limit = {
+				NOT = { has_global_variable = sb_cape_cqf_ever_passed }
+				c:CAP ?= {
+					country_definition = cd:CAP
+					is_country_alive = yes
+					OR = {
+						has_variable = sb_cape_franchise_weakened_var
+						active_law:lawgroup_citizenship ?= { sb_has_cape_qualified_franchise_amendment = yes }
+					}
+				}
+			}
+			set_global_variable = sb_cape_cqf_ever_passed
+		}
+		if = {
+			limit = { NOT = { has_global_variable = sb_cape_politics_outcome } }
+			c:CAP ?= { sb_cape_recover_politics_outcome = yes }
+		}
+		if = {
+			limit = { NOT = { has_global_variable = sb_cape_politics_outcome } }
+			c:SAF ?= { sb_cape_recover_politics_outcome = yes }
+		}
+	}
+}
+
+# A concluded Anglo-Boer war permits the APO to organise before its date gate.
+# The play is root. Its two principals, in either order, identify the conflict.
+on_war_end = {
+	on_actions = { sb_on_afrikaner_anglo_boer_peace }
+}
+sb_on_afrikaner_anglo_boer_peace = {
+	trigger = {
+		NOT = { has_global_variable = sb_afrikaner_anglo_boer_peace }
+		OR = {
+			AND = { scope:actor ?= { country_definition = cd:GBR } scope:target ?= { sb_is_afrikaner_republic_tag = yes } }
+			AND = { scope:target ?= { country_definition = cd:GBR } scope:actor ?= { sb_is_afrikaner_republic_tag = yes } }
+		}
+	}
+	effect = { set_global_variable = sb_afrikaner_anglo_boer_peace }
+}

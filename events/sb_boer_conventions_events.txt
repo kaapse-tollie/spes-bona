@@ -35,7 +35,7 @@ sb_boer_conventions.140 = {
 			has_variable = sb_transvaal_unity_resolved_var
 			has_variable = sb_eastern_transvaal_frontier_resolved_var
 			s:STATE_EAST_TRANSVAAL = {
-				is_homeland = cu:boer
+				sb_is_republican_homeland = yes
 			}
 		}
 	}
@@ -169,7 +169,7 @@ sb_boer_conventions.161 = {
 			has_variable = sb_transvaal_unity_resolved_var
 			has_variable = sb_eastern_transvaal_frontier_resolved_var
 			s:STATE_EAST_TRANSVAAL = {
-				is_homeland = cu:boer
+				sb_is_republican_homeland = yes
 			}
 		}
 	}
@@ -616,10 +616,7 @@ sb_boer_conventions.162 = {
 	duration = 3
 
 	trigger = {
-		is_country_alive = yes
-		country_has_primary_culture = cu:boer
-		is_subject_of = c:GBR
-		sb_has_any_slavery_law = yes
+		sb_subject_to_british_slavery_moratorium = yes
 	}
 
 	option = {
@@ -861,7 +858,7 @@ sb_boer_conventions.147 = {
 				set_variable = sb_zpb_lawlessness_resolved_var
 			}
 			s:STATE_NORTHERN_TRANSVAAL = {
-				add_homeland = cu:boer
+				sb_add_republican_homeland = yes
 			}
 			annex_with_incorporation = c:ZPB
 			change_relations = {
@@ -904,7 +901,7 @@ sb_boer_conventions.147 = {
 					c:ORA ?= {
 						is_country_alive = yes
 						is_subject = no
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 						NOT = { country_has_primary_culture = cu:anglo_african }
 						is_at_war = no
 						is_active_in_diplomatic_play = no
@@ -918,7 +915,7 @@ sb_boer_conventions.147 = {
 					c:LYD ?= {
 						is_country_alive = yes
 						is_subject = no
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 						NOT = { country_has_primary_culture = cu:anglo_african }
 						is_at_war = no
 						is_active_in_diplomatic_play = no
@@ -932,7 +929,7 @@ sb_boer_conventions.147 = {
 					c:NAL ?= {
 						is_country_alive = yes
 						is_subject = no
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 						NOT = { country_has_primary_culture = cu:anglo_african }
 						is_at_war = no
 						is_active_in_diplomatic_play = no
@@ -975,7 +972,7 @@ sb_boer_conventions.148 = {
 		country_definition = cd:ORA
 		is_country_alive = yes
 		is_subject = no
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		NOT = { country_has_primary_culture = cu:anglo_african }
 		is_at_war = no
 		is_active_in_diplomatic_play = no
@@ -1005,7 +1002,7 @@ sb_boer_conventions.148 = {
 				c:LYD ?= {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					NOT = { country_has_primary_culture = cu:anglo_african }
 					is_at_war = no
 					is_active_in_diplomatic_play = no
@@ -1019,7 +1016,7 @@ sb_boer_conventions.148 = {
 				c:NAL ?= {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					NOT = { country_has_primary_culture = cu:anglo_african }
 					is_at_war = no
 					is_active_in_diplomatic_play = no
@@ -1121,7 +1118,7 @@ sb_boer_conventions.148 = {
 				c:LYD ?= {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					NOT = { country_has_primary_culture = cu:anglo_african }
 					is_at_war = no
 					is_active_in_diplomatic_play = no
@@ -1135,7 +1132,7 @@ sb_boer_conventions.148 = {
 				c:NAL ?= {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					NOT = { country_has_primary_culture = cu:anglo_african }
 					is_at_war = no
 					is_active_in_diplomatic_play = no
@@ -1250,7 +1247,7 @@ sb_boer_conventions.151 = {
 		country_definition = cd:LYD
 		is_country_alive = yes
 		is_subject = no
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		NOT = { country_has_primary_culture = cu:anglo_african }
 		is_at_war = no
 		is_active_in_diplomatic_play = no
@@ -1280,7 +1277,7 @@ sb_boer_conventions.151 = {
 				c:NAL ?= {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					NOT = { country_has_primary_culture = cu:anglo_african }
 					is_at_war = no
 					is_active_in_diplomatic_play = no
@@ -1382,7 +1379,7 @@ sb_boer_conventions.151 = {
 				c:NAL ?= {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					NOT = { country_has_primary_culture = cu:anglo_african }
 					is_at_war = no
 					is_active_in_diplomatic_play = no
@@ -1497,7 +1494,7 @@ sb_boer_conventions.149 = {
 		country_definition = cd:NAL
 		is_country_alive = yes
 		is_subject = no
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		NOT = { country_has_primary_culture = cu:anglo_african }
 		is_at_war = no
 		is_active_in_diplomatic_play = no

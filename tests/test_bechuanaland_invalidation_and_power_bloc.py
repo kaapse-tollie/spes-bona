@@ -103,7 +103,9 @@ class TriggerEvaluator:
 
     def nodes(self, name: str) -> list:
         if name not in self._cache:
-            self._cache[name] = expression(object_block(TRIGGERS_PATH, name))
+            path = (TRIGGERS_PATH if name.startswith("sb_bechuanaland_")
+                    else "common/scripted_triggers/sb_dutch_settler_triggers.txt")
+            self._cache[name] = expression(object_block(path, name))
         return self._cache[name]
 
     def eval_trigger(self, name: str, world: World, scope: Country | str | None = None, prev_scope: Country | str | None = None) -> bool:
@@ -347,7 +349,7 @@ class TriggerEvaluator:
                 if c.alive and c.owned_states.get(value, 0) >= 1
             ]
             return holders == [scope.tag]
-        if key.startswith("sb_bechuanaland_") and value == "yes":
+        if (key.startswith("sb_bechuanaland_") or key == "sb_has_boer_or_afrikaner_primary") and value == "yes":
             return self.eval_trigger(key, world, scope, prev_scope)
         raise AssertionError(f"Unhandled trigger key {key!r} = {value!r} in scope {scope!r}")
 
@@ -425,6 +427,12 @@ class BechuanalandPowerBlocAndInvalidationTests(unittest.TestCase):
         for tag, cultures, qualifies in (
             ("TRN", {"boer"}, True),
             ("ORA", {"boer"}, True),
+            ("ORA", {"afrikaner"}, True),
+            ("ORA", {"cape_dutch"}, False),
+            ("TRN", {"british", "afrikaner"}, False),
+            ("TRN", {"anglo_african", "afrikaner"}, False),
+            ("CAP", {"afrikaner"}, False),
+            ("ABY", {"afrikaner"}, False),
             ("TRN", {"boer", "anglo_african"}, False),
             ("CAP", {"anglo_african"}, False),
             ("CAP", {"boer"}, False),

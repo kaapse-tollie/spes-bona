@@ -1,0 +1,152 @@
+﻿# Natalia's British government can inherit republican variables or primaries.
+sb_is_afrikaner_republic_tag = {
+	OR = {
+		country_definition = cd:ORA
+		country_definition = cd:TRN
+		country_definition = cd:ZPB
+		country_definition = cd:LYD
+		country_definition = cd:KLR
+		country_definition = cd:SGO
+		country_definition = cd:NRP
+		AND = {
+			country_definition = cd:NAL
+			NOR = {
+				has_variable = sb_natalia_british_colony_resolved_var
+				country_has_primary_culture = cu:anglo_african
+			}
+		}
+	}
+}
+
+sb_is_afrikaner_bond_republic = {
+	OR = {
+		sb_is_afrikaner_republic_tag = yes
+		country_definition = cd:LJT
+		country_definition = cd:NRD
+	}
+}
+
+sb_is_afrikaner_boer_polity = {
+	is_country_alive = yes
+	sb_is_afrikaner_bond_republic = yes
+	country_has_primary_culture = cu:boer
+}
+
+sb_afrikaner_movement_can_begin = {
+	NOT = { has_global_variable = sb_afrikaner_bond_started }
+	NOT = { has_global_variable = sb_afrikaner_merger_done }
+	cu:boer = { culture_has_national_awakening = yes }
+	any_country = {
+		sb_is_afrikaner_boer_polity = yes
+		has_technology_researched = nationalism
+	}
+}
+
+sb_is_afrikaner_bond_host = {
+	is_country_alive = yes
+	OR = {
+		country_definition = cd:CAP
+		country_definition = cd:SAF
+		sb_is_afrikaner_boer_polity = yes
+		AND = {
+			has_global_variable = sb_afrikaner_merger_done
+			sb_is_afrikaner_bond_republic = yes
+			country_has_primary_culture = cu:afrikaner
+		}
+	}
+}
+
+sb_can_admit_afrikaner_national_movement = {
+	has_global_variable = sb_afrikaner_bond_started
+	NOT = { has_global_variable = sb_afrikaner_merger_done }
+	sb_is_afrikaner_bond_host = yes
+}
+
+sb_has_live_afrikaner_union = {
+	exists = c:SAF
+	c:SAF ?= { country_definition = cd:SAF is_country_alive = yes }
+}
+
+sb_afrikaner_liberal_settlement = {
+	trigger_if = {
+		limit = { sb_has_live_afrikaner_union = yes }
+		c:SAF = {
+			OR = {
+				has_law = law_type:law_sb_non_racialism
+				var:sb_saf_flag_settlement ?= flag:liberal
+				AND = {
+					NOT = { has_variable = sb_saf_flag_settlement }
+					global_var:sb_cape_politics_outcome ?= flag:liberal
+				}
+			}
+		}
+	}
+	trigger_else = { global_var:sb_cape_politics_outcome ?= flag:liberal }
+}
+
+sb_has_afrikaner_bond = {
+	any_political_movement = { is_political_movement_type = movement_sb_afrikaner_bond }
+}
+
+sb_has_strong_afrikaner_bond = {
+	any_political_movement = {
+		is_political_movement_type = movement_sb_afrikaner_bond
+		political_movement_support >= 0.15
+	}
+}
+
+sb_afrikaner_union_ready_for_merger = {
+	custom_tooltip = {
+		text = je_sb_afrikaner_national_movement_union_tt
+		sb_has_live_afrikaner_union = yes
+		# A retagged convention founder still owes the districts their voted settlement.
+		NOT = { c:GBR ?= { var:sb_au_phase ?= flag:implementing } }
+	}
+	trigger_if = {
+		limit = { sb_afrikaner_liberal_settlement = yes }
+		c:SAF ?= { sb_has_strong_afrikaner_bond = yes }
+	}
+}
+
+sb_afrikaner_cape_or_union_scene = {
+	sb_can_admit_afrikaner_national_movement = yes
+	OR = { country_definition = cd:CAP country_definition = cd:SAF }
+}
+
+sb_afrikaner_cape_or_republic_scene = {
+	sb_can_admit_afrikaner_national_movement = yes
+	NOT = { country_definition = cd:SAF }
+}
+
+sb_afrikaner_koplesboeke_scene = {
+	sb_can_admit_afrikaner_national_movement = yes
+	country_definition = cd:CAP
+	any_scope_pop = { culture = cu:cape_creole }
+}
+
+sb_afrikaner_richmond_scene = {
+	sb_can_admit_afrikaner_national_movement = yes
+	country_definition = cd:CAP
+	sb_has_afrikaner_bond = yes
+}
+
+sb_afrikaner_ballot_scene = {
+	sb_can_admit_afrikaner_national_movement = yes
+	country_definition = cd:CAP
+	OR = {
+		has_variable = sb_cape_franchise_weakened_var
+		active_law:lawgroup_citizenship ?= { has_amendment = amendment_type:amendment_sb_restricted_cape_qualified_franchise }
+		global_var:sb_cape_politics_outcome ?= flag:balanced
+		global_var:sb_cape_politics_outcome ?= flag:settler
+	}
+}
+
+sb_afrikaner_apo_scene = {
+	sb_afrikaner_cape_or_union_scene = yes
+	OR = { game_date >= 1896.1.1 has_global_variable = sb_afrikaner_anglo_boer_peace }
+}
+
+sb_afrikaner_straatpraatjes_scene = {
+	sb_afrikaner_cape_or_union_scene = yes
+	has_global_variable = sb_afrikaner_apo_organised
+}

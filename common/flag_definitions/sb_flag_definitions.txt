@@ -77,6 +77,12 @@ NRP = {
 	flag_definition = {
 		coa = NRP
 		subject_canton = NRP
+		priority = 2100
+		trigger = { scope:actor ?= { is_subject = no } }
+	}
+	flag_definition = {
+		coa = NRP
+		subject_canton = NRP
 		allow_overlord_canton = yes
 		overlord_canton_scale = { 0.5 0.433 }
 		priority = 1
@@ -89,6 +95,22 @@ LYD = {
 		coa_with_overlord_canton = NET_subject
 		allow_overlord_canton = yes
 		priority = 1
+	}
+}
+
+LJT = {
+	flag_definition = {
+		coa = GER
+		subject_canton = GER
+		priority = 2100
+	}
+}
+
+NRD = {
+	flag_definition = {
+		coa = TRN_trek
+		subject_canton = TRN_trek
+		priority = 2100
 	}
 }
 
@@ -320,7 +342,117 @@ REPLACE:TRN = { # Potchefstroom / Transvaal
 	}
 }
 
+REPLACE:SAF = {
+	flag_definition = {
+		coa = SB_SAF_1927_five_colour
+		subject_canton = SB_SAF_1927_five_colour
+		priority = 2130
+		trigger = {
+			scope:actor ?= {
+				sb_saf_uses_settlement_flag = yes
+				trigger_if = {
+					limit = { sb_saf_is_formation_preview = yes }
+					trigger_if = {
+						limit = { sb_saf_preview_uses_cape_outcome = yes }
+						sb_saf_cape_settlement_is_settler = { CAPE = c:CAP }
+					}
+					trigger_else = { country_definition = { sb_saf_is_boer_founder_definition = yes } }
+				}
+				trigger_else = { var:sb_saf_flag_settlement ?= flag:settler }
+			}
+		}
+	}
+	flag_definition = {
+		coa = SB_SAF_1910_red
+		subject_canton = SB_SAF_1910_red
+		priority = 2120
+		trigger = {
+			scope:actor ?= {
+				sb_saf_uses_settlement_flag = yes
+				trigger_if = {
+					limit = { sb_saf_is_formation_preview = yes }
+					sb_saf_preview_uses_cape_outcome = yes
+					sb_saf_cape_settlement_is_liberal = { CAPE = c:CAP }
+				}
+				trigger_else = { var:sb_saf_flag_settlement ?= flag:liberal }
+			}
+		}
+	}
+	flag_definition = {
+		coa = SAF
+		subject_canton = SAF
+		priority = 2110
+		trigger = { scope:actor ?= { sb_saf_uses_settlement_flag = yes } }
+	}
+	flag_definition = {
+		coa = SAF
+		coa_with_overlord_canton = SAF_ensign
+		allow_overlord_canton = yes
+		priority = 2100
+		trigger = {
+			scope:actor ?= {
+				OR = { country_definition = cd:SAF sb_saf_is_formation_preview = yes }
+				sb_saf_uses_settlement_flag = no
+				OR = {
+					is_subject_type = subject_type_sb_responsible_colony
+					is_subject_type = subject_type_sb_responsible_colony_monarchy
+				}
+			}
+		}
+	}
+
+	# Vanilla fallbacks for other constitutional situations.
+	flag_definition = {
+		coa = SAF
+		priority = 1
+	}
+	flag_definition = {
+		coa = SAF_modern
+		priority = 10
+		trigger = {
+			coa_def_multicultural_trigger = yes
+		}
+	}
+	flag_definition = {
+		coa = SAF
+		coa_with_overlord_canton = SAF_ensign
+		allow_overlord_canton = yes
+		priority = 20
+		trigger = {
+			coa_def_lesser_subject_trigger = yes
+		}
+	}
+	flag_definition = {
+		coa = SAF_coa
+		priority = 25
+		trigger = {
+			coa_def_absolute_monarchy_flag_trigger = yes
+		}
+	}
+	flag_definition = {
+		coa = SAF_communist
+		priority = 1500
+		trigger = {
+			coa_def_communist_flag_trigger = yes
+		}
+	}
+	flag_definition = {
+		coa = SAF_fascist
+		subject_canton = SAF_fascist
+		priority = 10
+		trigger = {
+			coa_def_fascist_flag_trigger = yes
+		}
+	}
+}
+
 REPLACE:NAL = { # Natalia / Natal Colony
+	flag_definition = {
+		coa = SB_NAL_independent
+		subject_canton = SB_NAL_independent
+		priority = 2110
+		trigger = { scope:actor ?= { sb_is_independent_british_natal = yes } }
+	}
 	flag_definition = {
 		coa = NAL_subject_GBR
 		allow_overlord_canton = yes

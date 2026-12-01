@@ -1,0 +1,55 @@
+﻿# Country primaries
+sb_has_boer_or_afrikaner_primary = {
+	OR = {
+		country_has_primary_culture = cu:boer
+		country_has_primary_culture = cu:afrikaner
+	}
+}
+
+sb_has_dutch_settler_primary = {
+	OR = {
+		sb_has_boer_or_afrikaner_primary = yes
+		country_has_primary_culture = cu:cape_dutch
+	}
+}
+
+# Pop or character scope
+sb_is_republican_settler = {
+	OR = {
+		culture = cu:boer
+		culture = cu:afrikaner
+	}
+}
+
+sb_is_dutch_settler = {
+	OR = {
+		sb_is_republican_settler = yes
+		culture = cu:cape_dutch
+	}
+}
+
+# State-region scope. Only the homeland earned in the current phase counts.
+sb_is_republican_homeland = {
+	trigger_if = {
+		limit = { has_global_variable = sb_afrikaner_merger_done }
+		is_homeland = cu:afrikaner
+	}
+	trigger_else = { is_homeland = cu:boer }
+}
+
+# A colonial government or a united South Africa cannot federate the old compact.
+sb_can_federate_boer_partner = {
+	sb_has_boer_or_afrikaner_primary = yes
+	NOR = {
+		country_definition = cd:CAP
+		country_definition = cd:ABY
+		country_definition = cd:SAF
+		AND = {
+			country_definition = cd:NAL
+			OR = {
+				country_has_primary_culture = cu:anglo_african
+				has_variable = sb_natalia_british_colony_resolved_var
+			}
+		}
+	}
+}

@@ -121,9 +121,10 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
         setup = object_block(path, "sb_apply_natalia_boer_republic_setup")
 
         self.assertIn("p:x5B124F.state", creation)
-        self.assertIn("culture = cu:boer", creation)
-        self.assertIn("population_ratio = 0.05", creation)
-        self.assertLess(creation.index("move_partial_pop"), creation.index("create_country"))
+        trek_slice = "sb_move_cape_dutch_trek_slice = { DEST = scope:sb_natalia_boer_founder_seed_state RATIO = 0.05 }"
+        self.assertIn(trek_slice, creation)
+        self.assertIn(trek_slice, frontier_creation)
+        self.assertLess(creation.index(trek_slice), creation.index("create_country"))
         country = object_block_from_source(creation, "create_country", path)
         self.assertIn("tag = NAL", country)
         self.assertIn("province = p:x5B124F", country)
@@ -579,7 +580,7 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
         natalia = shortest_named_block_containing(
             finalize, "if", "country_definition = cd:NAL"
         )
-        self.assertIn("s:STATE_NATAL = { add_homeland = cu:boer }", natalia)
+        self.assertIn("s:STATE_NATAL = { sb_add_republican_homeland = yes }", natalia)
         self.assertIn("country_definition = cd:KLR", natalia)
         self.assertNotIn("STATE_ZULULAND", natalia)
         klr_conversion = shortest_named_block_containing(
@@ -691,7 +692,7 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
         self.assertIn("is_active_in_diplomatic_play = no", zul)
         self.assertIn("NOT = { has_truce_with = c:ZUL }", scheduler_limit)
         self.assertIn("sb_imperial_confederation_scheme_is_active = yes", scheduler_limit)
-        self.assertIn("country_has_primary_culture = cu:boer", scheduler_limit)
+        self.assertIn("sb_has_boer_or_afrikaner_primary = yes", scheduler_limit)
         self.assertIn("has_type = transit_rights", scheduler_limit)
         self.assertIn(
             "save_temporary_scope_as = sb_anglo_zulu_transit_receiver_scope",
@@ -787,10 +788,11 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
             "evaluate_and_assign_state_hub_dynamic_names = yes",
             setup,
         )
-        self.assertLess(
-            setup.index("remove_primary_culture = cu:boer"),
-            setup.index("evaluate_and_assign_state_hub_dynamic_names = yes"),
-        )
+        for culture in ("boer", "afrikaner"):
+            with self.subTest(culture=culture):
+                remove = setup.index(f"remove_primary_culture = cu:{culture}")
+                self.assertLess(setup.index("add_primary_culture = cu:anglo_african"), remove)
+                self.assertLess(remove, setup.index("evaluate_and_assign_state_hub_dynamic_names = yes"))
 
     def test_shepstone_has_a_twenty_five_year_repeal_lock_independent_of_indenture(self):
         amendment = object_block(

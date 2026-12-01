@@ -888,3 +888,43 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_gold_discovered_name` | Gold-discovery toast title naming the unlocked state region. |
 | `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_gold_discovered_desc` | Gold-discovery toast body naming the unlocked gold-field levels and state region. |
 | `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_gold_discovered_tooltip` | Gold-discovery toast hover tooltip combining title and description. |
+| `localization/english/sb_cultures_l_english.yml` | `cape_dutch` | v0.22a Cape Dutch culture display name. |
+| `localization/english/sb_cultures_l_english.yml` | `afrikaner` | v0.22a post-Union Afrikaner culture display name. |
+| `localization/english/sb_l_english.yml` | `sb_republican_settler_share_10_tt` | v0.22a combined Boer + Afrikaner 10% Drakensberg settlement threshold tooltip. |
+| `localization/english/sb_l_english.yml` | `sb_republican_settler_share_15_tt` | v0.22a combined Boer + Afrikaner 15% East Transvaal settlement threshold tooltip. |
+| `localization/english/sb_l_english.yml` | `LJT` | v0.22a Republiek Upingtonia country display name. |
+| `localization/english/sb_l_english.yml` | `LJT_ADJ` | v0.22a Republiek Upingtonia country adjective. |
+| `localization/english/sb_l_english.yml` | `dyn_c_sb_lijdensrust` | v0.22a Lijdensrust dynamic name for LJT. |
+| `localization/english/sb_l_english.yml` | `dyn_c_sb_lijdensrust_adj` | v0.22a Lijdensrust dynamic adjective for LJT. |
+| `localization/english/sb_l_english.yml` | `NRD` | v0.22a Noord Republiek country display name. |
+| `localization/english/sb_l_english.yml` | `NRD_ADJ` | v0.22a Noord Republiek country adjective. |
+| `localization/english/sb_l_english.yml` | `dyn_c_sb_natal` | v0.22a independent British Natal dynamic country name. |
+| `localization/english/sb_l_english.yml` | `dyn_c_sb_natal_adj` | v0.22a independent British Natal dynamic country adjective. |
+| `localization/english/sb_l_english.yml` | `dyn_c_sb_federation_of_southern_africa` | v0.22a Federation of Southern Africa dynamic name for F-SAF. |
+| `localization/english/sb_l_english.yml` | `dyn_c_sb_federation_of_southern_africa_adj` | v0.22a Federation of Southern Africa dynamic adjective for F-SAF. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_afrikaner_unity_bar` | v0.22a Afrikaner Cultural Unity progress bar title. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_afrikaner_unity_bar_desc` | v0.22a Afrikaner Cultural Unity progress bar left label. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `movement_sb_afrikaner_bond` | v0.22a Afrikaner Bond political movement type name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `movement_sb_afrikaner_bond_short` | v0.22a Afrikaner Bond short label. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `movement_sb_afrikaner_bond_name` | v0.22a Afrikaner Bond local chapter display name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `movement_sb_afrikaner_bond_desc` | v0.22a Afrikaner Bond movement description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `ideology_sb_afrikaner_bond_settler` | v0.22a settler-lane Afrikaner Bond ideology name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `ideology_sb_afrikaner_bond_settler_desc` | v0.22a settler-lane Afrikaner Bond ideology description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_language_campaign` | v0.22a timed Bond pop attraction modifier name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_language_campaign_desc` | v0.22a timed Bond pop attraction modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_parliamentary_line` | v0.22a timed Bond reduced-activism modifier name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_parliamentary_line_desc` | v0.22a timed Bond reduced-activism modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_protest_meetings` | v0.22a timed Bond raised-activism modifier name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_protest_meetings_desc` | v0.22a timed Bond raised-activism modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_franchise_campaign` | v0.22a timed Cape Liberal Movement attraction modifier name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_franchise_campaign_desc` | v0.22a timed Cape Liberal Movement attraction modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_restricted_rolls` | v0.22a timed Cape Liberal Movement reduced-attraction modifier name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_restricted_rolls_desc` | v0.22a timed Cape Liberal Movement reduced-attraction modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_civic_associations` | v0.22a timed Cape Intelligentsia strength modifier name (positive/negative). |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_civic_associations_desc` | v0.22a timed Cape Intelligentsia strength modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_classical_dutch` | v0.22a timed host prestige modifier name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_classical_dutch_desc` | v0.22a timed host prestige modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_public_approval` | v0.22a timed IG approval modifier name (Devout / British Intelligentsia). |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_public_approval_desc` | v0.22a timed IG approval modifier description. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_bilingual_courts` | v0.22a timed bilingual courts bureaucracy cost modifier name. |
+| `localization/english/sb_afrikaner_national_movement_l_english.yml` | `sb_bond_bilingual_courts_desc` | v0.22a timed bilingual courts bureaucracy cost modifier description. |

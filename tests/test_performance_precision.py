@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from tests.test_performance_pass import Runtime
-from tests.test_zulu_court_politics import TRIGGERS
+from tests.test_zulu_court_politics import TRIGGERS, with_parameters
 from tests.test_zulu_institutions_laws import ROOT, CMF, read, statements
 from tools.check_override_inventory import find_object
 
@@ -35,11 +35,11 @@ class PulseRuntime(Runtime):
         super().__init__()
         self.operations = []
         self.pop_visits = 0
-        protected = ('boer', 'british', 'xhosa', 'nama', 'san', 'tswana', 'cape_malay',
+        protected = ('boer', 'cape_dutch', 'afrikaner', 'british', 'xhosa', 'nama', 'san', 'tswana', 'cape_malay',
                      'cape_creole', 'griqua', 'oorlam', 'baster', 'german', 'gujarati')
         self.cultures = {
             'cu:'+name: {'id': 'cu:'+name,
-                        'groups': {'heritage_group_european'} if name in ('boer', 'british', 'german') else set(),
+                        'groups': {'heritage_group_european'} if name in ('boer', 'cape_dutch', 'afrikaner', 'british', 'german') else set(),
                         'traits': {'heritage_british'} if name == 'british' else set()}
             for name in protected
         }
@@ -72,7 +72,15 @@ class PulseRuntime(Runtime):
 
     def execute(self, nodes, scope, prev=None):
         for key, op, value in self.branches(nodes, scope, prev):
-            if key == 'ig:ig_rural_folk':
+            if key in ('sb_save_local_settler_culture', 'sb_save_republican_culture'):
+                file = 'sb_afrikaner_merger_effects' if key == 'sb_save_local_settler_culture' else 'sb_dutch_settler_effects'
+                effect = definition(f'common/scripted_effects/{file}.txt', key)
+                self.execute(with_parameters(effect, value), scope)
+            elif key.startswith('cu:'):
+                self.execute(value, self.ref(key, scope), scope)
+            elif key == 'save_scope_as':
+                self.scopes[value] = scope
+            elif key == 'ig:ig_rural_folk':
                 target = self.ref(key, scope, prev)
                 if target is not None: self.execute(value, target, scope)
             elif key in ('every_scope_state', 'every_scope_pop'):
@@ -86,7 +94,8 @@ class PulseRuntime(Runtime):
                 if key == 'add_ideology': scope['ideologies'].add(value)
                 else: scope['ideologies'].remove(value)
             elif key == 'change_pop_culture':
-                self.operations.append((key, scope['id'], tuple(value)))
+                target = self.ref(field(value, 'target'), scope)['id']
+                self.operations.append((key, scope['id'], target, field(value, 'value')))
             else: raise AssertionError(key)
 
 
@@ -171,13 +180,16 @@ class PrecisionPerformanceTests(unittest.TestCase):
         alternatives = field(field(nodes, 'can_enact'), 'OR')
         before_klip = deepcopy(alternatives)
         field(before_klip[0][2], 'OR').remove(('country_definition', '=', 'cd:KLR'))
+        branch = before_klip[0][2]
+        i = branch.index(('sb_has_boer_or_afrikaner_primary', '=', 'yes'))
+        branch[i] = ('country_has_primary_culture', '=', 'cu:boer')
         self.assertEqual('6eeaa6a9d20b7b9bb322734b255ac8e1b1c13d9398917d09477e1773740c0f17',
                          digest(sorted(before_klip, key=repr)))
         boer = alternatives[0][2]
         eligible = ('TRN', 'ZPB', 'LYD', 'NAL', 'KLR')
-        for tag, culture in product((*eligible, 'CAP', 'FRA'), ('boer', 'british')):
+        for tag, culture in product((*eligible, 'CAP', 'FRA'), ('boer', 'afrikaner', 'cape_dutch', 'british')):
             actor = {'id': tag, 'primary_cultures': {'cu:'+culture}}
-            self.assertEqual(culture == 'boer' and tag in eligible,
+            self.assertEqual(culture in ('boer', 'afrikaner') and tag in eligible,
                              PulseRuntime().condition(boer, actor))
 
     def test_klip_spawn_replaces_inherited_resettlement_and_keeps_frontier(self):
@@ -211,14 +223,19 @@ class PrecisionPerformanceTests(unittest.TestCase):
         before = deepcopy(current)
         limit = field(before[2], 'limit')
         limit.remove(next(node for node in limit if node[0] == 'ig:ig_rural_folk'))
+        original_limit = deepcopy(limit)
+        cultures = field(limit, 'OR')
+        i = cultures.index(('sb_has_dutch_settler_primary', '=', 'yes'))
+        cultures[i] = ('country_has_primary_culture', '=', 'cu:boer')
         self.assertEqual('3377e82295aff9a303c78476e94f4c6477f25b87d44f297565291eb37d8d77cc', digest(before))
+        limit[:] = original_limit
         return before, current
 
     def test_monthly_keeps_ideology_operations_and_skips_completed_repairs(self):
         before, current = self.monthly()
         isolationist, settler = 'ideology_isolationist', 'ideology_sb_settler_colonialist'
         for culture, region, ideologies in product(
-                ('british', 'anglo_african', 'boer', 'french'),
+                ('british', 'anglo_african', 'boer', 'cape_dutch', 'afrikaner', 'french'),
                 ('s:STATE_NATAL', 's:STATE_EASTERN_CAPE', 's:STATE_TRANSVAAL', 's:STATE_HOME_COUNTIES'),
                 (None, set(), {isolationist}, {settler}, {isolationist, settler})):
             actor = {'id': 'CAP', 'primary_cultures': {'cu:'+culture},
@@ -234,7 +251,7 @@ class PrecisionPerformanceTests(unittest.TestCase):
             self.assertEqual(a.operations, b.operations)
             if ideologies == {settler}: self.assertEqual(0, b.visits)
 
-    def test_yearly_filters_and_ordered_conversion_calls_are_unchanged(self):
+    def test_yearly_precheck_optimisation_preserves_ordered_conversion_calls(self):
         current = definition(CAPE, 'sb_on_cape_yearly_pulse_country')
         before = deepcopy(current)
         loops = field(before, 'effect')[0][2]
@@ -242,15 +259,17 @@ class PrecisionPerformanceTests(unittest.TestCase):
             if key == 'every_scope_state':
                 pop_filter = field(field(body, 'every_scope_pop'), 'limit')
                 field(body, 'limit').append(('any_scope_pop', '=', deepcopy(pop_filter)))
-        self.assertEqual('448308d6d29c773d7849c74d5c33bb100e9e8ef9a949c51a1476e9591f6151da', digest(before))
+        self.assertEqual('91737363f4d18a33455f9e73a105e54b404993bb65712564ca27ee33b8056f12', digest(before))
         sample = PulseRuntime()
         pops = [{'id': str(i), 'culture': culture, 'religion': religion}
                 for i, (culture, religion) in enumerate(product(sample.cultures, sample.religions))]
-        for tag, population in product(('CAP', 'FRA'), ([], pops, list(reversed(pops)))):
+        for tag, population, merged in product(('CAP', 'FRA'), ([], pops, list(reversed(pops))), (False, True)):
             actor = {'id': tag, 'states': [
                 {'state_region': region, 'pops': deepcopy(population)} for region in
                 ('s:STATE_CAPE_COLONY', 's:STATE_NATAL', 's:STATE_EASTERN_CAPE', 's:STATE_HEREROLAND')]}
             a, b = PulseRuntime(), PulseRuntime()
+            if merged:
+                a.global_vars['sb_afrikaner_merger_done'] = b.global_vars['sb_afrikaner_merger_done'] = True
             a.execute(field(before, 'effect'), deepcopy(actor))
             b.execute(field(current, 'effect'), deepcopy(actor))
             self.assertEqual(a.operations, b.operations)
@@ -258,7 +277,14 @@ class PrecisionPerformanceTests(unittest.TestCase):
             if tag == 'CAP' and population:
                 self.assertTrue(b.operations)
                 self.assertLess(b.pop_visits, a.pop_visits)
-                self.assertTrue(all(('value', '=', '0.02') in call[2] for call in b.operations))
+                self.assertTrue(all(call[3] == '0.02' for call in b.operations))
+                german = next(p['id'] for p in population
+                              if p['culture'] == 'cu:german' and p['religion'] == 'rel:protestant')
+                self.assertEqual({call[2] for call in b.operations if call[1] == german},
+                                 {'cu:afrikaner' if merged else 'cu:cape_dutch'})
+                protected = {p['id'] for p in population if p['culture'] in
+                             ('cu:boer', 'cu:cape_dutch', 'cu:afrikaner') and p['religion'] == 'rel:protestant'}
+                self.assertFalse(any(call[1] in protected for call in b.operations))
 
 
 if __name__ == '__main__':

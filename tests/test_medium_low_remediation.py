@@ -249,13 +249,16 @@ class MediumLowRemediationTests(unittest.TestCase):
         )
 
         self.assertIn("sb_on_british_boer_subject_slavery_moratorium", router)
+        predicate = "sb_subject_to_british_slavery_moratorium"
+        self.assertIn(f"{predicate} = yes", handler)
+        self.assertIn(f"{predicate} = yes", event)
+        gate = object_block("common/scripted_triggers/sb_boer_conventions_triggers.txt", predicate)
         for token in (
-            "country_has_primary_culture = cu:boer",
-            "is_subject_of = c:GBR",
-            "sb_has_any_slavery_law = yes",
+            "sb_has_boer_or_afrikaner_primary = yes", "country_has_primary_culture = cu:cape_dutch",
+            "country_definition = cd:CAP", "country_definition = cd:ABY",
+            "is_subject_of = c:GBR", "sb_has_any_slavery_law = yes",
         ):
-            self.assertIn(token, handler)
-            self.assertIn(token, event)
+            self.assertIn(token, gate)
         self.assertIn(
             "trigger_event = { id = sb_boer_conventions.162 days = 1 popup = yes }",
             handler,

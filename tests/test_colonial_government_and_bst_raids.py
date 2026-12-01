@@ -197,7 +197,8 @@ class RaidCaptives(unittest.TestCase):
     def test_actual_option_with_merging_existing_residents_and_ineligible_victims(self):
         for size,culture,slavery,eligible in [(740,'swazi',True,True),(100,'griqua',True,True),
                                               (145,'sotho',False,True),(99,'sotho',True,False),
-                                              (350,'boer',True,False)]:
+                                              (350,'boer',True,False),(350,'cape_dutch',True,False),
+                                              (350,'afrikaner',True,False)]:
             with self.subTest(size=size,culture=culture,slavery=slavery):
                 rt=PatchRuntime([])
                 victim={'vars':{},'gold_reserves':1500}
@@ -207,11 +208,11 @@ class RaidCaptives(unittest.TestCase):
                 rt.destination=dict(owner=bst,pops=[])
                 victim['states']=[other,source]
                 rt.add_pop(source,8000,'cu:boer','peasants')
-                rt.add_pop(source,2000,'cu:boer' if culture=='boer' else 'cu:swazi','slaves')
+                rt.add_pop(source,2000,'cu:swazi','slaves')
                 rt.add_pop(source,size,'cu:'+culture,'farmers')
                 if eligible and size>100:
                     rt.add_pop(source,100,'cu:griqua','peasants')
-                rt.add_pop(other,10000,'cu:boer' if culture=='boer' else 'cu:sotho','peasants')
+                rt.add_pop(other,10000,'cu:'+culture if not eligible and size>=100 else 'cu:sotho','peasants')
                 rt.add_pop(rt.destination,777,'cu:'+culture,'farmers')
                 rt.add_pop(rt.destination,25,'cu:'+culture,'slaves')
                 # Collisions at either end must preserve the existing marker-culture residents.

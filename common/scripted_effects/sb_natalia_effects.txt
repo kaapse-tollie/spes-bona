@@ -29,15 +29,7 @@ sb_create_natalia_republic_if_missing = {
 		hidden_effect = {
 			s:STATE_CAPE_COLONY = {
 				region_state:CAP ?= {
-					every_scope_pop = {
-						limit = {
-							culture = cu:boer
-						}
-						move_partial_pop = {
-							state = scope:sb_natalia_boer_founder_seed_state
-							population_ratio = 0.05
-						}
-					}
+					sb_move_cape_dutch_trek_slice = { DEST = scope:sb_natalia_boer_founder_seed_state RATIO = 0.05 }
 				}
 			}
 		}
@@ -63,15 +55,7 @@ sb_create_natalia_frontier_republic_if_missing = {
 		hidden_effect = {
 			s:STATE_CAPE_COLONY = {
 				region_state:CAP ?= {
-					every_scope_pop = {
-						limit = {
-							culture = cu:boer
-						}
-						move_partial_pop = {
-							state = scope:sb_natalia_boer_founder_seed_state
-							population_ratio = 0.05
-						}
-					}
+					sb_move_cape_dutch_trek_slice = { DEST = scope:sb_natalia_boer_founder_seed_state RATIO = 0.05 }
 				}
 			}
 		}
@@ -185,12 +169,8 @@ sb_apply_natalia_boer_republic_setup = {
 	}
 	set_country_type = unrecognized
 	set_next_election_date = 1840.1.1
-	if = {
-		limit = {
-			NOT = { country_has_primary_culture = cu:boer }
-		}
-		add_primary_culture = cu:boer
-	}
+	sb_add_republican_primary = yes
+	sb_normalize_afrikaner_primary = yes
 	if = {
 		limit = {
 			country_has_primary_culture = cu:british
@@ -241,7 +221,7 @@ sb_apply_natalia_boer_republic_setup = {
 	sb_apply_boer_republic_interest_group_identity = yes
 	if = {
 		limit = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { has_journal_entry = je_sb_great_trek }
 		}
 		add_journal_entry = { type = je_sb_great_trek }
@@ -311,10 +291,8 @@ sb_restore_natalia_after_boer_corridor_victory = {
 		limit = { is_subject = no }
 		set_country_type = unrecognized
 	}
-	if = {
-		limit = { NOT = { country_has_primary_culture = cu:boer } }
-		add_primary_culture = cu:boer
-	}
+	sb_add_republican_primary = yes
+	sb_normalize_afrikaner_primary = yes
 	if = {
 		limit = { country_has_primary_culture = cu:british }
 		remove_primary_culture = cu:british
@@ -385,6 +363,10 @@ sb_seed_british_natal_colony_shell = {
 	if = {
 		limit = { country_has_primary_culture = cu:boer }
 		remove_primary_culture = cu:boer
+	}
+	if = {
+		limit = { country_has_primary_culture = cu:afrikaner }
+		remove_primary_culture = cu:afrikaner
 	}
 	# The seed state is Zulu-populated, so establish the colonial identity first.
 	effect_starting_politics_conservative = yes

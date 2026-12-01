@@ -406,9 +406,16 @@ REPLACE:BHT = {
 	}
 }
 
-# NAL — keep Natalia stable as an ORA-backed republic, but switch cleanly to
-# "Natal Colony" when Britain imposes direct colonial authority later.
+# Natal retains its colonial provenance after independence.
 REPLACE:NAL = {
+	dynamic_country_name = {
+		name = dyn_c_sb_natal
+		adjective = dyn_c_sb_natal_adj
+		is_main_tag_only = yes
+		priority = 210
+		trigger = { scope:actor ?= { sb_is_independent_british_natal = yes } }
+	}
+
 	dynamic_country_name = {
 		name = dyn_c_sb_natal_colony
 		adjective = dyn_c_sb_natal_colony_adj
@@ -434,6 +441,23 @@ REPLACE:NAL = {
 		trigger = {
 			always = yes
 		}
+	}
+}
+
+LJT = {
+	dynamic_country_name = {
+		name = dyn_c_sb_lijdensrust
+		adjective = dyn_c_sb_lijdensrust_adj
+		is_main_tag_only = yes
+		priority = 210
+		trigger = { scope:actor ?= { has_variable = sb_ljt_lijdensrust_var } }
+	}
+	dynamic_country_name = {
+		name = LJT
+		adjective = LJT_ADJ
+		is_main_tag_only = yes
+		priority = 200
+		trigger = { always = yes }
 	}
 }
 
@@ -569,6 +593,14 @@ SWZ = {
 # priority = 0 with always = yes: ensures this is the fallback name SAF uses.
 # Cross-ref: common/country_formation/sb_formable_countries.txt for SAF formation requirements.
 REPLACE:SAF = {
+	dynamic_country_name = {
+		name = dyn_c_sb_federation_of_southern_africa
+		adjective = dyn_c_sb_federation_of_southern_africa_adj
+		is_main_tag_only = yes
+		priority = 20
+		trigger = { scope:actor ?= { has_variable = sb_federated_south_africa_var } }
+	}
+
 	dynamic_country_name = {
 		name = dyn_c_sb_confederated_states_of_southern_africa
 		adjective = dyn_c_sb_confederated_states_of_southern_africa_adj

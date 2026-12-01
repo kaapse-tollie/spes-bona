@@ -334,8 +334,10 @@ class PolicyTests(unittest.TestCase):
 
     def test_volunteers_dispatch_at_partition_before_the_claimant_returns(self):
         rt = VolunteerContest()
-        servicemen = [entity('commando', culture='cu:boer', pop_type='soldiers', total_size=n) for n in (200, 257)]
-        officers = [entity('officer', culture='cu:boer', pop_type='officers', total_size=n) for n in (15, 38)]
+        servicemen = [entity('commando', culture=culture, pop_type='soldiers', total_size=size)
+                      for culture, size in [('cu:boer', 200), ('cu:afrikaner', 257)]]
+        officers = [entity('officer', culture=culture, pop_type='officers', total_size=size)
+                    for culture, size in [('cu:boer', 15), ('cu:afrikaner', 38)]]
         rt.trn['pops'] = servicemen + officers
         rt.nal['vars']['sb_zululand_event_spacing_var'] = 1
         with patch.dict(E, {name: [] for name in (

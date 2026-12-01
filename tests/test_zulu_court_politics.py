@@ -19,6 +19,7 @@ VALUES.update(definitions('common/script_values/sb_court_recruitment_values.txt'
 VALUES.update(definitions('common/script_values/sb_court_muster_values.txt'))
 VALUES.update(definitions('common/script_values/sb_zululand_drift_values.txt'))
 EFFECTS = definitions('common/scripted_effects/sb_court_politics_effects.txt')
+EFFECTS.update(definitions('common/scripted_effects/sb_dutch_settler_effects.txt'))
 EFFECTS.update(definitions('common/scripted_effects/sb_chiefdoms_contest_effects.txt'))
 EFFECTS.update(definitions('common/scripted_effects/sb_chiefs_royal_house_effects.txt'))
 ACTIONS = definitions('common/scripted_effects/sb_court_actions_effects.txt')
@@ -26,6 +27,7 @@ for _file in ('house_identity', 'coalitions', 'succession', 'rivals', 'episodes'
     EFFECTS.update(definitions(f'common/scripted_effects/sb_court_{_file}_effects.txt'))
 EFFECTS.update(definitions('common/scripted_effects/sb_hamu_bargain_effects.txt'))
 TRIGGERS = definitions('common/scripted_triggers/sb_court_politics_triggers.txt')
+TRIGGERS.update(definitions('common/scripted_triggers/sb_dutch_settler_triggers.txt'))
 TRIGGERS.update(definitions('common/scripted_triggers/sb_court_dunn_triggers.txt'))
 TRIGGERS.update(definitions('common/scripted_triggers/sb_hamu_bargain_triggers.txt'))
 TRIGGERS.update(definitions('common/scripted_triggers/sb_court_episode_triggers.txt'))
@@ -75,6 +77,7 @@ class CourtRuntime:
 
     def ref(self, key, scope, prev=None):
         if scope is None: return None
+        if key.startswith('cu:'): return key
         if key == 'this': return scope
         if key.startswith('this.'): return self.ref(key[5:], scope, prev)
         if key.startswith('root.'): return self.ref(key[5:], self.scopes['root'])
@@ -288,7 +291,7 @@ class CourtRuntime:
                 limit = next(v for k, _, v in value if k == 'limit')
                 for m in scope['movements']:
                     if self.condition(limit,m,scope): self.effect([n for n in value if n[0]!='limit'],m,scope)
-            elif key.startswith(('scope:', 'var:', 'ig:', 'global_var:', 'container:')) or key in ('owner', 'ruler'):
+            elif key.startswith(('cu:', 'scope:', 'var:', 'ig:', 'global_var:', 'container:')) or key in ('owner', 'ruler'):
                 target = self.ref(key, scope, prev)
                 if target is not None: self.effect(value, target, scope)
             elif key == 'add_treasury': scope['gold_reserves'] += self.ref(value, scope, prev)

@@ -1,6 +1,7 @@
 """Execute the leadership handoffs with native character offices and delayed deliveries modelled."""
 from copy import deepcopy
 from datetime import date
+from itertools import product
 import unittest
 from unittest.mock import patch
 
@@ -101,7 +102,7 @@ class LeadershipRuntime(RefugeeRuntime):
             elif key == 'culture':
                 result = scope.get('culture', 'cu:boer') == value
             elif key == 'country_has_primary_culture':
-                result = value == 'cu:boer'
+                result = value in scope.get('primaries', {'cu:boer'})
             elif key == 'is_template_used':
                 result = value in self.people
             elif key == 'NAND':
@@ -179,7 +180,7 @@ class LeadershipRuntime(RefugeeRuntime):
                     scope['id'],
                     args.get('template'),
                     group_name,
-                    culture=args.get('culture', 'cu:boer'),
+                    culture=self.ref(args.get('culture', 'cu:boer'), scope, prev),
                     historical=args.get('template') is not None,
                 )
                 if args.get('ig_leader') == 'yes':
@@ -289,10 +290,13 @@ class BoerLeadershipTests(unittest.TestCase):
             self.assertIn('sb_found_lydenburg_republic', str(option('sb_boer_republics.131', choice)))
 
     def test_zpb_replaces_non_boer_startup_leaders_and_clears_displaced_characters(self):
-        for has_founders in (True, False):
-            with self.subTest(has_founders=has_founders):
+        for culture, has_founders in product(('cu:boer', 'cu:afrikaner'), (True, False)):
+            with self.subTest(has_founders=has_founders, culture=culture):
                 world = LeadershipRuntime()
                 zpb = world.countries['ZPB']
+                zpb['primaries'] = {culture}
+                if culture == 'cu:afrikaner':
+                    world.global_vars['sb_afrikaner_merger_done'] = 1
                 venda_ruler = world.person('ZPB', None, AF, culture='cu:venda', historical=False)
                 venda_ruler['general'] = True
                 zpb['ruler'] = venda_ruler
@@ -304,16 +308,16 @@ class BoerLeadershipTests(unittest.TestCase):
                 agitator = world.person('ZPB', None, 'ig_trade_unions', culture='cu:venda', historical=False)
                 agitator['agitator'] = True
                 if has_founders:
-                    hendrik = world.person('ZPB', HENDRIK, AF)
-                    schoeman = world.person('ZPB', SCHOEMAN, LO)
+                    hendrik = world.person('ZPB', HENDRIK, AF, culture=culture)
+                    schoeman = world.person('ZPB', SCHOEMAN, LO, culture=culture)
                     zpb['ruler'] = hendrik
                     hendrik['interest_group']['leader'] = hendrik
                     schoeman['interest_group']['leader'] = schoeman
                 world.call('sb_replace_non_boer_startup_characters', 'ZPB')
-                self.assertEqual('cu:boer', zpb['ruler']['culture'])
+                self.assertEqual(culture, zpb['ruler']['culture'])
                 for group_name, group in zpb['groups'].items():
                     if 'leader' in group and group['leader'] is not None:
-                        self.assertEqual('cu:boer', group['leader']['culture'], group_name)
+                        self.assertEqual(culture, group['leader']['culture'], group_name)
                 self.assertFalse(extra_venda['alive'])
                 self.assertFalse(venda_ruler['alive'])
                 self.assertTrue(agitator['alive'])

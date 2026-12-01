@@ -432,6 +432,8 @@ sb_bst_frontier.300 = {
 		NOT = { has_variable = sb_settled_drakensberg_var }
 	}
 
+	immediate = { sb_save_trek_migration_cultures = yes }
+
 	option = {
 		name = sb_bst_frontier.300.a
 		default_option = yes
@@ -447,15 +449,7 @@ sb_bst_frontier.300 = {
 				}
 				s:STATE_EASTERN_CAPE = {
 					region_state:CAP ?= {
-						every_scope_pop = {
-							limit = {
-								culture = cu:boer
-							}
-							move_partial_pop = {
-								state = scope:drakensberg_settler_target
-								population_ratio = 0.05
-							}
-						}
+						sb_move_cape_dutch_trek_slice = { DEST = scope:drakensberg_settler_target RATIO = 0.05 }
 					}
 				}
 			}

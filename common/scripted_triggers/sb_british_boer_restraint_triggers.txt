@@ -28,5 +28,11 @@ sb_is_british_boer_restraint_target = {
 	}
 	is_insurrectionary = no
 	capital.region = sr:region_southern_africa
-	country_has_primary_culture = cu:boer
+	OR = {
+		sb_has_boer_or_afrikaner_primary = yes
+		AND = {
+			country_definition = cd:ABY
+			country_has_primary_culture = cu:cape_dutch
+		}
+	}
 }

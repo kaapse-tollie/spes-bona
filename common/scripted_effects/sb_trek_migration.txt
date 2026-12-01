@@ -41,6 +41,105 @@ sb_move_mzilikazi_ndebele_to_zimbabwe = {
 	}
 }
 
+# Destination state. Always discard the previous source's marker. Only a culture
+# absent at the destination can distinguish its residents from arriving settlers.
+sb_select_trek_resident_marker = {
+	clear_saved_scope = sb_trek_resident_marker
+	if = {
+		limit = { exists = cu:cape_dutch NOT = { any_scope_pop = { culture = cu:cape_dutch } } }
+		cu:cape_dutch = { save_temporary_scope_as = sb_trek_resident_marker }
+	}
+	else_if = {
+		limit = { exists = cu:sb_raid_transfer NOT = { any_scope_pop = { culture = cu:sb_raid_transfer } } }
+		cu:sb_raid_transfer = { save_temporary_scope_as = sb_trek_resident_marker }
+	}
+	else_if = {
+		limit = { exists = cu:promethean NOT = { any_scope_pop = { culture = cu:promethean } } }
+		cu:promethean = { save_temporary_scope_as = sb_trek_resident_marker }
+	}
+	else_if = {
+		limit = { exists = cu:afrikaner NOT = { any_scope_pop = { culture = cu:afrikaner } } }
+		cu:afrikaner = { save_temporary_scope_as = sb_trek_resident_marker }
+	}
+	else = {
+		# An occupied raid marker, Promethean community and pre-merger Afrikaners
+		# in one state are exceptional. Vanilla enumerates cultures through countries.
+		save_temporary_scope_as = sb_trek_marker_destination
+		every_country = {
+			limit = { NOT = { exists = scope:sb_trek_resident_marker } }
+			every_scope_culture = {
+				# Direct Boer arrivals must never enter the marker cohort.
+				limit = { NOT = { exists = scope:sb_trek_resident_marker } NOT = { this = cu:boer } }
+				save_temporary_scope_as = sb_trek_marker_candidate
+				if = {
+					limit = {
+						scope:sb_trek_marker_destination = {
+							NOT = { any_scope_pop = { culture = scope:sb_trek_marker_candidate } }
+						}
+					}
+					save_temporary_scope_as = sb_trek_resident_marker
+				}
+			}
+		}
+	}
+}
+
+# Source state. DEST must resolve to the same state from both state and pop scope.
+sb_move_cape_dutch_trek_slice = {
+	if = {
+		limit = { exists = $DEST$ NOT = { this = $DEST$ } }
+		if = {
+			limit = { has_global_variable = sb_afrikaner_merger_done }
+			every_scope_pop = {
+				limit = { culture = cu:afrikaner }
+				move_partial_pop = { state = $DEST$ population_ratio = $RATIO$ }
+			}
+		}
+		else = {
+			$DEST$ = { sb_select_trek_resident_marker = yes }
+			if = {
+				limit = { exists = scope:sb_trek_resident_marker }
+				every_scope_pop = {
+					limit = { culture = cu:boer }
+					move_partial_pop = { state = $DEST$ population_ratio = $RATIO$ }
+				}
+				if = {
+					limit = { any_scope_pop = { culture = cu:cape_dutch } }
+					$DEST$ = {
+						every_scope_pop = {
+							limit = { culture = cu:cape_dutch }
+							change_pop_culture = { target = scope:sb_trek_resident_marker value = 1 }
+						}
+					}
+					every_scope_pop = {
+						limit = { culture = cu:cape_dutch }
+						move_partial_pop = { state = $DEST$ population_ratio = $RATIO$ }
+					}
+					$DEST$ = {
+						every_scope_pop = {
+							limit = { culture = cu:cape_dutch }
+							change_pop_culture = { target = cu:boer value = 1 }
+						}
+						every_scope_pop = {
+							limit = { culture = scope:sb_trek_resident_marker }
+							change_pop_culture = { target = cu:cape_dutch value = 1 }
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+sb_save_trek_migration_cultures = {
+	if = {
+		limit = { has_global_variable = sb_afrikaner_merger_done }
+		cu:afrikaner = { save_scope_as = migration_culture }
+	}
+	else = { cu:cape_dutch = { save_scope_as = migration_culture } }
+	sb_save_republican_culture = { NAME = migration_arrival_culture }
+}
+
 sb_move_great_trek_completion_cape_boer_slice = {
 	if = {
 		limit = {
@@ -60,37 +159,34 @@ sb_move_great_trek_completion_cape_boer_slice = {
 		}
 		c:CAP = {
 			every_scope_state = {
-				limit = {
-					any_scope_pop = {
-						culture = cu:boer
-					}
-				}
-				every_scope_pop = {
-					limit = {
-						culture = cu:boer
-					}
-					move_partial_pop = {
-						state = scope:migration_target
-							population_ratio = 0.05 # 5% up from 3.3%
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:migration_target RATIO = 0.05 }
 			}
 		}
 	}
 }
 
 sb_great_trek_stage_item_boer_slice_reward = {
-	custom_tooltip = sb_great_trek_boer_slice_tt
-	hidden_effect = {
-		sb_move_great_trek_completion_cape_boer_slice = yes
+	if = {
+		limit = { OR = { country_definition = cd:LJT country_definition = cd:NRD } }
+		custom_tooltip = sb_great_trek_frontier_slice_tt
+		hidden_effect = {
+			# Recheck the receiver when a player keeps the stage event open.
+			capital = { save_temporary_scope_as = sb_frontier_reward_target }
+			c:CAP ?= {
+				every_scope_state = {
+					sb_move_cape_dutch_trek_slice = { DEST = scope:sb_frontier_reward_target RATIO = 0.025 }
+				}
+			}
+		}
+	}
+	else = {
+		custom_tooltip = sb_great_trek_boer_slice_tt
+		hidden_effect = { sb_move_great_trek_completion_cape_boer_slice = yes }
 	}
 }
 
 sb_great_trek_final_boer_slice_reward = {
-	custom_tooltip = sb_great_trek_boer_slice_tt
-	hidden_effect = {
-		sb_move_great_trek_completion_cape_boer_slice = yes
-	}
+	sb_great_trek_stage_item_boer_slice_reward = yes
 }
 
 sb_great_trek_finalize_republic = {
@@ -109,19 +205,19 @@ sb_great_trek_finalize_republic = {
 	}
 	if = {
 		limit = { country_definition = cd:TRN }
-		s:STATE_TRANSVAAL = { add_homeland = cu:boer }
+		s:STATE_TRANSVAAL = { sb_add_republican_homeland = yes }
 	}
 	if = {
 		limit = { country_definition = cd:ORA }
-		s:STATE_VRYSTAAT = { add_homeland = cu:boer }
+		s:STATE_VRYSTAAT = { sb_add_republican_homeland = yes }
 	}
 	if = {
 		limit = { country_definition = cd:ZPB }
-		s:STATE_NORTHERN_TRANSVAAL = { add_homeland = cu:boer }
+		s:STATE_NORTHERN_TRANSVAAL = { sb_add_republican_homeland = yes }
 	}
 	if = {
 		limit = { country_definition = cd:LYD }
-		s:STATE_EAST_TRANSVAAL = { add_homeland = cu:boer }
+		s:STATE_EAST_TRANSVAAL = { sb_add_republican_homeland = yes }
 	}
 	if = {
 		limit = {
@@ -130,19 +226,29 @@ sb_great_trek_finalize_republic = {
 				country_definition = cd:KLR
 			}
 		}
-		s:STATE_NATAL = { add_homeland = cu:boer }
+		s:STATE_NATAL = { sb_add_republican_homeland = yes }
 	}
 	if = {
 		limit = { country_definition = cd:KLR }
 		change_tag = NAL
+		sb_saf_remember_current_tag = yes
+		sb_normalize_afrikaner_primary = yes
 	}
 	if = {
 		limit = { country_definition = cd:SGO }
-		s:STATE_BECHUANALAND = { add_homeland = cu:boer }
+		s:STATE_BECHUANALAND = { sb_add_republican_homeland = yes }
 	}
 	if = {
 		limit = { country_definition = cd:NRP }
-		s:STATE_ZULULAND = { add_homeland = cu:boer }
+		s:STATE_ZULULAND = { sb_add_republican_homeland = yes }
+	}
+	if = {
+		limit = { country_definition = cd:LJT }
+		s:STATE_HEREROLAND = { sb_add_republican_homeland = yes }
+	}
+	if = {
+		limit = { country_definition = cd:NRD }
+		s:STATE_ZAMBEZI = { sb_add_republican_homeland = yes }
 	}
 	if = {
 		limit = {
@@ -169,14 +275,14 @@ sb_great_trek_finalize_republic = {
 					country_definition = cd:SGO
 					country_definition = cd:NRP
 			}
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 		}
 		trigger_event = { id = sb_boer_republics.130 days = 10 popup = yes }
 	}
 }
 
 sb_seed_zpb_initial_trekker_arrivals = {
-	# Seed ZPB from actual Cape Boer frontier communities rather than from a
+	# Seed ZPB from actual Cape frontier communities rather than from a
 	# synthetic pop package. The eastern districts provide the bulk, with the
 	# northern inland supplying a smaller supplementary trickle.
 	c:ZPB ?= {
@@ -196,74 +302,47 @@ sb_seed_zpb_initial_trekker_arrivals = {
 		}
 		s:STATE_EASTERN_CAPE = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = {
-						culture = cu:boer
-					}
-					move_partial_pop = {
-						state = scope:zpb_settler_target
-						population_ratio = 0.06
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:zpb_settler_target RATIO = 0.06 }
 			}
 		}
 		s:STATE_NORTHERN_CAPE = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = {
-						culture = cu:boer
-					}
-					move_partial_pop = {
-						state = scope:zpb_settler_target
-						population_ratio = 0.04
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:zpb_settler_target RATIO = 0.04 }
 			}
 		}
 	}
 }
 
 sb_move_mtb_defeat_cape_ec_trekkers_to_vrystaat = {
+	s:STATE_VRYSTAAT.region_state:ORA ?= {
+		if = {
+			limit = { NOT = { has_global_variable = sb_afrikaner_merger_done } }
+			sb_select_trek_resident_marker = yes
+		}
+	}
 	if = {
 		limit = {
-			exists = c:ORA
+			exists = s:STATE_VRYSTAAT.region_state:ORA
 			NOT = { has_global_variable = sb_mtb_defeat_cape_ec_trekkers_moved_var }
+			OR = {
+				has_global_variable = sb_afrikaner_merger_done
+				exists = scope:sb_trek_resident_marker
 			}
-			set_global_variable = sb_mtb_defeat_cape_ec_trekkers_moved_var
-			c:CAP ?= {
-				save_scope_as = cape_colony
-			}
-			c:ORA ?= {
-				save_scope_as = oranje
-			}
-			custom_tooltip = {
-				text = sb_great_trek.002_tt
-			}
+		}
+		set_global_variable = sb_mtb_defeat_cape_ec_trekkers_moved_var
+		c:CAP ?= { save_scope_as = cape_colony }
+		c:ORA = { save_scope_as = oranje }
+		sb_save_trek_migration_cultures = yes
+		custom_tooltip = { text = sb_great_trek.002_tt }
 		hidden_effect = {
 			s:STATE_EASTERN_CAPE = {
 				region_state:CAP ?= {
-					every_scope_pop = {
-						limit = {
-							culture = cu:boer
-						}
-						move_partial_pop = {
-							state = s:STATE_VRYSTAAT.region_state:ORA
-							population_ratio = 0.075
-						}
-					}
+					sb_move_cape_dutch_trek_slice = { DEST = s:STATE_VRYSTAAT.region_state:ORA RATIO = 0.075 }
 				}
 			}
 			s:STATE_CAPE_COLONY = {
 				region_state:CAP ?= {
-					every_scope_pop = {
-						limit = {
-							culture = cu:boer
-						}
-						move_partial_pop = {
-							state = s:STATE_VRYSTAAT.region_state:ORA
-							population_ratio = 0.05
-						}
-					}
+					sb_move_cape_dutch_trek_slice = { DEST = s:STATE_VRYSTAAT.region_state:ORA RATIO = 0.05 }
 				}
 			}
 		}
@@ -285,41 +364,17 @@ sb_move_trn_v2_cape_trekkers_to_transvaal = {
 		}
 		s:STATE_CAPE_COLONY = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = {
-						culture = cu:boer
-					}
-					move_partial_pop = {
-						state = scope:trn_v2_settler_target
-						population_ratio = 0.1 # up from 7.5% otherwise there is some issues with colonisation in edge cases
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:trn_v2_settler_target RATIO = 0.1 }
 			}
 		}
 		s:STATE_NORTHERN_CAPE = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = {
-						culture = cu:boer
-					}
-					move_partial_pop = {
-						state = scope:trn_v2_settler_target
-						population_ratio = 0.05
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:trn_v2_settler_target RATIO = 0.05 }
 			}
 		}
 		s:STATE_EASTERN_CAPE = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = {
-						culture = cu:boer
-					}
-					move_partial_pop = {
-						state = scope:trn_v2_settler_target
-						population_ratio = 0.05
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:trn_v2_settler_target RATIO = 0.05 }
 			}
 		}
 	}
@@ -755,7 +810,7 @@ sb_found_zoutpansberg_republic = {
 			c:NAL ?= {
 				is_country_alive = yes
 				is_player = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 		}
 		c:NAL ?= { trigger_event = { id = sb_boer_republics.120 days = 8 popup = yes } }
@@ -830,11 +885,12 @@ sb_found_zoutpansberg_republic = {
 	}
 	if = {
 		limit = { exists = scope:lyd_settler_target }
+		sb_save_republican_culture = { NAME = lyd_settler_culture }
 		c:TRN ?= {
 			every_scope_state = {
 				every_scope_pop = {
 					limit = {
-						culture = cu:boer
+						culture = scope:lyd_settler_culture
 					}
 					move_partial_pop = {
 						state = scope:lyd_settler_target

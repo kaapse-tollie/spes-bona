@@ -207,13 +207,12 @@ sb_cape.101 = {
 		}
 		if = {
 			limit = {
-				NOT = { country_has_primary_culture = cu:boer }
 				OR = {
 					has_law = law_type:law_racial_segregation
 					has_law = law_type:law_national_supremacy
 				}
 			}
-			add_primary_culture = cu:boer
+			sb_add_cape_settler_primary = yes
 		}
 		add_modifier = {
 			name = sb_settler_victory
@@ -1047,13 +1046,12 @@ sb_cape.125 = {
 		}
 		if = {
 			limit = {
-				NOT = { country_has_primary_culture = cu:boer }
 				OR = {
 					has_law = law_type:law_racial_segregation
 					has_law = law_type:law_national_supremacy
 				}
 			}
-			add_primary_culture = cu:boer
+			sb_add_cape_settler_primary = yes
 		}
 		add_modifier = {
 			name = sb_settler_victory
@@ -1431,12 +1429,8 @@ sb_cape.200 = {
 						}
 						add_primary_culture = cu:anglo_african
 					}
-					if = {
-						limit = {
-							NOT = { country_has_primary_culture = cu:boer }
-						}
-						add_primary_culture = cu:boer
-					}
+					sb_add_cape_settler_primary = yes
+					sb_normalize_afrikaner_primary = yes
 					if = {
 						limit = { country_has_primary_culture = cu:british }
 						remove_primary_culture = cu:british
@@ -1664,6 +1658,13 @@ sb_cape.201 = {
 					type = amendment_sb_cape_qualified_franchise
 					sponsor = PREV.ig:ig_intelligentsia
 					cooldown = 120
+				}
+				if = {
+					limit = {
+						owner = { country_definition = cd:CAP }
+						sb_has_cape_qualified_franchise_amendment = yes
+					}
+					set_global_variable = sb_cape_cqf_ever_passed
 				}
 			}
 			every_political_movement = {

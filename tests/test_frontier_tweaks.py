@@ -590,7 +590,7 @@ class FrontierTweaksTests(unittest.TestCase):
         self.assertNotIn("scope:target", terminal)
         self.assertNotIn("is_direct_subject_of", terminal)
         self.assertIn("NOT = { var:sb_zpb_crackdown_trn_scope ?= { is_country_alive = yes } }", succession)
-        self.assertIn("sb_zpb_crackdown_frozen_contested_state_var owner = root", succession)
+        self.assertIn("sb_zpb_crackdown_frozen_contested_state_var owner = c:ZPB", succession)
         self.assertNotIn("sb_zpb_crackdown_frozen_target_state_var owner = root", succession)
         for marker in (
             "sb_zpb_crackdown_active_var",

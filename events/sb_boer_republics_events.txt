@@ -187,7 +187,7 @@ sb_boer_republics.121 = {
 
 	trigger = {
 		is_country_alive = yes
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		NOT = { country_has_primary_culture = cu:anglo_african }
 	}
 
@@ -224,7 +224,7 @@ sb_boer_republics.130 = {
 			country_definition = cd:NAL
 			country_definition = cd:SGO
 		}
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 	}
 
 	option = {
@@ -303,7 +303,7 @@ sb_boer_republics.130 = {
 			limit = {
 				country_definition = cd:TRN
 				s:STATE_EAST_TRANSVAAL = {
-					NOT = { is_homeland = cu:boer }
+					NOT = { sb_is_republican_homeland = yes }
 				}
 			}
 			if = {

@@ -1456,35 +1456,17 @@ sb_bechuanaland_move_cape_boers_to_sgo = {
 		s:STATE_BECHUANALAND.region_state:SGO = { save_scope_as = sb_sgo_migration_target }
 		s:STATE_CAPE_COLONY = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = { culture = cu:boer }
-					move_partial_pop = {
-						state = scope:sb_sgo_migration_target
-						population_ratio = 0.025
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:sb_sgo_migration_target RATIO = 0.025 }
 			}
 		}
 		s:STATE_EASTERN_CAPE = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = { culture = cu:boer }
-					move_partial_pop = {
-						state = scope:sb_sgo_migration_target
-						population_ratio = 0.025
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:sb_sgo_migration_target RATIO = 0.025 }
 			}
 		}
 		s:STATE_NORTHERN_CAPE = {
 			region_state:CAP ?= {
-				every_scope_pop = {
-					limit = { culture = cu:boer }
-					move_partial_pop = {
-						state = scope:sb_sgo_migration_target
-						population_ratio = 0.025
-					}
-				}
+				sb_move_cape_dutch_trek_slice = { DEST = scope:sb_sgo_migration_target RATIO = 0.025 }
 			}
 		}
 	}
@@ -1627,6 +1609,7 @@ sb_bechuanaland_create_sgo_beachhead_for_root = {
 	}
 	if = {
 		limit = { c:SGO ?= { is_country_alive = yes } }
+		set_global_variable = { name = sb_sgo_founder value = this }
 		sb_bechuanaland_setup_sgo_frontier_drive = yes
 		sb_bechuanaland_move_cape_boers_to_sgo = yes
 		sb_bechuanaland_ensure_sgo_population_floor = yes
@@ -2207,7 +2190,7 @@ sb_bechuanaland_apply_warren_relations_penalty = {
 	every_country = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { is_in_same_power_bloc = c:GBR }
 		}
 		change_relations = { country = c:GBR value = -15 }
@@ -2307,7 +2290,7 @@ sb_bechuanaland_mark_current_boer_network = {
 			OR = {
 				sb_bechuanaland_boer_actor = yes
 				AND = {
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					OR = {
 						country_definition = cd:ORA
 						country_definition = cd:TRN
@@ -2729,7 +2712,7 @@ sb_bechuanaland_add_british_boer_subjugation_goals = {
 		limit = {
 			sb_bechuanaland_is_boer_network_member = yes
 			sb_bechuanaland_is_boer_swa_war_side_member = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			is_insurrectionary = no
 			NOT = { is_country_type = decentralized }
 			NOT = { country_definition = cd:SGO }
@@ -4234,7 +4217,7 @@ sb_bechuanaland_resolve_crisis_war_at_end = {
 				NOT = { any_country = { sb_bechuanaland_is_unaligned_boer_republic = yes } }
 				NOT = {
 					any_country = {
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 						sb_bechuanaland_is_unaligned_boer_country = yes
 						sb_bechuanaland_owns_corridor_land = yes
 					}
@@ -5004,7 +4987,7 @@ sb_bechuanaland_apply_interior_trade_mission_benefits = {
 		}
 		every_country = {
 			limit = {
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				is_subject_of = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope
 			}
 			add_modifier = {
@@ -5151,7 +5134,7 @@ sb_bechuanaland_refresh_crisis_support_recipients = {
 				OR = {
 					this = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope
 					AND = {
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 						is_subject_of = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope
 					}
 				}

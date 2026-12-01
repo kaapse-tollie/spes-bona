@@ -81,7 +81,9 @@ class CapeCompletionEquivalence(unittest.TestCase):
             self.assertEqual(int(condition(old['trigger'], case)), len(eligible), case)
             if eligible:
                 actual = trace(eligible[0]['effect'], case)
-                self.assertEqual(trace(old['effect'], case), actual, case)
+                # WP-A2 publishes the durable outcome before the original sequence.
+                self.assertEqual('sb_cape_publish_politics_outcome', actual[0][0])
+                self.assertEqual(trace(old['effect'], case), actual[1:], case)
                 dispatches = [v['id'] for k, v in actual if k == 'trigger_event']
                 self.assertEqual(1, len(dispatches))
                 seen.update(dispatches)
@@ -91,7 +93,8 @@ class CapeCompletionEquivalence(unittest.TestCase):
         hidden = fields(fields(OLD)['effect'])['hidden_effect']
         new = definition('common/scripted_effects/sb_cape_politics_effects.txt', 'sb_cape_finish_politics')
         self.assertEqual(['hidden_effect', 'trigger_event', 'hidden_effect'], [k for k, _, _ in new])
-        self.assertEqual(hidden[:1], new[0][2])
+        self.assertEqual(('sb_cape_publish_politics_outcome', '=', [('OUTCOME', '=', '$OUTCOME$')]), new[0][2][0])
+        self.assertEqual(hidden[:1], new[0][2][1:])
         self.assertEqual(hidden[7:], new[2][2])  # Includes JE modifier cleanup, not just country variables.
 
 

@@ -33,8 +33,9 @@ sb_mozambique_company_is_linked_to_subject = {
 }
 
 sb_is_imperial_confederation_participant = {
+	sb_saf_is_signatory_definition = yes
 	OR = {
-		country_has_primary_culture = cu:boer
+		sb_has_dutch_settler_primary = yes
 		country_has_primary_culture = cu:anglo_african
 	}
 	capital = {
@@ -105,7 +106,7 @@ sb_should_be_involved_in_imperial_confederation = {
 sb_imperial_confederation_has_live_boer_participant = {
 	any_country = {
 		sb_is_imperial_confederation_participant = yes
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		is_country_alive = yes
 	}
 }
@@ -182,7 +183,7 @@ sb_is_non_british_port_owner = {
 
 sb_is_delagoa_route_actor = {
 	is_country_alive = yes
-	country_has_primary_culture = cu:boer
+	sb_has_boer_or_afrikaner_primary = yes
 	sb_delagoa_actor_has_transvaal_presence = yes
 }
 
@@ -259,7 +260,7 @@ sb_has_non_british_transit_to_port = {
 sb_boer_has_non_british_sea_access = {
 	save_temporary_scope_as = sb_boer_sea_access_scope
 	sb_is_imperial_confederation_participant = yes
-	country_has_primary_culture = cu:boer
+	sb_has_boer_or_afrikaner_primary = yes
 	is_country_alive = yes
 	sb_is_outside_british_imperial_network = yes
 	OR = {
@@ -274,7 +275,7 @@ sb_boer_has_non_british_sea_access = {
 sb_imperial_confederation_sea_access_failure_ready = {
 	any_country = {
 		sb_is_imperial_confederation_participant = yes
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		is_country_alive = yes
 		has_variable = sb_imperial_confederation_sea_access_warned_var
 		NOT = { has_variable = sb_imperial_confederation_sea_access_warning_var }

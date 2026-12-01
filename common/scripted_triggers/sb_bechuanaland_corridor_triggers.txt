@@ -480,7 +480,7 @@ sb_bechuanaland_boer_swa_network_fighting_british_side = {
 				OR = {
 					this = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope
 					AND = {
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 						is_subject_of = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope
 					}
 				}
@@ -941,7 +941,7 @@ sb_bechuanaland_boer_corridor_in_british_sphere = {
 	}
 	NOT = {
 		any_country = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			sb_bechuanaland_is_unaligned_boer_country = yes
 			sb_bechuanaland_owns_corridor_land = yes
 		}
@@ -981,7 +981,7 @@ sb_bechuanaland_british_unopposed_collapse_met = {
 	NOT = { any_country = { sb_bechuanaland_is_unaligned_boer_republic = yes } }
 	NOT = {
 		any_country = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			sb_bechuanaland_is_unaligned_boer_country = yes
 			sb_bechuanaland_owns_corridor_land = yes
 		}

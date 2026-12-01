@@ -151,6 +151,19 @@ class KlipRiverRefugeeTests(unittest.TestCase):
                         self.assertEqual(6000 - sum(shares), boer['total_size'])
                         self.assertEqual(5000, zulu['total_size'])
 
+    def test_post_merger_refugees_move_without_converting_the_other_households(self):
+        world = RefugeeRuntime(('TRN',))
+        world.global_vars['sb_afrikaner_merger_done'] = 1
+        for tag in ('NAL', 'ZUL'):
+            world.countries[tag]['states'][0]['pops'][0]['culture'] = 'cu:afrikaner'
+            world.add_pop(tag, 250, 'cu:cape_dutch')
+        world.call(PUNITIVE, 'ZUL')
+        for tag in ('NAL', 'ZUL'):
+            self.assertEqual(5700, world.arrivals[tag, 'TRN', 'cu:afrikaner'])
+            self.assertEqual(0, world.arrivals[tag, 'TRN', 'cu:cape_dutch'])
+            self.assertEqual([300, 5000, 250],
+                             [p['total_size'] for p in world.countries[tag]['states'][0]['pops']])
+
     def test_missing_capital_and_whole_person_remainders(self):
         world = RefugeeRuntime(TAGS, size=10000)
         world.countries['ZPB']['capital'] = None

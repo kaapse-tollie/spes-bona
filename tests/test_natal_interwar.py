@@ -1224,16 +1224,17 @@ class NatalInterwarTests(unittest.TestCase):
             path, "sb_create_natalia_frontier_republic_if_missing"
         )
         self.assertIn("p:x5B124F.state", creation)
-        self.assertIn("culture = cu:boer", creation)
-        self.assertIn("population_ratio = 0.05", creation)
+        trek_slice = "sb_move_cape_dutch_trek_slice = { DEST = scope:sb_natalia_boer_founder_seed_state RATIO = 0.05 }"
+        self.assertIn(trek_slice, creation)
+        self.assertIn(trek_slice, frontier_creation)
         self.assertLess(
-            creation.index("move_partial_pop ="),
+            creation.index(trek_slice),
             creation.index("create_country ="),
         )
         self.assertIn("p:x552449.state", frontier_creation)
         self.assertIn("province = p:x552449", frontier_creation)
         self.assertLess(
-            frontier_creation.index("move_partial_pop ="),
+            frontier_creation.index(trek_slice),
             frontier_creation.index("create_country ="),
         )
         self.assertNotIn("sb_transfer_ora_boer_founders_to_natalia", source)
@@ -1655,7 +1656,7 @@ class NatalInterwarTests(unittest.TestCase):
         self.assertIn("combat_unit_type_dragoons", accept)
         self.assertNotIn("combat_unit_type_shrapnel_artillery", accept)
 
-        self.assertIn("culture = cu:boer", volunteers)
+        self.assertEqual(3, volunteers.count("sb_is_republican_settler = yes"))
         self.assertIn("is_pop_type = soldiers", volunteers)
         self.assertIn("value = 1000", volunteers)
         self.assertIn("population_ratio", volunteers)

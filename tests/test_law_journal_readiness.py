@@ -74,7 +74,8 @@ class Runtime:
         self.root = country('unrelated')
         self.triggers = {}
         for rel in ('common/scripted_triggers/sb_law_journal_readiness_triggers.txt',
-                    'common/scripted_triggers/sb_boer_conventions_triggers.txt'):
+                    'common/scripted_triggers/sb_boer_conventions_triggers.txt',
+                    'common/scripted_triggers/sb_dutch_settler_triggers.txt'):
             path = ROOT/rel
             if path.exists():
                 from tools.check_override_inventory import extract_top_level_blocks

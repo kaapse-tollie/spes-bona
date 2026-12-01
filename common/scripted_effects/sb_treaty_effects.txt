@@ -86,7 +86,7 @@ sb_withdraw_ai_ora_frontier_goods_exports_to_boers = {
 					AND = {
 						c:TRN ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -97,7 +97,7 @@ sb_withdraw_ai_ora_frontier_goods_exports_to_boers = {
 					AND = {
 						c:ZPB ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -108,7 +108,7 @@ sb_withdraw_ai_ora_frontier_goods_exports_to_boers = {
 					AND = {
 						c:LYD ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -119,7 +119,7 @@ sb_withdraw_ai_ora_frontier_goods_exports_to_boers = {
 					AND = {
 						c:NAL ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -151,7 +151,7 @@ sb_withdraw_ai_trn_frontier_goods_exports_to_boers = {
 					AND = {
 						c:ORA ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -162,7 +162,7 @@ sb_withdraw_ai_trn_frontier_goods_exports_to_boers = {
 					AND = {
 						c:ZPB ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -173,7 +173,7 @@ sb_withdraw_ai_trn_frontier_goods_exports_to_boers = {
 					AND = {
 						c:LYD ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -184,7 +184,7 @@ sb_withdraw_ai_trn_frontier_goods_exports_to_boers = {
 					AND = {
 						c:NAL ?= {
 							is_country_alive = yes
-							country_has_primary_culture = cu:boer
+							sb_has_boer_or_afrikaner_primary = yes
 						}
 						any_scope_article = {
 							has_type = goods_transfer
@@ -203,7 +203,7 @@ sb_ensure_boer_republic_compacts_for_root = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 		}
 		sb_ensure_boer_republic_compact_with_ora = yes
@@ -227,7 +227,7 @@ sb_ensure_live_boer_republic_compacts = {
 		if = {
 			limit = {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			sb_ensure_boer_republic_compacts_for_root = yes
 		}
@@ -236,7 +236,7 @@ sb_ensure_live_boer_republic_compacts = {
 		if = {
 			limit = {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			sb_ensure_boer_republic_compacts_for_root = yes
 		}
@@ -245,7 +245,7 @@ sb_ensure_live_boer_republic_compacts = {
 		if = {
 			limit = {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			sb_ensure_boer_republic_compacts_for_root = yes
 		}
@@ -254,7 +254,7 @@ sb_ensure_live_boer_republic_compacts = {
 		if = {
 			limit = {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			sb_ensure_boer_republic_compacts_for_root = yes
 		}
@@ -263,7 +263,7 @@ sb_ensure_live_boer_republic_compacts = {
 		if = {
 			limit = {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			sb_ensure_boer_republic_compacts_for_root = yes
 		}
@@ -279,12 +279,12 @@ sb_ensure_boer_republic_compact_with_ora = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:ORA }
 			c:ORA ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -360,12 +360,12 @@ sb_ensure_boer_republic_compact_with_trn = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:TRN }
 			c:TRN ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -441,12 +441,12 @@ sb_ensure_boer_republic_compact_with_zpb = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:ZPB }
 			c:ZPB ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -522,12 +522,12 @@ sb_ensure_boer_republic_compact_with_lyd = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:LYD }
 			c:LYD ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -603,12 +603,12 @@ sb_ensure_boer_republic_compact_with_nal = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:NAL }
 			c:NAL ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -684,12 +684,12 @@ sb_ensure_boer_republic_defensive_compact_fallback_with_ora = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:ORA }
 			c:ORA ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -736,12 +736,12 @@ sb_ensure_boer_republic_defensive_compact_fallback_with_trn = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:TRN }
 			c:TRN ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -788,12 +788,12 @@ sb_ensure_boer_republic_defensive_compact_fallback_with_zpb = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:ZPB }
 			c:ZPB ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -840,12 +840,12 @@ sb_ensure_boer_republic_defensive_compact_fallback_with_lyd = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:LYD }
 			c:LYD ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -892,12 +892,12 @@ sb_ensure_boer_republic_defensive_compact_fallback_with_nal = {
 	if = {
 		limit = {
 			is_country_alive = yes
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			NOT = { country_has_primary_culture = cu:anglo_african }
 			NOT = { country_definition = cd:NAL }
 			c:NAL ?= {
 				is_country_alive = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 			NOT = {
 				any_scope_treaty = {
@@ -1596,7 +1596,7 @@ sb_zpb_assume_transvaal_after_crackdown_victory = {
 			var:sb_zpb_crackdown_generation_scope ?= {
 				has_variable = sb_zpb_crackdown_generation_active_var
 				has_variable = sb_zpb_crackdown_contested_state_scope
-				var:sb_zpb_crackdown_contested_state_scope ?= { has_variable = sb_zpb_crackdown_frozen_contested_state_var owner = root }
+				var:sb_zpb_crackdown_contested_state_scope ?= { has_variable = sb_zpb_crackdown_frozen_contested_state_var owner = c:ZPB }
 			}
 			NOT = { var:sb_zpb_crackdown_trn_scope ?= { is_country_alive = yes } }
 		}
@@ -1605,5 +1605,7 @@ sb_zpb_assume_transvaal_after_crackdown_victory = {
 		activate_law = law_type:law_discrete_inboekstelsel
 		sb_add_expanded_inboekstelsel_amendment = yes
 		change_tag = TRN
+		sb_saf_remember_current_tag = yes
+		sb_normalize_afrikaner_primary = yes
 	}
 }

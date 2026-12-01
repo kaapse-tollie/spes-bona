@@ -579,7 +579,7 @@ struggle_for_the_highveld.5 = {
 
 		any_neighbouring_state = {
 			owner = {
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 			}
 		}
 	}
@@ -921,16 +921,20 @@ struggle_for_the_highveld.7 = {
 				c:SAF ?= scope:highveld_loser
 			}
 			if = {
-				limit = { country_has_primary_culture = cu:cape_creole }
+				limit = { country_has_primary_culture = cu:cape_creole any_primary_culture = { count > 1 } }
 				remove_primary_culture = cu:cape_creole
 			}
 			if = {
-				limit = { country_has_primary_culture = cu:griqua }
+				limit = { country_has_primary_culture = cu:griqua any_primary_culture = { count > 1 } }
 				remove_primary_culture = cu:griqua
 			}
+			sb_save_republican_culture = { NAME = sb_highveld_republican_culture }
 			if = {
-				limit = { country_has_primary_culture = cu:boer }
-				remove_primary_culture = cu:boer
+				limit = {
+					country_has_primary_culture = scope:sb_highveld_republican_culture
+					any_primary_culture = { count > 1 }
+				}
+				remove_primary_culture = scope:sb_highveld_republican_culture
 			}
 		}
 

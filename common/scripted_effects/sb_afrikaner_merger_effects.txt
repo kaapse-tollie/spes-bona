@@ -1,0 +1,147 @@
+﻿# Country scope. Cape institutions serve the Cape Dutch before the national merger.
+sb_save_local_settler_culture = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_afrikaner_merger_done }
+			OR = {
+				country_definition = cd:CAP
+				country_definition = cd:ABY
+				AND = {
+					country_has_primary_culture = cu:cape_dutch
+					sb_has_boer_or_afrikaner_primary = no
+				}
+			}
+		}
+		cu:cape_dutch = { save_scope_as = $NAME$ }
+	}
+	else = { sb_save_republican_culture = { NAME = $NAME$ } }
+}
+
+# Culture scope. Leave a naturally acquired obsession in place on repeal.
+sb_add_commando_obsession = {
+	if = {
+		limit = { NOT = { has_cultural_obsession = small_arms } }
+		add_cultural_obsession = small_arms
+		set_variable = sb_commando_small_arms_granted
+	}
+}
+
+# Country scope. Before grants were tracked, every Commando Corps granted small arms to Boer.
+sb_recover_legacy_commando_grant = {
+	if = {
+		limit = { NOT = { has_variable = sb_commando_culture } }
+		set_variable = { name = sb_commando_culture value = cu:boer }
+		cu:boer = {
+			if = {
+				limit = { has_cultural_obsession = small_arms }
+				set_variable = sb_commando_small_arms_granted
+			}
+		}
+	}
+}
+
+sb_remove_commando_obsession = {
+	if = {
+		limit = { has_variable = sb_commando_small_arms_granted }
+		if = {
+			limit = { has_cultural_obsession = small_arms }
+			remove_cultural_obsession = small_arms
+		}
+		remove_variable = sb_commando_small_arms_granted
+	}
+}
+
+# Country scope. This also handles a later release or re-formation of SAF.
+sb_normalize_afrikaner_primary = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_afrikaner_merger_done }
+			country_has_primary_culture = cu:afrikaner
+		}
+		if = {
+			limit = { any_primary_culture = { count = 1 } }
+			add_primary_culture = cu:boer
+		}
+		remove_primary_culture = cu:afrikaner
+	}
+	else_if = {
+		limit = {
+			has_global_variable = sb_afrikaner_merger_done
+			OR = {
+				country_definition = cd:SAF
+				country_has_primary_culture = cu:cape_dutch
+				country_has_primary_culture = cu:boer
+			}
+		}
+		if = {
+			limit = { NOT = { country_has_primary_culture = cu:afrikaner } }
+			add_primary_culture = cu:afrikaner
+		}
+		if = {
+			limit = { country_has_primary_culture = cu:cape_dutch }
+			remove_primary_culture = cu:cape_dutch
+		}
+		if = {
+			limit = { country_has_primary_culture = cu:boer }
+			remove_primary_culture = cu:boer
+		}
+	}
+}
+
+# Reserved for the post-Union completion of the national movement.
+sb_apply_afrikaner_merger = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_afrikaner_merger_done }
+			sb_afrikaner_union_ready_for_merger = yes
+			exists = cu:cape_dutch
+			exists = cu:afrikaner
+		}
+		set_global_variable = sb_afrikaner_merger_done
+		every_country = {
+			limit = { is_country_alive = yes }
+			sb_normalize_afrikaner_primary = yes
+			every_scope_pop = {
+				limit = { OR = { culture = cu:cape_dutch culture = cu:boer } }
+				change_pop_culture = { target = cu:afrikaner value = 1 }
+			}
+			if = {
+				limit = {
+					active_law:lawgroup_army_model ?= {
+						has_amendment = amendment_type:amendment_sb_commando_corps
+					}
+				}
+				sb_recover_legacy_commando_grant = yes
+				set_variable = { name = sb_commando_culture value = cu:afrikaner }
+				cu:afrikaner = { sb_add_commando_obsession = yes }
+			}
+		}
+		cu:cape_dutch = { sb_remove_commando_obsession = yes }
+		cu:boer = { sb_remove_commando_obsession = yes }
+
+		every_state_region = {
+			limit = { OR = { is_homeland = cu:cape_dutch is_homeland = cu:boer } }
+			if = {
+				limit = { NOT = { is_homeland = cu:afrikaner } }
+				add_homeland = cu:afrikaner
+			}
+			if = {
+				limit = { is_homeland = cu:cape_dutch }
+				remove_homeland = cu:cape_dutch
+			}
+			if = {
+				limit = { is_homeland = cu:boer }
+				remove_homeland = cu:boer
+			}
+		}
+
+		# The global iterator includes exiles and characters without a country.
+		every_character = {
+			limit = {
+				is_character_alive = yes
+				OR = { culture = cu:cape_dutch culture = cu:boer }
+			}
+			change_character_culture = cu:afrikaner
+		}
+	}
+}

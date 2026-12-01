@@ -7,6 +7,7 @@ sb_on_cape_yearly_pulse_country = {
 			limit = {
 				country_definition = cd:CAP
 			}
+			sb_save_local_settler_culture = { NAME = sb_cape_settler_culture }
 			every_scope_state = {
 				limit = {
 					OR = {
@@ -21,14 +22,14 @@ sb_on_cape_yearly_pulse_country = {
 				every_scope_pop = {
 					limit = {
 						religion = rel:protestant
+						sb_is_dutch_settler = no
 						culture = {
 							has_discrimination_trait_group = heritage_group_european
 							NOT = { has_discrimination_trait = heritage_british }
-							NOT = { this = cu:boer }
 						}
 					}
 					change_pop_culture = {
-						target = cu:boer
+						target = scope:sb_cape_settler_culture
 						value = 0.02
 					}
 				}
@@ -93,7 +94,7 @@ sb_on_cape_monthly_pulse_country = {
 		OR = {
 			country_has_primary_culture = cu:british
 			country_has_primary_culture = cu:anglo_african
-			country_has_primary_culture = cu:boer
+			sb_has_dutch_settler_primary = yes
 			country_definition = cd:XHO
 			AND = {
 				has_state_in_state_region = STATE_EASTERN_CAPE
@@ -164,7 +165,7 @@ sb_on_cape_monthly_pulse_country = {
 					OR = {
 						country_has_primary_culture = cu:british
 						country_has_primary_culture = cu:anglo_african
-					country_has_primary_culture = cu:boer
+					sb_has_dutch_settler_primary = yes
 				}
 					ig:ig_rural_folk ?= {
 						OR = {
@@ -567,13 +568,14 @@ sb_on_cape_monthly_pulse_country = {
 					}
 				sb_cape_sync_balance_band = yes
 
+			sb_save_local_settler_culture = { NAME = sb_cape_settler_culture }
 			every_political_movement = {
 				limit = {
 					OR = {
 						is_political_movement_type = movement_cultural_majority
 						AND = {
 							is_political_movement_type = movement_cultural_minority
-							culture = cu:boer
+							culture = scope:sb_cape_settler_culture
 						}
 					}
 					NOT = { is_being_suppressed = yes }

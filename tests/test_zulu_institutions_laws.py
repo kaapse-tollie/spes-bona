@@ -38,6 +38,12 @@ def statements(text):
         nonlocal pos
         out = []
         while pos < len(ts) and ts[pos] != '}':
+            if ts[pos] == '{':  # Anonymous native objects, e.g. articles_to_create.
+                pos += 1
+                out.append(('{', 'bare', parse()))
+                assert ts[pos] == '}'
+                pos += 1
+                continue
             if pos + 1 >= len(ts) or ts[pos + 1] not in ('=', '?=', '>=', '<=', '<', '>'):
                 out.append((ts[pos], 'bare', ts[pos]))
                 pos += 1

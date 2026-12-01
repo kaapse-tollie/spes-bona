@@ -7,12 +7,16 @@
 	progressiveness = 100
 
 	is_visible = {
-		country_definition = cd:CAP
-		has_variable = sb_cape_liberal_resolved_var
+		OR = {
+			AND = { country_definition = cd:CAP has_variable = sb_cape_liberal_resolved_var }
+			AND = { country_definition = cd:SAF has_variable = sb_union_south_africa_var var:sb_au_franchise ?= flag:non_racial }
+		}
 	}
 
 	can_enact = {
-		country_definition = cd:CAP
-		has_variable = sb_cape_liberal_resolved_var
+		OR = {
+			AND = { country_definition = cd:CAP has_variable = sb_cape_liberal_resolved_var }
+			AND = { country_definition = cd:SAF has_variable = sb_union_south_africa_var var:sb_au_franchise ?= flag:non_racial }
+		}
 	}
 }

@@ -44,7 +44,7 @@ class RebaseTests(unittest.TestCase):
         )
         self.assertEqual(3, inventory["schema_version"])
         self.assertEqual(40, len(inventory["same_path_files"]))
-        self.assertEqual(157, len(inventory["keyed_overrides"]))
+        self.assertEqual(159, len(inventory["keyed_overrides"]))
         self.assertEqual(18, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
         self.assertEqual(8, len(inventory["localization_replace_files"]))
@@ -63,7 +63,24 @@ class RebaseTests(unittest.TestCase):
             f"common/{folder}/zz_sb_colonial_autonomy.txt"
             for folder in ("diplomatic_actions", "diplomatic_plays", "war_goal_types")
         }
+        v022_rebases = {
+            "common/history/pops/04_subsaharan_africa.txt", "common/history/states/00_states.txt",
+            "events/iberia_events/struggle_for_the_highveld_events.txt",
+            "da_stake_colonial_claim", "je_abolish_monarchy", "law_frontier_colonization",
+            "ORA_francis_william_reitz", "ORA_johannes_brand", "TRN_frans_lion_cachet",
+            "TRN_jan_viljoen", "TRN_marthinus_wessel_pretorius", "TRN_stephanus_schoeman",
+            "TRN_thomas_francois_burgers",
+        }
         for entry in reviewed_entries:
+            saf_definition = (entry.get("key") == "SAF" and entry.get("mod_path") ==
+                              "common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt")
+            flag_or_name = entry.get("key") in {"NAL", "SAF"} and entry.get("mod_path") in {
+                "common/flag_definitions/sb_flag_definitions.txt",
+                "common/dynamic_country_names/sb_dynamic_names.txt",
+            }
+            if saf_definition or flag_or_name or entry.get("key", entry.get("path")) in v022_rebases:
+                self.assertEqual("2026-12-01", entry["rebase_date"])
+                continue
             if entry.get("mod_path") == "common/scripted_effects/zz_sb_krakatoa_effects.txt":
                 self.assertEqual("2026-11-30", entry["rebase_date"])
                 continue

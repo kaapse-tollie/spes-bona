@@ -1195,7 +1195,7 @@ sb_imperial_confederation_fail_scheme = {
 		every_country = {
 			limit = {
 				sb_is_imperial_confederation_participant = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				NOT = { country_has_primary_culture = cu:anglo_african }
 				NOT = { country_has_primary_culture = cu:british }
 				NOT = { country_definition = cd:CAP }
@@ -1205,6 +1205,12 @@ sb_imperial_confederation_fail_scheme = {
 				NOT = { has_modifier = sb_boer_blossoming_nationhood }
 			}
 			add_modifier = { name = sb_boer_blossoming_nationhood }
+			if = {
+				limit = { is_subject_of = c:GBR }
+				# This British relationship predates the grant. A later acquisition can qualify.
+				set_variable = sb_bg_answered_under_britain
+				sb_bg_watch_republic = yes
+			}
 		}
 		every_country = {
 			limit = { has_variable = sb_imperial_confederation_sea_access_warning_var }
@@ -1277,7 +1283,7 @@ sb_imperial_confederation_check_failure_state = {
 			every_country = {
 				limit = {
 					sb_is_imperial_confederation_participant = yes
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					is_country_alive = yes
 				}
 				if = {
@@ -1409,7 +1415,7 @@ sb_imperial_confederation_update_sea_access_counter = {
 			NOT = { exists = c:SAF }
 			any_country = {
 				sb_is_imperial_confederation_participant = yes
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				is_country_alive = yes
 				sb_boer_has_non_british_sea_access = yes
 			}
@@ -1647,7 +1653,7 @@ sb_eastern_sphere_monthly_housekeeping = {
 					sb_imperial_confederation_scheme_is_active = yes
 					any_country = {
 						sb_is_imperial_confederation_participant = yes
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 						save_temporary_scope_as = sb_anglo_zulu_transit_receiver_scope
 						any_scope_treaty = {
 							binds = c:ZUL

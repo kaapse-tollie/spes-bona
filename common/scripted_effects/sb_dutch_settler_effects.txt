@@ -1,0 +1,26 @@
+﻿# Save the phase's republican culture for scalar arguments and event text.
+sb_save_republican_culture = {
+	if = {
+		limit = { has_global_variable = sb_afrikaner_merger_done }
+		cu:afrikaner = { save_scope_as = $NAME$ }
+	}
+	else = { cu:boer = { save_scope_as = $NAME$ } }
+}
+
+# State-region scope
+sb_add_republican_homeland = {
+	if = {
+		limit = { has_global_variable = sb_afrikaner_merger_done }
+		add_homeland = cu:afrikaner
+	}
+	else = { add_homeland = cu:boer }
+}
+
+# Country scope
+sb_add_republican_primary = {
+	sb_save_republican_culture = { NAME = sb_republican_primary }
+	if = {
+		limit = { NOT = { country_has_primary_culture = scope:sb_republican_primary } }
+		add_primary_culture = scope:sb_republican_primary
+	}
+}

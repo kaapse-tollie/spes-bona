@@ -102,12 +102,15 @@ class FocusedOverrideRebaseTests(unittest.TestCase):
         )
         self.assertEqual(2, bic.count("subject_type_sb_responsible_colony_monarchy"))
 
-    def test_saf_custom_replacement_is_intentionally_unchanged(self):
+    def test_saf_federation_preserves_the_existing_confederation_and_union_names(self):
         source = text("common/dynamic_country_names/sb_dynamic_names.txt")
         saf = object_block(source, "SAF", "REPLACE")
+        federation = object_block(saf, "dynamic_country_name")
+        self.assertEqual("dyn_c_sb_federation_of_southern_africa", scalar(federation, "name"))
+        legacy = saf.replace("\t" + federation + "\n\n", "", 1)
         self.assertEqual(
             "d83ba0fe0dcf37b83f4d69260a05408d68da70c6edc911fa877144ddbf822e68",
-            hashlib.sha256(saf.encode("utf-8")).hexdigest(),
+            hashlib.sha256(legacy.encode("utf-8")).hexdigest(),
         )
         self.assertIn("dyn_c_sb_confederated_states_of_southern_africa", saf)
         self.assertIn("dyn_c_sb_union_of_south_africa", saf)

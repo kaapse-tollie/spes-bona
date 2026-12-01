@@ -18,8 +18,10 @@ amendment_sb_cape_qualified_franchise = {
 		}
 
 	possible = {
-		country_definition = cd:CAP
-		NOT = { has_variable = sb_cape_franchise_weakened_var }
+		OR = {
+			AND = { country_definition = cd:CAP NOT = { has_variable = sb_cape_franchise_weakened_var } }
+			AND = { country_definition = cd:SAF has_variable = sb_union_south_africa_var var:sb_au_franchise ?= flag:qualified }
+		}
 	}
 
 	would_sponsor = {
@@ -35,6 +37,15 @@ amendment_sb_cape_qualified_franchise = {
 	}
 
 	amendment_activism_multiplier = 0.8
+
+	on_activate = {
+		hidden_effect = {
+			if = {
+				limit = { country_definition = cd:CAP }
+				set_global_variable = sb_cape_cqf_ever_passed
+			}
+		}
+	}
 }
 
 amendment_sb_restricted_cape_qualified_franchise = {
@@ -70,6 +81,15 @@ amendment_sb_restricted_cape_qualified_franchise = {
 	}
 
 	amendment_activism_multiplier = 0.8
+
+	on_activate = {
+		hidden_effect = {
+			if = {
+				limit = { country_definition = cd:CAP }
+				set_global_variable = sb_cape_cqf_ever_passed
+			}
+		}
+	}
 }
 
 amendment_sb_convict_transportation_scheme = {
@@ -134,7 +154,7 @@ amendment_sb_commando_corps = {
 	}
 
 	possible = {
-		country_has_primary_culture = cu:boer
+		sb_has_dutch_settler_primary = yes
 		has_law = law_type:law_national_militia
 	}
 
@@ -152,15 +172,35 @@ amendment_sb_commando_corps = {
 	}
 
 	on_activate = {
-		cu:boer = {
-			add_cultural_obsession = small_arms
-		}
+		sb_save_local_settler_culture = { NAME = sb_commando_beneficiary }
+		set_variable = { name = sb_commando_culture value = scope:sb_commando_beneficiary }
+		scope:sb_commando_beneficiary = { sb_add_commando_obsession = yes }
 	}
 
 	on_deactivate = {
-		cu:boer = {
-			remove_cultural_obsession = small_arms
+		sb_recover_legacy_commando_grant = yes
+		if = {
+			limit = {
+				NOT = {
+					any_country = {
+						NOT = { this = prev } # The repealing country may still have the amendment.
+						is_country_alive = yes
+						active_law:lawgroup_army_model ?= {
+							has_amendment = amendment_type:amendment_sb_commando_corps
+						}
+						OR = {
+							var:sb_commando_culture ?= prev.var:sb_commando_culture
+							AND = {
+								NOT = { has_variable = sb_commando_culture }
+								prev.var:sb_commando_culture = cu:boer
+							}
+						}
+					}
+				}
+			}
+			var:sb_commando_culture = { sb_remove_commando_obsession = yes }
 		}
+		remove_variable = sb_commando_culture
 	}
 
 	ai_will_revoke = {

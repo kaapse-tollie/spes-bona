@@ -9,11 +9,54 @@ on_become_independent = {
 }
 
 on_country_formed = {
-	on_actions = { sb_on_bechuanaland_post_open_country_formed }
+	on_actions = { sb_on_saf_flag_country_formed sb_on_bechuanaland_post_open_country_formed sb_on_afrikaner_country_formed }
+}
+
+on_state_owner_change = {
+	on_actions = { sb_on_saf_founder_gains_state }
 }
 
 on_yearly_pulse_country = {
-	on_actions = { sb_on_cap_aby_subject_state_changed }
+	on_actions = { sb_on_cap_aby_subject_state_changed sb_on_saf_flag_country_formed }
+}
+
+# Native formation calls back after changing the tag. Keep the last definition
+# when a candidate acquires land, including newly founded frontier republics.
+sb_on_saf_founder_gains_state = {
+	trigger = { owner ?= { sb_saf_needs_founder_snapshot = yes } }
+	effect = { owner = { sb_saf_remember_current_tag = yes } }
+}
+
+sb_on_saf_flag_country_formed = {
+	trigger = {
+		OR = {
+			sb_saf_needs_founder_snapshot = yes
+			AND = {
+				country_definition = cd:SAF
+				OR = {
+					NOT = { has_variable = sb_saf_flag_settlement }
+					AND = {
+						has_modifier = sb_confederated_south_africa_unified
+						NOT = { has_variable = sb_federated_south_africa_var }
+					}
+				}
+			}
+		}
+	}
+	effect = {
+		if = {
+			limit = { country_definition = cd:SAF }
+			if = {
+				limit = { has_modifier = sb_confederated_south_africa_unified }
+				set_variable = sb_federated_south_africa_var
+			}
+			if = {
+				limit = { NOT = { has_variable = sb_saf_flag_settlement } }
+				sb_saf_record_formed_settlement = yes
+			}
+		}
+		else = { sb_saf_remember_current_tag = yes }
+	}
 }
 
 sb_on_bechuanaland_post_open_independence = {

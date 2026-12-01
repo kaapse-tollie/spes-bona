@@ -319,7 +319,7 @@ sb_martinus_confederation.020 = {
 				limit = {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 				}
 				scope:sb_martinus_coercive_receipt_scope = { set_variable = sb_martinus_nal_response_pending_var set_variable = { name = sb_martinus_nal_response_queued_var days = 45 } }
 				trigger_event = { id = sb_martinus_confederation.032 days = 5 popup = yes }
@@ -779,7 +779,7 @@ sb_martinus_confederation.032 = {
 
 	option = {
 		name = sb_martinus_confederation.032.a
-		trigger = { country_definition = cd:NAL is_country_alive = yes is_subject = no country_has_primary_culture = cu:boer sb_martinus_bound_coercive_active_event_authority = yes c:ORA ?= { sb_martinus_ora_is_independent_candidate = yes } scope:sb_martinus_coercive_receipt_scope ?= { has_variable = sb_martinus_nal_response_pending_var } }
+		trigger = { country_definition = cd:NAL is_country_alive = yes is_subject = no sb_has_boer_or_afrikaner_primary = yes sb_martinus_bound_coercive_active_event_authority = yes c:ORA ?= { sb_martinus_ora_is_independent_candidate = yes } scope:sb_martinus_coercive_receipt_scope ?= { has_variable = sb_martinus_nal_response_pending_var } }
 		default_option = yes
 		custom_tooltip = sb_martinus_player_warn_tt
 		set_variable = sb_martinus_backed_ora_var
@@ -825,7 +825,7 @@ sb_martinus_confederation.032 = {
 
 	option = {
 		name = sb_martinus_confederation.032.b
-		trigger = { country_definition = cd:NAL is_country_alive = yes is_subject = no country_has_primary_culture = cu:boer sb_martinus_bound_coercive_active_event_authority = yes c:ORA ?= { sb_martinus_ora_is_independent_candidate = yes } scope:sb_martinus_coercive_receipt_scope ?= { has_variable = sb_martinus_nal_response_pending_var } }
+		trigger = { country_definition = cd:NAL is_country_alive = yes is_subject = no sb_has_boer_or_afrikaner_primary = yes sb_martinus_bound_coercive_active_event_authority = yes c:ORA ?= { sb_martinus_ora_is_independent_candidate = yes } scope:sb_martinus_coercive_receipt_scope ?= { has_variable = sb_martinus_nal_response_pending_var } }
 		change_relations = {
 			country = c:TRN
 			value = 10
@@ -864,12 +864,12 @@ sb_martinus_confederation.032 = {
 
 	option = {
 		name = sb_martinus_confederation.032.b
-		trigger = { NOT = { AND = { country_definition = cd:NAL is_country_alive = yes is_subject = no country_has_primary_culture = cu:boer sb_martinus_bound_coercive_active_event_authority = yes c:ORA ?= { sb_martinus_ora_is_independent_candidate = yes } scope:sb_martinus_coercive_receipt_scope ?= { has_variable = sb_martinus_nal_response_pending_var } } } }
+		trigger = { NOT = { AND = { country_definition = cd:NAL is_country_alive = yes is_subject = no sb_has_boer_or_afrikaner_primary = yes sb_martinus_bound_coercive_active_event_authority = yes c:ORA ?= { sb_martinus_ora_is_independent_candidate = yes } scope:sb_martinus_coercive_receipt_scope ?= { has_variable = sb_martinus_nal_response_pending_var } } } }
 		hidden_effect = {
 			if = {
 				limit = { c:TRN ?= { has_variable = sb_martinus_coercive_generation_scope var:sb_martinus_coercive_generation_scope = scope:sb_martinus_coercive_receipt_scope } }
 				if = {
-					limit = { c:TRN ?= { sb_martinus_durable_pretorius_union_authority = yes } country_definition = cd:NAL is_country_alive = yes is_subject = no country_has_primary_culture = cu:boer c:ORA ?= { sb_martinus_ora_has_durable_independent_authority = yes } }
+					limit = { c:TRN ?= { sb_martinus_durable_pretorius_union_authority = yes } country_definition = cd:NAL is_country_alive = yes is_subject = no sb_has_boer_or_afrikaner_primary = yes c:ORA ?= { sb_martinus_ora_has_durable_independent_authority = yes } }
 					scope:sb_martinus_coercive_receipt_scope = { if = { limit = { has_variable = sb_martinus_nal_response_queued_var } remove_variable = sb_martinus_nal_response_queued_var } if = { limit = { has_variable = sb_martinus_nal_response_popup_receipt_var } remove_variable = sb_martinus_nal_response_popup_receipt_var } }
 				}
 				else = {
@@ -908,7 +908,7 @@ sb_martinus_confederation.040 = {
 			scope:sb_martinus_coercive_receipt_scope = { set_variable = sb_martinus_final_zpb_support_var }
 		}
 		if = {
-			limit = { c:NAL ?= { country_definition = cd:NAL is_country_alive = yes is_subject = no is_at_war = no is_active_in_diplomatic_play = no country_has_primary_culture = cu:boer has_variable = sb_martinus_backed_ora_var has_variable = sb_martinus_backed_ora_generation_scope var:sb_martinus_backed_ora_generation_scope = scope:sb_martinus_coercive_receipt_scope } }
+			limit = { c:NAL ?= { country_definition = cd:NAL is_country_alive = yes is_subject = no is_at_war = no is_active_in_diplomatic_play = no sb_has_boer_or_afrikaner_primary = yes has_variable = sb_martinus_backed_ora_var has_variable = sb_martinus_backed_ora_generation_scope var:sb_martinus_backed_ora_generation_scope = scope:sb_martinus_coercive_receipt_scope } }
 			scope:sb_martinus_coercive_receipt_scope = { set_variable = sb_martinus_final_nal_support_var }
 		}
 		if = {
@@ -1836,7 +1836,7 @@ sb_martinus_confederation.120 = {
 	trigger = {
 		country_definition = cd:NAL
 		is_subject = no
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		c:TRN ?= {
 			is_country_alive = yes
 			has_variable = sb_martinus_presidential_union_active_var
@@ -2051,7 +2051,7 @@ sb_martinus_confederation.121 = {
 		c:NAL ?= {
 			is_country_alive = yes
 			is_subject = no
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			has_variable = sb_martinus_natalia_union_pending_var
 		}
 	}

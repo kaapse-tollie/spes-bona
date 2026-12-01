@@ -5,7 +5,7 @@ REPLACE:je_abolish_monarchy = {
 
 	group = je_group_internal_affairs
 
-	possible = { NOT = { country_has_primary_culture = cu:boer } }
+	possible = { NOT = { sb_has_boer_or_afrikaner_primary = yes } }
 
 	activation_description = {
 		always = yes
@@ -113,7 +113,7 @@ REPLACE:je_abolish_monarchy = {
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
 			OR = {
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				NOR = {
 					is_enacting_law = law_type:law_presidential_republic
 					is_enacting_law = law_type:law_parliamentary_republic

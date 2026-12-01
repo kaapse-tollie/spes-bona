@@ -19,6 +19,10 @@ CONTRACTS = json.loads((ROOT / 'Docs/compatibility/evidence/1_15_0_journal_imple
 GAME = find_game_root(None)
 CHIEFDOMS_AMENDMENTS = json.loads((ROOT/'Docs/compatibility/chiefdoms_journal_amendments_2026_11_10.json').read_text())
 
+# WP-B123 extends admission and monthly territory to LJT and NRD. Its only
+# terminal change permits the verified Transvaal protectorate to retain the JE.
+FRONTIER_TREK_RETAINED_FIELDS = "74871854694b011735786c01adb05878ea22d4bff6bd8063ca7774f4c3ea50bf"
+FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558fcc1c980b3601fbd44"
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
 # The 4-Act Namibia survey rework updates only status_desc and on_monthly_pulse on je_sb_map_namibian_coast.
@@ -65,6 +69,26 @@ def definition(path, key):
     return statements(extract_braced_object(source, matches[0].start()))
 
 
+def before_culture_split(nodes):
+    """Compare the unchanged 1.15 contracts after folding successor-aware predicates into their historical form."""
+    previous = {
+        'sb_has_boer_or_afrikaner_primary': 'country_has_primary_culture',
+        'sb_is_republican_homeland': 'is_homeland',
+        'sb_add_republican_homeland': 'add_homeland',
+    }
+    result = []
+    for key, op, value in nodes:
+        if key in previous and (op, value) == ('=', 'yes'):
+            result.append((previous[key], '=', 'cu:boer'))
+        elif key == 'custom_tooltip' and isinstance(value, list) and ('text', '=', 'sb_republican_settler_share_10_tt') in value:
+            result.extend(before_culture_split([n for n in value if n[0] != 'text']))
+        elif key == 'sb_republican_settler_share':
+            result.append(('culture_percent_state', '=', [('target', '=', 'cu:boer'), ('value', op, value)]))
+        else:
+            result.append((key, op, before_culture_split(value) if isinstance(value, list) else value))
+    return result
+
+
 class JournalMigrationTests(unittest.TestCase):
     def test_every_authored_trigger_effect_and_nonterminal_contract_is_preserved(self):
         self.assertEqual(27, len(CONTRACTS['journals']))
@@ -72,7 +96,7 @@ class JournalMigrationTests(unittest.TestCase):
             if record.get('native_rebase'):
                 continue
             with self.subTest(journal=record['key']):
-                nodes = definition(ROOT / record['file'], record['key'])
+                nodes = before_culture_split(definition(ROOT / record['file'], record['key']))
                 self.assertEqual([('activation_description', '=', [('always', '=', 'yes')])],
                                  [n for n in nodes if n[0] == 'activation_description'])
                 amendment = CHIEFDOMS_AMENDMENTS.get(record['key'])
@@ -85,6 +109,8 @@ class JournalMigrationTests(unittest.TestCase):
                     retained_fields = COASTAL_SURVEY_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_delagoa_route_to_sea':
                     retained_fields = DELAGOA_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_great_trek':
+                    retained_fields = FRONTIER_TREK_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_bechuanaland_corridor':
                     retained_fields = BECHUANALAND_CORRIDOR_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_zululand_chiefdoms':
@@ -131,6 +157,8 @@ class JournalMigrationTests(unittest.TestCase):
                                 value = COASTAL_SURVEY_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_imperial_confederation_scheme':
                                 value = IMPERIAL_CONFEDERATION_OUTCOMES.get((expected['kind'], key), value)
+                            elif record['key'] == 'je_sb_great_trek' and (expected['kind'], key) == ('invalid', 'trigger_sha256'):
+                                value = FRONTIER_TREK_INVALID_TRIGGER
                             elif record['key'] == 'je_sb_bechuanaland_corridor':
                                 value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
                             if record['key'] == 'je_sb_bst_ora_frontier' and expected['kind'] == 'complete':
@@ -232,11 +260,11 @@ class JournalMigrationTests(unittest.TestCase):
     def test_monarchy_is_current_native_except_the_two_boer_guards(self):
         native = definition(GAME / 'common/journal_entries/00_abolish_monarchy.txt', 'je_abolish_monarchy')
         sb = definition(ROOT / 'common/journal_entries/zz_sb_abolish_monarchy_override.txt', 'je_abolish_monarchy')
-        sb.remove(('possible', '=', [('NOT', '=', [('country_has_primary_culture', '=', 'cu:boer')])]))
+        sb.remove(('possible', '=', [('NOT', '=', [('sb_has_boer_or_afrikaner_primary', '=', 'yes')])]))
         invalid = outcome_nodes(sb, 'invalid')
         trigger = next(v for k, _, v in invalid if k == 'trigger')
         self.assertEqual('OR', trigger[0][0])
-        self.assertEqual(('country_has_primary_culture', '=', 'cu:boer'), trigger[0][2][0])
+        self.assertEqual(('sb_has_boer_or_afrikaner_primary', '=', 'yes'), trigger[0][2][0])
         trigger[:] = trigger[0][2][1:]
         self.assertEqual(native, sb)
 

@@ -35,6 +35,15 @@ sb_add_expanded_inboekstelsel_amendment = {
 	sb_ensure_inboekstelsel_journal_entry = yes
 }
 
+# Country scope. Each state applies the change once to its eligible culture.
+sb_change_inboekstelsel_loyalists = {
+	sb_save_local_settler_culture = { NAME = sb_inboekstelsel_beneficiary }
+	every_scope_state = {
+		limit = { any_scope_pop = { culture = scope:sb_inboekstelsel_beneficiary } }
+		add_loyalists_in_state = { value = $VALUE$ culture = scope:sb_inboekstelsel_beneficiary }
+	}
+}
+
 sb_inboekstelsel_enforce = {
 	set_variable = { name = sb_inboekstelsel_action_cooldown_var days = 375 }
 
@@ -58,26 +67,11 @@ sb_inboekstelsel_enforce = {
 		if = { limit = { exists = c:GBR } change_relations = { country = c:GBR value = -2 } }
 	}
 
-	every_scope_state = {
-		limit = {
-			any_scope_pop = {
-				culture = cu:boer
-			}
-		}
-		if = {
-			limit = { root = { sb_has_expanded_inboekstelsel_amendment = yes } }
-			add_loyalists_in_state = {
-				value = 0.05
-				culture = cu:boer
-			}
-		}
-		else = {
-			add_loyalists_in_state = {
-				value = 0.025
-				culture = cu:boer
-			}
-		}
+	if = {
+		limit = { sb_has_expanded_inboekstelsel_amendment = yes }
+		sb_change_inboekstelsel_loyalists = { VALUE = 0.05 }
 	}
+	else = { sb_change_inboekstelsel_loyalists = { VALUE = 0.025 } }
 
 	hidden_effect = {
 		if = {
@@ -166,19 +160,7 @@ sb_inboekstelsel_relax = {
 	custom_tooltip = sb_inboekstelsel_relax_effect_tt
 	if = { limit = { exists = c:GBR } change_relations = { country = c:GBR value = 5 } }
 
-	hidden_effect = {
-		every_scope_state = {
-			limit = {
-				any_scope_pop = {
-					culture = cu:boer
-				}
-			}
-			add_loyalists_in_state = {
-				value = -0.01
-				culture = cu:boer
-			}
-		}
-	}
+	hidden_effect = { sb_change_inboekstelsel_loyalists = { VALUE = -0.01 } }
 
 	hidden_effect = {
 		every_scope_state = {

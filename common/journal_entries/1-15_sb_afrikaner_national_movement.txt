@@ -1,0 +1,97 @@
+﻿je_sb_afrikaner_national_movement = {
+	group = je_group_historical_content
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	activation_description = { always = yes }
+	is_shown_when_inactive = { always = no }
+	possible = { sb_can_admit_afrikaner_national_movement = yes }
+	transferable = no
+
+	scripted_progress_bar = sb_afrikaner_unity_bar
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { sb_afrikaner_liberal_settlement = yes }
+				desc = je_sb_afrikaner_national_movement_status_liberal
+			}
+			triggered_desc = {
+				trigger = { sb_has_live_afrikaner_union = yes }
+				desc = je_sb_afrikaner_national_movement_status_union
+			}
+			triggered_desc = { trigger = { always = yes } desc = je_sb_afrikaner_national_movement_status_pre_union }
+		}
+	}
+
+	immediate = {
+		if = {
+			limit = { sb_has_afrikaner_bond = no }
+			create_political_movement = { type = movement_sb_afrikaner_bond }
+		}
+		if = {
+			limit = { NOT = { country_definition = cd:SAF } }
+			trigger_event = { id = sb_afrikaner_national_movement.001 popup = yes }
+		}
+	}
+
+	on_monthly_pulse = {
+		random_events = {
+			chance_to_happen = 12
+			10 = sb_afrikaner_national_movement.010
+			10 = sb_afrikaner_national_movement.011
+			8 = sb_afrikaner_national_movement.012
+			8 = sb_afrikaner_national_movement.013
+			8 = sb_afrikaner_national_movement.014
+			10 = sb_afrikaner_national_movement.015
+			6 = sb_afrikaner_national_movement.016
+		}
+	}
+
+	outcome = {
+		header = sb_afrikaner_national_movement.100.t
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			sb_afrikaner_union_ready_for_merger = yes
+			scope:journal_entry = { "scripted_bar_progress(sb_afrikaner_unity_bar)" >= 100 }
+			hidden_trigger = {
+				sb_is_afrikaner_bond_host = yes
+				NOT = { has_global_variable = sb_afrikaner_merger_done }
+			}
+		}
+		effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						sb_is_afrikaner_bond_host = yes
+						sb_afrikaner_union_ready_for_merger = yes
+						scope:journal_entry = { "scripted_bar_progress(sb_afrikaner_unity_bar)" >= 100 }
+						NOT = { has_global_variable = sb_afrikaner_merger_done }
+					}
+					c:SAF = {
+						sb_apply_afrikaner_merger = yes
+						if = {
+							limit = { has_global_variable = sb_afrikaner_merger_done }
+							trigger_event = { id = sb_afrikaner_national_movement.100 popup = yes }
+						}
+					}
+				}
+			}
+		}
+		event_outcome_desc = { desc = je_sb_afrikaner_national_movement_merger_tt }
+	}
+	# Other chapters close when the first host has completed the shared settlement.
+	outcome = {
+		flags = { hidden }
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = { has_global_variable = sb_afrikaner_merger_done }
+	}
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			NOT = { has_global_variable = sb_afrikaner_merger_done }
+			sb_is_afrikaner_bond_host = no
+		}
+	}
+	weight = 100
+}

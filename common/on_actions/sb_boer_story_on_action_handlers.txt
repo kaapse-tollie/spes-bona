@@ -19,7 +19,7 @@ sb_on_boer_convention_law_activated = {
 sb_on_trek_monthly_pulse_country = {
 	trigger = {
 		OR = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			country_definition = cd:MTB
 			country_definition = cd:GBR
 			country_definition = cd:BST
@@ -173,7 +173,7 @@ sb_on_trek_monthly_pulse_country = {
 					c:TRN ?= { is_country_alive = yes }
 					c:NAL ?= {
 						is_country_alive = yes
-						country_has_primary_culture = cu:boer
+						sb_has_boer_or_afrikaner_primary = yes
 					}
 					c:ZPB ?= { is_country_alive = yes }
 				}
@@ -284,7 +284,7 @@ sb_on_trek_monthly_pulse_country = {
 		if = {
 			limit = {
 				country_definition = cd:NAL
-				country_has_primary_culture = cu:boer
+				sb_has_boer_or_afrikaner_primary = yes
 				is_subject = no
 				is_at_war = no
 				is_active_in_diplomatic_play = no
@@ -381,7 +381,7 @@ sb_on_trek_monthly_pulse_country = {
 				c:NAL ?= {
 					is_country_alive = yes
 					is_subject = no
-					country_has_primary_culture = cu:boer
+					sb_has_boer_or_afrikaner_primary = yes
 					NOT = { has_variable = sb_martinus_natalia_union_resolved_var }
 				}
 			}
@@ -704,7 +704,7 @@ sb_on_zpb_monthly_pulse_country = {
 						has_variable = sb_transvaal_unity_resolved_var
 						has_variable = sb_eastern_transvaal_frontier_resolved_var
 						s:STATE_EAST_TRANSVAAL = {
-							is_homeland = cu:boer
+							sb_is_republican_homeland = yes
 						}
 					}
 					sb_swazi_border_pressure_cleared_for_sand_river = yes

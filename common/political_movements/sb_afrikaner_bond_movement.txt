@@ -1,0 +1,80 @@
+﻿movement_sb_afrikaner_bond = {
+	category = movement_category_pan_national
+	ideology = ideology_pluralist_movement_2
+	character_ideologies = { ideology_ethno_nationalist ideology_republican_leader }
+	can_cause_obstinance = yes
+
+	creation_trigger = { sb_can_admit_afrikaner_national_movement = yes }
+	creation_weight = { value = 100 }
+	on_created = {
+		sb_apply_afrikaner_bond_programme = yes
+		add_movement_enthusiasm_modifier = yes
+	}
+	disband_trigger = { owner = { sb_is_afrikaner_bond_host = no } }
+
+	character_support_trigger = { sb_is_dutch_settler = yes }
+	character_support_weight = {
+		value = 100
+		if = {
+			limit = {
+				OR = {
+					has_ideology = ideology:ideology_ethno_nationalist
+					has_ideology = ideology:ideology_republican_leader
+				}
+			}
+			multiply = 5
+		}
+	}
+
+	pop_support_trigger = { sb_is_dutch_settler = yes }
+	pop_support_factors = {
+		movement_support_farmers
+		movement_support_academics
+		movement_support_clerks
+		movement_support_high_literacy
+		movement_support_cultural_fervor
+		movement_support_national_awakening
+		movement_support_nationalism_tech
+	}
+	pop_support_weight = {
+		add = { value = 20 desc = "POP_BASE_SUPPORT" }
+		if = {
+			limit = { is_pop_type = farmers }
+			add = { value = 20 desc = "POP_FARMERS" }
+		}
+		else_if = {
+			limit = { is_pop_type = academics }
+			add = { value = 35 desc = "POP_ACADEMICS" }
+		}
+		else_if = {
+			limit = { is_pop_type = clerks }
+			add = { value = 20 desc = "POP_CLERKS" }
+		}
+		if = {
+			limit = { scope:political_movement ?= { is_being_suppressed = yes } }
+			add = {
+				value = suppression_base_value
+				multiply = { value = -0.5 add = owner.modifier:country_suppression_attraction_factor }
+				desc = "concept_suppressed"
+			}
+		}
+		else_if = {
+			limit = { scope:political_movement ?= { is_being_bolstered = yes } }
+			add = {
+				value = bolstering_base_value
+				multiply = { value = 0.5 add = owner.modifier:country_bolster_attraction_factor }
+				desc = "concept_bolstered"
+			}
+		}
+		if = {
+			limit = { owner = { has_technology_researched = nationalism } }
+			multiply = { value = 1.25 desc = "NATIONALISM_TECH" }
+		}
+		if = {
+			limit = { culture = { culture_has_national_awakening = yes } }
+			multiply = { value = 1.5 desc = "POP_ACTIVE_NATIONAL_AWAKENING" }
+		}
+		multiply = { value = culture.culture_current_fervor multiply = 0.015 add = 0.775 desc = "POP_CULTURE_FERVOR" }
+		multiply = { value = literacy_rate add = 0.10 desc = "POP_LITERACY" }
+	}
+}

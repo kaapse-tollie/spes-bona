@@ -28,7 +28,7 @@ sb_ora_holds_vrystaat = {
 sb_bst_oranje_frontier_actor = {
 	is_country_alive = yes
 	OR = {
-		country_has_primary_culture = cu:boer
+		sb_has_dutch_settler_primary = yes
 		country_has_primary_culture = cu:anglo_african
 	}
 	NOT = { country_definition = cd:BST }
@@ -44,7 +44,7 @@ sb_bst_any_oranje_frontier_actor_exists = {
 sb_bst_oranje_frontier_land_holder = {
 	is_country_alive = yes
 	OR = {
-		country_has_primary_culture = cu:boer
+		sb_has_dutch_settler_primary = yes
 		country_has_primary_culture = cu:anglo_african
 	}
 	NOT = { country_definition = cd:BST }
@@ -209,6 +209,6 @@ sb_bst_boer_free_sta_route = {
 
 sb_bst_eligible_raid_donor = {
 	total_size >= 100
-	NOT = { culture = cu:boer }
+	sb_is_dutch_settler = no
 	NOT = { is_pop_type = slaves }
 }

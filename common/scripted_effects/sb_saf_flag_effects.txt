@@ -1,0 +1,83 @@
+﻿# A country definition is immutable across a change of tag. A saved country
+# scope would point at SAF after the change.
+sb_saf_remember_current_tag = {
+	set_variable = { name = sb_saf_flag_founder value = country_definition }
+	if = {
+		limit = { has_variable = sb_saf_flag_settlement }
+		remove_variable = sb_saf_flag_settlement
+	}
+}
+
+sb_saf_freeze_cape_settlement = {
+	if = {
+		limit = { $CAPE$ ?= { sb_saf_cape_has_passed_franchise = yes } }
+		set_global_variable = sb_cape_cqf_ever_passed
+	}
+	if = {
+		limit = { sb_saf_cape_settlement_is_settler = { CAPE = $CAPE$ } }
+		set_variable = { name = sb_saf_flag_settlement value = flag:settler }
+	}
+	else_if = {
+		limit = { sb_saf_cape_settlement_is_liberal = { CAPE = $CAPE$ } }
+		set_variable = { name = sb_saf_flag_settlement value = flag:liberal }
+	}
+	else = { set_variable = { name = sb_saf_flag_settlement value = flag:moderate } }
+}
+
+# Untouched older saves can form before their first pulse. Use ancestry only
+# when the immediate definition was never recorded.
+sb_saf_recover_founder_tag = {
+	if = {
+		limit = { was_formed_from = $TAG$ }
+		if = {
+			limit = { has_variable = sb_saf_flag_founder }
+			save_temporary_scope_as = sb_saf_ambiguous_legacy_founder
+		}
+		else = { set_variable = { name = sb_saf_flag_founder value = cd:$TAG$ } }
+	}
+}
+
+sb_saf_record_formed_settlement = {
+	if = {
+		limit = { NOT = { has_variable = sb_saf_flag_founder } }
+		# The scripted successions preserve the earlier tag in native ancestry.
+		if = {
+			limit = { was_formed_from = NAL }
+			sb_saf_recover_founder_tag = { TAG = NAL }
+		}
+		else = { sb_saf_recover_founder_tag = { TAG = KLR } }
+		if = {
+			limit = { was_formed_from = TRN }
+			sb_saf_recover_founder_tag = { TAG = TRN }
+		}
+		else = {
+			sb_saf_recover_founder_tag = { TAG = ZPB }
+			sb_saf_recover_founder_tag = { TAG = LYD }
+		}
+		sb_saf_recover_founder_tag = { TAG = CAP }
+		sb_saf_recover_founder_tag = { TAG = ABY }
+		sb_saf_recover_founder_tag = { TAG = ORA }
+		sb_saf_recover_founder_tag = { TAG = SGO }
+		sb_saf_recover_founder_tag = { TAG = NRP }
+		sb_saf_recover_founder_tag = { TAG = LJT }
+		sb_saf_recover_founder_tag = { TAG = NRD }
+		if = {
+			limit = { scope:sb_saf_ambiguous_legacy_founder ?= this }
+			remove_variable = sb_saf_flag_founder
+		}
+	}
+	if = {
+		limit = { var:sb_saf_flag_founder ?= cd:CAP }
+		sb_saf_freeze_cape_settlement = { CAPE = this }
+	}
+	else_if = {
+		limit = { sb_saf_has_imperial_settlement = yes }
+		sb_saf_freeze_cape_settlement = { CAPE = c:CAP }
+	}
+	else_if = {
+		limit = { var:sb_saf_flag_founder ?= { sb_saf_is_boer_founder_definition = yes } }
+		set_variable = { name = sb_saf_flag_settlement value = flag:settler }
+	}
+	# NAL, other admitted founders and inconclusive legacy provenance.
+	else = { set_variable = { name = sb_saf_flag_settlement value = flag:moderate } }
+}

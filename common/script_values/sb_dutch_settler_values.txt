@@ -1,0 +1,12 @@
+﻿# State scope. Count both republican identities within this owner's split state.
+sb_republican_settler_share = {
+	value = 0
+	if = {
+		limit = { state_population > 0 }
+		every_scope_pop = {
+			limit = { sb_is_republican_settler = yes }
+			add = total_size
+		}
+		divide = state_population
+	}
+}

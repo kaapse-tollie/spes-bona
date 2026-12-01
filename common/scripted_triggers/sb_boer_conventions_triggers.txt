@@ -8,15 +8,38 @@
 	}
 }
 
-sb_is_boer_inboekstelsel_country = {
-	country_has_primary_culture = cu:boer
+sb_subject_to_british_slavery_moratorium = {
+	is_country_alive = yes
+	is_subject_of = c:GBR
+	sb_has_any_slavery_law = yes
 	OR = {
-		country_definition = cd:ORA
-		country_definition = cd:TRN
-		country_definition = cd:ZPB
-		country_definition = cd:LYD
-		country_definition = cd:NAL
-		country_definition = cd:ABY
+		sb_has_boer_or_afrikaner_primary = yes
+		AND = {
+			country_has_primary_culture = cu:cape_dutch
+			OR = {
+				country_definition = cd:CAP
+				country_definition = cd:ABY
+			}
+		}
+	}
+}
+
+sb_is_boer_inboekstelsel_country = {
+	OR = {
+		AND = {
+			sb_has_boer_or_afrikaner_primary = yes
+			OR = {
+				country_definition = cd:ORA
+				country_definition = cd:TRN
+				country_definition = cd:ZPB
+				country_definition = cd:LYD
+				country_definition = cd:NAL
+			}
+		}
+		AND = {
+			country_definition = cd:ABY
+			sb_has_dutch_settler_primary = yes
+		}
 	}
 }
 
@@ -111,7 +134,7 @@ sb_boer_convention_nal_border_pressure = {
 	c:NAL ?= {
 		is_country_alive = yes
 		is_subject = no
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		NOT = { country_has_primary_culture = cu:anglo_african }
 		NOT = { has_variable = sb_natalia_british_colony_resolved_var }
 	}
@@ -140,7 +163,7 @@ sb_boer_convention_gdp_stronger_than_cape = {
 sb_is_live_independent_boer_compact_country = {
 	is_country_alive = yes
 	is_subject = no
-	country_has_primary_culture = cu:boer
+	sb_has_boer_or_afrikaner_primary = yes
 	NOT = { country_has_primary_culture = cu:anglo_african }
 	OR = {
 		country_definition = cd:ORA

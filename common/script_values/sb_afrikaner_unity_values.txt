@@ -1,0 +1,40 @@
+﻿# One national total. Before Union a strong chapter anywhere can supply the
+# support bonus. Afterwards it must command that support in the Union itself.
+sb_afrikaner_unity_monthly_change = {
+	value = 0.35
+	add = {
+		value = cu:boer.culture_current_fervor
+		add = cu:cape_dutch.culture_current_fervor
+		multiply = 0.006
+	}
+	if = {
+		limit = { sb_has_live_afrikaner_union = yes }
+		if = {
+			limit = { c:SAF = { sb_has_strong_afrikaner_bond = yes } }
+			add = 1.5
+		}
+	}
+	else_if = {
+		limit = { any_country = { sb_is_afrikaner_bond_host = yes sb_has_strong_afrikaner_bond = yes } }
+		add = 1.5
+	}
+	if = {
+		limit = { sb_afrikaner_liberal_settlement = yes }
+		subtract = 1.6
+	}
+	else_if = {
+		limit = { sb_has_live_afrikaner_union = yes }
+		add = 3
+	}
+}
+
+sb_afrikaner_unity_next = {
+	value = global_var:sb_afrikaner_unity
+	add = sb_afrikaner_unity_monthly_change
+	max = 100
+	if = {
+		limit = { sb_has_live_afrikaner_union = no }
+		max = 75
+	}
+	min = 0
+}

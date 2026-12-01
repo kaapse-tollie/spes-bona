@@ -29,6 +29,7 @@ decision_sb_annex_zulu_subject_to_natal_colony = {
 		c:ZUL ?= { sb_natal_archive_zulu_firearms = yes sb_zululand_archive_preannexation_royal_house = yes }
 		c:NAL ?= {
 			annex = c:ZUL
+			if = { limit = { NOT = { c:ZUL ?= { is_country_alive = yes } } } set_variable = sb_saw_natal_annexed_zululand }
 		}
 	}
 

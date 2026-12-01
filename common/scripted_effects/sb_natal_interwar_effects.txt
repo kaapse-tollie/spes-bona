@@ -1656,7 +1656,7 @@ sb_natal_move_trn_servicemen_to_zululand = {
 			country_definition = cd:TRN
 			c:ZUL ?= { is_country_alive = yes }
 			any_scope_pop = {
-				culture = cu:boer
+				sb_is_republican_settler = yes
 				is_pop_type = soldiers
 				total_size > 0
 			}
@@ -1668,7 +1668,7 @@ sb_natal_move_trn_servicemen_to_zululand = {
 				every_scope_state = {
 					every_scope_pop = {
 						limit = {
-							culture = cu:boer
+							sb_is_republican_settler = yes
 							is_pop_type = soldiers
 						}
 						add = total_size
@@ -1685,7 +1685,7 @@ sb_natal_move_trn_servicemen_to_zululand = {
 		every_scope_state = {
 			every_scope_pop = {
 				limit = {
-					culture = cu:boer
+					sb_is_republican_settler = yes
 					is_pop_type = soldiers
 				}
 				move_partial_pop = {

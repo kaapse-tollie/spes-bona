@@ -55,7 +55,7 @@ class OverlayContracts(unittest.TestCase):
     def test_frontier_colonisation_preserves_both_native_enactment_hooks(self):
         native = find_object((GAME / "common/laws/01_colonial_affairs.txt").read_text(encoding="utf-8-sig"), "law_frontier_colonization")
         body = find_object((ROOT / "common/laws/00_sb_governance_principles.txt").read_text(encoding="utf-8-sig"), "law_frontier_colonization", directive="REPLACE")
-        branch = re.search(r"AND\s*=\s*\{\s*country_has_primary_culture\s*=\s*cu:boer", body)
+        branch = re.search(r"AND\s*=\s*\{\s*sb_has_boer_or_afrikaner_primary\s*=\s*yes", body)
         self.assertIsNotNone(branch)
         delta = extract_braced_object(body, branch.start())
         for tag in ("TRN", "ZPB", "LYD", "NAL"):

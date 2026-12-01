@@ -1,0 +1,53 @@
+﻿# Movement scope. Updating a chapter in place preserves suppression and supporters.
+sb_apply_afrikaner_bond_programme = {
+	if = {
+		limit = { global_var:sb_cape_politics_outcome ?= flag:settler }
+		set_core_ideology = ideology_sb_afrikaner_bond_settler
+	}
+	else_if = {
+		limit = { global_var:sb_cape_politics_outcome ?= flag:liberal }
+		set_core_ideology = ideology_pluralist_movement_3
+	}
+	else = { set_core_ideology = ideology_pluralist_movement_2 }
+}
+
+sb_refresh_all_afrikaner_bond_programmes = {
+	every_country = {
+		every_political_movement = {
+			limit = { is_political_movement_type = movement_sb_afrikaner_bond }
+			sb_apply_afrikaner_bond_programme = yes
+		}
+	}
+}
+
+# Country scope. Affect only a chapter currently present in the event's host.
+sb_afrikaner_event_movement_modifier = {
+	every_political_movement = {
+		limit = { is_political_movement_type = $MOVEMENT$ }
+		add_modifier = { name = $MODIFIER$ months = 36 }
+	}
+}
+
+# Direct addition bypasses possible. Reuse its full gate at this call site.
+sb_admit_afrikaner_bond_chapters = {
+	every_country = {
+		limit = { sb_can_admit_afrikaner_national_movement = yes }
+		if = {
+			limit = { NOT = { has_journal_entry = je_sb_afrikaner_national_movement } }
+			add_journal_entry = { type = je_sb_afrikaner_national_movement }
+		}
+		je:je_sb_afrikaner_national_movement ?= {
+			set_bar_progress = { name = sb_afrikaner_unity_bar value = global_var:sb_afrikaner_unity }
+		}
+	}
+}
+
+# Called from culture, country and global on-actions. No use of the caller's root.
+sb_start_afrikaner_national_movement = {
+	if = {
+		limit = { sb_afrikaner_movement_can_begin = yes }
+		set_global_variable = sb_afrikaner_bond_started
+		set_global_variable = { name = sb_afrikaner_unity value = 0 }
+		sb_admit_afrikaner_bond_chapters = yes
+	}
+}

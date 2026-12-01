@@ -30,7 +30,7 @@ sb_can_use_frontier_colonization = {
 			}
 		}
 		AND = {
-			country_has_primary_culture = cu:boer
+			sb_has_boer_or_afrikaner_primary = yes
 			OR = {
 				country_definition = cd:ORA
 				country_definition = cd:TRN
@@ -139,9 +139,9 @@ sb_all_zululand_under_british_control = {
 sb_east_transvaal_has_boer_settler_critical_mass = {
 	any_scope_state = {
 		state_region = s:STATE_EAST_TRANSVAAL
-		culture_percent_state = {
-			target = cu:boer
-			value >= 0.15
+		custom_tooltip = {
+			text = sb_republican_settler_share_15_tt
+			sb_republican_settler_share >= 0.15
 		}
 	}
 }

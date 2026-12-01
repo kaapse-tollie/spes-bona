@@ -593,6 +593,7 @@ sb_zululand_choose_direct_natal_administration = {
 			limit = { c:ZUL ?= { is_country_alive = yes is_direct_subject_of = c:NAL } }
 			c:ZUL = { sb_natal_archive_zulu_firearms = yes sb_zululand_archive_preannexation_royal_house = yes }
 			annex = c:ZUL
+			if = { limit = { NOT = { c:ZUL ?= { is_country_alive = yes } } } set_variable = sb_saw_natal_annexed_zululand }
 		}
 		if = { limit = { has_variable = sb_natal_zulu_settlement_event_open_var } remove_variable = sb_natal_zulu_settlement_event_open_var }
 		set_variable = sb_zululand_direct_natal_administration_var
@@ -1113,7 +1114,7 @@ sb_zululand_return_exiled_claimant = {
 sb_chiefs_move_boer_volunteer_households = {
 	save_temporary_scope_value_as = { name = sb_chiefs_volunteers_remaining value = $PEOPLE$ }
 	every_scope_pop = {
-		limit = { culture = cu:boer is_pop_type = $PROFESSION$ total_size > 0 }
+		limit = { sb_is_republican_settler = yes is_pop_type = $PROFESSION$ total_size > 0 }
 		if = {
 			limit = { scope:sb_chiefs_volunteers_remaining > 0 }
 			save_temporary_scope_value_as = { name = sb_chiefs_volunteers_moving value = { value = total_size max = scope:sb_chiefs_volunteers_remaining } }
@@ -1674,8 +1675,9 @@ sb_nrp_install_founding_commandant = {
 		}
 	}
 	if = {
-		limit = { NOT = { ruler ?= { culture = cu:boer } } }
-		create_character = { culture = cu:boer religion = rel:protestant interest_group = ig_armed_forces ig_leader = yes ruler = yes age = { 30 50 } }
+		limit = { NOT = { ruler ?= { sb_is_republican_settler = yes } } }
+		sb_save_republican_culture = { NAME = sb_nrp_commandant_culture }
+		create_character = { culture = scope:sb_nrp_commandant_culture religion = rel:protestant interest_group = ig_armed_forces ig_leader = yes ruler = yes age = { 30 50 } }
 	}
 }
 
@@ -1725,7 +1727,7 @@ sb_nrp_settle_boer_households = {
 			save_temporary_scope_value_as = { name = sb_nrp_settlers_needed value = { value = $TARGET$ subtract = sb_nrp_boer_residents } }
 		}
 		every_scope_pop = {
-			limit = { culture = cu:boer total_size > 0 }
+			limit = { sb_is_republican_settler = yes total_size > 0 }
 			if = {
 				limit = { scope:sb_nrp_settlers_needed > 0 }
 				save_temporary_scope_value_as = { name = sb_nrp_settlers_moving value = { value = total_size max = scope:sb_nrp_settlers_needed } }
@@ -1942,7 +1944,7 @@ sb_nrp_reconcile_pending_foundation = {
 			limit = { sb_nrp_is_trn_protectorate = yes }
 			set_variable = sb_nrp_founding_government_set_var
 			if = {
-				limit = { ruler ?= { is_historical = no NOT = { culture = cu:boer } } }
+				limit = { ruler ?= { is_historical = no NOT = { sb_is_republican_settler = yes } } }
 				sb_nrp_install_founding_commandant = yes
 				sb_ensure_commandant_general_ruler_command = yes
 			}

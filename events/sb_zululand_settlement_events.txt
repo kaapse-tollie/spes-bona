@@ -565,6 +565,7 @@ sb_zululand_settlement.221 = {
 		default_option = yes
 		hidden_effect = { c:NRP = { remove_variable = sb_nrp_union_petition_response_pending_var } }
 		annex = c:NRP
+		if = { limit = { NOT = { c:NRP ?= { is_country_alive = yes } } } set_variable = sb_saw_inherited_nrp }
 		ai_chance = { base = 100 }
 	}
 	option = {

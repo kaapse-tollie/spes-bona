@@ -14,7 +14,7 @@ je_sb_griqualand_west_migrant_labour = {
 		p:x68B5E8.state.owner = root
 		s:STATE_GRIQUALAND_WEST = {
 			NOT = { is_homeland = cu:anglo_african }
-			NOT = { is_homeland = cu:boer }
+			NOT = { sb_is_republican_homeland = yes }
 		}
 	}
 
@@ -43,17 +43,14 @@ je_sb_griqualand_west_migrant_labour = {
 			if = {
 				limit = {
 					s:STATE_GRIQUALAND_WEST = {
-						NOT = { is_homeland = cu:boer }
+						NOT = { sb_is_republican_homeland = yes }
 					}
 					p:x68B5E8.state = {
-						culture_percent_state = {
-							target = cu:boer
-							value >= 0.10
-						}
+						sb_republican_settler_share >= 0.10
 					}
 				}
 				s:STATE_GRIQUALAND_WEST = {
-					add_homeland = cu:boer
+					sb_add_republican_homeland = yes
 				}
 			}
 		}
@@ -75,7 +72,7 @@ je_sb_griqualand_west_migrant_labour = {
 				custom_tooltip = {
 					text = je_sb_griqualand_west_migrant_labour_boer_complete_tt
 					s:STATE_GRIQUALAND_WEST = {
-						is_homeland = cu:boer
+						sb_is_republican_homeland = yes
 					}
 				}
 			}

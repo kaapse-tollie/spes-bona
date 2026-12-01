@@ -347,9 +347,7 @@ sb_great_trek.030 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -390,9 +388,7 @@ sb_great_trek.031 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -441,9 +437,7 @@ sb_great_trek.032 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -484,9 +478,7 @@ sb_great_trek.040 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -524,9 +516,7 @@ sb_great_trek.041 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -564,9 +554,7 @@ sb_great_trek.042 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -601,7 +589,7 @@ sb_great_trek.043 = {
 	trigger = {
 		has_journal_entry = je_sb_great_trek
 		NOT = { has_variable = sb_natalia_great_trek_disabled_var }
-		country_has_primary_culture = cu:boer
+		sb_has_boer_or_afrikaner_primary = yes
 		OR = {
 			country_definition = cd:NAL
 			country_definition = cd:KLR
@@ -612,7 +600,7 @@ sb_great_trek.043 = {
 		OR = {
 			NOT = { has_journal_entry = je_sb_great_trek }
 			has_variable = sb_natalia_great_trek_disabled_var
-			NOT = { country_has_primary_culture = cu:boer }
+			NOT = { sb_has_boer_or_afrikaner_primary = yes }
 		}
 	}
 
@@ -620,9 +608,7 @@ sb_great_trek.043 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -663,9 +649,7 @@ sb_great_trek.044 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -703,9 +687,7 @@ sb_great_trek.045 = {
 		c:CAP ?= {
 			save_scope_as = migration_source
 		}
-		cu:boer = {
-			save_scope_as = migration_culture
-		}
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -741,7 +723,7 @@ sb_great_trek.046 = {
 
 	immediate = {
 		c:CAP ?= { save_scope_as = migration_source }
-		cu:boer = { save_scope_as = migration_culture }
+		sb_save_trek_migration_cultures = yes
 		ordered_scope_state = {
 			order_by = migration_pull
 			position = 0
@@ -754,5 +736,74 @@ sb_great_trek.046 = {
 		name = sb_great_trek.046.a
 		default_option = yes
 		sb_great_trek_finalize_republic = yes
+	}
+}
+
+sb_great_trek.047 = {
+	type = country_event
+	placement = root
+	title = sb_great_trek.047.t
+	desc = sb_great_trek.047.d
+	flavor = sb_great_trek.047.f
+	event_image = { video = "gfx/event_pictures/africa_construction_colony.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:LJT
+		has_variable = sb_trek_stage2_pending_var
+		has_journal_entry = je_sb_great_trek
+	}
+	option = {
+		name = sb_great_trek.047.a
+		default_option = yes
+		if = {
+			limit = {
+				country_definition = cd:LJT
+				has_variable = sb_trek_stage2_pending_var
+				has_journal_entry = je_sb_great_trek
+				owns_entire_state_region = STATE_HEREROLAND
+			}
+			set_variable = sb_ljt_lijdensrust_var
+			sb_great_trek_finalize_republic = yes
+		}
+		else_if = {
+			limit = { has_variable = sb_trek_stage2_pending_var }
+			remove_variable = sb_trek_stage2_pending_var
+		}
+	}
+}
+
+sb_great_trek.048 = {
+	type = country_event
+	placement = root
+	title = sb_great_trek.048.t
+	desc = sb_great_trek.048.d
+	flavor = sb_great_trek.048.f
+	event_image = { video = "gfx/event_pictures/africa_construction_colony.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:NRD
+		has_variable = sb_trek_stage2_pending_var
+		has_journal_entry = je_sb_great_trek
+	}
+	option = {
+		name = sb_great_trek.048.a
+		default_option = yes
+		if = {
+			limit = {
+				country_definition = cd:NRD
+				has_variable = sb_trek_stage2_pending_var
+				has_journal_entry = je_sb_great_trek
+				owns_entire_state_region = STATE_ZAMBEZI
+			}
+			sb_great_trek_finalize_republic = yes
+		}
+		else_if = {
+			limit = { has_variable = sb_trek_stage2_pending_var }
+			remove_variable = sb_trek_stage2_pending_var
+		}
 	}
 }
