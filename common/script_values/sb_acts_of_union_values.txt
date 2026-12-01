@@ -1,0 +1,20 @@
+﻿# All quotations belong to GBR. An older peaceful settlement has no harshness.
+sb_au_calculate_standard_quote = {
+	value = 20000
+	if = {
+		limit = { has_variable = sb_guerrilla_harshness_var }
+		add = { value = var:sb_guerrilla_harshness_var multiply = 5000 }
+	}
+}
+sb_au_generous_quote = { value = var:sb_au_standard_quote multiply = 2 }
+sb_au_limited_quote = { value = var:sb_au_standard_quote multiply = 0.5 }
+
+# Called separately for each territory. Always read the controller's frozen record.
+sb_au_protectorate_chance = {
+	value = 50
+	if = { limit = { c:GBR.var:sb_au_franchise ?= flag:non_racial } add = 20 }
+	if = { limit = { c:GBR.var:sb_au_franchise ?= flag:hardline } subtract = 20 }
+	if = { limit = { c:GBR.var:sb_au_reconciliation ?= flag:generous } add = 10 }
+	if = { limit = { c:GBR.var:sb_au_reconciliation ?= flag:limited } subtract = 10 }
+	if = { limit = { c:GBR.var:sb_au_territories ?= flag:sponsor } add = 10 }
+}

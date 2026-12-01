@@ -1,0 +1,18 @@
+﻿# State scope. The settler population and the qualifying owner must be on the same split.
+sb_zambezi_is_qualifying_settler_split = {
+	owner = {
+		OR = {
+			country_definition = cd:BSA
+			country_has_primary_culture = cu:anglo_african
+		}
+	}
+	culture_percent_state = { target = cu:anglo_african value >= 0.05 }
+}
+
+sb_zambezi_qualifies_for_anglo_african_homeland = {
+	s:STATE_ZAMBEZI = {
+		NOT = { is_homeland = cu:anglo_african }
+		NOT = { any_scope_state = { owner = { is_country_type = decentralized } } }
+		any_scope_state = { sb_zambezi_is_qualifying_settler_split = yes }
+	}
+}

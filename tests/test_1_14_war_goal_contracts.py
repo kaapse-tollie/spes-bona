@@ -22,8 +22,10 @@ RESTORATION_MAP = {
     "subject_type_sb_nrp_protectorate": "sb_reestablish_nrp_protectorate",
     "subject_type_sb_cape_confederal_dependency": "sb_reestablish_cape_confederal_dependency",
     "subject_type_sb_zulu_chiefdoms": "sb_reestablish_zulu_chiefdoms",
+    "subject_type_sb_confederal_state": "sb_reestablish_confederal_state",
 }
 DOMINION_TEMPLATE_GOALS = {
+    "sb_reestablish_confederal_state",
     "sb_reestablish_responsible_colony",
     "sb_reestablish_responsible_colony_monarchy",
     "sb_reestablish_dominion",

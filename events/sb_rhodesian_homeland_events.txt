@@ -1,0 +1,31 @@
+﻿namespace = sb_rhodesian_homeland
+
+sb_rhodesian_homeland.1 = {
+	type = country_event
+	placement = root
+	title = sb_rhodesian_homeland.1.t
+	desc = sb_rhodesian_homeland.1.d
+	flavor = sb_rhodesian_homeland.1.f
+	event_image = { video = "africa_prosperous_farm" }
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = {
+		global_var:sb_zambezi_homeland_recipient ?= this
+		sb_zambezi_qualifies_for_anglo_african_homeland = yes
+		any_scope_state = {
+			state_region = s:STATE_ZAMBEZI
+			sb_zambezi_is_qualifying_settler_split = yes
+		}
+	}
+	immediate = {
+		s:STATE_ZAMBEZI = { add_homeland = cu:anglo_african }
+		remove_global_variable = sb_zambezi_homeland_recipient
+	}
+	option = {
+		name = sb_rhodesian_homeland.1.a
+		default_option = yes
+		custom_tooltip = sb_rhodesian_homeland.1.a.tt
+	}
+}

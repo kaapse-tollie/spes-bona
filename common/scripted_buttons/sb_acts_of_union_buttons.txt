@@ -1,0 +1,16 @@
+﻿sb_au_reconstruction_grant = {
+	name = sb_au_reconstruction_grant
+	desc = sb_au_reconstruction_grant_desc
+	visible = { sb_au_grant_available = yes }
+	possible = { custom_tooltip = { text = sb_au_reconstruction_grant_requires_tt sb_au_can_pay_grant = yes } }
+	effect = {
+		custom_tooltip = sb_au_reconstruction_grant_effect_tt
+		hidden_effect = {
+			if = {
+				limit = { sb_au_can_pay_grant = yes }
+				trigger_event = { id = sb_acts_of_union.001 popup = yes }
+			}
+		}
+	}
+	ai_chance = { value = 50 }
+}

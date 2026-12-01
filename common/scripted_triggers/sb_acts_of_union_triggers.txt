@@ -1,0 +1,321 @@
+﻿# Country scope, including when GBR or a foreign event recipient is ROOT.
+sb_au_is_british_boer = {
+	is_country_alive = yes
+	top_overlord ?= c:GBR
+	sb_is_afrikaner_bond_republic = yes
+	sb_has_boer_or_afrikaner_primary = yes
+}
+
+sb_au_is_british_colony = {
+	is_country_alive = yes
+	top_overlord ?= c:GBR
+	OR = {
+		country_definition = cd:CAP
+		country_definition = cd:ABY
+		AND = { country_definition = cd:NAL has_variable = sb_natalia_british_colony_resolved_var }
+	}
+}
+
+sb_au_is_eligible_bsa = {
+	country_definition = cd:BSA
+	is_country_alive = yes
+	any_scope_state = { state_region = s:STATE_ZAMBEZI }
+	sb_au_can_detach_acceding_company = yes
+}
+
+sb_au_is_territory = {
+	is_country_alive = yes
+	top_overlord ?= c:GBR
+	OR = { country_definition = cd:BST country_definition = cd:SWZ country_definition = cd:TSW }
+}
+
+sb_au_is_involved = {
+	OR = {
+		country_definition = cd:GBR
+		country_definition = cd:CAP
+		country_definition = cd:ABY
+		sb_au_is_british_colony = yes
+		sb_au_is_british_boer = yes
+		sb_au_is_eligible_bsa = yes
+		country_definition = cd:BST
+		country_definition = cd:SWZ
+		country_definition = cd:TSW
+		AND = { country_definition = cd:SAF has_variable = sb_union_south_africa_var }
+	}
+}
+
+# GBR. A queued council cannot be overtaken in the interval before a player answers.
+sb_au_military_settled = {
+	NOR = {
+		has_variable = sb_bg_active
+		has_variable = sb_bg_council_queued
+		exists = var:sb_bg_council_host
+		has_variable = sb_bg_peace_pending
+		has_global_variable = sb_bg_skirmish_var
+	}
+}
+
+sb_au_has_preparation_core = {
+	OR = {
+		c:CAP ?= { sb_au_is_british_colony = yes }
+		c:NAL ?= { sb_au_is_british_colony = yes }
+		# Albany can carry the colonial delegation if the opening colony is lost during preparation.
+		AND = { var:sb_au_phase ?= flag:preparation c:ABY ?= { sb_au_is_british_colony = yes } }
+	}
+	any_country = { sb_au_is_british_boer = yes }
+}
+
+sb_au_preparation_available = {
+	has_global_variable = sb_imperial_confederation_scheme_failed_var
+	NOT = { exists = c:SAF }
+	sb_au_military_settled = yes
+	sb_au_has_preparation_core = yes
+}
+
+sb_au_can_open_convention = {
+	sb_au_preparation_available = yes
+	NOT = { c:CAP ?= { has_journal_entry = je_sb_cape_politics } }
+	NOT = {
+		any_country = {
+			sb_au_is_british_boer = yes
+			OR = { NOT = { sb_is_imperial_confederation_level_1_british_subject = yes } liberty_desire > 25 }
+		}
+	}
+}
+
+sb_au_grant_target = {
+	sb_au_is_british_boer = yes
+	sb_is_imperial_confederation_level_1_british_subject = yes
+	liberty_desire > 25
+	NOT = { has_variable = sb_au_grant_cooldown }
+	OR = {
+		c:GBR.var:sb_au_phase ?= flag:preparation
+		AND = {
+			var:sb_au_original_definition ?= country_definition
+			var:sb_au_delegation ?= flag:boer
+			c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } }
+		}
+	}
+}
+
+sb_au_grant_available = {
+	country_definition = cd:GBR
+	sb_au_blocks_ordinary_formation = yes
+	any_country = { sb_au_grant_target = yes }
+	trigger_if = { limit = { var:sb_au_phase = flag:preparation } sb_au_preparation_available = yes }
+}
+
+sb_au_can_pay_grant = {
+	sb_au_grant_available = yes
+	gold_reserves >= 20000
+}
+
+sb_au_bsa_colony_installed = {
+	country_definition = cd:BSA
+	is_country_alive = yes
+	is_country_type = colonial
+	is_direct_subject_of = c:GBR
+	is_subject_type = subject_type_colony
+	NOT = { exists = owning_company }
+}
+
+# These are permanent membership tests. Peace, assent and liberty desire are votes' execution conditions.
+sb_au_retains_delegation = {
+	is_country_alive = yes
+	var:sb_au_original_definition ?= country_definition
+	OR = {
+		AND = { var:sb_au_delegation ?= flag:colony sb_au_is_british_colony = yes }
+		AND = { var:sb_au_delegation ?= flag:boer sb_au_is_british_boer = yes }
+		AND = {
+			var:sb_au_delegation ?= flag:rhodesia
+			country_definition = cd:BSA
+			has_variable = sb_au_bsa_acceded
+			NOR = { exists = owning_company is_subject_type = subject_type_chartered_company }
+			is_direct_subject_of = c:GBR
+			is_country_type = colonial
+			any_scope_state = { state_region = s:STATE_ZAMBEZI }
+		}
+	}
+}
+
+sb_au_valid_signatory = {
+	sb_au_retains_delegation = yes
+	var:sb_au_consent ?= flag:accepted
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	trigger_if = {
+		limit = { var:sb_au_delegation = flag:boer }
+		sb_is_imperial_confederation_level_1_british_subject = yes
+		liberty_desire <= 25
+	}
+	trigger_if = { limit = { var:sb_au_delegation = flag:rhodesia } sb_au_bsa_colony_installed = yes }
+}
+
+# Each seat represents a different polity. Both delegations must survive until founding.
+sb_au_has_convention_core = {
+	any_in_list = { variable = sb_au_signatories var:sb_au_delegation ?= flag:colony sb_au_retains_delegation = yes }
+	any_in_list = { variable = sb_au_signatories var:sb_au_delegation ?= flag:boer sb_au_retains_delegation = yes }
+}
+
+sb_au_has_implementing_founder = {
+	c:SAF ?= {
+		is_country_alive = yes
+		c:GBR.var:sb_au_union ?= this
+		has_variable = sb_union_south_africa_var
+		is_direct_subject_of = c:GBR
+	}
+}
+
+sb_au_blocks_ordinary_formation = {
+	has_variable = sb_au_phase
+	NOT = { has_variable = sb_au_closed }
+	OR = {
+		AND = { var:sb_au_phase = flag:preparation sb_au_has_preparation_core = yes }
+		AND = { NOT = { var:sb_au_phase = flag:implementing } sb_au_has_convention_core = yes }
+		AND = { var:sb_au_phase = flag:implementing sb_au_has_implementing_founder = yes }
+	}
+}
+
+# A last human seat must leave both delegations represented. AI members have
+# already consented by the time the first invitation opens.
+sb_au_consent_covers_role = {
+	OR = {
+		var:sb_au_delegation ?= flag:$ROLE$
+		c:GBR = {
+			any_in_list = {
+				variable = sb_au_signatories
+				var:sb_au_delegation ?= flag:$ROLE$
+				var:sb_au_consent ?= flag:accepted
+				sb_au_retains_delegation = yes
+			}
+		}
+	}
+}
+
+sb_au_is_seated_player = {
+	is_ai = no
+	var:sb_au_consent ?= flag:accepted
+	sb_au_retains_delegation = yes
+}
+
+# A pending Rhodesian acceptance reserves a seat until its pact settles.
+sb_au_player_seat_available = {
+	OR = {
+		is_ai = yes
+		AND = {
+			c:GBR = {
+				OR = {
+					NOT = { any_in_list = { variable = sb_au_signatories sb_au_is_seated_player = yes } }
+					AND = {
+						is_ai = yes
+						NOT = { any_in_list = { variable = sb_au_signatories count >= 2 sb_au_is_seated_player = yes } }
+					}
+				}
+				trigger_if = {
+					limit = { var:sb_au_bsa_answer ?= flag:transition var:sb_au_offer_recipient ?= { is_ai = no } }
+					is_ai = yes
+					NOT = { any_in_list = { variable = sb_au_signatories sb_au_is_seated_player = yes } }
+				}
+			}
+			trigger_if = {
+				limit = {
+					c:GBR = {
+						OR = {
+							is_ai = no
+							any_in_list = { variable = sb_au_signatories sb_au_is_seated_player = yes }
+							AND = { var:sb_au_bsa_answer ?= flag:transition var:sb_au_offer_recipient ?= { is_ai = no } }
+						}
+					}
+				}
+				sb_au_consent_covers_role = { ROLE = colony }
+				sb_au_consent_covers_role = { ROLE = boer }
+			}
+		}
+	}
+}
+
+# Britain, while trying a founder and a possible secondary player.
+sb_au_seated_role = {
+	any_in_list = {
+		variable = sb_au_signatories
+		var:sb_au_delegation ?= flag:$ROLE$
+		OR = { is_ai = yes this = scope:sb_saf_founder scope:sb_au_secondary ?= this }
+	}
+}
+
+sb_au_invitation_live = {
+	var:sb_au_consent ?= flag:invited
+	sb_au_retains_delegation = yes
+	c:GBR ?= { has_variable = sb_au_phase sb_au_has_convention_core = yes is_target_in_variable_list = { name = sb_au_signatories target = prev } }
+}
+
+sb_au_accession_offer_live = {
+	sb_au_is_eligible_bsa = yes
+	c:GBR ?= {
+		var:sb_au_phase ?= flag:ratification
+		var:sb_au_bsa_answer ?= flag:offered
+		var:sb_au_offer_recipient ?= prev
+		sb_au_has_convention_core = yes
+	}
+}
+
+sb_au_ready_to_ratify = {
+	country_definition = cd:GBR
+	var:sb_au_phase ?= flag:ratification
+	has_variable = sb_au_territories
+	has_variable = sb_au_franchise
+	has_variable = sb_au_reconciliation
+	OR = { var:sb_au_bsa_answer ?= flag:accepted var:sb_au_bsa_answer ?= flag:refused var:sb_au_bsa_answer ?= flag:absent }
+	gold_reserves >= var:sb_au_cost
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	has_global_variable = sb_imperial_confederation_scheme_failed_var
+	NOT = { exists = c:SAF }
+	sb_au_military_settled = yes
+	NOT = { has_variable = sb_au_incident_pending }
+	any_in_list = { variable = sb_au_signatories count = c:GBR.var:sb_au_roster_count sb_au_valid_signatory = yes }
+	sb_au_has_convention_core = yes
+	NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+	OR = { country_rank = rank_value:great_power country_rank = rank_value:major_power }
+}
+
+sb_au_valid_responsible_colony = {
+	is_direct_subject_of = c:GBR
+	is_country_type = colonial
+	save_temporary_scope_as = sb_au_prospective_founder
+	c:GBR = { can_have_as_subject = { who = scope:sb_au_prospective_founder type = subject_type_sb_responsible_colony } }
+}
+
+sb_au_ratified_citizenship = {
+	country_has_primary_culture = cu:anglo_african
+	sb_has_boer_or_afrikaner_primary = yes
+	trigger_if = {
+		limit = { var:sb_au_franchise ?= flag:non_racial }
+		has_law = law_type:law_sb_non_racialism
+	}
+	trigger_else_if = {
+		limit = { var:sb_au_franchise ?= flag:qualified }
+		has_law = law_type:law_cultural_exclusion
+		active_law:lawgroup_citizenship ?= { has_amendment = amendment_type:amendment_sb_cape_qualified_franchise }
+	}
+	trigger_else = { var:sb_au_franchise ?= flag:hardline has_law = law_type:law_racial_segregation }
+}
+
+# GBR. An excluded territory can retain a surviving non-signatory overlord.
+sb_au_territory_settled = {
+	trigger_if = {
+		limit = { var:sb_au_$TAG$_result ?= flag:included }
+		c:$TAG$ ?= { is_country_alive = yes is_direct_subject_of = c:SAF }
+	}
+	trigger_else = {
+		NOT = {
+			c:$TAG$ ?= {
+				sb_au_is_territory = yes
+				OR = {
+					is_subject_of = c:SAF
+					overlord = { c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } } }
+				}
+			}
+		}
+	}
+}

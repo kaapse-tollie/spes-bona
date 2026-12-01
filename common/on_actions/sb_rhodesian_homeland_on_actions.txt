@@ -1,0 +1,34 @@
+﻿on_state_owner_change = { on_actions = { sb_on_zambezi_owner_change } }
+on_monthly_pulse = { on_actions = { sb_check_zambezi_homeland } }
+
+sb_on_zambezi_owner_change = {
+	trigger = { state_region = s:STATE_ZAMBEZI }
+	on_actions = { sb_check_zambezi_homeland }
+}
+
+sb_check_zambezi_homeland = {
+	trigger = {
+		NOT = { has_global_variable = sb_zambezi_homeland_recipient }
+		sb_zambezi_qualifies_for_anglo_african_homeland = yes
+	}
+	effect = {
+		s:STATE_ZAMBEZI = {
+			if = {
+				limit = { region_state:BSA ?= { sb_zambezi_is_qualifying_settler_split = yes } }
+				region_state:BSA.owner = { save_scope_as = sb_zambezi_recipient }
+			}
+			else = {
+				ordered_scope_state = {
+					limit = { sb_zambezi_is_qualifying_settler_split = yes }
+					order_by = state_population
+					position = 0
+					owner = { save_scope_as = sb_zambezi_recipient }
+				}
+			}
+		}
+		scope:sb_zambezi_recipient ?= {
+			set_global_variable = { name = sb_zambezi_homeland_recipient value = this days = 7 }
+			trigger_event = { id = sb_rhodesian_homeland.1 popup = yes }
+		}
+	}
+}

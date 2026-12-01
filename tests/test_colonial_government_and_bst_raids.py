@@ -172,6 +172,10 @@ class ColonialGovernment(unittest.TestCase):
                         v = field(wrapped,'limit')
                         self.assertEqual([n for n in wrapped if n[0]!='limit'],field(original,k))
                     else:
+                        if key == 'dp_increase_autonomy':
+                            confederal_gate = ('NOT', '=', [('is_subject_type', '=', 'subject_type_sb_confederal_state')])
+                            self.assertEqual(1, v.count(confederal_gate))
+                            v = [node for node in v if node != confederal_gate]
                         self.assertEqual(strip_gate(v),field(original,k))
                     if key.endswith('_of_subject'):
                         v = field(v,'scope:target_country')

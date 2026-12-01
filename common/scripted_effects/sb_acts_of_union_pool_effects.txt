@@ -1,0 +1,115 @@
+﻿# GBR owns the six once-only events, including when a different participant opens the journal.
+sb_au_monthly_incident = {
+	if = {
+		limit = {
+			country_definition = cd:GBR
+			has_variable = sb_au_phase
+			NOR = {
+				has_variable = sb_au_incident_pending
+				has_variable = sb_bg_active
+				var:sb_au_phase ?= flag:ratification
+				exists = c:SAF
+			}
+		}
+		trigger_event = { on_action = sb_au_convention_incidents }
+	}
+}
+
+# Country scope is the new Union. A single-seat award concerns only the Union's own split.
+sb_au_establish_capital = {
+	if = {
+		limit = { has_state_in_state_region = $REGION$ }
+		set_capital = $REGION$
+		every_scope_state = {
+			limit = { state_region = s:$REGION$ }
+			add_loyalists_in_state = { value = 0.05 }
+		}
+	}
+}
+
+# Called once from GBR at ratification, after incorporation, so votes benefit the
+# new Union even if the original delegate's country has ceased to exist.
+sb_au_apply_convention_settlements = {
+	c:SAF = {
+		if = {
+			limit = { c:GBR = { var:sb_au_seats ?= flag:divided } }
+			if = {
+				limit = { has_state_in_state_region = STATE_TRANSVAAL }
+				set_capital = STATE_TRANSVAAL
+			}
+			add_modifier = { name = sb_au_three_seats months = 36 }
+			add_loyalists = { value = 0.03 }
+		}
+		else_if = {
+			limit = { c:GBR = { var:sb_au_seats ?= flag:cape } }
+			sb_au_establish_capital = { REGION = STATE_CAPE_COLONY }
+		}
+		else_if = {
+			limit = { c:GBR = { var:sb_au_seats ?= flag:pretoria } }
+			sb_au_establish_capital = { REGION = STATE_TRANSVAAL }
+		}
+		if = {
+			limit = { c:GBR = { var:sb_au_freight ?= flag:pooled } }
+			add_modifier = { name = sb_au_customs_pool months = 36 }
+		}
+		else_if = {
+			limit = { c:GBR = { var:sb_au_freight ?= flag:coastal } }
+			every_scope_state = {
+				limit = { OR = { state_region = s:STATE_CAPE_COLONY state_region = s:STATE_NATAL } }
+				add_modifier = { name = sb_au_coastal_receipts months = 36 }
+			}
+		}
+		else_if = {
+			limit = { c:GBR = { var:sb_au_freight ?= flag:delagoa } }
+			add_treasury = -5000
+			every_scope_state = {
+				limit = { OR = { state_region = s:STATE_TRANSVAAL state_region = s:STATE_EAST_TRANSVAAL } }
+				add_modifier = { name = sb_au_delagoa_quota months = 36 }
+			}
+		}
+		if = {
+			limit = { c:GBR = { var:sb_au_natal ?= flag:safeguards } has_state_in_state_region = STATE_NATAL }
+			add_modifier = { name = sb_au_provincial_senate months = 36 }
+			every_scope_state = {
+				limit = { state_region = s:STATE_NATAL }
+				add_loyalists_in_state = { culture = cu:anglo_african value = 0.10 }
+			}
+		}
+		else_if = {
+			limit = { c:GBR = { var:sb_au_natal ?= flag:unitary } has_state_in_state_region = STATE_NATAL }
+			add_modifier = { name = sb_au_unitary_administration months = 36 }
+			every_scope_state = {
+				limit = { state_region = s:STATE_NATAL }
+				add_radicals_in_state = { culture = cu:anglo_african value = 0.10 }
+			}
+		}
+		if = {
+			limit = { c:GBR = { var:sb_au_petition ?= flag:bargain } }
+			add_modifier = { name = sb_au_colonial_bargain months = 36 }
+			add_radicals = { culture = cu:cape_creole value = 0.05 }
+			add_radicals = { culture = cu:xhosa value = 0.05 }
+		}
+		if = {
+			limit = { c:GBR = { var:sb_au_language ?= flag:equal } }
+			add_modifier = { name = sb_au_bilingual_services months = 36 }
+			add_loyalists = { culture = cu:boer value = 0.05 }
+		}
+		else_if = {
+			limit = { c:GBR = { var:sb_au_language ?= flag:english } }
+			add_modifier = { name = sb_au_civil_service_english months = 36 }
+			add_radicals = { culture = cu:boer value = 0.05 }
+			sb_afrikaner_event_movement_modifier = { MOVEMENT = movement_sb_afrikaner_bond MODIFIER = sb_bond_protest_meetings }
+		}
+	}
+	if = {
+		limit = { var:sb_au_petition ?= flag:oversight }
+		add_modifier = { name = sb_au_imperial_hearings months = 36 }
+		every_country = {
+			limit = {
+				OR = { country_definition = cd:BST country_definition = cd:SWZ country_definition = cd:TSW }
+				OR = { is_subject_of = c:GBR is_subject_of = c:SAF }
+			}
+			add_loyalists = { value = 0.05 }
+		}
+	}
+}

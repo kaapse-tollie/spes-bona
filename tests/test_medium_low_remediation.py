@@ -403,42 +403,31 @@ class MediumLowRemediationTests(unittest.TestCase):
             "common/scripted_triggers/sb_saf_formation_triggers.txt",
             "sb_southern_formation_has_blocking_story_transaction",
         )
-        single_branch_surfaces = (
-            object_block("common/country_formation/sb_formable_countries.txt", "SAF"),
+        formation_triggers = "common/scripted_triggers/sb_saf_formation_triggers.txt"
+        confederal_triggers = "common/scripted_triggers/sb_eastern_sphere_triggers.txt"
+        surfaces = (
+            object_block(formation_triggers, "sb_can_form_b_saf"),
             object_block("common/country_formation/sb_formable_countries.txt", "STA"),
             object_block("common/decisions/sb_nguni_decisions.txt", "sb_proclaim_nguni_nation"),
-            object_block(
-                "common/scripted_buttons/sb_eastern_sphere_buttons.txt",
-                "je_sb_imperial_confederation_form_saf_button",
-            ),
-            object_block(
-                "common/scripted_buttons/sb_eastern_sphere_buttons.txt",
-                "je_sb_confederate_southern_africa_button",
-            ),
+            object_block(confederal_triggers, "sb_saf_can_form_confederation"),
+            object_block(confederal_triggers, "sb_saf_can_federate_with"),
         )
         call = "NOT = { sb_southern_formation_has_blocking_story_transaction = yes }"
-        for surface in single_branch_surfaces:
+        for surface in surfaces:
             self.assertEqual(1, surface.count(call))
 
-        for effect_name in (
-            "sb_imperial_confederation_form_saf",
-            "sb_confederated_south_africa_expand",
-        ):
-            surface = object_block(
-                "common/scripted_effects/sb_eastern_sphere_effects.txt",
-                effect_name,
-            )
-            self.assertEqual(2, surface.count(call))
-            self.assertEqual(
-                2,
-                len(
-                    re.findall(
-                        r"(?:if|else_if)\s*=\s*\{\s*limit\s*=\s*\{\s*"
-                        r"NOT\s*=\s*\{\s*sb_southern_formation_has_blocking_story_transaction\s*=\s*yes\s*\}",
-                        surface,
-                    )
-                ),
-            )
+        decisions = "common/decisions/sb_saf_federation_decisions.txt"
+        effects = "common/scripted_effects/sb_eastern_sphere_effects.txt"
+        self.assertIn("possible = { always = no }",
+                      object_block("common/country_formation/sb_formable_countries.txt", "SAF"))
+        self.assertEqual(2, object_block(decisions, "decision_sb_form_b_saf").count("sb_can_form_b_saf = yes"))
+        launch = object_block("common/scripted_buttons/sb_eastern_sphere_buttons.txt",
+                              "je_sb_imperial_confederation_form_saf_button")
+        self.assertIn("sb_saf_can_form_confederation = yes", launch)
+        self.assertIn("limit = { sb_saf_can_form_confederation = yes }",
+                      object_block(effects, "sb_imperial_confederation_form_saf"))
+        self.assertIn("limit = { sb_saf_can_federate_with = { TAG = $TAG$ } }",
+                      object_block(effects, "sb_saf_federate_with"))
 
         containers = {
             "sb_bechuanaland_corridor_state",

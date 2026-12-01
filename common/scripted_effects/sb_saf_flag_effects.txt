@@ -24,6 +24,12 @@ sb_saf_freeze_cape_settlement = {
 	else = { set_variable = { name = sb_saf_flag_settlement value = flag:moderate } }
 }
 
+# Called in the selected participant's country scope before either imperial retag.
+sb_saf_record_imperial_founder = {
+	sb_saf_remember_current_tag = yes
+	sb_saf_freeze_cape_settlement = { CAPE = c:CAP }
+}
+
 # Untouched older saves can form before their first pulse. Use ancestry only
 # when the immediate definition was never recorded.
 sb_saf_recover_founder_tag = {

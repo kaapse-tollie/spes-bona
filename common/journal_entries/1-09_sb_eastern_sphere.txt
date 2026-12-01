@@ -269,7 +269,7 @@ je_sb_imperial_confederation_scheme = {
 		}
 		has_global_variable = sb_imperial_confederation_scheme_unlocked_var
 		NOT = { has_global_variable = sb_imperial_confederation_scheme_failed_var }
-		NOT = { exists = c:SAF }
+		OR = { NOT = { exists = c:SAF } sb_imperial_confederation_has_formed_saf = yes }
 	}
 
 	scripted_button = je_sb_imperial_confederation_bind_trade_button
@@ -287,7 +287,8 @@ je_sb_imperial_confederation_scheme = {
 		trigger = {
 			custom_tooltip = {
 				text = je_sb_imperial_confederation_success_confederate_tt
-				exists = c:SAF
+				has_global_variable = sb_imperial_confederation_scheme_resolved_var
+				sb_imperial_confederation_has_formed_saf = yes
 			}
 		}
 		effect = {
@@ -304,6 +305,9 @@ je_sb_imperial_confederation_scheme = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
+			# Retagging the last Boer signatory ends recruitment. A missing
+			# constituent pact can still be repaired on a later monthly pulse.
+			sb_imperial_confederation_has_formed_saf = no
 			OR = {
 				custom_tooltip = {
 					text = je_sb_imperial_confederation_failure_sea_access_tt
@@ -367,7 +371,6 @@ je_sb_confederate_southern_africa = {
 		has_variable = sb_confederated_south_africa_var
 	}
 
-	scripted_button = je_sb_confederate_southern_africa_button
 
 	status_desc = {
 		desc = je_sb_confederate_southern_africa_status
@@ -381,10 +384,11 @@ je_sb_confederate_southern_africa = {
 		trigger = {
 			custom_tooltip = {
 				text = je_sb_confederate_southern_africa_complete_tt
-				sb_confederated_south_africa_controls_required_region = yes
+				sb_saf_has_absorbed_founding_roster = yes
 			}
 		}
 		effect = {
+			set_variable = sb_federated_south_africa_var
 			add_modifier = {
 				name = sb_confederated_south_africa_unified
 				days = normal_modifier_time

@@ -70,7 +70,7 @@ class RebaseTests(unittest.TestCase):
             "ORA_francis_william_reitz", "ORA_johannes_brand", "TRN_frans_lion_cachet",
             "TRN_jan_viljoen", "TRN_marthinus_wessel_pretorius", "TRN_stephanus_schoeman",
             "TRN_thomas_francois_burgers",
-            "battle_victory_score", "is_in_guerilla_war",
+            "battle_victory_score", "is_in_guerilla_war", "dp_increase_autonomy",
         }
         for entry in reviewed_entries:
             saf_definition = (entry.get("key") == "SAF" and entry.get("mod_path") ==

@@ -1,0 +1,757 @@
+﻿# Constitutional choices, quotes and receipts belong to GBR. Helpers entered
+# on a member explicitly return to GBR before changing the convention record.
+sb_au_update_involvement = {
+	every_country = {
+		save_temporary_scope_as = sb_au_observer
+		if = {
+			limit = { sb_au_is_involved = yes NOT = { is_involved_in_journal_entry = je_sb_acts_of_union } }
+			c:GBR.je:je_sb_acts_of_union ?= { add_involved_country = scope:sb_au_observer }
+		}
+		else_if = {
+			limit = { is_involved_in_journal_entry = je_sb_acts_of_union sb_au_is_involved = no }
+			c:GBR.je:je_sb_acts_of_union ?= { remove_involved_country = scope:sb_au_observer }
+		}
+	}
+}
+
+sb_au_pay_grant = {
+	if = {
+		limit = { sb_au_can_pay_grant = yes $TARGET$ ?= { sb_au_grant_target = yes } }
+		add_treasury = -20000
+		$TARGET$ = {
+			set_variable = { name = sb_au_grant_cooldown days = 180 }
+			add_treasury = 20000
+			add_liberty_desire = -10
+		}
+	}
+}
+
+sb_au_import_lane = {
+	if = {
+		limit = { var:sb_au_issue_pending ?= flag:import var:sb_au_issue_recipient ?= this var:sb_au_phase ?= flag:preparation }
+		remove_variable = sb_au_issue_pending
+		remove_variable = sb_au_issue_recipient
+		if = {
+			limit = { NOT = { has_global_variable = sb_cape_politics_outcome } NOT = { c:CAP ?= { has_journal_entry = je_sb_cape_politics } } }
+			sb_cape_publish_politics_outcome = { OUTCOME = flag:$LANE$ }
+		}
+	}
+}
+
+# Member scope. Freeze the original country and its delegation before sending invitations.
+sb_au_enrol_signatory = {
+	set_variable = { name = sb_au_original_definition value = country_definition }
+	if = { limit = { sb_au_is_british_boer = yes } set_variable = { name = sb_au_delegation value = flag:boer } }
+	else_if = { limit = { sb_au_is_british_colony = yes } set_variable = { name = sb_au_delegation value = flag:colony } }
+	else = { set_variable = { name = sb_au_delegation value = flag:rhodesia } }
+	c:GBR = {
+		add_to_variable_list = { name = sb_au_signatories target = prev }
+		change_variable = { name = sb_au_roster_count add = 1 }
+	}
+	if = {
+		limit = { is_ai = no NOT = { country_definition = cd:BSA } }
+		set_variable = { name = sb_au_consent value = flag:invited }
+	}
+	else = { set_variable = { name = sb_au_consent value = flag:accepted } }
+}
+
+sb_au_clear_delegation = {
+	remove_variable = sb_au_consent
+	remove_variable = sb_au_delegation
+	remove_variable = sb_au_original_definition
+	remove_variable = sb_au_bsa_acceded
+}
+
+# Close before invalidating open events. Paid grants keep their own cooldown.
+sb_au_abort_convention = {
+	set_variable = sb_au_closed
+	if = {
+		limit = { var:sb_au_phase ?= flag:implementing }
+		var:sb_au_union ?= {
+			remove_variable = sb_union_south_africa_var
+			remove_variable = sb_au_franchise
+		}
+		remove_variable = sb_au_union
+		remove_variable = sb_au_BST_result
+		remove_variable = sb_au_SWZ_result
+		remove_variable = sb_au_TSW_result
+	}
+	remove_variable = sb_au_phase
+	every_country = {
+		limit = { OR = { has_variable = sb_au_delegation has_variable = sb_au_consent } }
+		sb_au_clear_delegation = yes
+	}
+	clear_variable_list = sb_au_signatories
+	clear_variable_list = sb_au_territories_at_open
+	clear_variable_list = sb_au_to_absorb
+	remove_variable = sb_au_roster_count
+	remove_variable = sb_au_issue_pending
+	remove_variable = sb_au_issue_recipient
+	remove_variable = sb_au_incident_pending
+	sb_au_end_accession_offer = yes
+	remove_variable = sb_au_bsa_answer
+	remove_variable = sb_au_lane
+	remove_variable = sb_au_bitter_origin
+	remove_variable = sb_au_territories
+	remove_variable = sb_au_franchise
+	remove_variable = sb_au_reconciliation
+	remove_variable = sb_au_standard_quote
+	remove_variable = sb_au_cost
+	remove_variable = sb_au_seats
+	remove_variable = sb_au_freight
+	remove_variable = sb_au_natal
+	remove_variable = sb_au_petition
+	remove_variable = sb_au_language
+}
+
+# A destroyed country can disappear from the native list altogether. Count the
+# survivors, never substitute a new holder of a departed country's tag.
+sb_au_prune_signatories = {
+	set_variable = { name = sb_au_roster_count value = 0 }
+	every_in_list = {
+		variable = sb_au_signatories
+		if = {
+			limit = { sb_au_retains_delegation = yes }
+			c:GBR = { change_variable = { name = sb_au_roster_count add = 1 } }
+		}
+		else_if = {
+			limit = { NOT = { c:GBR.var:sb_au_union ?= this } }
+			add_to_temporary_list = sb_au_departed
+		}
+	}
+	every_in_list = {
+		list = sb_au_departed
+		c:GBR = { remove_list_variable = { name = sb_au_signatories target = prev } }
+		sb_au_clear_delegation = yes
+	}
+	if = {
+		limit = { var:sb_au_phase = flag:implementing }
+		every_in_list = {
+			variable = sb_au_to_absorb
+			save_temporary_scope_as = sb_au_absorption_definition
+			if = {
+				limit = { c:GBR = { NOT = { any_in_list = { variable = sb_au_signatories var:sb_au_original_definition ?= scope:sb_au_absorption_definition sb_au_retains_delegation = yes } } } }
+				add_to_temporary_list = sb_au_lost_definitions
+			}
+		}
+		every_in_list = {
+			list = sb_au_lost_definitions
+			c:GBR = { remove_list_variable = { name = sb_au_to_absorb target = prev } }
+		}
+	}
+}
+
+sb_au_withdraw_signatory = {
+	sb_au_clear_delegation = yes
+	set_variable = { name = sb_au_consent value = flag:refused }
+	c:GBR = {
+		remove_list_variable = { name = sb_au_signatories target = prev }
+		change_variable = { name = sb_au_roster_count subtract = 1 }
+	}
+}
+
+sb_au_answer_invitation = {
+	if = {
+		limit = { sb_au_invitation_live = yes }
+		if = {
+			limit = { always = $ACCEPT$ sb_au_player_seat_available = yes }
+			set_variable = { name = sb_au_consent value = flag:accepted }
+		}
+		else = {
+			sb_au_withdraw_signatory = yes
+			c:GBR = { if = { limit = { sb_au_has_convention_core = no } sb_au_abort_convention = yes } }
+		}
+	}
+}
+
+sb_au_open_convention = {
+	set_variable = { name = sb_au_phase value = flag:territories }
+	remove_variable = sb_au_issue_pending
+	remove_variable = sb_au_issue_recipient
+	set_variable = { name = sb_au_lane value = global_var:sb_cape_politics_outcome }
+	if = {
+		limit = { var:sb_au_lane = flag:timeout }
+		set_variable = sb_au_bitter_origin
+		set_variable = { name = sb_au_lane value = flag:balanced }
+	}
+	set_variable = { name = sb_au_roster_count value = 0 }
+	every_country = {
+		limit = { OR = { sb_au_is_british_boer = yes sb_au_is_british_colony = yes } }
+		sb_au_enrol_signatory = yes
+	}
+	every_in_list = {
+		variable = sb_au_signatories
+		limit = { var:sb_au_consent ?= flag:invited }
+		trigger_event = { id = sb_acts_of_union.003 popup = yes }
+	}
+	every_country = {
+		limit = { sb_au_is_territory = yes }
+		c:GBR = { add_to_variable_list = { name = sb_au_territories_at_open target = prev } }
+	}
+}
+
+sb_au_record_issue = {
+	if = {
+		limit = { has_variable = sb_au_issue_pending var:sb_au_issue_recipient ?= this var:sb_au_issue_pending = var:sb_au_phase NOT = { has_variable = $RECORD$ } }
+		set_variable = { name = $RECORD$ value = $VALUE$ }
+		set_variable = { name = sb_au_phase value = flag:$NEXT$ }
+		remove_variable = sb_au_issue_pending
+		remove_variable = sb_au_issue_recipient
+	}
+}
+
+sb_au_record_reconciliation = {
+	if = {
+		limit = { var:sb_au_phase ?= flag:reconciliation var:sb_au_issue_pending ?= flag:reconciliation var:sb_au_issue_recipient ?= this }
+		set_variable = { name = sb_au_cost value = var:sb_au_standard_quote }
+		sb_au_record_issue = { RECORD = sb_au_reconciliation VALUE = flag:$CHOICE$ NEXT = accession }
+		if = {
+			limit = { var:sb_au_reconciliation = flag:generous }
+			set_variable = { name = sb_au_cost value = sb_au_generous_quote }
+		}
+		else_if = {
+			limit = { var:sb_au_reconciliation = flag:limited }
+			set_variable = { name = sb_au_cost value = sb_au_limited_quote }
+		}
+	}
+}
+
+sb_au_start_accession = {
+	if = {
+		limit = { var:sb_au_phase ?= flag:accession var:sb_au_issue_pending ?= flag:accession var:sb_au_issue_recipient ?= this }
+		remove_variable = sb_au_issue_pending
+		remove_variable = sb_au_issue_recipient
+		set_variable = { name = sb_au_phase value = flag:ratification }
+		if = {
+			limit = { c:BSA ?= { sb_au_is_eligible_bsa = yes } }
+			set_variable = { name = sb_au_bsa_answer value = flag:offered }
+			set_variable = { name = sb_au_offer_recipient value = c:BSA }
+			c:BSA = { trigger_event = { id = sb_acts_of_union.014 popup = yes } }
+		}
+		else = { set_variable = { name = sb_au_bsa_answer value = flag:absent } sb_au_maybe_ratify = yes }
+	}
+}
+
+sb_au_answer_accession = {
+	if = {
+		limit = { country_definition = cd:GBR c:BSA ?= { sb_au_accession_offer_live = yes } }
+		if = {
+			limit = { always = $ACCEPT$ c:BSA = { sb_au_player_seat_available = yes } }
+			set_variable = { name = sb_au_bsa_answer value = flag:transition }
+			set_variable = { name = sb_au_bsa_retries value = 0 }
+			sb_au_try_accession = yes
+		}
+		else = {
+			set_variable = { name = sb_au_bsa_answer value = flag:refused }
+			sb_au_end_accession_offer = yes
+		}
+		sb_au_maybe_ratify = yes
+	}
+}
+
+# Three monthly retries after the initial attempt. The original offeree alone
+# may finish the transition, including a pact gap in an older save.
+sb_au_try_accession = {
+	if = {
+		limit = {
+			var:sb_au_offer_recipient ?= c:BSA
+			c:BSA ?= { is_country_alive = yes any_scope_state = { state_region = s:STATE_ZAMBEZI } }
+		}
+		c:BSA = { sb_au_detach_acceding_company = yes }
+		if = {
+			limit = { c:BSA = { sb_au_bsa_colony_installed = yes } }
+			set_variable = sb_au_rhodesian_charter_settled
+			if = {
+				limit = { has_modifier = sb_british_south_africa_company_charter_slot }
+				remove_modifier = sb_british_south_africa_company_charter_slot
+			}
+			set_variable = { name = sb_au_bsa_answer value = flag:accepted }
+			c:BSA = { set_variable = sb_au_bsa_acceded sb_au_enrol_signatory = yes }
+		}
+		else_if = {
+			limit = { var:sb_au_bsa_retries >= 3 }
+			set_variable = { name = sb_au_bsa_answer value = flag:absent }
+		}
+	}
+	else = { set_variable = { name = sb_au_bsa_answer value = flag:absent } }
+	if = {
+		limit = { NOT = { var:sb_au_bsa_answer = flag:transition } }
+		sb_au_end_accession_offer = yes
+	}
+}
+
+sb_au_end_accession_offer = {
+	# Older attempts could leave the original offeree independent with repair suspended.
+	if = {
+		limit = {
+			has_variable = sb_au_bsa_retries
+			NOT = { var:sb_au_bsa_answer ?= flag:accepted }
+			var:sb_au_offer_recipient ?= c:BSA
+			c:BSA ?= { is_country_alive = yes OR = { is_subject = no is_direct_subject_of = c:GBR } }
+		}
+		remove_variable = sb_au_rhodesian_charter_settled
+		if = {
+			limit = {
+				has_company = company_type:company_sb_british_south_africa_company
+				c:BSA = { is_subject = no NOT = { exists = owning_company } }
+			}
+			create_diplomatic_pact = { country = c:BSA type = chartered_company }
+			c:BSA = {
+				if = {
+					limit = { is_direct_subject_of = c:GBR is_subject_type = subject_type_chartered_company }
+					set_country_type = company
+				}
+			}
+		}
+	}
+	remove_variable = sb_au_bsa_retries
+	remove_variable = sb_au_offer_recipient
+}
+
+sb_au_dispatch_issue = {
+	set_variable = { name = sb_au_issue_recipient value = this }
+	set_variable = { name = sb_au_issue_pending value = var:sb_au_phase }
+	trigger_event = { id = $EVENT$ popup = yes }
+}
+
+sb_au_monthly = {
+	if = {
+		limit = { NOT = { has_variable = sb_au_phase } sb_au_preparation_available = yes }
+		set_variable = { name = sb_au_phase value = flag:preparation }
+		add_contextless_journal_entry = je_sb_acts_of_union
+	}
+	if = {
+		limit = { var:sb_au_phase ?= flag:implementing sb_au_has_implementing_founder = yes }
+		sb_au_prune_signatories = yes
+		sb_au_finish_ratification = yes
+	}
+	else_if = {
+		limit = {
+			has_variable = sb_au_phase
+			OR = { exists = c:SAF sb_au_blocks_ordinary_formation = no }
+		}
+		sb_au_abort_convention = yes
+	}
+	else_if = {
+		limit = { has_variable = sb_au_phase }
+		if = {
+			limit = { NOT = { var:sb_au_phase = flag:preparation } }
+			# Older saves may already have enrolled a Rhodesian company without its colony pact.
+			if = {
+				limit = {
+					var:sb_au_bsa_answer ?= flag:accepted
+					c:BSA ?= { has_variable = sb_au_bsa_acceded sb_au_bsa_colony_installed = no }
+					OR = {
+						var:sb_au_offer_recipient ?= c:BSA
+						AND = {
+							NOT = { exists = var:sb_au_offer_recipient }
+							is_target_in_variable_list = { name = sb_au_signatories target = c:BSA }
+							c:BSA = { sb_au_is_eligible_bsa = yes }
+						}
+					}
+				}
+				set_variable = { name = sb_au_offer_recipient value = c:BSA }
+				remove_list_variable = { name = sb_au_signatories target = c:BSA }
+				c:BSA = { sb_au_clear_delegation = yes }
+				set_variable = { name = sb_au_bsa_answer value = flag:transition }
+				set_variable = { name = sb_au_bsa_retries value = 0 }
+			}
+			sb_au_prune_signatories = yes
+		}
+		sb_au_update_involvement = yes
+		if = {
+			limit = { var:sb_au_phase = flag:preparation sb_au_can_open_convention = yes }
+			if = {
+				limit = { NOT = { has_global_variable = sb_cape_politics_outcome } }
+				c:CAP ?= { sb_cape_recover_politics_outcome = yes }
+			}
+			if = {
+				limit = { has_global_variable = sb_cape_politics_outcome }
+				sb_au_open_convention = yes
+			}
+			else_if = {
+				limit = { NOT = { has_variable = sb_au_issue_pending } }
+				set_variable = { name = sb_au_issue_recipient value = this }
+				set_variable = { name = sb_au_issue_pending value = flag:import }
+				trigger_event = { id = sb_acts_of_union.002 popup = yes }
+			}
+		}
+		if = {
+			limit = { sb_au_military_settled = yes }
+			sb_au_monthly_incident = yes
+			if = {
+				limit = { var:sb_au_phase = flag:ratification }
+				if = {
+					limit = {
+						var:sb_au_bsa_answer ?= flag:offered
+						NOT = { var:sb_au_offer_recipient ?= { country_definition = cd:BSA sb_au_is_eligible_bsa = yes } }
+					}
+					set_variable = { name = sb_au_bsa_answer value = flag:absent }
+					sb_au_end_accession_offer = yes
+				}
+				else_if = {
+					limit = { var:sb_au_bsa_answer ?= flag:transition }
+					change_variable = { name = sb_au_bsa_retries add = 1 }
+					sb_au_try_accession = yes
+				}
+				sb_au_maybe_ratify = yes
+			}
+			else_if = {
+				limit = { NOT = { has_variable = sb_au_issue_pending } }
+				if = { limit = { var:sb_au_phase = flag:territories } sb_au_dispatch_issue = { EVENT = sb_acts_of_union.010 } }
+				else_if = { limit = { var:sb_au_phase = flag:franchise } sb_au_dispatch_issue = { EVENT = sb_acts_of_union.011 } }
+				else_if = {
+					limit = { var:sb_au_phase = flag:reconciliation }
+					set_variable = { name = sb_au_standard_quote value = sb_au_calculate_standard_quote }
+					sb_au_dispatch_issue = { EVENT = sb_acts_of_union.012 }
+				}
+				else_if = { limit = { var:sb_au_phase = flag:accession } sb_au_dispatch_issue = { EVENT = sb_acts_of_union.013 } }
+			}
+		}
+	}
+}
+
+# Fixed order is the tie-break after human control and GDP. A defeated puppet
+# may become a colonial government when it constitutes the Union.
+sb_au_consider_founder = {
+	c:$TAG$ ?= {
+		if = {
+			limit = {
+				NOT = { is_in_list = sb_au_attempted_founders }
+				c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } }
+				OR = { is_country_type = colonial is_country_type = recognized is_country_type = unrecognized }
+				OR = {
+					country_rank = rank_value:minor_power
+					country_rank = rank_value:insignificant_power
+					country_rank = rank_value:unrecognized_regional_power
+					country_rank = rank_value:unrecognized_power
+				}
+			}
+			sb_saf_consider_founder = yes
+		}
+	}
+}
+
+sb_au_select_founder = {
+	clear_saved_scope = sb_saf_founder
+	sb_au_consider_founder = { TAG = ABY }
+	sb_au_consider_founder = { TAG = BSA }
+	sb_au_consider_founder = { TAG = CAP }
+	sb_au_consider_founder = { TAG = KLR }
+	sb_au_consider_founder = { TAG = LJT }
+	sb_au_consider_founder = { TAG = LYD }
+	sb_au_consider_founder = { TAG = NAL }
+	sb_au_consider_founder = { TAG = NRD }
+	sb_au_consider_founder = { TAG = NRP }
+	sb_au_consider_founder = { TAG = ORA }
+	sb_au_consider_founder = { TAG = SGO }
+	sb_au_consider_founder = { TAG = TRN }
+	sb_au_consider_founder = { TAG = ZPB }
+}
+
+# Control can change after consent, and older conventions could overbook both
+# governments. Try the founder and, if Britain is free, one secondary player.
+sb_au_select_secondary = {
+	clear_saved_scope = sb_au_secondary
+	if = {
+		limit = { is_ai = yes }
+		ordered_in_list = {
+			variable = sb_au_signatories
+			limit = { is_ai = no NOT = { this = scope:sb_saf_founder } }
+			# Preserve the other core delegation when a legacy save has excess assents.
+			order_by = {
+				value = 0
+				if = {
+					limit = {
+						OR = {
+							AND = { var:sb_au_delegation = flag:colony c:GBR = { NOT = { sb_au_seated_role = { ROLE = colony } } } }
+							AND = { var:sb_au_delegation = flag:boer c:GBR = { NOT = { sb_au_seated_role = { ROLE = boer } } } }
+						}
+					}
+					add = 1
+				}
+			}
+			max = 1
+			check_range_bounds = no
+			save_temporary_scope_as = sb_au_secondary
+		}
+	}
+}
+
+sb_au_release_unseated_players = {
+	every_in_list = {
+		variable = sb_au_signatories
+		limit = { is_ai = no NOT = { this = scope:sb_saf_founder } NOT = { scope:sb_au_secondary ?= this } }
+		add_to_temporary_list = sb_au_separate_players
+	}
+	every_in_list = {
+		list = sb_au_separate_players
+		limit = { c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } } }
+		sb_au_withdraw_signatory = yes
+	}
+}
+
+sb_au_maybe_ratify = {
+	if = {
+		limit = { sb_au_ready_to_ratify = yes }
+		clear_saved_scope = sb_au_possible_founder
+		sb_au_select_founder = yes
+		while = {
+			limit = {
+				NOT = { exists = c:SAF }
+				exists = scope:sb_saf_founder
+				var:sb_au_phase ?= flag:ratification
+			}
+			# Each attempt removes one candidate from this invocation, even when
+			# the engine rejects its new pact and we restore its original status.
+			scope:sb_saf_founder = { add_to_temporary_list = sb_au_attempted_founders }
+			sb_au_select_secondary = yes
+			if = {
+				limit = { sb_au_seated_role = { ROLE = colony } sb_au_seated_role = { ROLE = boer } }
+				scope:sb_saf_founder = {
+					save_temporary_scope_as = sb_au_possible_founder
+					sb_au_constitute_union = yes
+				}
+			}
+			if = {
+				limit = { NOT = { exists = c:SAF } }
+				sb_au_select_founder = yes
+				if = {
+					limit = { NOR = { exists = scope:sb_saf_founder exists = scope:sb_au_possible_founder } }
+					sb_au_abort_convention = yes
+				}
+			}
+		}
+	}
+}
+
+# Only the winner changes status. Restore its previous status if the engine
+# cannot establish the new relationship; no grant or member is consumed.
+sb_au_constitute_union = {
+	overlord = { save_temporary_scope_as = sb_au_previous_overlord }
+	if = { limit = { is_country_type = recognized } save_temporary_scope_as = sb_au_recognized_founder }
+	if = { limit = { is_country_type = unrecognized } save_temporary_scope_as = sb_au_unrecognized_founder }
+	if = { limit = { NOT = { is_direct_subject_of = c:GBR } } c:GBR = { transfer_subject = scope:sb_saf_founder } }
+	if = { limit = { NOT = { is_country_type = colonial } } set_country_type = colonial }
+	if = {
+		limit = { sb_au_valid_responsible_colony = yes }
+		sb_saf_record_imperial_founder = yes
+		# The convention's lane is immutable even if subsequent Cape politics changes.
+		if = { limit = { c:GBR.var:sb_au_lane = flag:liberal } set_variable = { name = sb_saf_flag_settlement value = flag:liberal } }
+		else_if = { limit = { c:GBR.var:sb_au_lane = flag:settler } set_variable = { name = sb_saf_flag_settlement value = flag:settler } }
+		else = { set_variable = { name = sb_saf_flag_settlement value = flag:moderate } }
+		change_tag = SAF
+	}
+	if = {
+		limit = { c:SAF ?= scope:sb_saf_founder }
+		set_variable = sb_union_south_africa_var
+		set_variable = { name = sb_au_franchise value = c:GBR.var:sb_au_franchise }
+		c:GBR = {
+			set_variable = { name = sb_au_union value = scope:sb_saf_founder }
+			set_variable = { name = sb_au_phase value = flag:implementing }
+			sb_au_release_unseated_players = yes
+			every_in_list = {
+				variable = sb_au_signatories
+				limit = { NOT = { this = c:SAF } }
+				c:GBR = { add_to_variable_list = { name = sb_au_to_absorb target = prev.country_definition } }
+			}
+			add_treasury = { value = var:sb_au_cost multiply = -1 }
+			sb_au_roll_territory = { TAG = BST }
+			sb_au_roll_territory = { TAG = SWZ }
+			sb_au_roll_territory = { TAG = TSW }
+			sb_au_finish_ratification = yes
+		}
+	}
+	else = {
+		if = { limit = { scope:sb_au_recognized_founder ?= this } set_country_type = recognized }
+		if = { limit = { scope:sb_au_unrecognized_founder ?= this } set_country_type = unrecognized }
+		if = {
+			limit = { NOT = { is_direct_subject_of = scope:sb_au_previous_overlord } }
+			scope:sb_au_previous_overlord = { transfer_subject = scope:sb_saf_founder }
+		}
+	}
+}
+
+# One stored result per territory. Check eligibility at opening and again now.
+sb_au_roll_territory = {
+	set_variable = { name = sb_au_$TAG$_result value = flag:excluded }
+	if = {
+		limit = {
+			c:$TAG$ ?= { sb_au_is_territory = yes }
+			is_target_in_variable_list = { name = sb_au_territories_at_open target = c:$TAG$ }
+		}
+		if = { limit = { var:sb_au_territories = flag:guarantee } set_variable = { name = sb_au_$TAG$_result value = flag:included } }
+		else_if = {
+			limit = { OR = { var:sb_au_territories = flag:sponsor var:sb_au_territories = flag:permit } }
+			random = { chance = sb_au_protectorate_chance set_variable = { name = sb_au_$TAG$_result value = flag:included } }
+		}
+	}
+}
+
+sb_au_settle_territory = {
+	c:$TAG$ ?= {
+		if = {
+			limit = { sb_au_is_territory = yes }
+			if = {
+				limit = { c:GBR.var:sb_au_$TAG$_result = flag:included NOT = { is_direct_subject_of = c:SAF } }
+				c:SAF = { transfer_subject = c:$TAG$ }
+			}
+			else_if = {
+				limit = {
+					c:GBR.var:sb_au_$TAG$_result = flag:excluded
+					OR = {
+						is_subject_of = c:SAF
+						overlord = { c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } } }
+					}
+				}
+				c:GBR = { transfer_subject = c:$TAG$ }
+			}
+		}
+	}
+}
+
+# Flatten nested signatories and protect refused governments before annexing
+# anyone. Only the original British Union can finish the paid settlement.
+sb_au_finish_ratification = {
+	if = {
+		limit = {
+			var:sb_au_phase ?= flag:implementing
+			sb_au_has_implementing_founder = yes
+			sb_au_military_settled = yes
+			NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+		}
+		c:SAF = {
+			if = {
+				limit = { NOT = { is_subject_type = subject_type_sb_responsible_colony } }
+				sb_apply_responsible_colony_subject_type_from_overlord = yes
+			}
+		}
+		if = {
+			limit = { c:SAF = { is_subject_type = subject_type_sb_responsible_colony } }
+			sb_au_settle_territory = { TAG = BST }
+			sb_au_settle_territory = { TAG = SWZ }
+			sb_au_settle_territory = { TAG = TSW }
+			every_country = {
+				limit = {
+					is_country_alive = yes
+					top_overlord ?= c:GBR
+					NOT = { this = c:SAF }
+					OR = { var:sb_au_consent ?= flag:accepted var:sb_au_consent ?= flag:refused }
+					overlord = { c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } } }
+				}
+				save_temporary_scope_as = sb_au_nested_government
+				c:GBR = { transfer_subject = scope:sb_au_nested_government }
+			}
+			if = {
+				limit = {
+					sb_au_territory_settled = { TAG = BST }
+					sb_au_territory_settled = { TAG = SWZ }
+					sb_au_territory_settled = { TAG = TSW }
+					NOT = {
+						any_country = {
+							is_country_alive = yes
+							OR = { var:sb_au_consent ?= flag:accepted var:sb_au_consent ?= flag:refused }
+							overlord ?= { c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } } }
+						}
+					}
+				}
+				every_in_list = {
+					variable = sb_au_signatories
+					limit = { sb_au_valid_signatory = yes is_direct_subject_of = c:GBR }
+					sb_au_absorb_member = yes
+				}
+			}
+			if = {
+				limit = {
+					NOT = { any_in_list = { variable = sb_au_to_absorb always = yes } }
+					sb_au_territory_settled = { TAG = BST }
+					sb_au_territory_settled = { TAG = SWZ }
+					sb_au_territory_settled = { TAG = TSW }
+				}
+				c:SAF = { sb_au_apply_constitution = yes }
+				if = {
+					limit = { c:SAF = { sb_au_ratified_citizenship = yes } }
+					c:SAF = { sb_au_apply_reconciliation = yes }
+					sb_au_apply_convention_settlements = yes
+					set_variable = sb_au_ratified
+					set_variable = sb_au_closed
+					remove_variable = sb_au_phase
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { var:sb_au_phase ?= flag:implementing sb_au_has_implementing_founder = no }
+		sb_au_abort_convention = yes
+	}
+}
+
+sb_au_absorb_member = {
+	save_temporary_scope_as = sb_au_member
+	country_definition = { save_temporary_scope_as = sb_au_member_definition }
+	if = {
+		limit = {
+			is_ai = no
+			var:sb_au_consent ?= flag:accepted
+			c:GBR = { is_ai = yes }
+		}
+		play_as = c:GBR
+	}
+	if = {
+		limit = { is_ai = yes c:GBR = { is_target_in_variable_list = { name = sb_au_to_absorb target = scope:sb_au_member_definition } } }
+		c:SAF = {
+			sb_saf_inherit_member_story = { MEMBER = scope:sb_au_member }
+			annex_with_incorporation = scope:sb_au_member
+			if = {
+				limit = { NOT = { scope:sb_au_member ?= { is_country_alive = yes } } }
+				c:GBR = { remove_list_variable = { name = sb_au_to_absorb target = scope:sb_au_member_definition } }
+			}
+		}
+	}
+	else_if = {
+		limit = { is_ai = no c:GBR = { is_ai = no } }
+		# A player occupied Britain after founding. This government stays separate.
+		sb_au_withdraw_signatory = yes
+		c:GBR = { remove_list_variable = { name = sb_au_to_absorb target = scope:sb_au_member_definition } }
+	}
+}
+
+sb_au_apply_constitution = {
+	sb_apply_responsible_colony_governance_from_overlord = yes
+	if = { limit = { var:sb_au_franchise = flag:non_racial } activate_law = law_type:law_sb_non_racialism }
+	else_if = {
+		limit = { var:sb_au_franchise = flag:qualified }
+		activate_law = law_type:law_cultural_exclusion
+		active_law:lawgroup_citizenship = {
+			if = {
+				limit = { NOT = { has_amendment = amendment_type:amendment_sb_cape_qualified_franchise } }
+				add_amendment = { type = amendment_sb_cape_qualified_franchise sponsor = c:SAF.ig:ig_intelligentsia }
+			}
+		}
+	}
+	else = { activate_law = law_type:law_racial_segregation }
+	if = { limit = { NOT = { country_has_primary_culture = cu:anglo_african } } add_primary_culture = cu:anglo_african }
+	if = { limit = { NOT = { country_has_primary_culture = cu:boer } } add_primary_culture = cu:boer }
+	sb_normalize_afrikaner_primary = yes
+}
+
+sb_au_apply_reconciliation = {
+	every_scope_state = {
+		limit = { OR = { state_region = s:STATE_TRANSVAAL state_region = s:STATE_EAST_TRANSVAAL state_region = s:STATE_NORTHERN_TRANSVAAL } }
+		if = {
+			limit = { c:GBR.var:sb_au_lane = flag:liberal }
+			add_radicals_in_state = { value = 0.10 culture = cu:boer }
+			add_modifier = { name = sb_au_northern_boer_obstinacy months = 36 }
+		}
+		if = {
+			limit = { c:GBR.var:sb_au_reconciliation = flag:generous }
+			add_loyalists_in_state = { value = 0.10 culture = cu:boer }
+			add_modifier = { name = sb_au_boer_reconciliation months = 36 }
+		}
+		else_if = {
+			limit = { c:GBR.var:sb_au_reconciliation = flag:standard }
+			add_loyalists_in_state = { value = 0.05 culture = cu:boer }
+		}
+		else = { add_modifier = { name = sb_au_milnerite_obstinacy months = 36 } }
+	}
+}

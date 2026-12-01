@@ -70,3 +70,26 @@ sb_can_back_rhodesian_venture = {
 	NOT = { has_variable = sb_rhodesian_venture_active_var }
 	NOT = { has_variable = sb_rhodesian_venture_retry_cooldown_var }
 }
+
+# Country scope, including calls from the British convention. A foreign company
+# cannot surrender its charter through a British accession offer.
+sb_au_can_detach_acceding_company = {
+	country_definition = cd:BSA
+	overlord ?= c:GBR
+	OR = {
+		AND = {
+			is_subject_type = subject_type_chartered_company
+			OR = {
+				NOT = { exists = owning_company }
+				owning_company ?= {
+					is_company_type = company_type:company_sb_british_south_africa_company
+					owner = c:GBR
+				}
+			}
+		}
+		AND = {
+			is_country_type = colonial
+			NOT = { exists = owning_company }
+		}
+	}
+}

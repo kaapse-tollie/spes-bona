@@ -1,0 +1,166 @@
+﻿# Native decisions act on their owner. Each wrapper binds one founding member.
+
+decision_sb_federate_with_aby = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = ABY } }
+	possible = { sb_saf_can_federate_with = { TAG = ABY } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = ABY } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_bsa = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = BSA } }
+	possible = { sb_saf_can_federate_with = { TAG = BSA } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = BSA } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_cap = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = CAP } }
+	possible = { sb_saf_can_federate_with = { TAG = CAP } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = CAP } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_klr = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = KLR } }
+	possible = { sb_saf_can_federate_with = { TAG = KLR } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = KLR } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_ljt = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = LJT } }
+	possible = { sb_saf_can_federate_with = { TAG = LJT } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = LJT } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_lyd = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = LYD } }
+	possible = { sb_saf_can_federate_with = { TAG = LYD } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = LYD } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_nal = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = NAL } }
+	possible = { sb_saf_can_federate_with = { TAG = NAL } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = NAL } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_nrd = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = NRD } }
+	possible = { sb_saf_can_federate_with = { TAG = NRD } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = NRD } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_nrp = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = NRP } }
+	possible = { sb_saf_can_federate_with = { TAG = NRP } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = NRP } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_ora = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = ORA } }
+	possible = { sb_saf_can_federate_with = { TAG = ORA } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = ORA } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_sgo = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = SGO } }
+	possible = { sb_saf_can_federate_with = { TAG = SGO } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = SGO } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_trn = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = TRN } }
+	possible = { sb_saf_can_federate_with = { TAG = TRN } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = TRN } }
+	}
+	ai_chance = { value = 100 }
+}
+
+decision_sb_federate_with_zpb = {
+	is_shown = { sb_saf_is_outstanding_signatory = { TAG = ZPB } }
+	possible = { sb_saf_can_federate_with = { TAG = ZPB } }
+	when_taken = {
+		custom_tooltip = decision_sb_federate_member_effect_tt
+		hidden_effect = { sb_saf_federate_with = { TAG = ZPB } }
+	}
+	ai_chance = { value = 100 }
+}
+
+# Only the player who would lose their country can authorise this handoff.
+decision_sb_consent_to_federal_incorporation = {
+	is_shown = { sb_saf_can_consent_to_handoff = yes }
+	possible = {
+		liberty_desire <= 0
+		OR = { c:SAF = { is_ai = yes } c:GBR ?= { is_ai = yes } }
+	}
+	when_taken = {
+		if = {
+			limit = {
+				sb_saf_can_consent_to_handoff = yes
+				liberty_desire <= 0
+				OR = { c:SAF = { is_ai = yes } c:GBR ?= { is_ai = yes } }
+			}
+			set_variable = sb_saf_accepts_federal_handoff
+		}
+	}
+	ai_chance = { value = 0 }
+}
+
+decision_sb_form_b_saf = {
+	is_shown = { sb_saf_is_ordinary_founder = yes }
+	possible = { sb_can_form_b_saf = yes }
+	when_taken = {
+		if = {
+			limit = { sb_can_form_b_saf = yes }
+			sb_saf_remember_current_tag = yes
+			sb_saf_record_formed_settlement = yes
+			change_tag = SAF
+			sb_normalize_afrikaner_primary = yes
+		}
+	}
+	ai_chance = { value = 100 }
+}

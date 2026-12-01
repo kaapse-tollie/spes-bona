@@ -82,3 +82,52 @@ sb_on_cap_aby_subject_state_changed = {
 	}
 	effect = { sb_refresh_cap_aby_subject_state = yes }
 }
+
+on_monthly_pulse = {
+	on_actions = { sb_on_migrate_confederation_roster }
+}
+
+sb_on_migrate_confederation_roster = {
+	trigger = {
+		c:SAF ?= {
+			has_variable = sb_confederated_south_africa_var
+			NOT = { has_variable = sb_federated_south_africa_var }
+			OR = {
+				sb_saf_legacy_federation_complete = yes
+				AND = {
+					OR = {
+						AND = {
+							NOT = { has_variable = sb_saf_roster_initialised }
+							any_direct_subject = { is_subject_type = subject_type_sb_confederal_state sb_saf_is_signatory_definition = yes }
+						}
+						any_in_list = { variable = sb_saf_members_awaiting_pact always = yes }
+					}
+					is_at_war = no
+					is_active_in_diplomatic_play = no
+					NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+				}
+			}
+		}
+	}
+	effect = {
+		c:SAF = {
+			if = {
+				limit = { sb_saf_legacy_federation_complete = yes }
+				set_variable = sb_federated_south_africa_var
+			}
+			else_if = {
+				limit = { NOT = { has_variable = sb_saf_roster_initialised } }
+				sb_saf_migrate_founding_roster = yes
+			}
+			else = {
+				every_country = {
+					limit = {
+						c:SAF = { is_target_in_variable_list = { name = sb_saf_members_awaiting_pact target = prev.country_definition } }
+					}
+					sb_saf_install_constituent_pact = yes
+				}
+				sb_saf_confirm_constituents = yes
+			}
+		}
+	}
+}

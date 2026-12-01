@@ -93,9 +93,20 @@ sb_imperial_confederation_scheme_is_active = {
 	NOT = { exists = c:SAF }
 }
 
+# Route identity exists from the verified founder retag through pact recovery.
+sb_imperial_confederation_has_formed_saf = {
+	c:SAF ?= {
+		OR = {
+			has_variable = sb_confederated_south_africa_var
+			has_variable = sb_federated_south_africa_var
+		}
+	}
+}
+
 sb_should_be_involved_in_imperial_confederation = {
 	OR = {
 		sb_is_imperial_confederation_owner = yes
+		AND = { country_definition = cd:SAF sb_imperial_confederation_has_formed_saf = yes }
 		AND = {
 			is_country_alive = yes
 			sb_is_imperial_confederation_participant = yes
@@ -410,50 +421,6 @@ sb_imperial_confederation_needs_trade_binding_from_gbr = {
 	NOT = { sb_has_imperial_trade_binding_with_gbr = yes }
 }
 
-sb_confederated_south_africa_has_expand_target = {
-	OR = {
-		c:GBR ?= {
-			any_scope_state = {
-				region = sr:region_southern_africa
-				is_under_colonization = no
-			}
-		}
-		any_country = {
-			is_country_alive = yes
-			is_ai = yes
-			is_at_war = no
-			is_active_in_diplomatic_play = no
-			NOT = { has_variable = sb_great_trek_outcome_delivery_pending_var }
-			NOT = { country_definition = cd:SAF }
-			sb_is_imperial_confederation_level_1_british_subject = yes
-			any_scope_state = {
-				region = sr:region_southern_africa
-				is_under_colonization = no
-			}
-		}
-	}
-}
-
-sb_confederated_south_africa_controls_required_region = {
-	owns_entire_state_region = STATE_CAPE_COLONY
-	owns_entire_state_region = STATE_EASTERN_CAPE
-	owns_entire_state_region = STATE_NORTHERN_CAPE
-	owns_entire_state_region = STATE_GRIQUALAND_WEST
-	owns_entire_state_region = STATE_NATAL
-	owns_entire_state_region = STATE_ZULULAND
-	owns_entire_state_region = STATE_TRANSVAAL
-	owns_entire_state_region = STATE_EAST_TRANSVAAL
-	owns_entire_state_region = STATE_NORTHERN_TRANSVAAL
-	owns_entire_state_region = STATE_VRYSTAAT
-	owns_entire_state_region = STATE_DRAKENSBERG
-	owns_entire_state_region = STATE_BOTSWANA
-	owns_entire_state_region = STATE_LOURENCO_MARQUES
-	owns_entire_state_region = STATE_ZAMBEZIA
-	owns_entire_state_region = STATE_ZAMBEZI
-	owns_entire_state_region = STATE_NAMAQUALAND
-	owns_entire_state_region = STATE_HEREROLAND
-}
-
 sb_delagoa_has_valid_gateway = {
 	s:STATE_LOURENCO_MARQUES = {
 		any_scope_state = {
@@ -528,4 +495,163 @@ sb_delagoa_actor_has_trade_through = {
 			}
 		}
 	}
+}
+
+# Only the established colonial governments and Trek republics sign.
+sb_saf_is_signatory_definition = {
+	OR = {
+		country_definition = cd:ABY
+		country_definition = cd:CAP
+		country_definition = cd:KLR
+		country_definition = cd:LJT
+		country_definition = cd:LYD
+		country_definition = cd:NAL
+		country_definition = cd:NRD
+		country_definition = cd:NRP
+		country_definition = cd:ORA
+		country_definition = cd:SGO
+		country_definition = cd:TRN
+		country_definition = cd:ZPB
+		AND = {
+			country_definition = cd:BSA
+			is_country_type = colonial
+			NOT = { exists = owning_company }
+			NOT = { is_subject_type = subject_type_chartered_company }
+		}
+	}
+	is_revolutionary = no
+	is_secessionist = no
+}
+
+sb_saf_founder_can_hold_dependencies = {
+	OR = {
+		is_subject_type = subject_type_colony
+		is_subject_type = subject_type_sb_responsible_colony
+		is_subject_type = subject_type_sb_responsible_colony_monarchy
+	}
+}
+
+# A Level 1 founder that cannot keep subjects will be constituted as a
+# British colony. Check its rank before changing the local government.
+sb_saf_can_head_confederation = {
+	OR = {
+		sb_saf_founder_can_hold_dependencies = yes
+		AND = {
+			country_rank <= rank_value:minor_power
+			c:GBR = { country_rank >= rank_value:minor_power country_rank > prev.country_rank }
+		}
+	}
+}
+
+sb_saf_is_outstanding_signatory = {
+	country_definition = cd:SAF
+	has_variable = sb_confederated_south_africa_var
+	is_target_in_variable_list = { name = sb_saf_outstanding_members target = cd:$TAG$ }
+}
+
+sb_saf_can_federate_with = {
+	sb_saf_is_outstanding_signatory = { TAG = $TAG$ }
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+	c:$TAG$ ?= {
+		is_direct_subject_of = c:SAF
+		is_subject_type = subject_type_sb_confederal_state
+		liberty_desire <= 0
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		OR = {
+			is_ai = yes
+			AND = {
+				has_variable = sb_saf_accepts_federal_handoff
+				OR = { c:SAF = { is_ai = yes } c:GBR ?= { is_ai = yes } }
+			}
+		}
+	}
+}
+
+sb_saf_has_absorbed_founding_roster = {
+	OR = {
+		has_variable = sb_federated_south_africa_var
+		AND = {
+			has_variable = sb_saf_roster_initialised
+			any_in_list = { variable = sb_saf_founding_members always = yes }
+			NOT = { any_in_list = { variable = sb_saf_outstanding_members always = yes } }
+		}
+	}
+}
+
+# Only pre-roster C-SAF can use historical completion evidence. A modern
+# confederation keeps its recorded obligations even if all its subjects leave.
+sb_saf_legacy_federation_complete = {
+	country_definition = cd:SAF
+	has_variable = sb_confederated_south_africa_var
+	NOR = {
+		has_variable = sb_federated_south_africa_var
+		any_in_list = { variable = sb_saf_founding_members always = yes }
+		any_direct_subject = { is_subject_type = subject_type_sb_confederal_state }
+	}
+	OR = {
+		NOT = { has_journal_entry = je_sb_confederate_southern_africa }
+		has_modifier = sb_confederated_south_africa_unified
+		# The territorial outcome of the pre-roster journal.
+		AND = {
+			owns_entire_state_region = STATE_CAPE_COLONY
+			owns_entire_state_region = STATE_EASTERN_CAPE
+			owns_entire_state_region = STATE_NORTHERN_CAPE
+			owns_entire_state_region = STATE_GRIQUALAND_WEST
+			owns_entire_state_region = STATE_NATAL
+			owns_entire_state_region = STATE_ZULULAND
+			owns_entire_state_region = STATE_TRANSVAAL
+			owns_entire_state_region = STATE_EAST_TRANSVAAL
+			owns_entire_state_region = STATE_NORTHERN_TRANSVAAL
+			owns_entire_state_region = STATE_VRYSTAAT
+			owns_entire_state_region = STATE_DRAKENSBERG
+			owns_entire_state_region = STATE_BOTSWANA
+			owns_entire_state_region = STATE_LOURENCO_MARQUES
+			owns_entire_state_region = STATE_ZAMBEZIA
+			owns_entire_state_region = STATE_ZAMBEZI
+			owns_entire_state_region = STATE_NAMAQUALAND
+			owns_entire_state_region = STATE_HEREROLAND
+		}
+	}
+}
+
+sb_saf_can_form_confederation = {
+	sb_is_imperial_confederation_owner = yes
+	sb_imperial_confederation_scheme_is_active = yes
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+	NOT = { has_variable = sb_bg_active }
+	any_country = { sb_is_imperial_confederation_saf_candidate = yes sb_saf_can_head_confederation = yes }
+	NOT = {
+		any_country = {
+			sb_is_imperial_confederation_saf_candidate = yes
+			OR = { is_at_war = yes is_active_in_diplomatic_play = yes }
+		}
+	}
+	custom_tooltip = {
+		text = je_sb_imperial_confederation_form_british_cape_tt
+		c:CAP ?= { is_country_alive = yes is_subject_of = c:GBR }
+	}
+	custom_tooltip = {
+		text = je_sb_imperial_confederation_form_level_1_subjects_tt
+		sb_imperial_confederation_all_participants_level_1_british_subjects = yes
+	}
+	custom_tooltip = {
+		text = je_sb_imperial_confederation_form_state_owners_tt
+		sb_imperial_confederation_has_two_complete_state_owners = yes
+	}
+}
+
+sb_saf_can_consent_to_handoff = {
+	is_ai = no
+	is_direct_subject_of = c:SAF
+	is_subject_type = subject_type_sb_confederal_state
+	c:SAF ?= {
+		has_variable = sb_confederated_south_africa_var
+		is_target_in_variable_list = { name = sb_saf_outstanding_members target = prev.country_definition }
+	}
+	NOT = { has_variable = sb_saf_accepts_federal_handoff }
 }

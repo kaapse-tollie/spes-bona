@@ -261,3 +261,76 @@ sb_southern_formation_has_blocking_story_transaction = {
 		}
 	}
 }
+
+sb_saf_is_settler_homeland = {
+	OR = {
+		is_homeland = cu:boer
+		is_homeland = cu:cape_dutch
+		is_homeland = cu:afrikaner
+		is_homeland = cu:anglo_african
+	}
+}
+
+sb_saf_owns_core_homeland_if_present = {
+	OR = {
+		s:$REGION$ = { NOT = { sb_saf_is_settler_homeland = yes } }
+		owns_entire_state_region = $REGION$
+	}
+}
+
+sb_saf_is_ordinary_founder = {
+	NOT = { exists = c:SAF }
+	# The native formation surface required a tier below SAF's kingdom.
+	OR = { country_tier = city_state country_tier = principality country_tier = grand_principality }
+	is_subject = no
+	is_revolutionary = no
+	is_secessionist = no
+	OR = {
+		country_has_primary_culture = cu:british
+		country_has_primary_culture = cu:anglo_african
+		sb_has_dutch_settler_primary = yes
+	}
+	any_scope_state = {
+		state_region = {
+			sb_saf_is_settler_homeland = yes
+			OR = {
+				this = s:STATE_CAPE_COLONY
+				this = s:STATE_EASTERN_CAPE
+				this = s:STATE_NORTHERN_CAPE
+				this = s:STATE_GRIQUALAND_WEST
+				this = s:STATE_VRYSTAAT
+				this = s:STATE_DRAKENSBERG
+				this = s:STATE_NATAL
+				this = s:STATE_ZULULAND
+				this = s:STATE_TRANSVAAL
+				this = s:STATE_EAST_TRANSVAAL
+				this = s:STATE_NORTHERN_TRANSVAAL
+			}
+		}
+	}
+}
+
+sb_can_form_b_saf = {
+	sb_saf_is_ordinary_founder = yes
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	has_technology_researched = nationalism
+	country_rank >= rank_value:minor_power
+	NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+	NOT = { sb_imperial_confederation_scheme_is_active = yes }
+	NOT = { c:GBR ?= { OR = { sb_au_blocks_ordinary_formation = yes has_variable = sb_bg_active } } }
+	custom_tooltip = {
+		text = decision_sb_form_b_saf_core_tt
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_CAPE_COLONY }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_EASTERN_CAPE }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_NORTHERN_CAPE }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_GRIQUALAND_WEST }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_VRYSTAAT }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_DRAKENSBERG }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_NATAL }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_ZULULAND }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_TRANSVAAL }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_EAST_TRANSVAAL }
+		sb_saf_owns_core_homeland_if_present = { REGION = STATE_NORTHERN_TRANSVAAL }
+	}
+}

@@ -385,7 +385,9 @@ sb_rhodesian_venture_finalize_bsac_company_setup = {
 	}
 	if = {
 		limit = {
+			NOT = { has_variable = sb_au_rhodesian_charter_settled }
 			exists = scope:sb_bsac_company_scope
+			c:BSA ?= { OR = { is_subject = no is_subject_of = c:GBR } }
 			NOT = { sb_british_south_africa_company_is_linked_to_bsa = yes }
 		}
 		scope:sb_bsac_company_scope = { add_owned_country = c:BSA }
@@ -702,6 +704,46 @@ sb_disband_british_south_africa_company_country = {
 		create_diplomatic_pact = {
 			country = c:BSA
 			type = colony
+		}
+	}
+}
+
+# Convert the existing British pact before releasing the company's ownership.
+sb_au_detach_acceding_company = {
+	if = {
+		limit = {
+			c:GBR.var:sb_au_bsa_answer ?= flag:transition
+			c:GBR.var:sb_au_offer_recipient ?= this
+			country_definition = cd:BSA
+			OR = { is_subject = no is_direct_subject_of = c:GBR }
+			OR = {
+				NOT = { exists = owning_company }
+				owning_company ?= {
+					is_company_type = company_type:company_sb_british_south_africa_company
+					owner = c:GBR
+				}
+			}
+		}
+		if = {
+			limit = { is_subject = no }
+			# An older save may already be between the charter and colony pacts.
+			c:GBR = { create_diplomatic_pact = { country = c:BSA type = colony } }
+		}
+		else_if = {
+			limit = { NOT = { is_subject_type = subject_type_colony } }
+			change_subject_type = subject_type_colony
+		}
+		if = {
+			limit = { is_direct_subject_of = c:GBR is_subject_type = subject_type_colony }
+			owning_company ?= { remove_owned_country = c:BSA }
+			if = {
+				limit = { NOT = { exists = owning_company } }
+				set_country_type = colonial
+			}
+			else_if = {
+				limit = { is_direct_subject_of = c:GBR }
+				change_subject_type = subject_type_chartered_company
+			}
 		}
 	}
 }

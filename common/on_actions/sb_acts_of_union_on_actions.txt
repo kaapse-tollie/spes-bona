@@ -1,0 +1,24 @@
+﻿# One world pulse. Shared journal observers do not own the convention clock.
+on_monthly_pulse = { on_actions = { sb_au_monthly_pulse } }
+
+sb_au_monthly_pulse = {
+	trigger = {
+		c:GBR ?= {
+			is_country_alive = yes
+			OR = {
+				AND = {
+					NOT = { has_variable = sb_au_closed }
+					OR = { has_global_variable = sb_imperial_confederation_scheme_failed_var has_variable = sb_au_phase }
+				}
+				# An old refusal could close the convention with invitations still outstanding.
+				AND = { has_variable = sb_au_closed NOT = { has_variable = sb_au_ratified } has_variable = sb_au_roster_count }
+			}
+		}
+	}
+	effect = {
+		c:GBR = {
+			if = { limit = { has_variable = sb_au_closed } sb_au_abort_convention = yes }
+			else = { sb_au_monthly = yes }
+		}
+	}
+}

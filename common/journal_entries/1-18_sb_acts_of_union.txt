@@ -1,0 +1,38 @@
+﻿je_sb_acts_of_union = {
+	group = je_group_global_international_situations
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	activation_description = { always = yes }
+	is_shown_in_lobby = { always = no }
+	is_shown_when_inactive = { always = no }
+	should_be_involved = { sb_au_is_involved = yes }
+	should_show_when_not_involved = { sb_au_is_involved = yes }
+	possible = { c:GBR ?= { has_variable = sb_au_phase } }
+	immediate = { c:GBR ?= { sb_au_update_involvement = yes } }
+
+	scripted_button = sb_au_reconstruction_grant
+	status_desc = {
+		first_valid = {
+			triggered_desc = { trigger = { c:GBR.var:sb_au_phase ?= flag:preparation } desc = je_sb_acts_of_union_preparation }
+			triggered_desc = { trigger = { c:GBR.var:sb_au_phase ?= flag:territories } desc = je_sb_acts_of_union_territories }
+			triggered_desc = { trigger = { c:GBR.var:sb_au_phase ?= flag:franchise } desc = je_sb_acts_of_union_franchise }
+			triggered_desc = { trigger = { c:GBR.var:sb_au_phase ?= flag:reconciliation } desc = je_sb_acts_of_union_reconciliation }
+			triggered_desc = { trigger = { c:GBR.var:sb_au_phase ?= flag:accession } desc = je_sb_acts_of_union_accession }
+			triggered_desc = { trigger = { always = yes } desc = je_sb_acts_of_union_ratification }
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = { custom_tooltip = { text = je_sb_acts_of_union_ratified_tt c:GBR ?= { has_variable = sb_au_ratified } } }
+	}
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { NOT = { c:GBR ?= { OR = { has_variable = sb_au_phase has_variable = sb_au_ratified } } } }
+	}
+	should_be_pinned_by_default_involved = yes
+	weight = 100
+}

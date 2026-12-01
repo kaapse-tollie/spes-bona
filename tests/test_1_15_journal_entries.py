@@ -30,8 +30,15 @@ COASTAL_SURVEY_RETAINED_FIELDS = "48f6539b44dc070b6a794e4d289fb526bc91b3b46fdebb
 # Playtest polish: hide internal variable guards in je_sb_delagoa_route_to_sea preview,
 # and hide terminal participant-removal cleanup in je_sb_imperial_confederation_scheme.
 DELAGOA_RETAINED_FIELDS = "76d2e45ec270226fb26663fa11816fcff7a0a8820da1f01333859afc464445c4"
+# WP-B5 replaces the annual expansion button and the seventeen-region test
+# with named constituent decisions and requires a verified early settlement.
+CONFEDERAL_RETAINED_FIELDS = "8b60062d362a2a0bf9f319589fbd5d0f462b6373151acc41633f04f099d41fea"
+CONFEDERAL_ROSTER_TRIGGER = "d652dafde641208f4884199c0631747e4967521848461cea01b9554fd17f4590"
+IMPERIAL_CONFEDERATION_RETAINED_FIELDS = "5587dd8bc69ab6ba0bdbd22f6ff4017b7e8e3dafddbdc75ad0cfd58dce6367ba"
 IMPERIAL_CONFEDERATION_OUTCOMES = {
+    ("complete", "trigger_sha256"): "11178f5f0efcf7b55af0e588e8257df5a9a620af232d98c3fddb27dd06cee4a4",
     ("complete", "effect_sha256"): "4327532ebcc463f420fdab216703d52015d5e2c4ce43faadd58c4a935d79d444",
+    ("fail", "trigger_sha256"): "33f9e3e829f0f08296206d8960b705d5585e32ca890c3e39fd387fc3c1ea3a2f",
     ("fail", "effect_sha256"): "049be8c6380939db8cda073ce136dd614db5c134f0554d46d3b62bc4b20284bb",
 }
 # Bechuanaland Corridor bilateral Boers-vs-Britain mode (hidden bar widget,
@@ -107,6 +114,10 @@ class JournalMigrationTests(unittest.TestCase):
                     retained_fields = RETIRED_CONSOLIDATION_FIELDS
                 elif record['key'] == 'je_sb_map_namibian_coast':
                     retained_fields = COASTAL_SURVEY_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_imperial_confederation_scheme':
+                    retained_fields = IMPERIAL_CONFEDERATION_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_confederate_southern_africa':
+                    retained_fields = CONFEDERAL_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_delagoa_route_to_sea':
                     retained_fields = DELAGOA_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_great_trek':
@@ -157,6 +168,13 @@ class JournalMigrationTests(unittest.TestCase):
                                 value = COASTAL_SURVEY_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_imperial_confederation_scheme':
                                 value = IMPERIAL_CONFEDERATION_OUTCOMES.get((expected['kind'], key), value)
+                            elif record['key'] == 'je_sb_confederate_southern_africa' and field == 'trigger':
+                                value = CONFEDERAL_ROSTER_TRIGGER
+                            elif record['key'] == 'je_sb_confederate_southern_africa' and field == 'effect':
+                                receipt = ('set_variable', '=', 'sb_federated_south_africa_var')
+                                self.assertEqual(fields[field].count(receipt), 1)
+                                self.assertEqual(value, digest([n for n in fields[field] if n != receipt]))
+                                continue
                             elif record['key'] == 'je_sb_great_trek' and (expected['kind'], key) == ('invalid', 'trigger_sha256'):
                                 value = FRONTIER_TREK_INVALID_TRIGGER
                             elif record['key'] == 'je_sb_bechuanaland_corridor':

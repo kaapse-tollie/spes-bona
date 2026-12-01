@@ -1,0 +1,635 @@
+﻿namespace = sb_acts_of_union
+
+sb_acts_of_union.001 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.001.t
+	desc = sb_acts_of_union.001.d
+	flavor = sb_acts_of_union.001.f
+	event_image = { video = "gfx/event_pictures/africa_construction_colony.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:GBR
+		sb_au_can_pay_grant = yes
+	}
+	cancellation_trigger = { sb_au_can_pay_grant = no }
+
+	option = {
+		name = sb_acts_of_union.001.trn
+		trigger = { c:TRN ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:TRN }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.ora
+		trigger = { c:ORA ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:ORA }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.lyd
+		trigger = { c:LYD ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:LYD }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.zpb
+		trigger = { c:ZPB ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:ZPB }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.sgo
+		trigger = { c:SGO ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:SGO }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.klr
+		trigger = { c:KLR ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:KLR }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.nrp
+		trigger = { c:NRP ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:NRP }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.nal
+		trigger = { c:NAL ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:NAL }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.ljt
+		trigger = { c:LJT ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:LJT }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.nrd
+		trigger = { c:NRD ?= { sb_au_grant_target = yes } }
+		sb_au_pay_grant = { TARGET = c:NRD }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.001.defer
+		default_option = yes
+		ai_chance = { base = 0 }
+	}
+}
+
+sb_acts_of_union.002 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.002.t
+	desc = sb_acts_of_union.002.d
+	flavor = sb_acts_of_union.002.f
+	event_image = { video = "gfx/event_pictures/unspecific_politicians_arguing.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:GBR
+		var:sb_au_issue_pending ?= flag:import
+	}
+	cancellation_trigger = { NOT = { var:sb_au_issue_pending ?= flag:import } }
+
+	option = {
+		name = sb_acts_of_union.002.a
+		sb_au_import_lane = { LANE = liberal }
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = sb_acts_of_union.002.b
+		default_option = yes
+		sb_au_import_lane = { LANE = balanced }
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = sb_acts_of_union.002.c
+		sb_au_import_lane = { LANE = settler }
+		ai_chance = { base = 0 }
+	}
+}
+
+sb_acts_of_union.003 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.003.t
+	desc = sb_acts_of_union.003.d
+	flavor = sb_acts_of_union.003.f
+	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	duration = 3
+
+	trigger = { sb_au_invitation_live = yes }
+	cancellation_trigger = { sb_au_invitation_live = no }
+
+	option = {
+		name = sb_acts_of_union.003.a
+		trigger = { sb_au_player_seat_available = yes }
+		custom_tooltip = sb_au_consent_handoff_tt
+		sb_au_answer_invitation = { ACCEPT = yes }
+	}
+
+	option = {
+		name = sb_acts_of_union.003.b
+		default_option = yes
+		sb_au_answer_invitation = { ACCEPT = no }
+	}
+}
+
+sb_acts_of_union.010 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.010.t
+	desc = sb_acts_of_union.010.d
+	flavor = sb_acts_of_union.010.f
+	event_image = { video = "gfx/event_pictures/africa_diplomats_negotiating.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:GBR
+		var:sb_au_phase ?= flag:territories
+		var:sb_au_issue_pending ?= flag:territories
+	}
+	cancellation_trigger = { NOT = { var:sb_au_issue_pending ?= flag:territories } }
+
+	option = {
+		name = { trigger = { var:sb_au_lane = flag:liberal } text = sb_acts_of_union.010.a.liberal }
+		name = { trigger = { var:sb_au_lane = flag:balanced } text = sb_acts_of_union.010.a.balanced }
+		name = { trigger = { var:sb_au_lane = flag:settler } text = sb_acts_of_union.010.a.settler }
+		default_option = yes
+		if = {
+			limit = { var:sb_au_lane = flag:liberal }
+			custom_tooltip = sb_au_guarantee_tt
+			hidden_effect = { sb_au_record_issue = { RECORD = sb_au_territories VALUE = flag:guarantee NEXT = franchise } }
+		}
+		if = {
+			limit = { var:sb_au_lane = flag:balanced }
+			custom_tooltip = sb_au_permit_tt
+			hidden_effect = { sb_au_record_issue = { RECORD = sb_au_territories VALUE = flag:permit NEXT = franchise } }
+		}
+		if = {
+			limit = { var:sb_au_lane = flag:settler }
+			custom_tooltip = sb_au_exclude_tt
+			hidden_effect = { sb_au_record_issue = { RECORD = sb_au_territories VALUE = flag:exclude NEXT = franchise } }
+		}
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_acts_of_union.010.b
+		trigger = { var:sb_au_lane = flag:balanced }
+		custom_tooltip = sb_au_sponsor_tt
+		hidden_effect = { sb_au_record_issue = { RECORD = sb_au_territories VALUE = flag:sponsor NEXT = franchise } }
+		ai_chance = { base = 35 }
+	}
+
+	option = {
+		name = sb_acts_of_union.010.c
+		trigger = { var:sb_au_lane = flag:balanced }
+		custom_tooltip = sb_au_exclude_tt
+		hidden_effect = { sb_au_record_issue = { RECORD = sb_au_territories VALUE = flag:exclude NEXT = franchise } }
+		ai_chance = { base = 15 }
+	}
+}
+
+sb_acts_of_union.011 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.011.t
+	desc = sb_acts_of_union.011.d
+	flavor = sb_acts_of_union.011.f
+	event_image = { video = "gfx/event_pictures/unspecific_politicians_arguing.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:GBR
+		var:sb_au_phase ?= flag:franchise
+		var:sb_au_issue_pending ?= flag:franchise
+	}
+	cancellation_trigger = { NOT = { var:sb_au_issue_pending ?= flag:franchise } }
+
+	option = {
+		name = { trigger = { var:sb_au_lane = flag:liberal } text = sb_acts_of_union.011.a.liberal }
+		name = { trigger = { var:sb_au_lane = flag:balanced } text = sb_acts_of_union.011.a.balanced }
+		name = { trigger = { var:sb_au_lane = flag:settler } text = sb_acts_of_union.011.a.settler }
+		default_option = yes
+		if = {
+			limit = { var:sb_au_lane = flag:liberal }
+			custom_tooltip = sb_au_non_racial_tt
+			hidden_effect = { sb_au_record_issue = { RECORD = sb_au_franchise VALUE = flag:non_racial NEXT = reconciliation } }
+		}
+		if = {
+			limit = { var:sb_au_lane = flag:balanced }
+			custom_tooltip = sb_au_qualified_tt
+			hidden_effect = { sb_au_record_issue = { RECORD = sb_au_franchise VALUE = flag:qualified NEXT = reconciliation } }
+		}
+		if = {
+			limit = { var:sb_au_lane = flag:settler }
+			custom_tooltip = sb_au_hardline_tt
+			hidden_effect = { sb_au_record_issue = { RECORD = sb_au_franchise VALUE = flag:hardline NEXT = reconciliation } }
+		}
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_acts_of_union.011.b
+		trigger = { var:sb_au_lane = flag:balanced }
+		custom_tooltip = sb_au_non_racial_tt
+		hidden_effect = { sb_au_record_issue = { RECORD = sb_au_franchise VALUE = flag:non_racial NEXT = reconciliation } }
+		ai_chance = { base = 25 }
+	}
+
+	option = {
+		name = sb_acts_of_union.011.c
+		trigger = { var:sb_au_lane = flag:balanced }
+		custom_tooltip = sb_au_hardline_tt
+		hidden_effect = { sb_au_record_issue = { RECORD = sb_au_franchise VALUE = flag:hardline NEXT = reconciliation } }
+		ai_chance = { base = 25 }
+	}
+}
+
+sb_acts_of_union.012 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.012.t
+	desc = sb_acts_of_union.012.d
+	flavor = sb_acts_of_union.012.f
+	event_image = { video = "gfx/event_pictures/africa_prosperous_farm.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:GBR
+		var:sb_au_phase ?= flag:reconciliation
+		var:sb_au_issue_pending ?= flag:reconciliation
+	}
+	cancellation_trigger = { NOT = { var:sb_au_issue_pending ?= flag:reconciliation } }
+
+	option = {
+		name = sb_acts_of_union.012.a
+		default_option = yes
+		custom_tooltip = sb_au_standard_settlement_tt
+		hidden_effect = { sb_au_record_reconciliation = { CHOICE = standard } }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_acts_of_union.012.b
+		custom_tooltip = sb_au_generous_settlement_tt
+		hidden_effect = { sb_au_record_reconciliation = { CHOICE = generous } }
+		ai_chance = { base = 25 }
+	}
+
+	option = {
+		name = sb_acts_of_union.012.c
+		custom_tooltip = sb_au_limited_settlement_tt
+		hidden_effect = { sb_au_record_reconciliation = { CHOICE = limited } }
+		ai_chance = { base = 25 }
+	}
+}
+
+sb_acts_of_union.013 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.013.t
+	desc = sb_acts_of_union.013.d
+	flavor = sb_acts_of_union.013.f
+	event_image = { video = "gfx/event_pictures/unspecific_politicians_arguing.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:GBR
+		var:sb_au_phase ?= flag:accession
+		var:sb_au_issue_pending ?= flag:accession
+	}
+	cancellation_trigger = { NOT = { var:sb_au_issue_pending ?= flag:accession } }
+
+	option = {
+		name = sb_acts_of_union.013.a
+		default_option = yes
+		custom_tooltip = sb_au_ratify_tt
+		hidden_effect = { sb_au_start_accession = yes }
+	}
+}
+
+sb_acts_of_union.014 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.014.t
+	desc = sb_acts_of_union.014.d
+	flavor = sb_acts_of_union.014.f
+	event_image = { video = "gfx/event_pictures/africa_city_center.bk2" }
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	duration = 3
+
+	trigger = { sb_au_accession_offer_live = yes }
+	cancellation_trigger = { sb_au_accession_offer_live = no }
+
+	option = {
+		name = sb_acts_of_union.014.a
+		trigger = { sb_au_player_seat_available = yes }
+		custom_tooltip = sb_au_consent_handoff_tt
+		c:GBR = { sb_au_answer_accession = { ACCEPT = yes } }
+		ai_chance = { base = 50 }
+	}
+
+	option = {
+		name = sb_acts_of_union.014.b
+		default_option = yes
+		c:GBR = { sb_au_answer_accession = { ACCEPT = no } }
+		ai_chance = { base = 50 }
+	}
+}
+
+sb_acts_of_union.020 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.020.t
+	desc = sb_acts_of_union.020.d
+	flavor = sb_acts_of_union.020.f
+	event_image = { video = "gfx/event_pictures/africa_city_center.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_au_lane
+		any_in_list = { variable = sb_au_signatories var:sb_au_consent ?= flag:accepted has_state_in_state_region = STATE_CAPE_COLONY }
+		any_in_list = { variable = sb_au_signatories var:sb_au_consent ?= flag:accepted has_state_in_state_region = STATE_TRANSVAAL }
+		any_in_list = { variable = sb_au_signatories var:sb_au_consent ?= flag:accepted has_state_in_state_region = STATE_VRYSTAAT }
+	}
+	cancellation_trigger = { NOT = { has_variable = sb_au_phase } }
+	immediate = { set_variable = sb_au_incident_pending }
+
+	option = {
+		name = sb_acts_of_union.020.a
+		default_option = yes
+		custom_tooltip = sb_au_seats_divided_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_seats value = flag:divided } } }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.020.b
+		custom_tooltip = sb_au_seats_cape_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_seats value = flag:cape } } }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.020.c
+		custom_tooltip = sb_au_seats_pretoria_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_seats value = flag:pretoria } } }
+		ai_chance = { base = 10 }
+	}
+
+	after = {
+		remove_variable = sb_au_incident_pending
+		if = { limit = { var:sb_au_phase ?= flag:ratification } sb_au_maybe_ratify = yes }
+	}
+}
+
+sb_acts_of_union.021 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.021.t
+	desc = sb_acts_of_union.021.d
+	flavor = sb_acts_of_union.021.f
+	event_image = { video = "gfx/event_pictures/unspecific_trains.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_au_lane
+	}
+	cancellation_trigger = { NOT = { has_variable = sb_au_phase } }
+	immediate = { set_variable = sb_au_incident_pending }
+
+	option = {
+		name = sb_acts_of_union.021.a
+		default_option = yes
+		custom_tooltip = sb_au_freight_pooled_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_freight value = flag:pooled } } }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.021.b
+		custom_tooltip = sb_au_freight_coastal_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_freight value = flag:coastal } } }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.021.c
+		custom_tooltip = sb_au_freight_delagoa_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_freight value = flag:delagoa } } }
+		ai_chance = { base = 10 }
+	}
+
+	after = {
+		remove_variable = sb_au_incident_pending
+		if = { limit = { var:sb_au_phase ?= flag:ratification } sb_au_maybe_ratify = yes }
+	}
+}
+
+sb_acts_of_union.022 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.022.t
+	desc = sb_acts_of_union.022.d
+	flavor = sb_acts_of_union.022.f
+	event_image = { video = "gfx/event_pictures/africa_public_protest.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_au_lane
+		c:NAL ?= { sb_au_is_british_colony = yes var:sb_au_consent ?= flag:accepted }
+		is_target_in_variable_list = { name = sb_au_signatories target = c:NAL }
+	}
+	cancellation_trigger = { NOT = { has_variable = sb_au_phase } }
+	immediate = { set_variable = sb_au_incident_pending }
+
+	option = {
+		name = sb_acts_of_union.022.a
+		default_option = yes
+		custom_tooltip = sb_au_natal_safeguards_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_natal value = flag:safeguards } } }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.022.b
+		custom_tooltip = sb_au_natal_unitary_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_natal value = flag:unitary } } }
+		ai_chance = { base = 10 }
+	}
+
+	after = {
+		remove_variable = sb_au_incident_pending
+		if = { limit = { var:sb_au_phase ?= flag:ratification } sb_au_maybe_ratify = yes }
+	}
+}
+
+sb_acts_of_union.023 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.023.t
+	desc = sb_acts_of_union.023.d
+	flavor = sb_acts_of_union.023.f
+	event_image = { video = "gfx/event_pictures/unspecific_politicians_arguing.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_au_lane
+		OR = { var:sb_au_lane = flag:balanced var:sb_au_lane = flag:settler }
+		OR = { var:sb_au_franchise ?= flag:hardline var:sb_au_franchise ?= flag:qualified }
+	}
+	cancellation_trigger = { NOT = { has_variable = sb_au_phase } }
+	immediate = { set_variable = sb_au_incident_pending }
+
+	option = {
+		name = sb_acts_of_union.023.a
+		default_option = yes
+		custom_tooltip = sb_au_petition_bargain_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_petition value = flag:bargain } } }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.023.b
+		custom_tooltip = sb_au_petition_oversight_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_petition value = flag:oversight } } }
+		ai_chance = { base = 10 }
+	}
+
+	after = {
+		remove_variable = sb_au_incident_pending
+		if = { limit = { var:sb_au_phase ?= flag:ratification } sb_au_maybe_ratify = yes }
+	}
+}
+
+sb_acts_of_union.024 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.024.t
+	desc = sb_acts_of_union.024.d
+	flavor = sb_acts_of_union.024.f
+	event_image = { video = "gfx/event_pictures/africa_prosperous_farm.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_bg_last_result
+		OR = { var:sb_au_phase ?= flag:preparation has_variable = sb_au_lane }
+		any_country = { sb_au_is_british_boer = yes }
+	}
+	cancellation_trigger = { NOT = { has_variable = sb_au_phase } }
+	immediate = { set_variable = sb_au_incident_pending }
+
+	option = {
+		name = sb_acts_of_union.024.a
+		default_option = yes
+		if = {
+			limit = { has_variable = sb_au_incident_pending sb_au_military_settled = yes }
+			every_country = {
+				limit = { sb_au_is_british_boer = yes }
+				add_radicals = { culture = cu:boer value = 0.05 }
+			}
+		}
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.024.b
+		trigger = { gold_reserves >= 10000 }
+		if = {
+			limit = { has_variable = sb_au_incident_pending gold_reserves >= 10000 sb_au_military_settled = yes any_country = { sb_au_is_british_boer = yes } }
+			add_treasury = -10000
+			every_country = {
+				limit = { sb_au_is_british_boer = yes }
+				add_liberty_desire = -5
+				add_modifier = { name = sb_au_district_relief months = 12 }
+			}
+		}
+		ai_chance = { base = 10 }
+	}
+
+	after = {
+		remove_variable = sb_au_incident_pending
+		if = { limit = { var:sb_au_phase ?= flag:ratification } sb_au_maybe_ratify = yes }
+	}
+}
+
+sb_acts_of_union.025 = {
+	type = country_event
+	placement = root
+	title = sb_acts_of_union.025.t
+	desc = sb_acts_of_union.025.d
+	flavor = sb_acts_of_union.025.f
+	event_image = { video = "gfx/event_pictures/unspecific_politicians_arguing.bk2" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:GBR
+		has_variable = sb_au_lane
+	}
+	cancellation_trigger = { NOT = { has_variable = sb_au_phase } }
+	immediate = { set_variable = sb_au_incident_pending }
+
+	option = {
+		name = sb_acts_of_union.025.a
+		default_option = yes
+		custom_tooltip = sb_au_language_equal_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_language value = flag:equal } } }
+		ai_chance = { base = 10 }
+	}
+
+	option = {
+		name = sb_acts_of_union.025.b
+		custom_tooltip = sb_au_language_english_tt
+		hidden_effect = { if = { limit = { has_variable = sb_au_incident_pending } set_variable = { name = sb_au_language value = flag:english } } }
+		ai_chance = { base = 10 }
+	}
+
+	after = {
+		remove_variable = sb_au_incident_pending
+		if = { limit = { var:sb_au_phase ?= flag:ratification } sb_au_maybe_ratify = yes }
+	}
+}

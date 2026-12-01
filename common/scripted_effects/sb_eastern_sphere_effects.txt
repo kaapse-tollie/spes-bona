@@ -834,258 +834,280 @@ sb_imperial_confederation_bind_trade = {
 	}
 }
 
-sb_imperial_confederation_form_saf = {
+# Visit eligible candidates in alphabetical tag order. Strict GDP comparison
+# preserves the first tag on a tie within the human or AI pool.
+sb_saf_consider_founder = {
 	if = {
-		limit = {
-			NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
-			NOT = { has_global_variable = sb_griqualand_sequence_active_global_var }
-			NOT = { has_global_variable = sb_griqualand_ingress_delivery_pending_global_var }
-			NOT = { any_country = { country_definition = cd:NRP OR = { has_variable = sb_nrp_boundary_pending_var has_variable = sb_nrp_boundary_event_open_var has_variable = sb_nrp_boundary_refused_var has_variable = sb_nrp_boundary_play_scope has_variable = sb_nrp_boundary_confrontation_active_var has_variable = sb_nrp_trn_defence_request_queued_var } } }
-		NOT = { any_country = { OR = { country_definition = cd:CAP country_definition = cd:ABY } OR = { has_variable = sb_xhosa_frontier_war_7_scheduled_var has_variable = sb_xhosa_frontier_war_8_scheduled_var has_variable = sb_xhosa_frontier_war_9_scheduled_var } } }
-			NOT = {
-				c:TRN ?= {
-					OR = {
-						has_variable = sb_martinus_coercive_chain_active_var
-						has_variable = sb_martinus_coercive_generation_scope
-						has_variable = sb_martinus_story_humiliation_route_var
-						has_variable = sb_martinus_story_play_scope
-						has_variable = sb_martinus_legal_union_pending_var
-						has_variable = sb_martinus_legal_union_generation_scope
-						has_variable = sb_martinus_coercive_chain_pending_var
-						has_variable = sb_martinus_story_launch_lease_var
-						has_variable = sb_martinus_union_install_pending_var
-					}
-				}
-			}
-			NOT = { has_global_variable = sb_griqualand_west_refusal_contest_active_var }
-			NOT = { has_global_variable = sb_zululand_chiefdoms_open_global_var }
-			NOT = { container_exists = sb_natal_guns_bargain_generation_state }
-			NOT = { container_exists = sb_natal_refusal_generation_state }
-			NOT = { any_country = { OR = { has_variable = sb_zpb_crackdown_active_var has_variable = sb_zpb_crackdown_generation_scope has_variable = sb_zpb_crackdown_launch_lease_var has_variable = sb_zpb_crackdown_play_scope has_variable = sb_zpb_crackdown_total_conquest_route_var } } }
-			NOT = { container_exists = sb_zpb_crackdown_generation_state }
-			NOT = { container_exists = sb_natal_terminal_outcome_state }
-			NOT = { any_country = { OR = { has_variable = sb_natal_terminal_outcome_scope has_variable = sb_natal_terminal_outcome_pending_var has_variable = sb_natal_terminal_outcome_delivery_queued_var has_variable = sb_natal_terminal_outcome_popup_receipt_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_klip_river_county_pending_var has_variable = sb_klip_river_county_scheduled_var has_variable = sb_klip_river_county_ready_var has_variable = sb_klip_river_county_creation_lease_var has_variable = sb_klip_river_secession_delivery_pending_var has_variable = sb_klip_river_secession_delivery_queued_var has_variable = sb_klip_river_secession_launch_lease_var has_variable = sb_klip_river_secession_play_scope has_variable = sb_klip_river_secession_active_var has_variable = sb_klip_river_secession_frozen_state_scope has_variable = sb_klip_river_punitive_delivery_pending_var has_variable = sb_klip_river_punitive_delivery_queued_var has_variable = sb_klip_river_punitive_launch_lease_var has_variable = sb_klip_river_punitive_play_scope has_variable = sb_klip_river_punitive_active_var has_variable = sb_klip_river_punitive_frozen_state_scope has_variable = sb_klip_river_punitive_outcome_delivery_pending_var has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_nrp_boundary_pending_var has_variable = sb_nrp_boundary_event_open_var has_variable = sb_nrp_boundary_refused_var has_variable = sb_nrp_boundary_play_scope has_variable = sb_nrp_boundary_confrontation_active_var has_variable = sb_nrp_trn_defence_request_queued_var has_variable = sb_nrp_trn_defence_accepted_pending_var has_variable = sb_nrp_trn_defence_declined_pending_var has_variable = sb_nrp_deferred_defence_pact_pending_var has_variable = sb_nrp_boundary_cutback_notification_pending_var has_variable = sb_nrp_union_petition_pending_var has_variable = sb_nrp_union_petition_response_pending_var has_variable = sb_nrp_boundary_launch_lease_var } } }
-			any_country = {
-				sb_is_imperial_confederation_saf_candidate = yes
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				NOT = { has_variable = sb_great_trek_outcome_delivery_pending_var }
-			}
-		}
-		every_country = {
-			limit = {
-				sb_is_imperial_confederation_saf_candidate = yes
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				NOT = { has_variable = sb_great_trek_outcome_delivery_pending_var }
-			}
-			save_temporary_scope_as = sb_saf_candidate
-			if = {
-				limit = {
-					NOT = { exists = c:SAF }
-					NOT = {
-						any_country = {
-							sb_is_imperial_confederation_saf_candidate = yes
-							is_at_war = no
-							is_active_in_diplomatic_play = no
-							NOT = { has_variable = sb_great_trek_outcome_delivery_pending_var }
-							gdp > { value = scope:sb_saf_candidate.gdp }
-						}
-					}
-				}
-				save_scope_as = sb_saf_founder
-				change_tag = SAF
-			}
-		}
+		limit = { NOT = { exists = scope:sb_saf_founder } }
+		save_scope_as = sb_saf_founder
 	}
 	else_if = {
 		limit = {
-			NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
-			NOT = { has_global_variable = sb_griqualand_sequence_active_global_var }
-			NOT = { has_global_variable = sb_griqualand_ingress_delivery_pending_global_var }
-			NOT = { any_country = { country_definition = cd:NRP OR = { has_variable = sb_nrp_boundary_pending_var has_variable = sb_nrp_boundary_event_open_var has_variable = sb_nrp_boundary_refused_var has_variable = sb_nrp_boundary_play_scope has_variable = sb_nrp_boundary_confrontation_active_var has_variable = sb_nrp_trn_defence_request_queued_var } } }
-		NOT = { any_country = { OR = { country_definition = cd:CAP country_definition = cd:ABY } OR = { has_variable = sb_xhosa_frontier_war_7_scheduled_var has_variable = sb_xhosa_frontier_war_8_scheduled_var has_variable = sb_xhosa_frontier_war_9_scheduled_var } } }
-			NOT = {
-				c:TRN ?= {
-					OR = {
-						has_variable = sb_martinus_coercive_chain_active_var
-						has_variable = sb_martinus_coercive_generation_scope
-						has_variable = sb_martinus_story_humiliation_route_var
-						has_variable = sb_martinus_story_play_scope
-						has_variable = sb_martinus_legal_union_pending_var
-						has_variable = sb_martinus_legal_union_generation_scope
-						has_variable = sb_martinus_coercive_chain_pending_var
-						has_variable = sb_martinus_story_launch_lease_var
-						has_variable = sb_martinus_union_install_pending_var
-					}
+			OR = {
+				AND = { is_ai = no scope:sb_saf_founder = { is_ai = yes } }
+				AND = {
+					OR = { is_ai = no scope:sb_saf_founder = { is_ai = yes } }
+					gdp > { value = scope:sb_saf_founder.gdp }
 				}
 			}
-			NOT = { has_global_variable = sb_griqualand_west_refusal_contest_active_var }
-			NOT = { has_global_variable = sb_zululand_chiefdoms_open_global_var }
-			NOT = { container_exists = sb_natal_guns_bargain_generation_state }
-			NOT = { container_exists = sb_natal_refusal_generation_state }
-			NOT = { any_country = { OR = { has_variable = sb_zpb_crackdown_active_var has_variable = sb_zpb_crackdown_generation_scope has_variable = sb_zpb_crackdown_launch_lease_var has_variable = sb_zpb_crackdown_play_scope has_variable = sb_zpb_crackdown_total_conquest_route_var } } }
-			NOT = { container_exists = sb_zpb_crackdown_generation_state }
-			NOT = { container_exists = sb_natal_terminal_outcome_state }
-			NOT = { any_country = { OR = { has_variable = sb_natal_terminal_outcome_scope has_variable = sb_natal_terminal_outcome_pending_var has_variable = sb_natal_terminal_outcome_delivery_queued_var has_variable = sb_natal_terminal_outcome_popup_receipt_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_klip_river_county_pending_var has_variable = sb_klip_river_county_scheduled_var has_variable = sb_klip_river_county_ready_var has_variable = sb_klip_river_county_creation_lease_var has_variable = sb_klip_river_secession_delivery_pending_var has_variable = sb_klip_river_secession_delivery_queued_var has_variable = sb_klip_river_secession_launch_lease_var has_variable = sb_klip_river_secession_play_scope has_variable = sb_klip_river_secession_active_var has_variable = sb_klip_river_secession_frozen_state_scope has_variable = sb_klip_river_punitive_delivery_pending_var has_variable = sb_klip_river_punitive_delivery_queued_var has_variable = sb_klip_river_punitive_launch_lease_var has_variable = sb_klip_river_punitive_play_scope has_variable = sb_klip_river_punitive_active_var has_variable = sb_klip_river_punitive_frozen_state_scope has_variable = sb_klip_river_punitive_outcome_delivery_pending_var has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_nrp_boundary_pending_var has_variable = sb_nrp_boundary_event_open_var has_variable = sb_nrp_boundary_refused_var has_variable = sb_nrp_boundary_play_scope has_variable = sb_nrp_boundary_confrontation_active_var has_variable = sb_nrp_trn_defence_request_queued_var has_variable = sb_nrp_trn_defence_accepted_pending_var has_variable = sb_nrp_trn_defence_declined_pending_var has_variable = sb_nrp_deferred_defence_pact_pending_var has_variable = sb_nrp_boundary_cutback_notification_pending_var has_variable = sb_nrp_union_petition_pending_var has_variable = sb_nrp_union_petition_response_pending_var has_variable = sb_nrp_boundary_launch_lease_var } } }
-			c:CAP ?= {
-				is_country_alive = yes
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				NOT = { has_variable = sb_great_trek_outcome_delivery_pending_var }
-				sb_is_imperial_confederation_level_1_british_subject = yes
-			}
 		}
-		c:CAP ?= {
-			save_scope_as = sb_saf_founder
-			change_tag = SAF
+		save_scope_as = sb_saf_founder
+	}
+}
+
+sb_saf_freeze_signatory = {
+	c:$TAG$ ?= {
+		if = {
+			limit = { sb_is_imperial_confederation_saf_candidate = yes }
+			add_to_temporary_list = sb_saf_signatories
+			if = {
+				limit = { sb_saf_can_head_confederation = yes }
+				sb_saf_consider_founder = yes
+			}
 		}
 	}
+}
+
+sb_imperial_confederation_form_saf = {
 	if = {
-		limit = { exists = c:SAF }
-		c:SAF = {
-			set_variable = sb_confederated_south_africa_var
+		limit = { sb_saf_can_form_confederation = yes }
+		clear_saved_scope = sb_saf_founder
+		sb_saf_freeze_signatory = { TAG = ABY }
+		sb_saf_freeze_signatory = { TAG = BSA }
+		sb_saf_freeze_signatory = { TAG = CAP }
+		sb_saf_freeze_signatory = { TAG = KLR }
+		sb_saf_freeze_signatory = { TAG = LJT }
+		sb_saf_freeze_signatory = { TAG = LYD }
+		sb_saf_freeze_signatory = { TAG = NAL }
+		sb_saf_freeze_signatory = { TAG = NRD }
+		sb_saf_freeze_signatory = { TAG = NRP }
+		sb_saf_freeze_signatory = { TAG = ORA }
+		sb_saf_freeze_signatory = { TAG = SGO }
+		sb_saf_freeze_signatory = { TAG = TRN }
+		sb_saf_freeze_signatory = { TAG = ZPB }
+		scope:sb_saf_founder ?= {
+			overlord = { save_temporary_scope_as = sb_saf_original_overlord }
 			if = {
-				limit = { NOT = { has_journal_entry = je_sb_confederate_southern_africa } }
-				add_journal_entry = { type = je_sb_confederate_southern_africa }
+				limit = { NOT = { is_direct_subject_of = c:GBR } }
+				c:GBR = { transfer_subject = scope:sb_saf_founder }
 			}
+			sb_saf_prepare_confederal_government = yes
+			if = {
+				limit = { is_direct_subject_of = c:GBR sb_saf_founder_can_hold_dependencies = yes }
+				sb_saf_record_imperial_founder = yes
+				change_tag = SAF
+			}
+			else_if = {
+				limit = { NOT = { overlord = scope:sb_saf_original_overlord } }
+				scope:sb_saf_original_overlord = { transfer_subject = scope:sb_saf_founder }
+			}
+		}
+		if = {
+			limit = { c:SAF ?= scope:sb_saf_founder }
+			c:SAF = {
+				set_variable = sb_confederated_south_africa_var
+				sb_normalize_afrikaner_primary = yes
+				sb_saf_enrol_frozen_signatories = yes
+				if = {
+					limit = { NOT = { has_journal_entry = je_sb_confederate_southern_africa } }
+					add_journal_entry = { type = je_sb_confederate_southern_africa }
+				}
+			}
+			c:SAF = { sb_saf_confirm_constituents = yes }
+		}
+	}
+}
+
+sb_saf_prepare_confederal_government = {
+	if = {
+		limit = { is_direct_subject_of = c:GBR NOT = { sb_saf_founder_can_hold_dependencies = yes } }
+		save_temporary_scope_as = sb_saf_prospective_colony
+		if = { limit = { is_country_type = recognized } save_temporary_scope_as = sb_saf_recognized_founder }
+		if = { limit = { is_country_type = unrecognized } save_temporary_scope_as = sb_saf_unrecognized_founder }
+		if = { limit = { NOT = { is_country_type = colonial } } set_country_type = colonial }
+		if = {
+			limit = { c:GBR = { can_have_as_subject = { who = scope:sb_saf_prospective_colony type = subject_type_colony } } }
+			change_subject_type = subject_type_colony
+		}
+		if = {
+			limit = { NOT = { is_subject_type = subject_type_colony } }
+			if = { limit = { scope:sb_saf_recognized_founder ?= this } set_country_type = recognized }
+			else_if = { limit = { scope:sb_saf_unrecognized_founder ?= this } set_country_type = unrecognized }
+		}
+	}
+}
+
+# Persist the definition separately from the live country. Neither annexation
+# by a third party nor loss of the pact extinguishes a founding obligation.
+sb_saf_enrol_frozen_signatories = {
+	every_in_list = {
+		list = sb_saf_signatories
+		limit = { NOT = { this = c:SAF } }
+		save_temporary_scope_as = sb_saf_member
+		c:SAF = {
+			add_to_variable_list = { name = sb_saf_founding_members target = scope:sb_saf_member.country_definition }
+			add_to_variable_list = { name = sb_saf_outstanding_members target = scope:sb_saf_member.country_definition }
+			add_to_variable_list = { name = sb_saf_members_awaiting_pact target = scope:sb_saf_member.country_definition }
+		}
+		sb_saf_install_constituent_pact = yes
+	}
+	set_variable = sb_saf_roster_initialised
+}
+
+# A failed native transfer is never an accession. Keep its receipt on SAF
+# and revalidate British sovereignty before attempting the same pact again.
+sb_saf_install_constituent_pact = {
+	save_temporary_scope_as = sb_saf_member
+	if = {
+		limit = {
+			c:SAF ?= {
+				has_variable = sb_confederated_south_africa_var
+				is_target_in_variable_list = { name = sb_saf_members_awaiting_pact target = scope:sb_saf_member.country_definition }
+			}
+			is_subject_of = c:GBR
+			is_at_war = no
+			is_active_in_diplomatic_play = no
+		}
+		if = {
+			limit = { NOT = { is_direct_subject_of = c:SAF } }
+			c:SAF = { transfer_subject = scope:sb_saf_member }
+		}
+		if = {
+			limit = { is_direct_subject_of = c:SAF NOT = { is_subject_type = subject_type_sb_confederal_state } }
+			change_subject_type = subject_type_sb_confederal_state
+		}
+		if = {
+			limit = { is_direct_subject_of = c:SAF is_subject_type = subject_type_sb_confederal_state }
+			c:SAF = { remove_list_variable = { name = sb_saf_members_awaiting_pact target = scope:sb_saf_member.country_definition } }
+		}
+	}
+}
+
+sb_saf_confirm_constituents = {
+	if = {
+		limit = {
+			NOT = { any_in_list = { variable = sb_saf_members_awaiting_pact always = yes } }
+			NOT = { has_global_variable = sb_imperial_confederation_scheme_resolved_var }
 		}
 		set_global_variable = sb_imperial_confederation_scheme_resolved_var
 		sb_bechuanaland_handle_post_open_lifecycle = yes
 	}
 }
 
-sb_confederated_south_africa_expand = {
+# The constituent pact is evidence of membership in an unfinished legacy
+# confederation. An unrelated British subject has no such admission receipt.
+sb_saf_migrate_founding_roster = {
 	if = {
 		limit = {
-			NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
-			NOT = { has_global_variable = sb_zululand_chiefdoms_open_global_var }
-			NOT = { container_exists = sb_natal_guns_bargain_generation_state }
-			NOT = { container_exists = sb_natal_refusal_generation_state }
-			NOT = { any_country = { OR = { has_variable = sb_zpb_crackdown_active_var has_variable = sb_zpb_crackdown_generation_scope has_variable = sb_zpb_crackdown_launch_lease_var has_variable = sb_zpb_crackdown_play_scope has_variable = sb_zpb_crackdown_total_conquest_route_var } } }
-			NOT = { container_exists = sb_zpb_crackdown_generation_state }
-			NOT = { container_exists = sb_natal_terminal_outcome_state }
-			NOT = { any_country = { OR = { has_variable = sb_natal_terminal_outcome_scope has_variable = sb_natal_terminal_outcome_pending_var has_variable = sb_natal_terminal_outcome_delivery_queued_var has_variable = sb_natal_terminal_outcome_popup_receipt_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_klip_river_county_pending_var has_variable = sb_klip_river_county_scheduled_var has_variable = sb_klip_river_county_ready_var has_variable = sb_klip_river_county_creation_lease_var has_variable = sb_klip_river_secession_delivery_pending_var has_variable = sb_klip_river_secession_delivery_queued_var has_variable = sb_klip_river_secession_launch_lease_var has_variable = sb_klip_river_secession_play_scope has_variable = sb_klip_river_secession_active_var has_variable = sb_klip_river_secession_frozen_state_scope has_variable = sb_klip_river_punitive_delivery_pending_var has_variable = sb_klip_river_punitive_delivery_queued_var has_variable = sb_klip_river_punitive_launch_lease_var has_variable = sb_klip_river_punitive_play_scope has_variable = sb_klip_river_punitive_active_var has_variable = sb_klip_river_punitive_frozen_state_scope has_variable = sb_klip_river_punitive_outcome_delivery_pending_var has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_nrp_boundary_pending_var has_variable = sb_nrp_boundary_event_open_var has_variable = sb_nrp_boundary_refused_var has_variable = sb_nrp_boundary_play_scope has_variable = sb_nrp_boundary_confrontation_active_var has_variable = sb_nrp_trn_defence_request_queued_var has_variable = sb_nrp_trn_defence_accepted_pending_var has_variable = sb_nrp_trn_defence_declined_pending_var has_variable = sb_nrp_deferred_defence_pact_pending_var has_variable = sb_nrp_boundary_cutback_notification_pending_var has_variable = sb_nrp_union_petition_pending_var has_variable = sb_nrp_union_petition_response_pending_var has_variable = sb_nrp_boundary_launch_lease_var } } }
-			NOT = {
-				c:TRN ?= {
-					OR = {
-						has_variable = sb_martinus_coercive_chain_pending_var
-						has_variable = sb_martinus_coercive_chain_active_var
-						has_variable = sb_martinus_coercive_generation_scope
-						has_variable = sb_martinus_story_humiliation_route_var
-						has_variable = sb_martinus_story_launch_lease_var
-						has_variable = sb_martinus_story_play_scope
-						has_variable = sb_martinus_legal_union_pending_var
-						has_variable = sb_martinus_legal_union_generation_scope
-						has_variable = sb_martinus_union_install_pending_var
-					}
-				}
-			}
-			c:GBR ?= {
-				any_scope_state = {
-					region = sr:region_southern_africa
-					is_under_colonization = no
-				}
-			}
+			is_subject_of = c:GBR
+			NOT = { is_direct_subject_of = c:GBR }
 		}
-		c:GBR ?= {
-			random_scope_state = {
-				limit = {
-					region = sr:region_southern_africa
-					is_under_colonization = no
+		c:GBR = { transfer_subject = c:SAF }
+	}
+	every_direct_subject = {
+		limit = {
+			sb_saf_is_signatory_definition = yes
+			is_subject_type = subject_type_sb_confederal_state
+		}
+		add_to_temporary_list = sb_saf_signatories
+	}
+	sb_saf_prepare_confederal_government = yes
+	sb_saf_enrol_frozen_signatories = yes
+}
+
+sb_saf_inherit_member_story = {
+	save_temporary_scope_as = sb_saf_receiver
+	$MEMBER$ = {
+		if = {
+			limit = { has_variable = sb_kimberley_ora_pressed_claim_var }
+			scope:sb_saf_receiver = { set_variable = sb_kimberley_ora_pressed_claim_var }
+		}
+		if = {
+			limit = { has_variable = sb_kimberley_ora_claimant_var }
+			scope:sb_saf_receiver = { set_variable = sb_kimberley_ora_claimant_var }
+		}
+		if = {
+			limit = { has_variable = sb_kimberley_trn_claimant_var }
+			scope:sb_saf_receiver = { set_variable = sb_kimberley_trn_claimant_var }
+		}
+		if = {
+			limit = { has_claim = s:STATE_GRIQUALAND_WEST }
+			s:STATE_GRIQUALAND_WEST = { add_claim = scope:sb_saf_receiver }
+		}
+		every_direct_subject = {
+			limit = { OR = { country_definition = cd:WBL country_definition = cd:SGO } }
+			save_temporary_scope_as = sb_saf_local_dependency
+			scope:sb_saf_receiver = { transfer_subject = scope:sb_saf_local_dependency }
+		}
+		if = {
+			limit = { has_variable = sb_settled_drakensberg_var }
+			scope:sb_saf_receiver = { set_variable = sb_settled_drakensberg_var }
+		}
+		if = {
+			limit = { OR = { has_variable = sb_ora_annexed_bst_var has_journal_entry = je_sb_settle_drakensberg } }
+			scope:sb_saf_receiver = {
+				set_variable = sb_ora_annexed_bst_var
+				if = {
+					limit = {
+						NOT = { has_variable = sb_settled_drakensberg_var }
+						NOT = { has_journal_entry = je_sb_settle_drakensberg }
+					}
+					add_journal_entry = { type = je_sb_settle_drakensberg }
 				}
-				set_state_owner = c:SAF
 			}
 		}
 	}
-	else_if = {
-		limit = {
-			NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
-			NOT = { has_global_variable = sb_zululand_chiefdoms_open_global_var }
-			NOT = { container_exists = sb_natal_guns_bargain_generation_state }
-			NOT = { container_exists = sb_natal_refusal_generation_state }
-			NOT = { any_country = { OR = { has_variable = sb_zpb_crackdown_active_var has_variable = sb_zpb_crackdown_generation_scope has_variable = sb_zpb_crackdown_launch_lease_var has_variable = sb_zpb_crackdown_play_scope has_variable = sb_zpb_crackdown_total_conquest_route_var } } }
-			NOT = { container_exists = sb_zpb_crackdown_generation_state }
-			NOT = { container_exists = sb_natal_terminal_outcome_state }
-			NOT = { any_country = { OR = { has_variable = sb_natal_terminal_outcome_scope has_variable = sb_natal_terminal_outcome_pending_var has_variable = sb_natal_terminal_outcome_delivery_queued_var has_variable = sb_natal_terminal_outcome_popup_receipt_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_klip_river_county_pending_var has_variable = sb_klip_river_county_scheduled_var has_variable = sb_klip_river_county_ready_var has_variable = sb_klip_river_county_creation_lease_var has_variable = sb_klip_river_secession_delivery_pending_var has_variable = sb_klip_river_secession_delivery_queued_var has_variable = sb_klip_river_secession_launch_lease_var has_variable = sb_klip_river_secession_play_scope has_variable = sb_klip_river_secession_active_var has_variable = sb_klip_river_secession_frozen_state_scope has_variable = sb_klip_river_punitive_delivery_pending_var has_variable = sb_klip_river_punitive_delivery_queued_var has_variable = sb_klip_river_punitive_launch_lease_var has_variable = sb_klip_river_punitive_play_scope has_variable = sb_klip_river_punitive_active_var has_variable = sb_klip_river_punitive_frozen_state_scope has_variable = sb_klip_river_punitive_outcome_delivery_pending_var has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } } }
-			NOT = { any_country = { OR = { has_variable = sb_nrp_boundary_pending_var has_variable = sb_nrp_boundary_event_open_var has_variable = sb_nrp_boundary_refused_var has_variable = sb_nrp_boundary_play_scope has_variable = sb_nrp_boundary_confrontation_active_var has_variable = sb_nrp_trn_defence_request_queued_var has_variable = sb_nrp_trn_defence_accepted_pending_var has_variable = sb_nrp_trn_defence_declined_pending_var has_variable = sb_nrp_deferred_defence_pact_pending_var has_variable = sb_nrp_boundary_cutback_notification_pending_var has_variable = sb_nrp_union_petition_pending_var has_variable = sb_nrp_union_petition_response_pending_var has_variable = sb_nrp_boundary_launch_lease_var } } }
-			NOT = {
-				c:TRN ?= {
-					OR = {
-						has_variable = sb_martinus_coercive_chain_pending_var
-						has_variable = sb_martinus_coercive_chain_active_var
-						has_variable = sb_martinus_coercive_generation_scope
-						has_variable = sb_martinus_story_humiliation_route_var
-						has_variable = sb_martinus_story_launch_lease_var
-						has_variable = sb_martinus_story_play_scope
-						has_variable = sb_martinus_legal_union_pending_var
-						has_variable = sb_martinus_legal_union_generation_scope
-						has_variable = sb_martinus_union_install_pending_var
-					}
-				}
+}
+
+sb_saf_federate_with = {
+	if = {
+		limit = { sb_saf_can_federate_with = { TAG = $TAG$ } }
+		if = {
+			limit = { c:$TAG$ = { is_ai = no } }
+			c:$TAG$ = {
+				if = { limit = { c:SAF = { is_ai = yes } } play_as = c:SAF }
+				else_if = { limit = { c:GBR ?= { is_ai = yes } } play_as = c:GBR }
 			}
-			any_country = {
-				is_country_alive = yes
-				is_ai = yes
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				NOT = { has_variable = sb_great_trek_outcome_delivery_pending_var }
-				NOT = { country_definition = cd:SAF }
-				sb_is_imperial_confederation_level_1_british_subject = yes
-				any_scope_state = {
-					region = sr:region_southern_africa
-					is_under_colonization = no
-				}
-			}
-		}
-		random_country = {
-			limit = {
-				is_country_alive = yes
-				is_ai = yes
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				NOT = { has_variable = sb_great_trek_outcome_delivery_pending_var }
-				NOT = { country_definition = cd:SAF }
-				sb_is_imperial_confederation_level_1_british_subject = yes
-				any_scope_state = {
-					region = sr:region_southern_africa
-					is_under_colonization = no
-				}
-			}
-			save_temporary_scope_as = sb_confederated_south_africa_expand_target
 		}
 		if = {
-			limit = {
-				scope:sb_confederated_south_africa_expand_target = {
-					any_scope_state = {
-						NOT = { region = sr:region_southern_africa }
-					}
+			limit = { c:$TAG$ = { is_ai = yes } }
+			sb_saf_inherit_member_story = { MEMBER = c:$TAG$ }
+			annex_with_incorporation = c:$TAG$
+			if = {
+				limit = { NOT = { c:$TAG$ ?= { is_country_alive = yes } } }
+				remove_list_variable = { name = sb_saf_outstanding_members target = cd:$TAG$ }
+				if = {
+					limit = { sb_saf_has_absorbed_founding_roster = yes }
+					set_variable = sb_federated_south_africa_var
 				}
 			}
-			scope:sb_confederated_south_africa_expand_target = {
-				random_scope_state = {
-					limit = {
-						region = sr:region_southern_africa
-						is_under_colonization = no
-					}
-					set_state_owner = c:SAF
-				}
-			}
-		}
-		else = {
-			annex_with_incorporation = scope:sb_confederated_south_africa_expand_target
 		}
 	}
 }
 
 sb_imperial_confederation_recover_terminal_je = {
+	# This runs on GBR even after the founder has left the recruitment pool.
+	if = {
+		limit = {
+			has_global_variable = sb_imperial_confederation_scheme_unlocked_var
+			NOT = { has_global_variable = sb_imperial_confederation_terminal_je_settled_var }
+			sb_imperial_confederation_has_formed_saf = yes
+		}
+		if = {
+			limit = { NOT = { exists = je:je_sb_imperial_confederation_scheme } }
+			add_contextless_journal_entry = je_sb_imperial_confederation_scheme
+		}
+		je:je_sb_imperial_confederation_scheme ?= {
+			if = {
+				limit = { c:GBR = { NOT = { is_involved_in_journal_entry = je_sb_imperial_confederation_scheme } } }
+				add_involved_country = c:GBR
+			}
+			if = {
+				limit = { c:SAF = { NOT = { is_involved_in_journal_entry = je_sb_imperial_confederation_scheme } } }
+				add_involved_country = c:SAF
+			}
+		}
+	}
 	if = {
 		limit = {
 			has_global_variable = sb_imperial_confederation_scheme_resolved_var

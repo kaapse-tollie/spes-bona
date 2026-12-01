@@ -67,6 +67,7 @@ sb_on_rhodesian_venture_monthly_pulse_country = {
 		OR = {
 			has_modifier = sb_british_south_africa_company_charter_slot
 			AND = {
+				NOT = { has_variable = sb_au_rhodesian_charter_settled }
 				has_company = company_type:company_sb_british_south_africa_company
 				c:BSA ?= { is_country_alive = yes }
 				OR = {
@@ -88,6 +89,7 @@ sb_on_rhodesian_venture_monthly_pulse_country = {
 	effect = {
 		if = {
 			limit = {
+				NOT = { has_variable = sb_au_rhodesian_charter_settled }
 				has_company = company_type:company_sb_british_south_africa_company
 				c:BSA ?= { is_country_alive = yes }
 				OR = {
