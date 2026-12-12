@@ -555,6 +555,7 @@ sb_saf_can_federate_with = {
 	is_active_in_diplomatic_play = no
 	NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
 	c:$TAG$ ?= {
+		exists = c:SAF
 		is_direct_subject_of = c:SAF
 		is_subject_type = subject_type_sb_confederal_state
 		liberty_desire <= 0
@@ -647,6 +648,7 @@ sb_saf_can_form_confederation = {
 
 sb_saf_can_consent_to_handoff = {
 	is_ai = no
+	exists = c:SAF
 	is_direct_subject_of = c:SAF
 	is_subject_type = subject_type_sb_confederal_state
 	c:SAF ?= {

@@ -165,7 +165,10 @@ value is correct. See the [Chiefdoms presentation check](../compatibility/chiefd
 ## UI-08 — Use supported journal fields and renderers
 
 The default pin field is
-`should_be_pinned_by_default_uninvolved_or_context`. A custom `complete`
+`should_be_pinned_by_default_uninvolved_or_context`. Include
+`activation_description = { always = yes }` even on script-added journal entries
+(`add_journal_entry`), because the journal-entry type loader requires the field
+regardless of whether `possible` or `is_shown_when_inactive` is set. A custom `complete`
 trigger can make automatic `_goal` text redundant. Adding CMF's scripted-button
 widget does not replace the default button grid. Inspect the existing renderer
 before adding a second one.

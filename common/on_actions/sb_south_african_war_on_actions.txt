@@ -68,7 +68,7 @@ sb_saw_update_goals = {
 }
 
 sb_saw_refresh_removed_terms = {
-	trigger = { this ?= global_var:sb_saw_play is_war = no }
+	trigger = { exists = global_var:sb_saw_play this ?= global_var:sb_saw_play is_war = no }
 	# Let the engine finish withdrawing the participant and removing its demands.
 	effect = { set_global_variable = sb_saw_partition_refresh_pending }
 }

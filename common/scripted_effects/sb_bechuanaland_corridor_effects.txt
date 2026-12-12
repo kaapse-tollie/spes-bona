@@ -1386,7 +1386,7 @@ sb_bechuanaland_repair_sgo_subject_if_needed = {
 		if = {
 			limit = {
 				c:TRN ?= { sb_bechuanaland_boer_actor = yes }
-				c:SGO ?= { is_direct_subject_of = c:TRN }
+				c:SGO ?= { exists = c:TRN is_direct_subject_of = c:TRN }
 			}
 			c:TRN ?= { sb_bechuanaland_ensure_sgo_subject_of_root = yes }
 		}
@@ -1627,20 +1627,6 @@ sb_bechuanaland_transfer_caprivi_to_swa = {
 	}
 }
 
-sb_bechuanaland_annex_sgo_and_wbl_to_cap = {
-	c:CAP ?= {
-		if = {
-			limit = { c:SGO ?= { is_country_alive = yes } }
-			annex = c:SGO
-		}
-		if = {
-			limit = { c:WBL ?= { is_country_alive = yes } }
-			annex = c:WBL
-		}
-	}
-	sb_cap_ai_incorporate_griqualand_west = yes
-}
-
 sb_bechuanaland_transfer_tsw_corridor_to_root = {
 	save_temporary_scope_as = sb_bechuanaland_corridor_recipient
 	s:STATE_BECHUANALAND = {
@@ -1812,14 +1798,6 @@ sb_bechuanaland_reserve_caprivi_decision = {
 	}
 }
 
-sb_bechuanaland_resolve_warren_without_swa_appeal = {
-	sb_bechuanaland_finish_warren_attempt = yes
-	sb_bechuanaland_reset_warren_attempt_country_flags = yes
-	sb_bechuanaland_clear_escalation_decision = yes
-	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_british_alignment_warren_pending_var } }
-	sb_bechuanaland_start_cap_sgo_annex_war = yes
-}
-
 sb_bechuanaland_queue_sgo_annexation_offer = {
 	if = {
 		limit = {
@@ -1940,37 +1918,6 @@ sb_bechuanaland_prepare_gbr_warren_demand = {
 	sb_bechuanaland_start_warren_negotiation = yes
 }
 
-# ROOT = Warren recipient. The delayed chain retains its decision reservation
-# while control passes to the current SWA sponsor.
-sb_bechuanaland_prepare_swa_intervention_choice = {
-	if = {
-		limit = {
-			any_country = { sb_bechuanaland_swa_active_sponsor = yes }
-			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_defender_scope }
-			OR = {
-				container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_cap_source_var }
-				container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_gbr_source_var }
-			}
-		}
-		every_country = {
-			limit = { sb_bechuanaland_swa_active_sponsor = yes }
-			if = {
-				limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_cap_source_var } }
-				trigger_event = { id = sb_bechuanaland_corridor.020 days = 3 popup = yes }
-			}
-			else_if = {
-				limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_gbr_source_var } }
-				trigger_event = { id = sb_bechuanaland_corridor.021 days = 3 popup = yes }
-			}
-		}
-	}
-	else = {
-		# No valid sponsor remains to hear an appeal; finish the Warren route
-		# directly instead of leaving the refusal as a no-op.
-		sb_bechuanaland_resolve_warren_without_swa_appeal = yes
-	}
-}
-
 sb_bechuanaland_clear_pending_crisis_flags = {
 	sb_bechuanaland_clear_escalation_decision = yes
 	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_escalation_pending_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_crisis_escalation_pending_var } }
@@ -1984,7 +1931,6 @@ sb_bechuanaland_clear_pending_crisis_flags = {
 	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_influence_deferred_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_crisis_influence_deferred_var } }
 	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_attempt_active_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_warren_attempt_active_var } }
 	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_attempt_active_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_caprivi_attempt_active_var } }
-	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_british_alignment_warren_pending_var } }
 	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_sgo_annexation_offer_pending_var } }
 	if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_settlement_pending_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_british_settlement_pending_var } }
 }
@@ -2779,6 +2725,7 @@ sb_bechuanaland_add_early_boer_war_secondary_goals = {
 			}
 			c:ORA ?= {
 				is_country_alive = yes
+				exists = c:TRN
 				is_direct_subject_of = c:TRN
 				sb_bechuanaland_is_boer_swa_war_side_member = yes
 			}

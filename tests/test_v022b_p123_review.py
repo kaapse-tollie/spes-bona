@@ -213,6 +213,8 @@ class RaidRecoveryTests(TestCase):
         self.assertTrue(w.condition(gate, w.movement))
 
     def test_exact_live_play_war_end_backdown_and_external_annexation(self):
+        trigger = field(RAID_HOOKS['sb_jameson_on_play_closed'], 'trigger')
+        self.assertEqual(('exists', '=', 'global_var:sb_jameson_rising_play'), trigger[0])
         for ending in ('play', 'war', 'backdown', 'war_end', 'native_end', 'removed', 'annexed'):
             with self.subTest(ending=ending):
                 w = RaidWorld()
@@ -562,6 +564,8 @@ class WarReviewTests(TestCase):
             self.assertEqual([holder['id']], w.awards)
 
     def test_partition_removal_and_side_switch_rebuild_exact_state_targets(self):
+        trigger = field(WAR_HOOKS['sb_saw_refresh_removed_terms'], 'trigger')
+        self.assertEqual(('exists', '=', 'global_var:sb_saw_play'), trigger[0])
         w = WarWorld()
         ora, cap = w.tags['ORA'], w.tags['CAP']
         w.play.update(defenders=[ora], attackers=[cap])
@@ -621,7 +625,7 @@ class DorslandWorld(FrontierB123Runtime):
             return self.parcel
         if key in ('relations_threshold:cordial', 'rank_value:insignificant_power'):
             return 1
-        if key.startswith('relations:'):
+        if key in ('"relations(c:LJT)"', '"relations(c:SWA)"'):
             return scope.get(key, 0)
         return super().ref(key, scope, prev)
 
@@ -669,6 +673,19 @@ class DorslandWorld(FrontierB123Runtime):
 
 
 class DorslandReviewTests(TestCase):
+    def test_cordial_relations_block_the_challenge_at_each_tier(self):
+        for direct_score, overlord_score, top_score in product((0, 1), repeat=3):
+            w = DorslandWorld(True)
+            patron, senior = w.tags['ORA'], w.tags['TRN']
+            w.ljt.update(overlord=patron, top_overlord=senior)
+            patron.update(overlord=senior, top_overlord=senior)
+            w.swa.update(overlord=senior, top_overlord=senior)
+            w.swa['"relations(c:LJT)"'] = direct_score
+            patron['"relations(c:SWA)"'] = overlord_score
+            senior['"relations(c:SWA)"'] = top_score
+            w.month()
+            self.assertEqual(not any((direct_score, overlord_score, top_score)), bool(w.challenges))
+
     def test_absorption_requires_windhoek_adjacency_an_enclave_and_peace_for_both(self):
         for player, blocker in product((False, True), ('outpost', 'disconnected', 'outside', 'overlord',
                                                         'SWA war', 'LJT war', 'SWA play', 'LJT play', 'restored')):
@@ -719,7 +736,7 @@ class DorslandReviewTests(TestCase):
             w.month()
             self.assertEqual([], w.challenges)
         for block_play in ({'aggressive_diplomatic_plays_permitted': False}, {'has_truce_with': {'c:LJT'}},
-                           {'is_diplomatic_play_ally_of': {'c:LJT'}}, {'relations:c:LJT': 1},
+                           {'is_diplomatic_play_ally_of': {'c:LJT'}}, {'"relations(c:LJT)"': 1},
                            {'any_scope_treaty': [dict(binds={'c:LJT'}, any_scope_article=[dict(has_type={'alliance'})])]}):
             w = DorslandWorld(True)
             w.swa.update(block_play)

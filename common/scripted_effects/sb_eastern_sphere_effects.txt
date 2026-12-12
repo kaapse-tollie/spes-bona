@@ -969,15 +969,15 @@ sb_saf_install_constituent_pact = {
 			is_active_in_diplomatic_play = no
 		}
 		if = {
-			limit = { NOT = { is_direct_subject_of = c:SAF } }
+			limit = { NOT = { AND = { exists = c:SAF is_direct_subject_of = c:SAF } } }
 			c:SAF = { transfer_subject = scope:sb_saf_member }
 		}
 		if = {
-			limit = { is_direct_subject_of = c:SAF NOT = { is_subject_type = subject_type_sb_confederal_state } }
+			limit = { exists = c:SAF is_direct_subject_of = c:SAF NOT = { is_subject_type = subject_type_sb_confederal_state } }
 			change_subject_type = subject_type_sb_confederal_state
 		}
 		if = {
-			limit = { is_direct_subject_of = c:SAF is_subject_type = subject_type_sb_confederal_state }
+			limit = { exists = c:SAF is_direct_subject_of = c:SAF is_subject_type = subject_type_sb_confederal_state }
 			c:SAF = { remove_list_variable = { name = sb_saf_members_awaiting_pact target = scope:sb_saf_member.country_definition } }
 		}
 	}

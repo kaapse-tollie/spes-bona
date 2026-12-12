@@ -28,7 +28,6 @@
 		if = {
 			limit = {
 				sb_nam_german_survey_can_receive_maps = yes
-				NOT = { has_variable = sb_nam_german_missionary_support_offered_var }
 				je:je_sb_map_namibian_coast = { NOT = { has_variable = sb_nam_maps_offer_var } }
 			}
 			je:je_sb_map_namibian_coast = {
@@ -82,15 +81,11 @@
 				sb_nam_sync_frontier_generation = yes
 			}
 			if = {
-				limit = { NOT = { has_variable = sb_nam_sponsor_claims_relinquished_var } }
-				if = {
-					limit = { var:sb_nam_policy_founder_var ?= { has_variable = sb_nam_policy_colony_founded_var } }
-					var:sb_nam_policy_founder_var = { sb_nam_relinquish_swa_coastal_claims = yes }
+				limit = {
+					NOT = { has_variable = sb_nam_sponsor_claims_relinquished_var }
+					var:sb_nam_policy_founder_var ?= { has_variable = sb_nam_policy_colony_founded_var }
 				}
-				else_if = {
-					limit = { overlord ?= { has_variable = sb_nam_mapping_permanent_engagement_var } }
-					overlord = { sb_nam_relinquish_swa_coastal_claims = yes }
-				}
+				var:sb_nam_policy_founder_var = { sb_nam_relinquish_swa_coastal_claims = yes }
 			}
 			if = {
 				limit = {

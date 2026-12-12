@@ -1,4 +1,4 @@
-﻿# Common Victoria 3 modding pitfalls
+# Common Victoria 3 modding pitfalls
 
 Use this index before changing or reviewing scripts or investigating a regression.
 Select the relevant topics below. Search those files first using headings and

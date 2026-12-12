@@ -36,6 +36,7 @@ sb_chiefs_constitutional_uprising_allowed = {
 sb_chiefs_partition_intact = {
  is_country_alive = yes
  c:NAL ?= { is_country_alive = yes }
+ exists = c:NAL
  is_direct_subject_of = c:NAL
  owns_entire_state_region = STATE_ZULULAND
 }
@@ -118,7 +119,7 @@ sb_chiefs_active_split = {
  container:sb_zululand_chiefdoms_state ?= {
   exists = var:sb_chiefs_war_scope
   var:sb_chiefs_war_scope = { is_civil_war_type = revolution civil_war_progress >= 1 }
-  var:sb_chiefs_origin_scope ?= { is_country_alive = yes is_direct_subject_of = c:NAL }
+  var:sb_chiefs_origin_scope ?= { is_country_alive = yes exists = c:NAL is_direct_subject_of = c:NAL }
   var:sb_chiefs_rebels_scope ?= { is_country_alive = yes }
  }
 }
@@ -126,7 +127,7 @@ sb_chiefs_winner_ready = {
  is_country_alive = yes
  owns_entire_state_region = STATE_ZULULAND
  c:NAL ?= { is_country_alive = yes }
- OR = { is_direct_subject_of = c:NAL AND = { is_subject = no container:sb_zululand_chiefdoms_state.var:sb_chiefs_rebels_scope ?= this } }
+ OR = { AND = { exists = c:NAL is_direct_subject_of = c:NAL } AND = { is_subject = no container:sb_zululand_chiefdoms_state.var:sb_chiefs_rebels_scope ?= this } }
 }
 
 # Country winner scope: authenticate the saved pair even after native war deletion.

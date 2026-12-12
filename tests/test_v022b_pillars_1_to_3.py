@@ -528,6 +528,10 @@ class JamesonRouting(TestCase):
                                  ['law_type:law_racial_segregation', 'law_type:law_wealth_voting'])
 
     def test_failure_opens_rearmament_on_rand_owner_only(self):
+        self.assertEqual([[('always', '=', 'yes')]], direct(JOURNALS[REARM], 'activation_description'))
+        self.assertEqual([('always', '=', 'no')], field(JOURNALS[REARM], 'is_shown_when_inactive'))
+        admission = field(WAR_EFFECTS['sb_saw_admit_rearmament'], 'if')
+        self.assertEqual(REARM, field(field(admission, 'add_journal_entry'), 'type'))
         failure = field(self.effects['sb_jameson_record_failure'], 'if')
         awards = field(field(failure, 'global_var:sb_jameson_target'), 'if')
         self.assertIn(('sb_saw_admit_rearmament', '=', 'yes'), awards)

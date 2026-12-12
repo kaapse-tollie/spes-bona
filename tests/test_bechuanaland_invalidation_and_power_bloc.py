@@ -215,6 +215,9 @@ class TriggerEvaluator:
             return value in scope.variables
         if key == "has_global_variable":
             return value in world.global_vars
+        if key == "exists" and value.startswith("c:"):
+            target = world.countries.get(value.removeprefix("c:"))
+            return target is not None and target.alive
         if key.startswith("c:"):
             tag = key.removeprefix("c:")
             target = world.countries.get(tag)

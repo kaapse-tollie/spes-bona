@@ -118,7 +118,7 @@ sb_chiefs_evaluate_contest = {
     limit = {
      OR = {
       NOT = { c:NAL ?= { is_country_alive = yes } }
-      NOT = { container:sb_zululand_chiefdoms_state.var:sb_chiefs_winner_scope ?= { is_country_alive = yes OR = { is_direct_subject_of = c:NAL AND = { is_subject = no container:sb_zululand_chiefdoms_state.var:sb_chiefs_rebels_scope ?= this } } } }
+      NOT = { container:sb_zululand_chiefdoms_state.var:sb_chiefs_winner_scope ?= { is_country_alive = yes OR = { AND = { exists = c:NAL is_direct_subject_of = c:NAL } AND = { is_subject = no container:sb_zululand_chiefdoms_state.var:sb_chiefs_rebels_scope ?= this } } } }
      }
     }
     sb_chiefs_interrupt_contest = yes
@@ -271,7 +271,7 @@ sb_chiefs_check_house_extinction = {
     var:sb_chiefs_origin_scope = { set_variable = { name = sb_chiefs_extinction_reunion_var value = prev.var:sb_chiefs_rebels_scope } }
     var:sb_chiefs_rebels_scope = { set_variable = { name = sb_chiefs_extinction_reunion_var value = prev.var:sb_chiefs_origin_scope } }
    }
-   if = { limit = { var:sb_chiefs_origin_scope ?= { is_country_alive = yes is_direct_subject_of = c:NAL } }
+   if = { limit = { var:sb_chiefs_origin_scope ?= { is_country_alive = yes exists = c:NAL is_direct_subject_of = c:NAL } }
     var:sb_chiefs_origin_scope = { save_scope_as = sb_chiefs_settled_country }
    }
    else_if = { limit = { var:sb_chiefs_rebels_scope ?= { is_country_alive = yes } }

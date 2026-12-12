@@ -110,18 +110,6 @@ sb_bechuanaland_cap_has_exact_boer_endpoint = {
 	}
 }
 
-# Root-agnostic: either GBR directly owns SWA or its current direct overlord
-# has an alliance/defensive-pact treaty with GBR.
-sb_bechuanaland_swa_overlord_is_british_aligned = {
-	OR = {
-		c:SWA ?= { is_country_alive = yes is_direct_subject_of = c:GBR }
-		any_country = {
-			sb_bechuanaland_swa_direct_overlord = yes
-			NOT = { sb_bechuanaland_has_no_british_security_treaty = yes }
-		}
-	}
-}
-
 # Country-scope membership checks. PREV is the calling country after entering
 # the named container; no country-wide snapshot flags are maintained.
 sb_bechuanaland_is_boer_network_member = {
@@ -372,19 +360,6 @@ sb_bechuanaland_ai_gbr_at_war_with_external_major = {
 	}
 }
 
-sb_bechuanaland_ai_swa_side_has_player = {
-	OR = {
-		c:SWA ?= { is_country_alive = yes is_player = yes }
-		AND = {
-			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
-			container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope = {
-				is_country_alive = yes
-				is_player = yes
-			}
-		}
-	}
-}
-
 sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = {
 	container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_actor_scope }
 	container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope = {
@@ -507,7 +482,6 @@ sb_bechuanaland_crisis_escalation_available = {
 			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var }
 			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_escalation_pending_var }
 			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var }
-			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
 			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
 			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_settlement_pending_var }
 		}
@@ -896,6 +870,7 @@ sb_bechuanaland_sgo_has_boer_overlord = {
 		NOT = { sb_bechuanaland_sgo_in_british_power_bloc = yes }
 		OR = {
 			AND = {
+				exists = c:TRN
 				is_subject_of = c:TRN
 				c:TRN ?= {
 					is_country_alive = yes
@@ -1117,7 +1092,6 @@ sb_bechuanaland_boer_swa_victory_outcome_met = {
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var }
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_escalation_pending_var }
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_settlement_pending_var }
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_settlement_pending_var }

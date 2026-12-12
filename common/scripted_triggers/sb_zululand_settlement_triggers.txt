@@ -44,6 +44,7 @@ sb_zululand_under_british_postwar_control = {
 	NOT = {
 		c:ZUL ?= {
 			is_country_alive = yes
+			exists = c:NAL
 			is_direct_subject_of = c:NAL
 		}
 	}
@@ -56,6 +57,7 @@ sb_zululand_normalized_nal_protectorate = {
 	is_country_alive = yes
 	c:ZUL ?= {
 		is_country_alive = yes
+		exists = c:NAL
 		is_direct_subject_of = c:NAL
 		is_subject_type = subject_type_protectorate
 		OR = {
@@ -164,12 +166,14 @@ sb_nrp_has_protectorate_status = {
 }
 
 sb_nrp_is_trn_protectorate = {
+	exists = c:TRN
 	is_direct_subject_of = c:TRN
 	sb_nrp_has_protectorate_status = yes
 }
 
 # A founding protectorate keeps its own president. Its territorial defence rests with Pretoria.
 sb_nrp_boundary_defended_by_trn = {
+	exists = c:TRN
 	is_direct_subject_of = c:TRN
 	OR = { sb_nrp_has_protectorate_status = yes is_subject_type = subject_type_sb_boer_confederal_partner }
 }
@@ -193,20 +197,26 @@ sb_nrp_dynamic_hard_safety = {
 
 # An unrelated imperial war can delay a new play, but cannot prevent a boundary letter.
 sb_nrp_at_peace_on_boundary = {
-	NOR = { has_war_with = c:NRP is_diplomatic_play_enemy_of = c:NRP }
+	NOR = {
+		AND = { exists = c:NRP has_war_with = c:NRP }
+		AND = { exists = c:NRP is_diplomatic_play_enemy_of = c:NRP }
+	}
 	trigger_if = {
 		limit = { c:NRP ?= { sb_nrp_boundary_defended_by_trn = yes } }
-		NOR = { has_war_with = c:TRN is_diplomatic_play_enemy_of = c:TRN }
+		NOR = {
+			AND = { exists = c:TRN has_war_with = c:TRN }
+			AND = { exists = c:TRN is_diplomatic_play_enemy_of = c:TRN }
+		}
 	}
 }
 
 sb_nrp_can_issue_boundary_demand = {
 	is_country_alive = yes
 	sb_nrp_at_peace_on_boundary = yes
-	NOT = { has_truce_with = c:NRP }
+	NOT = { AND = { exists = c:NRP has_truce_with = c:NRP } }
 	trigger_if = {
 		limit = { c:NRP ?= { sb_nrp_boundary_defended_by_trn = yes } }
-		NOT = { has_truce_with = c:TRN }
+		NOT = { AND = { exists = c:TRN has_truce_with = c:TRN } }
 	}
 	OR = {
 		sb_zululand_nal_is_self_governing = yes
@@ -299,6 +309,7 @@ sb_zululand_nal_can_annex_subject = {
 	NOT = { sb_zululand_chiefdoms_situation_active = yes }
 	c:ZUL ?= {
 		is_country_alive = yes
+		exists = c:NAL
 		is_direct_subject_of = c:NAL
 		OR = {
 			is_subject_type = subject_type_puppet
@@ -338,11 +349,11 @@ sb_nrp_boundary_current_launch_authority = {
 	trigger_if = {
 		limit = { sb_nrp_boundary_defended_by_trn = yes }
 		c:TRN ?= { is_country_alive = yes is_subject = no is_at_war = no is_active_in_diplomatic_play = no }
-		var:sb_nrp_boundary_initiator_scope ?= { NOT = { has_truce_with = c:TRN } }
+		var:sb_nrp_boundary_initiator_scope ?= { NOT = { AND = { exists = c:TRN has_truce_with = c:TRN } } }
 	}
 	trigger_else = {
 		is_subject = no
-		var:sb_nrp_boundary_initiator_scope ?= { NOT = { has_truce_with = c:NRP } }
+		var:sb_nrp_boundary_initiator_scope ?= { NOT = { AND = { exists = c:NRP has_truce_with = c:NRP } } }
 	}
 }
 

@@ -132,3 +132,19 @@ ends, with a dead claimant and a newly eligible heir. The
 [partition follow-up](../compatibility/chiefdoms_followup_2026_11_14.md) reproduces
 the failed selection in source fixtures; native return, role attachment and
 mortality remain separate engine checks.
+
+<a id="char-13"></a>
+
+## CHAR-13 — Resolve template defaults with history overrides under dictatorial transfer
+
+Victoria 3's startup history validator rejects a character who holds both
+`ruler = yes` and `ig_leader = yes` under a Dictatorial or Hereditary transfer
+of power—even when `ig_leader = yes` comes from the character template rather
+than the history `create_character` block. When an approved design requires the
+starting ruler to chair an interest group under dictatorial transfer (for
+example, `ORA_gerrit_maritz`), override `ig_leader = no` in history, grant
+`add_character_role = politician` and the intended leader ideology inside
+`on_created` so lobby display and `on_game_started` see the politician role, and
+assign `set_as_interest_group_leader = yes` (with an idempotent ideology check)
+in `on_game_started_after_lobby`. Confirm both day-one offices and the absence
+of startup history errors in-game.

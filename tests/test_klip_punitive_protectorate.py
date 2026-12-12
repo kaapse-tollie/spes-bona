@@ -58,7 +58,7 @@ def world():
     return {'flags': {ACTIVE, ROUTE}, 'foreign_flags': {'GBR': set(), 'ZUL': {ACTIVE}},
             'date': '1850.6.6',
             'play_exists': True, 'subject_type': None, 'overlord': None,
-            'natal_overlord': 'GBR', 'events': [],
+            'natal_alive': True, 'natal_overlord': 'GBR', 'events': [],
             'owners': {'xBBCA32': 'ZUL', 'xDE0EDE': 'NAL', 'x552449': 'NAL',
                        'x279045': 'NAL'}, 'zulu_alive': True, 'zululand_owner': 'ZUL',
             'war': True, 'play': True}
@@ -114,6 +114,8 @@ def evaluate(nodes, state, actor='NAL', root='NAL'):
         if key.endswith(' >'):
             return script_value(key[:-2], state, actor) > script_value(value, state, actor)
         if key == 'exists':
+            if value == 'c:NAL':
+                return state['natal_alive']
             if value.startswith('global_var:'):
                 return value[11:] in state.get('globals', {})
             assert value == 'var:sb_klip_river_punitive_play_scope'
@@ -137,7 +139,7 @@ def evaluate(nodes, state, actor='NAL', root='NAL'):
             return False  # No pre-existing Chiefdoms modifier in the founding fixture.
         if key == 'owns_entire_state_region':
             return state['zululand_owner'] == actor
-        alive = {'ZUL': state['zulu_alive'], 'KLR': state.get('county_alive', False)}
+        alive = {'NAL': state['natal_alive'], 'ZUL': state['zulu_alive'], 'KLR': state.get('county_alive', False)}
         facts = {'is_country_alive': alive.get(actor, True),
                  'is_subject': parents.get(actor) is not None,
                  'is_at_war': state['war'], 'is_active_in_diplomatic_play': state['play']}

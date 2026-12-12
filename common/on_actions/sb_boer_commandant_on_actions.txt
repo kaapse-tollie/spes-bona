@@ -14,6 +14,19 @@ sb_on_boer_commandant_started_after_lobby = {
 			sb_refresh_boer_commandant_general_government = yes
 			sb_ensure_commandant_general_ruler_command = yes
 		}
+		# Dictatorial transfer forbids the ruler's second office in history.
+		c:ORA.ruler ?= {
+			if = {
+				limit = {
+					has_template = ORA_gerrit_maritz
+					interest_group ?= { is_interest_group_type = ig_landowners }
+					is_interest_group_leader = no
+				}
+				if = { limit = { NOT = { has_role_of_type = politician } } add_character_role = politician }
+				set_as_interest_group_leader = yes
+				if = { limit = { NOT = { has_ideology = ideology:ideology_sb_volksraad_elitism_leader } } set_ideology = ideology:ideology_sb_volksraad_elitism_leader }
+			}
+		}
 		# c:ORA ?= {
 		# 	sb_force_ora_potgieter_commandant_general = yes
 		# }

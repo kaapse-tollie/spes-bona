@@ -206,7 +206,11 @@ class GuerrillaReview(unittest.TestCase):
         for result in (None, 'liberating', 'pacifying'):
             with self.subTest(result=result):
                 rt = self.settlement(result)
+                self.assertEqual(1, rt.gbr['vars']['sb_bg_last_result'])
                 notices = list(rt.gbr.get('events', []))
+                self.assertEqual(['sb_boer_guerrilla.010'] if result == 'pacifying' else [], notices)
+                self.assertEqual(['sb_boer_guerrilla.011'] if result == 'liberating' else [],
+                                 rt.refs['c:ORA'].get('events', []))
                 rt.run('sb_bg_finish_episode')  # duplicate war-end event is inert
                 self.assertEqual(0, rt.gbr['vars']['sb_bg_return_attempts'])
                 rt.fail_transfer = None
@@ -215,6 +219,7 @@ class GuerrillaReview(unittest.TestCase):
                 self.assertNotIn('c:BCM', rt.refs)
                 self.assertNotIn('sb_bg_owner_x0A09B9', rt.gbr['vars'])
                 self.assertNotIn('sb_bg_active', rt.gbr['vars'])
+                self.assertIn('sb_bg_last_result', rt.gbr['vars'])
                 self.assertEqual(notices, rt.gbr.get('events', []))
 
     def test_permanent_failure_reaches_cap_and_foreign_acquisition_survives(self):

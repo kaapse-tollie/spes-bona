@@ -228,6 +228,9 @@ def runtime_script_hazards(root: Path = ROOT) -> list[str]:
             source = path.read_text(encoding="utf-8-sig", errors="ignore")
             masked = mask_script_comments(source)
             relative = path.relative_to(root).as_posix()
+            for match in re.finditer(r"\brelations:c:[A-Za-z0-9_]+\b", masked):
+                line = masked.count("\n", 0, match.start()) + 1
+                errors.append(f'{relative}:{line}: invalid {match.group()} (use "relations(c:TAG)")')
             if relative.startswith("common/scripted_effects/"):
                 for object_match in top_level_matches(TOP_LEVEL_OBJECT_RE, masked):
                     block = extract_braced(masked, object_match.start())

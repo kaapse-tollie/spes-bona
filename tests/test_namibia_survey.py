@@ -21,7 +21,6 @@ OFFER = "sb_nam_maps_offer_var"
 PROGRESS = "sb_namibian_coast_survey_progress_bar"
 PERIL = "sb_namibian_coast_expedition_peril_bar"
 ADMINISTRATION = "building_government_administration"
-LEGACY_OFFER = "sb_nam_german_missionary_support_offered_var"
 RESOLVED = "sb_nam_colonial_prestige_resolved_var"
 BACKED = "sb_nam_colonial_programme_backed_var"
 POLICY = "sb_nam_selected_policy_var"
@@ -43,7 +42,6 @@ BARS = definitions("common/scripted_progress_bars/sb_namibia_progress_bars.txt")
 POLICIES = definitions(NAMIBIA_POLICIES)
 COAST = definitions("common/scripted_effects/sb_namibia_effects.txt")
 COAST["sb_frontier_absorb_dorsland_republic"] = definitions("common/scripted_effects/sb_frontier_republics_effects.txt")["sb_frontier_absorb_dorsland_republic"]
-OLD_MAPPING = "sb_nam_mapping_permanent_engagement_var"
 COASTAL_REGIONS = {"HEREROLAND", "NAMAQUALAND"}
 COLONISATION_LAWS = {"law_type:law_" + law for law in
                      ("no_colonial_affairs", "internal_colonization", "frontier_colonization",
@@ -305,13 +303,17 @@ class SurveyRuntime(RefugeeRuntime):
 @patch.dict(VALUES, SURVEY_VALUES)
 @patch.dict(TRAITS, {EXPERT: NATIVE_EXPERT})
 class NamibiaSurveyTests(unittest.TestCase):
+    def test_survey_no_longer_uses_retired_country_markers(self):
+        for source in (PULSE, SURVEY_TRIGGERS, COAST):
+            self.assertNotIn("sb_nam_mapping_permanent_engagement_var", str(source))
+            self.assertNotIn("sb_nam_german_missionary_support_offered_var", str(source))
+
     def test_survey_and_monthly_claims_distinguish_a_swa_founder_from_direct_rule(self):
         survey = COAST["sb_nam_finalize_coastal_expedition_success"]
         grants = [(key, op, [n for n in body if n[0] != "set_owner_of_provinces"])
                   for branch, _, nodes in survey if branch == "if"
                   for key, op, body in nodes if key.startswith("s:STATE_")]
         self.assertEqual(len(grants), 2)
-        self.assertNotIn(OLD_MAPPING, str(survey))
         monthly = branch_containing(fields(PULSE)["effect"], "add_claim")
         for stage in ("survey", "seeded", "overlord", "British direct rule"):
             with self.subTest(stage=stage):
@@ -336,7 +338,7 @@ class NamibiaSurveyTests(unittest.TestCase):
                 self.assertEqual(sponsor["claims"], expected & {"NAMAQUALAND"})
 
     @patch.dict(EFFECTS, COAST)
-    def test_handover_and_old_survey_cleanup_release_only_the_sponsors_coastal_claims(self):
+    def test_handover_and_monthly_repair_release_only_the_founders_coastal_claims(self):
         release = "sb_nam_relinquish_swa_coastal_claims"
         for handover in (POLICIES["sb_nam_finish_policy_colony"], COAST["sb_nam_finalize_swa_administration"]):
             world = SurveyRuntime()  # GBR is the foreign event root.
@@ -348,21 +350,21 @@ class NamibiaSurveyTests(unittest.TestCase):
             self.assertEqual(world.de["claims"], {"FLANDERS"})
             self.assertEqual(world.scopes["root"]["claims"], {"HEREROLAND"})
 
-        repair = branch_containing(SWA_MONTHLY[2], OLD_MAPPING)
-        for registered_founder in (False, True):
+        repair = branch_containing(SWA_MONTHLY[2], release)
+        for has_founder, founded in ((False, True), (True, False), (True, True)):
             world = SurveyRuntime()
-            if registered_founder:
-                world.de["vars"]["sb_nam_policy_colony_founded_var"] = 1
-                world.swa["overlord"] = world.countries["GBR"]  # The charter has changed hands.
-            else:
+            world.swa["overlord"] = world.countries["GBR"]  # The charter has changed hands.
+            if not has_founder:
                 world.swa["vars"].pop(FOUNDER)
-                world.de["vars"][OLD_MAPPING] = 1
-                world.swa["overlord"] = world.de
+            if founded:
+                world.de["vars"]["sb_nam_policy_colony_founded_var"] = 1
             world.de["claims"] = COASTAL_REGIONS | {"WALLONIA", "FLANDERS"}
             world.countries["GBR"]["claims"] = {"HEREROLAND"}
             world.swa["claims"] = {"NAMAQUALAND"}  # An earlier peace revoked its other claim.
             world.effect([repair], world.swa)
-            self.assertEqual(world.de["claims"], {"WALLONIA", "FLANDERS"})
+            released = has_founder and founded
+            self.assertEqual("sb_nam_sponsor_claims_relinquished_var" in world.swa["vars"], released)
+            self.assertEqual(world.de["claims"], {"WALLONIA", "FLANDERS"} | (set() if released else COASTAL_REGIONS))
             self.assertEqual(world.swa["claims"], {"NAMAQUALAND"})
             self.assertEqual(world.countries["GBR"]["claims"], {"HEREROLAND"})
             world.de["claims"].add("HEREROLAND")
@@ -482,18 +484,23 @@ class NamibiaSurveyTests(unittest.TestCase):
             self.assertEqual(world.de["gold_reserves"], 0)
             self.assertEqual(first["vars"][OFFER], 1)
 
-    def test_legacy_dispatch_and_decline(self):
+    def test_maps_require_the_saved_survey_and_declining_spends_the_offer(self):
         world = SurveyRuntime()
-        world.de["vars"][LEGACY_OFFER] = 1
         world.effect([DISPATCH], world.de)
-        self.assertFalse(world.events)
-        self.assertTrue(world.condition(fields(EVENTS["sb_nam.011"])["trigger"], world.de))
+        journal = world.de["journal_entries"][SURVEY]
+        self.assertEqual(journal["vars"][OFFER], 1)
+        trigger = fields(EVENTS["sb_nam.011"])["trigger"]
+        self.assertIs(world.scopes.pop("sb_nam_maps_survey"), journal)
+        self.assertFalse(world.condition(trigger, world.de))
+        world.scopes["sb_nam_maps_survey"] = journal
+        self.assertTrue(world.condition(trigger, world.de))
         world.effect(options("sb_nam.011")[1]["hidden_effect"], world.de)
         world.effect(options("sb_nam.011")[0]["hidden_effect"], world.de)
         self.assertEqual(world.de["gold_reserves"], 0)
-        self.assertEqual(world.de["journal_entries"][SURVEY]["vars"][OFFER], 3)
-        self.assertIn("remove_variable = " + LEGACY_OFFER, object_block(
-            "common/scripted_effects/sb_namibia_effects.txt", "sb_nam_cleanup_coastal_expedition"))
+        self.assertEqual(journal["vars"][OFFER], 3)
+        self.assertFalse(world.condition(trigger, world.de))
+        world.effect([DISPATCH], world.de)
+        self.assertEqual(world.events, [("sb_nam.011", "GER", 390)])
 
     def test_only_ai_borrowing_is_limited_for_the_maps_purchase(self):
         fund, decline = options("sb_nam.011")

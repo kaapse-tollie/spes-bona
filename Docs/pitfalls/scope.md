@@ -71,8 +71,14 @@ enters a loop. Capture the character first and pass its saved scope.
 
 A
 comparison such as `this ?= scope:actor.var:old_patron` can still evaluate an
-absent variable. Branch on the variable's existence before dereferencing or
-comparing it; do not rely on the comparison operator to guard both operands.
+absent variable, and a country trigger such as `is_direct_subject_of = c:SAF`
+throws `Invalid Country!` whenever the target tag does not exist yet (even if a
+later `c:SAF ?= { ... }` block appears in the same trigger). Branch on
+`exists = c:TAG` or the variable's existence *before* dereferencing or passing
+it as a right-hand target; do not rely on comparison operators or later optional
+blocks to guard an earlier argument. Also use Vanilla's quoted
+`"relations(c:TAG)"` syntax rather than `relations:c:TAG`, which the engine
+parser rejects (enforced by `tools/validate.py`).
 
 <a id="scp-06"></a>
 

@@ -123,7 +123,11 @@ so establish their ordering before mapping IDs to file indices. See the
 ## VERIFY-09 — Declare intentionally callerless test events
 
 Use the supported
-`orphan = yes` for events invoked only through console tests. Do not add a
+`orphan = yes` for events invoked only through console tests or retained solely
+for already-queued saves. Retire superseded legacy events and obsolete
+migration variables once their dispatchers are gone so startup `error.log`
+remains readable; preserve genuinely live localisation-only display variables
+and manual console toggles rather than adding fake no-op reads. Do not add a
 fake production caller merely to silence orphan warnings; keep accidental
 orphan detection useful for events that require a real delivery path.
 

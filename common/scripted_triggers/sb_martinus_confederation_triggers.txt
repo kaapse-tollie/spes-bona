@@ -384,7 +384,7 @@ sb_martinus_union_install_structurally_valid = {
 		is_country_alive = yes
 		OR = {
 			is_subject = no
-			AND = { is_direct_subject_of = c:TRN is_subject_type = subject_type_sb_boer_presidential_union }
+			AND = { exists = c:TRN is_direct_subject_of = c:TRN is_subject_type = subject_type_sb_boer_presidential_union }
 		}
 	}
 }
@@ -396,7 +396,7 @@ sb_martinus_union_install_ready_now = {
 	c:ORA ?= {
 		OR = {
 			AND = { is_at_war = no is_active_in_diplomatic_play = no }
-			AND = { is_direct_subject_of = c:TRN is_subject_type = subject_type_sb_boer_presidential_union }
+			AND = { exists = c:TRN is_direct_subject_of = c:TRN is_subject_type = subject_type_sb_boer_presidential_union }
 		}
 	}
 }

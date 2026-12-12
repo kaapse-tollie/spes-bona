@@ -727,7 +727,7 @@ sb_klip_river_reconcile_secession_settlement = {
 			transfer_subject = c:ZUL
 		}
 		if = {
-			limit = { c:ZUL = { is_direct_subject_of = c:NAL } }
+			limit = { c:ZUL = { exists = c:NAL is_direct_subject_of = c:NAL } }
 			remove_variable = sb_klip_river_secession_settlement_pending_var
 			sb_natal_schedule_zulu_settlement = yes
 		}

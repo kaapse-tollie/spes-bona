@@ -801,7 +801,7 @@ sb_on_spes_bona_war_end = {
 				scope:target ?= { country_definition = cd:WBL }
 			}
 			if = {
-				limit = { c:WBL ?= { is_country_alive = yes is_direct_subject_of = c:TRN } }
+				limit = { c:WBL ?= { is_country_alive = yes exists = c:TRN is_direct_subject_of = c:TRN } }
 				sb_kimberley_finalize_trn_puppet_route = yes
 			}
 			else_if = {

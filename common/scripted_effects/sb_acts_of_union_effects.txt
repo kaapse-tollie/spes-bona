@@ -577,6 +577,7 @@ sb_au_roll_territory = {
 	set_variable = { name = sb_au_$TAG$_result value = flag:excluded }
 	if = {
 		limit = {
+			NOT = { var:sb_au_territories ?= flag:exclude }
 			c:$TAG$ ?= { sb_au_is_territory = yes }
 			is_target_in_variable_list = { name = sb_au_territories_at_open target = c:$TAG$ }
 		}
@@ -593,14 +594,14 @@ sb_au_settle_territory = {
 		if = {
 			limit = { sb_au_is_territory = yes }
 			if = {
-				limit = { c:GBR.var:sb_au_$TAG$_result = flag:included NOT = { is_direct_subject_of = c:SAF } }
+				limit = { c:GBR.var:sb_au_$TAG$_result = flag:included NOT = { AND = { exists = c:SAF is_direct_subject_of = c:SAF } } }
 				c:SAF = { transfer_subject = c:$TAG$ }
 			}
 			else_if = {
 				limit = {
 					c:GBR.var:sb_au_$TAG$_result = flag:excluded
 					OR = {
-						is_subject_of = c:SAF
+						AND = { exists = c:SAF is_subject_of = c:SAF }
 						overlord = { c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } } }
 					}
 				}

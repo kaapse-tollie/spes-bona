@@ -53,6 +53,11 @@ CHARACTERS = {
 		create_character = {
 			template = ORA_gerrit_maritz
 			ruler = yes
+			ig_leader = no # The Commandant-General takes the chair after the lobby.
+			on_created = {
+				add_character_role = politician
+				set_ideology = ideology:ideology_sb_volksraad_elitism_leader
+			}
 		}
 	}
 }

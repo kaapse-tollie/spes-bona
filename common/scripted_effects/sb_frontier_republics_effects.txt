@@ -57,7 +57,7 @@ sb_frontier_absorb_dorsland_republic = {
 				NOT = { any_scope_state = { NOT = { state_region = s:STATE_HEREROLAND } } }
 				OR = {
 					is_subject = no
-					is_subject_of = c:SWA
+					AND = { exists = c:SWA is_subject_of = c:SWA }
 					AND = { c:SWA = { is_subject = yes } top_overlord ?= c:SWA.top_overlord }
 				}
 				has_variable = sb_ljt_dorsland_origin_var
@@ -78,17 +78,17 @@ sb_frontier_absorb_dorsland_republic = {
 		}
 		else_if = {
 			limit = {
-				c:LJT = { is_player = yes NOT = { is_subject_of = c:SWA } }
+				c:LJT = { is_player = yes NOT = { AND = { exists = c:SWA is_subject_of = c:SWA } } }
 				aggressive_diplomatic_plays_permitted = yes
-				relations:c:LJT < relations_threshold:cordial
+				"relations(c:LJT)" < relations_threshold:cordial
 				NOR = {
-					is_subject_of = c:LJT
+					AND = { exists = c:LJT is_subject_of = c:LJT }
 					has_truce_with = c:LJT
 					is_diplomatic_play_ally_of = c:LJT
 					any_scope_treaty = { binds = c:LJT any_scope_article = { OR = { has_type = alliance has_type = defensive_pact } } }
 					AND = { is_in_same_power_bloc = c:LJT power_bloc ?= { modifier:power_bloc_disallow_war_bool = yes } }
-					c:LJT.overlord ?= { relations:c:SWA >= relations_threshold:cordial }
-					c:LJT.top_overlord ?= { relations:c:SWA >= relations_threshold:cordial }
+					c:LJT.overlord ?= { "relations(c:SWA)" >= relations_threshold:cordial }
+					c:LJT.top_overlord ?= { "relations(c:SWA)" >= relations_threshold:cordial }
 				}
 			}
 			if = {

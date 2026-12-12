@@ -44,19 +44,9 @@ sb_nam_german_survey_can_receive_maps = {
 # Older saves used 2 for both answers.
 sb_nam_maps_offer_is_current = {
 	sb_nam_german_survey_can_receive_maps = yes
-	OR = {
-		AND = {
-			exists = scope:sb_nam_maps_survey
-			je:je_sb_map_namibian_coast = scope:sb_nam_maps_survey
-			scope:sb_nam_maps_survey = { var:sb_nam_maps_offer_var ?= 1 }
-		}
-		# Old queued events have only the country marker, cleared at expedition end.
-		AND = {
-			NOT = { exists = scope:sb_nam_maps_survey }
-			has_variable = sb_nam_german_missionary_support_offered_var
-			je:je_sb_map_namibian_coast = { NOT = { has_variable = sb_nam_maps_offer_var } }
-		}
-	}
+	exists = scope:sb_nam_maps_survey
+	je:je_sb_map_namibian_coast = scope:sb_nam_maps_survey
+	scope:sb_nam_maps_survey = { var:sb_nam_maps_offer_var ?= 1 }
 }
 
 sb_nam_can_pay_for_maps = {

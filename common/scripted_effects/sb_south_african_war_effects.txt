@@ -83,14 +83,6 @@ sb_install_boer_regime_settlement = {
 	if = { limit = { NOT = { has_law = var:sb_boer_regime_franchise } } activate_law = var:sb_boer_regime_franchise }
 	if = { limit = { NOT = { has_law = law_type:law_parliamentary_republic } } activate_law = law_type:law_parliamentary_republic }
 	if = { limit = { NOT = { has_law = law_type:law_racial_segregation } } activate_law = law_type:law_racial_segregation }
-	if = {
-		limit = {
-			has_law = var:sb_boer_regime_franchise
-			has_law = law_type:law_parliamentary_republic
-			has_law = law_type:law_racial_segregation
-		}
-		set_variable = sb_boer_regime_settlement_delivered
-	}
 }
 
 # One month-end selection, one named government. Defer a truce with that

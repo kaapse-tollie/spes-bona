@@ -107,7 +107,7 @@ sb_au_apply_convention_settlements = {
 		every_country = {
 			limit = {
 				OR = { country_definition = cd:BST country_definition = cd:SWZ country_definition = cd:TSW }
-				OR = { is_subject_of = c:GBR is_subject_of = c:SAF }
+				OR = { is_subject_of = c:GBR AND = { exists = c:SAF is_subject_of = c:SAF } }
 			}
 			add_loyalists = { value = 0.05 }
 		}

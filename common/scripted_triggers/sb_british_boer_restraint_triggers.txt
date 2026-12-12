@@ -21,7 +21,7 @@ sb_is_british_boer_restraint_target = {
 		AND = {
 			country_definition = cd:SGO
 			OR = {
-				is_direct_subject_of = c:TRN
+				AND = { exists = c:TRN is_direct_subject_of = c:TRN }
 				is_direct_subject_of = c:ORA
 			}
 		}

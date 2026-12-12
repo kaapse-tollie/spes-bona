@@ -28,107 +28,6 @@ sb_bechuanaland_corridor.001 = {
 	}
 }
 
-sb_bechuanaland_corridor.010 = {
-	type = country_event
-	placement = root
-
-	title = sb_bechuanaland_corridor.010.t
-	desc = sb_bechuanaland_corridor.010.d
-	flavor = sb_bechuanaland_corridor.010.f
-
-	event_image = {
-		video = "africa_diplomats_negotiating"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
-	duration = 3
-
-	immediate = { sb_bechuanaland_save_loc_scopes = yes }
-
-	trigger = {
-		sb_bechuanaland_warren_decision_window_is_valid = yes
-		container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_defender_scope }
-		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_warren_defender_scope = { this = root }
-		OR = {
-			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_cap_source_var }
-			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_gbr_source_var }
-		}
-	}
-
-	cancellation_trigger = {
-		NOT = { sb_bechuanaland_warren_decision_window_is_valid = yes }
-	}
-
-	option = {
-		name = sb_bechuanaland_corridor.010.a
-		default_option = yes
-		if = {
-			limit = {
-				sb_bechuanaland_warren_decision_window_is_valid = yes
-				OR = {
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_cap_source_var }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_gbr_source_var }
-				}
-			}
-			if = {
-				limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_gbr_source_var } }
-				#s:STATE_BECHUANALAND = { add_claim = c:CAP } # surely cap would already have a claim at this point, since the opening of the BC JE creates them
-				#s:STATE_GRIQUALAND_WEST = { add_claim = c:CAP } # likewise here
-				sb_bechuanaland_annex_sgo_and_wbl_to_cap = yes
-			}
-			else = {
-				c:CAP ?= {
-					if = {
-						limit = { c:SGO ?= { is_country_alive = yes } }
-						#if = { limit = { c:SGO ?= { is_subject = yes } } transfer_subject = c:SGO } # this is redundant and crap code
-						annex = c:SGO
-					}
-				}
-			}
-			sb_bechuanaland_finish_warren_attempt = yes
-			sb_bechuanaland_clear_escalation_decision = yes
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_victory_var }
-		}
-		ai_chance = {
-			base = 70
-			modifier = { trigger = { sb_bechuanaland_ai_swa_side_has_player = yes } add = -40 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = 10 }
-		}
-	}
-
-	option = {
-		name = sb_bechuanaland_corridor.010.b
-		custom_tooltip = sb_bechuanaland_corridor_010_refuse_tt
-		if = {
-			limit = { sb_bechuanaland_warren_decision_window_is_valid = yes }
-			sb_bechuanaland_prepare_swa_intervention_choice = yes
-		}
-		ai_chance = {
-			base = 30
-			modifier = { trigger = { sb_bechuanaland_ai_swa_side_has_player = yes } add = 40 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = 20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = 20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = 5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = 5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = -10 }
-		}
-	}
-}
-
-
 sb_bechuanaland_corridor.011 = {
 	type = country_event
 	placement = root
@@ -517,6 +416,7 @@ sb_bechuanaland_corridor.013 = {
 
 sb_bechuanaland_corridor.020 = {
 	type = country_event
+	orphan = yes # Retained for sponsor responses already queued in older saves.
 	placement = root
 
 	title = sb_bechuanaland_corridor.020.t
@@ -783,6 +683,7 @@ sb_bechuanaland_corridor.020 = {
 
 sb_bechuanaland_corridor.021 = {
 	type = country_event
+	orphan = yes # Retained for sponsor responses already queued in older saves.
 	placement = root
 
 	title = sb_bechuanaland_corridor.020.t
@@ -1846,77 +1747,6 @@ sb_bechuanaland_corridor.036 = {
 		name = sb_bechuanaland_corridor.036.a
 		default_option = yes
 		ai_chance = { base = 100 }
-	}
-}
-
-# The SWA sponsor has entered Britain's security network. Warren still offers
-# the corridor holder a local choice, but refusal goes straight to the British
-# return-state play rather than asking that sponsor to intervene.
-sb_bechuanaland_corridor.034 = {
-	type = country_event
-	placement = root
-
-	title = sb_bechuanaland_corridor.034.t
-	desc = sb_bechuanaland_corridor.034.d
-	flavor = sb_bechuanaland_corridor.034.f
-
-	event_image = { video = "africa_diplomats_negotiating" }
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
-	duration = 3
-
-	immediate = { sb_bechuanaland_save_loc_scopes = yes }
-
-	trigger = {
-		sb_bechuanaland_warren_decision_window_is_valid = yes
-		container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
-		container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_defender_scope }
-		sb_bechuanaland_swa_overlord_is_british_aligned = yes
-		container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_warren_gbr_source_var }
-		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_warren_defender_scope = { this = root }
-	}
-
-	cancellation_trigger = {
-		OR = {
-			NOT = { sb_bechuanaland_warren_decision_window_is_valid = yes }
-			NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var } }
-			NOT = { sb_bechuanaland_swa_overlord_is_british_aligned = yes }
-		}
-	}
-
-	option = {
-		name = sb_bechuanaland_corridor.034.a
-		default_option = yes
-		if = {
-			limit = {
-				sb_bechuanaland_warren_decision_window_is_valid = yes
-				container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
-				sb_bechuanaland_swa_overlord_is_british_aligned = yes
-			}
-			#s:STATE_BECHUANALAND = { add_claim = c:CAP }
-			#s:STATE_GRIQUALAND_WEST = { add_claim = c:CAP }
-			sb_bechuanaland_annex_sgo_and_wbl_to_cap = yes
-			sb_bechuanaland_finish_warren_attempt = yes
-			sb_bechuanaland_reset_warren_attempt_country_flags = yes
-			sb_bechuanaland_clear_escalation_decision = yes
-			if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var } } container:sb_bechuanaland_corridor_state = { remove_variable = sb_bechuanaland_british_alignment_warren_pending_var } }
-			sb_bechuanaland_set_british_crisis_victory = yes
-		}
-		ai_chance = { base = 80 }
-	}
-
-	option = {
-		name = sb_bechuanaland_corridor.034.b
-		custom_tooltip = sb_bechuanaland_corridor_020_no_intervention_tt
-		if = {
-			limit = {
-				sb_bechuanaland_warren_decision_window_is_valid = yes
-				container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_alignment_warren_pending_var }
-				sb_bechuanaland_swa_overlord_is_british_aligned = yes
-			}
-			sb_bechuanaland_resolve_warren_without_swa_appeal = yes
-		}
-		ai_chance = { base = 20 }
 	}
 }
 

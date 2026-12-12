@@ -136,7 +136,6 @@ sb_nam_cleanup_coastal_expedition = {
 	remove_variable = expedition_leader_storage_var
 	remove_variable = on_expedition
 	remove_variable = sb_namibian_coast_expedition_active_var
-	remove_variable = sb_nam_german_missionary_support_offered_var
 }
 
 sb_nam_finalize_coastal_expedition_success = {
@@ -302,10 +301,6 @@ sb_nam_relinquish_swa_coastal_claims = {
 	if = {
 		limit = { has_claim = s:STATE_HEREROLAND }
 		s:STATE_HEREROLAND = { remove_claim = PREV }
-	}
-	if = {
-		limit = { has_variable = sb_nam_mapping_permanent_engagement_var }
-		remove_variable = sb_nam_mapping_permanent_engagement_var
 	}
 	c:SWA = { set_variable = sb_nam_sponsor_claims_relinquished_var }
 }

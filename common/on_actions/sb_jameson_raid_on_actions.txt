@@ -85,7 +85,7 @@ sb_jameson_on_revolution_end = {
 }
 
 sb_jameson_on_play_closed = {
-	trigger = { this ?= global_var:sb_jameson_rising_play }
+	trigger = { exists = global_var:sb_jameson_rising_play this ?= global_var:sb_jameson_rising_play }
 	# Leave the pair intact for the native revolution-end and winner callbacks.
 	effect = { set_global_variable = sb_jameson_rising_closed }
 }
@@ -115,7 +115,12 @@ sb_uitlander_on_independent_end = {
 }
 
 sb_uitlander_on_independent_win = {
-	trigger = { has_variable = sb_uitlander_independent_rising }
+	trigger = {
+		OR = {
+			var:sb_uitlander_independent_rising ?= flag:domestic
+			var:sb_uitlander_independent_rising ?= flag:raid_target
+		}
+	}
 	effect = {
 		if = { limit = { var:sb_uitlander_independent_rising = flag:raid_target } sb_jameson_close_campaign = yes }
 		remove_variable = sb_uitlander_independent_rising

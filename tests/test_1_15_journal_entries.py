@@ -25,6 +25,8 @@ FRONTIER_TREK_RETAINED_FIELDS = "74871854694b011735786c01adb05878ea22d4bff6bd806
 FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558fcc1c980b3601fbd44"
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
+# The retired entry no longer writes a separate consolidation receipt.
+RETIRED_CONSOLIDATION_COMPLETE_EFFECT = "c589bb0edbc0526e4208cbd0bb9f759682130186ccad3ceeed754e09a1e74720"
 # The 4-Act Namibia survey rework updates only status_desc and on_monthly_pulse on je_sb_map_namibian_coast.
 COASTAL_SURVEY_RETAINED_FIELDS = "48f6539b44dc070b6a794e4d289fb526bc91b3b46fdebb1feb6c85720b3b4912"
 # Playtest polish: hide internal variable guards in je_sb_delagoa_route_to_sea preview,
@@ -46,7 +48,8 @@ IMPERIAL_CONFEDERATION_OUTCOMES = {
 # British power-bloc victory highlight, and invalidation edge-case fixes.
 BECHUANALAND_CORRIDOR_RETAINED_FIELDS = "d6a5b6e5fcb6dca8ca3ed7dc2fe6efa60537cc77aeab6132ed04709f1571e7d0"
 BECHUANALAND_CORRIDOR_OUTCOMES = {
-    ("complete", "trigger_sha256"): "efee9b47805c72c9a52368e81d5c4dcfe013d815f1181a4a7313160063672ef8",
+    # The current Warren reservation replaces the old British-alignment marker.
+    ("complete", "trigger_sha256"): "d400ce677eac475fc624825bec6bdb97b16ece96af806c4ed3cdf8b0c00c1126",
     ("complete", "effect_sha256"): "f121d279ab6efe65b73270f279ad979649bfb366cd71ceba187ad2b01ba4e584",
     ("fail", "trigger_sha256"): "59e74fdb0b046338e442b56e4b0ba660cc339b07aae45b154eddef3c7c9d425a",
     ("fail", "event_outcome_desc_sha256"): "d675dfca3b941b53b497f2153be5e00ee18b64916551b4ce86e2b8aac0161fe8",
@@ -166,6 +169,9 @@ class JournalMigrationTests(unittest.TestCase):
                             field = key.removesuffix('_sha256')
                             if record['key'] == 'je_sb_map_namibian_coast':
                                 value = COASTAL_SURVEY_OUTCOMES.get((expected['kind'], key), value)
+                            elif (record['key'] == 'je_sb_consolidation_of_south_west_africa'
+                                  and (expected['kind'], key) == ('complete', 'effect_sha256')):
+                                value = RETIRED_CONSOLIDATION_COMPLETE_EFFECT
                             elif record['key'] == 'je_sb_imperial_confederation_scheme':
                                 value = IMPERIAL_CONFEDERATION_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_confederate_southern_africa' and field == 'trigger':

@@ -187,7 +187,7 @@ sb_klip_river_allied_zulu_protectorate = {
 		is_subject_type = subject_type_protectorate
 		# Britain can hold the enforced goal before handing its protectorate to Natal.
 		OR = {
-			is_direct_subject_of = c:NAL
+			AND = { exists = c:NAL is_direct_subject_of = c:NAL }
 			AND = {
 				is_direct_subject_of = c:GBR
 				c:NAL ?= { is_subject_of = c:GBR }

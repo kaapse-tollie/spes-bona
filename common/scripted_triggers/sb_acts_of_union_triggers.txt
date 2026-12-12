@@ -305,14 +305,14 @@ sb_au_ratified_citizenship = {
 sb_au_territory_settled = {
 	trigger_if = {
 		limit = { var:sb_au_$TAG$_result ?= flag:included }
-		c:$TAG$ ?= { is_country_alive = yes is_direct_subject_of = c:SAF }
+		c:$TAG$ ?= { is_country_alive = yes exists = c:SAF is_direct_subject_of = c:SAF }
 	}
 	trigger_else = {
 		NOT = {
 			c:$TAG$ ?= {
 				sb_au_is_territory = yes
 				OR = {
-					is_subject_of = c:SAF
+					AND = { exists = c:SAF is_subject_of = c:SAF }
 					overlord = { c:GBR = { is_target_in_variable_list = { name = sb_au_signatories target = prev } } }
 				}
 			}

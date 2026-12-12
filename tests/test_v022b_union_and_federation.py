@@ -373,6 +373,42 @@ class FederationRuntime(SettlementRuntime):
 
 
 class FederationAccession(unittest.TestCase):
+    def test_handoff_requires_a_live_federation_and_rechecks_player_consent(self):
+        rt = FederationRuntime()
+        decision = definitions('common/decisions/sb_saf_federation_decisions.txt')['decision_sb_consent_to_federal_incorporation']
+        gate = rt.triggers['sb_saf_can_consent_to_handoff']
+        self.assertLess(gate.index(('exists', '=', 'c:SAF')), gate.index(('is_direct_subject_of', '=', 'c:SAF')))
+        shown, possible, take = (field(decision, key) for key in ('is_shown', 'possible', 'when_taken'))
+        for check in (possible, field(field(take, 'if'), 'limit')):
+            self.assertIn(('c:SAF', '?=', [('is_ai', '=', 'yes')]), field(check, 'OR'))
+        member = rt.country_for('TRN', is_ai=False, liberty_desire=0, is_subject_type='subject_type_sb_confederal_state')
+        member['country_definition'] = rt.ref('cd:TRN', member)
+        consent = 'sb_saf_accepts_federal_handoff'
+        self.assertFalse(rt.condition(shown, member))
+        saf = member['overlord'] = rt.country_for('SAF', is_ai=False)
+        saf['vars']['sb_confederated_south_africa_var'] = 1
+        self.assertFalse(rt.condition(shown, member))
+        saf['sb_saf_outstanding_members'] = [member['country_definition']]
+        self.assertTrue(rt.condition(shown, member))
+        self.assertFalse(rt.condition(possible, member))
+        gbr = rt.country_for('GBR', is_ai=True)
+        member['overlord'] = gbr
+        self.assertFalse(rt.condition(shown, member))
+        member['overlord'] = saf
+        member['liberty_desire'] = 1
+        self.assertFalse(rt.condition(possible, member))
+        member['liberty_desire'] = 0
+        self.assertTrue(rt.condition(possible, member))
+        gbr['is_ai'], saf['is_ai'] = False, True
+        self.assertTrue(rt.condition(possible, member))
+        rt.refs.pop('c:SAF')
+        rt.effect(take, member)
+        self.assertNotIn(consent, member['vars'])
+        rt.refs['c:SAF'] = saf
+        rt.effect(take, member)
+        self.assertIn(consent, member['vars'])
+        self.assertFalse(rt.condition(shown, member))
+
     def test_only_successful_named_annexations_advance_the_founding_roster(self):
         rt = FederationRuntime()
         saf = rt.country_for('SAF', is_ai=False)

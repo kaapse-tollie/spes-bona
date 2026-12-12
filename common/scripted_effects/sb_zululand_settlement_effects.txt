@@ -391,7 +391,7 @@ sb_zululand_normalize_live_subject_for_natal = {
 			c:ZUL ?= {
 				is_country_alive = yes
 				is_subject = yes
-				NOT = { is_direct_subject_of = c:NAL }
+				NOT = { AND = { exists = c:NAL is_direct_subject_of = c:NAL } }
 			}
 		}
 		c:NAL ?= { transfer_subject = c:ZUL }
@@ -414,6 +414,7 @@ sb_zululand_normalize_live_subject_for_natal = {
 		limit = {
 			c:ZUL ?= {
 				is_country_alive = yes
+				exists = c:NAL
 				is_direct_subject_of = c:NAL
 				NOT = { is_subject_type = subject_type_protectorate }
 			}
@@ -590,7 +591,7 @@ sb_zululand_choose_direct_natal_administration = {
 	if = {
 		limit = { sb_natal_zulu_settlement_ready = yes }
 		if = {
-			limit = { c:ZUL ?= { is_country_alive = yes is_direct_subject_of = c:NAL } }
+			limit = { c:ZUL ?= { is_country_alive = yes exists = c:NAL is_direct_subject_of = c:NAL } }
 			c:ZUL = { sb_natal_archive_zulu_firearms = yes sb_zululand_archive_preannexation_royal_house = yes }
 			annex = c:ZUL
 			if = { limit = { NOT = { c:ZUL ?= { is_country_alive = yes } } } set_variable = sb_saw_natal_annexed_zululand }
@@ -1411,7 +1412,6 @@ sb_zululand_cleanup_situation = {
 		if = { limit = { has_variable = sb_zululand_defector_scope } remove_variable = sb_zululand_defector_scope }
 		if = { limit = { has_variable = sb_zululand_next_incident_wait_var } remove_variable = sb_zululand_next_incident_wait_var }
 		if = { limit = { has_variable = sb_zululand_event_spacing_var } remove_variable = sb_zululand_event_spacing_var }
-		if = { limit = { has_variable = sb_zululand_boer_appeal_pending_var } remove_variable = sb_zululand_boer_appeal_pending_var }
 	}
 	if = { limit = { has_global_variable = sb_zululand_chiefdoms_open_global_var } remove_global_variable = sb_zululand_chiefdoms_open_global_var }
 	global_var:sb_zululand_live_zul_scope ?= {
@@ -1985,6 +1985,7 @@ sb_nrp_calculate_boundary_strength = {
 		limit = {
 			c:ORA ?= {
 				is_country_alive = yes
+				exists = c:TRN
 				is_direct_subject_of = c:TRN
 				is_subject_type = subject_type_sb_boer_confederal_partner
 			}
@@ -2303,7 +2304,7 @@ sb_nrp_commit_deferred_defence_pact = {
 			if = { limit = { has_truce_with = c:NRP } end_truce = c:NRP }
 			create_diplomatic_pact = { country = c:NRP type = sb_boer_confederal_partner }
 		}
-		if = { limit = { is_direct_subject_of = c:TRN is_subject_type = subject_type_sb_boer_confederal_partner } remove_variable = sb_nrp_deferred_defence_pact_pending_var }
+		if = { limit = { exists = c:TRN is_direct_subject_of = c:TRN is_subject_type = subject_type_sb_boer_confederal_partner } remove_variable = sb_nrp_deferred_defence_pact_pending_var }
 	}
 }
 
@@ -2835,7 +2836,7 @@ sb_chiefs_normalize_settled_subject = {
 	if = {
 		limit = { c:NAL ?= { is_country_alive = yes } }
 		if = {
-			limit = { is_direct_subject_of = c:NAL }
+			limit = { exists = c:NAL is_direct_subject_of = c:NAL }
 			change_subject_type = subject_type_puppet
 		}
 

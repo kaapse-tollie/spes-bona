@@ -131,6 +131,7 @@ sb_griqualand_west.021 = {
 								OR = {
 									c:ORA ?= { is_subject = no }
 									c:ORA ?= {
+										exists = c:TRN
 										is_direct_subject_of = c:TRN
 										OR = {
 											is_subject_type = subject_type_sb_boer_presidential_union
@@ -179,6 +180,7 @@ sb_griqualand_west.021 = {
 								OR = {
 									is_subject = no
 									AND = {
+										exists = c:TRN
 										is_direct_subject_of = c:TRN
 										OR = {
 											is_subject_type = subject_type_sb_boer_presidential_union
@@ -1397,7 +1399,7 @@ sb_griqualand_west.252 = {
 			if = {
 				limit = { has_variable = sb_griqualand_west_hardline_path_var }
 				if = {
-					limit = { c:ORA ?= { is_direct_subject_of = c:TRN } }
+					limit = { c:ORA ?= { exists = c:TRN is_direct_subject_of = c:TRN } }
 					set_global_variable = sb_griqualand_refusal_launch_pending_global_var
 					set_variable = sb_griqualand_refusal_launch_lease_var
 					create_diplomatic_play = {
@@ -1435,7 +1437,7 @@ sb_griqualand_west.252 = {
 			}
 			else = {
 				if = {
-					limit = { c:ORA ?= { is_country_alive = yes is_direct_subject_of = c:TRN has_claim = s:STATE_GRIQUALAND_WEST } c:TRN ?= { is_country_alive = yes } }
+					limit = { c:ORA ?= { is_country_alive = yes exists = c:TRN is_direct_subject_of = c:TRN has_claim = s:STATE_GRIQUALAND_WEST } c:TRN ?= { is_country_alive = yes } }
 					set_global_variable = sb_griqualand_refusal_launch_pending_global_var
 					if = {
 						limit = { c:TRN ?= { NOT = { any_diplomatic_play = { is_diplomatic_play_type = dp_sb_griqualand_oranje_return_wbl_proxy_locked initiator = c:TRN target = c:WBL } } } }
@@ -1525,7 +1527,7 @@ sb_griqualand_west.253 = {
 			has_variable = sb_griqualand_west_wbl_sided_oranje_var
 			OR = {
 				is_subject_of = c:ORA
-				is_subject_of = c:TRN
+				AND = { exists = c:TRN is_subject_of = c:TRN }
 			}
 		}
 		has_claim = s:STATE_GRIQUALAND_WEST
@@ -1545,7 +1547,7 @@ sb_griqualand_west.253 = {
 			has_variable = sb_griqualand_west_wbl_sided_oranje_var
 			OR = {
 				is_subject_of = c:ORA
-				is_subject_of = c:TRN
+				AND = { exists = c:TRN is_subject_of = c:TRN }
 			}
 		}
 		has_claim = s:STATE_GRIQUALAND_WEST
@@ -1589,7 +1591,7 @@ sb_griqualand_west.253 = {
 			}
 			else = {
 				if = {
-					limit = { c:ORA ?= { is_direct_subject_of = c:TRN } }
+					limit = { c:ORA ?= { exists = c:TRN is_direct_subject_of = c:TRN } }
 					c:TRN = {
 						set_global_variable = sb_griqualand_refusal_launch_pending_global_var
 						set_variable = sb_griqualand_refusal_launch_lease_var
@@ -1649,7 +1651,7 @@ sb_griqualand_west.253 = {
 			has_variable = sb_griqualand_west_wbl_sided_oranje_var
 			OR = {
 				is_subject_of = c:ORA
-				is_subject_of = c:TRN
+				AND = { exists = c:TRN is_subject_of = c:TRN }
 			}
 		}
 		has_claim = s:STATE_GRIQUALAND_WEST

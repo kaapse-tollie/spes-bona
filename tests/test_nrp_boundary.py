@@ -85,6 +85,30 @@ class NRPBoundaryTests(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
+    def test_absent_transvaal_stops_before_either_subject_check(self):
+        rt = BoundaryRuntime()
+        rt.scopes['root'] = rt.britain
+        del rt.countries['c:TRN']
+        for name in ('sb_nrp_is_trn_protectorate', 'sb_nrp_boundary_defended_by_trn'):
+            with self.subTest(trigger=name), patch.object(rt, 'ref', wraps=rt.ref) as resolve:
+                nodes = TRIGGERS[name]
+                self.assertEqual([('exists', '=', 'c:TRN'), ('is_direct_subject_of', '=', 'c:TRN')], nodes[:2])
+                self.assertFalse(rt.condition(nodes, rt.nrp))
+                resolve.assert_called_once_with('c:TRN', rt.nrp, None)
+
+    def test_only_transvaal_defends_its_protectorates_and_confederal_partner(self):
+        rt = BoundaryRuntime()
+        rt.scopes['root'] = rt.britain
+        for pact, protected, defended in (('protectorate', True, True), ('sb_nrp_protectorate', True, True),
+                                          ('sb_boer_confederal_partner', False, True), ('puppet', False, False)):
+            for overlord in (rt.sponsor, rt.britain):
+                with self.subTest(pact=pact, overlord=overlord['id']):
+                    rt.nrp.update(overlord=overlord, subject_type='subject_type_' + pact)
+                    self.assertEqual(protected and overlord is rt.sponsor,
+                                     rt.condition(TRIGGERS['sb_nrp_is_trn_protectorate'], rt.nrp))
+                    self.assertEqual(defended and overlord is rt.sponsor,
+                                     rt.condition(TRIGGERS['sb_nrp_boundary_defended_by_trn'], rt.nrp))
+
     def test_pending_1885_settlement_reaches_the_player_once_despite_asian_wars(self):
         for play_nrp in (False, True):
             for local_demand in (False, True):

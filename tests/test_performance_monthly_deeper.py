@@ -155,10 +155,11 @@ class MonthlyTraversalParityTests(unittest.TestCase):
             self.assertEqual(old.countries, new.countries)
             self.assertEqual(old.operations, new.operations)
 
-    def test_formation_retains_every_original_guard_and_scope(self):
+    def test_formation_retains_every_live_guard_and_scope(self):
         pinned = sorted(atoms(self.formation()))
-        self.assertEqual(227, len(pinned))
-        self.assertEqual('0ba1230db7e945703e61c5bf91af02dee9c9a23364184ef29a204322796a5573',
+        # Only the obsolete Warren British-alignment country guard was retired.
+        self.assertEqual(226, len(pinned))
+        self.assertEqual('4beab08e6b139f0b1ac287a2f63898ad149472bfc7bf4eaf4e3f55ffc576c74c',
                          sha256(repr(pinned).encode()).hexdigest())
 
     def test_every_story_guard_still_blocks_even_on_retagged_holders(self):

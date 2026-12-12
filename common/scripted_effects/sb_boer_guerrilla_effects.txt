@@ -427,6 +427,7 @@ sb_bg_finish_episode = {
 		sb_bg_return_commanders = yes
 		sb_bg_clear_campaign_actions = yes
 		if = { limit = { NOT = { has_variable = sb_bg_return_attempts } } sb_bg_return_parcels = yes }
+		set_variable = sb_bg_last_result
 		if = {
 			limit = { has_variable = sb_bg_pacifying }
 			every_in_list = {
@@ -434,19 +435,16 @@ sb_bg_finish_episode = {
 				sb_bg_pacify_member = yes
 			}
 			every_in_list = { variable = sb_bg_members limit = { is_country_alive = yes has_modifier = sb_boer_blossoming_nationhood } remove_modifier = sb_boer_blossoming_nationhood }
-			set_variable = { name = sb_bg_last_result value = flag:pacification }
 			trigger_event = { id = sb_boer_guerrilla.010 popup = yes }
 		}
 		else_if = {
 			limit = { has_variable = sb_bg_liberating }
-			set_variable = { name = sb_bg_last_result value = flag:liberation }
 			if = {
 				limit = { var:sb_bg_council_host ?= { is_country_alive = yes is_in_list = sb_bg_settling_republics } }
 				var:sb_bg_council_host = { trigger_event = { id = sb_boer_guerrilla.011 popup = yes } }
 			}
 			else = { random_in_list = { list = sb_bg_settling_republics trigger_event = { id = sb_boer_guerrilla.011 popup = yes } } }
 		}
-		else = { set_variable = { name = sb_bg_last_result value = flag:inconclusive } }
 		every_in_list = { variable = sb_bg_members sb_bg_clear_snapshot = yes }
 		remove_global_variable = sb_bg_skirmish_var
 		remove_global_variable = sb_bg_play_scope

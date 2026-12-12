@@ -329,44 +329,6 @@ sb_nam.013 = {
 	}
 }
 
-sb_nam.014 = {
-	type = country_event
-	placement = root
-	title = sb_nam.014.t
-	desc = sb_nam.014.d
-	flavor = sb_nam.014.f
-	event_image = { video = "gfx/event_pictures/africa_construction_colony.bk2" }
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_map.dds"
-	duration = 3
-
-	immediate = {
-		random_scope_character = {
-			limit = { has_variable = expedition_leader_var }
-			save_scope_as = sb_nam_expedition_leader
-		}
-	}
-
-	option = {
-		name = sb_nam.014.a
-		default_option = yes
-		custom_tooltip = sb_nam_014_a_tt
-		hidden_effect = {
-			sb_nam_finalize_coastal_expedition_success = yes
-			if = {
-				limit = { exists = scope:sb_nam_expedition_leader }
-				scope:sb_nam_expedition_leader = {
-					if = {
-						limit = { NOT = { has_trait = explorer } }
-						add_trait = explorer
-					}
-				}
-			}
-			sb_nam_cleanup_coastal_expedition = yes
-		}
-	}
-}
-
 sb_nam.015 = {
 	type = country_event
 	placement = root
@@ -2082,81 +2044,6 @@ sb_nam.151 = {
 			every_country = {
 				limit = { has_variable = sb_nam_swa_player_switch_offer_var }
 				remove_variable = sb_nam_swa_player_switch_offer_var
-			}
-		}
-	}
-}
-
-sb_nam.200 = {
-	type = country_event
-	placement = root
-
-	title = sb_nam.200.t
-	desc = sb_nam.200.d
-	flavor = sb_nam.200.f
-
-	event_image = {
-		video = "gfx/event_pictures/africa_soldiers_breaking_protest.bk2"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_default.dds"
-	duration = 3
-
-	trigger = {
-		NOT = { has_variable = sb_nam_forced_camps_fired_var }
-		OR = {
-			has_variable = sb_nam_final_harshness_10_var
-			has_variable = sb_nam_final_harshness_7_var
-			has_variable = sb_nam_final_harshness_5_var
-		}
-		OR = {
-			has_law = law_type:law_colonial_exploitation
-			has_law = law_type:law_national_supremacy
-			has_law = law_type:law_ethnostate
-		}
-		any_political_movement = {
-			is_political_movement_type = movement_minority_rights
-			political_movement_radicalism >= 0.30
-			political_movement_radicalism < 0.75
-		}
-	}
-
-	option = {
-		name = sb_nam.200.a
-		default_option = yes
-		custom_tooltip = sb_nam_200_a_tt
-		hidden_effect = {
-			set_variable = sb_nam_forced_camps_fired_var
-			add_modifier = {
-				name = sb_nam_forced_camps_country
-				months = 120
-			}
-			every_political_movement = {
-				limit = {
-					is_political_movement_type = movement_minority_rights
-				}
-				add_modifier = {
-					name = sb_nam_forced_camps_movement
-					months = 120
-				}
-			}
-		}
-	}
-
-	option = {
-		name = sb_nam.200.b
-		custom_tooltip = sb_nam_200_b_tt
-		hidden_effect = {
-			set_variable = sb_nam_forced_camps_fired_var
-			every_political_movement = {
-				limit = {
-					is_political_movement_type = movement_minority_rights
-				}
-				add_modifier = {
-					name = sb_nam_resistance_allowed_minor
-					months = 60
-				}
 			}
 		}
 	}

@@ -228,6 +228,31 @@ class LeadershipRuntime(RefugeeRuntime):
 
 @patch.dict(COURT_EFFECTS, {**EFFECTS, **definitions('common/scripted_effects/sb_boer_commandant_effects.txt')})
 class BoerLeadershipTests(unittest.TestCase):
+    def test_maritz_takes_the_landowner_chair_only_after_history_validation(self):
+        start = next(fields(v) for k, _, v in START if k == 'create_character' and fields(v)['template'] == 'ORA_gerrit_maritz')
+        self.assertEqual(('yes', 'no'), (start['ruler'], start.get('ig_leader')))
+        pre_lobby = LeadershipRuntime()
+        created = pre_lobby.person('ORA', 'ORA_gerrit_maritz', LO)
+        pre_lobby.effect(start['on_created'], created)
+        self.assertTrue(created.get('politician'))
+        self.assertEqual('ideology_sb_volksraad_elitism_leader', created.get('ideology'))
+        self.assertIsNone(created['interest_group'].get('leader'))
+        hooks = definitions('common/on_actions/sb_boer_commandant_on_actions.txt')
+        handler = 'sb_on_boer_commandant_started_after_lobby'
+        self.assertIn(handler, fields(fields(hooks['on_game_started_after_lobby'])['on_actions']))
+        effect = fields(hooks[handler])['effect']
+        appointment = [n for n in effect if n[0] == 'c:ORA.ruler']
+        for template, group in (('ORA_gerrit_maritz', LO), (HENDRIK, LO), ('ORA_gerrit_maritz', AF)):
+            world = LeadershipRuntime()
+            ora = world.countries['ORA']
+            ruler = ora['ruler'] = world.person('ORA', template, group)
+            world.effect(appointment, world.scopes['root'])
+            self.assertIs(ora['ruler'], ruler)
+            expected = ruler if template == 'ORA_gerrit_maritz' and group == LO else None
+            self.assertIs(ruler['interest_group'].get('leader'), expected)
+            expected_ideology = 'ideology_sb_volksraad_elitism_leader' if expected is not None else None
+            self.assertEqual(expected_ideology, ruler.get('ideology'))
+
     def new_son(self, world, tag='TRN'):
         son = world.person('ORA', SON)
         start = next(fields(v) for k, _, v in START if k == 'create_character' and fields(v)['template'] == SON)

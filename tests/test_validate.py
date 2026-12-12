@@ -8,6 +8,26 @@ from tools import validate
 
 
 class RepositoryValidatorTests(unittest.TestCase):
+    def test_clausewitz_scripts_have_a_utf8_bom(self):
+        missing = [str(path.relative_to(validate.ROOT)) for base in ("common", "events")
+                   for path in (validate.ROOT / base).rglob("*.txt")
+                   if not path.read_bytes().startswith(b"\xef\xbb\xbf")]
+        self.assertEqual([], missing)
+
+    def test_country_relations_require_quoted_function_syntax(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for base in ("common", "events"):
+                (root / base).mkdir()
+                (root / base / "fixture.txt").write_text(
+                    '# relations:c:XXX < 0\nrelations:root < 0\n"relations(c:SWA)" >= 0\n'
+                    'if = { limit = { relations:c:LJT < relations_threshold:cordial } }\n'
+                )
+            errors = validate.runtime_script_hazards(root)
+            self.assertEqual(2, len(errors))
+            for base in ("common", "events"):
+                self.assertTrue(any(f"{base}/fixture.txt:4:" in e and "relations:c:LJT" in e for e in errors))
+
     def test_cmf_compatibility_rejects_an_unreviewed_release(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

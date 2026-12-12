@@ -135,14 +135,14 @@ decision_sb_consent_to_federal_incorporation = {
 	is_shown = { sb_saf_can_consent_to_handoff = yes }
 	possible = {
 		liberty_desire <= 0
-		OR = { c:SAF = { is_ai = yes } c:GBR ?= { is_ai = yes } }
+		OR = { c:SAF ?= { is_ai = yes } c:GBR ?= { is_ai = yes } }
 	}
 	when_taken = {
 		if = {
 			limit = {
 				sb_saf_can_consent_to_handoff = yes
 				liberty_desire <= 0
-				OR = { c:SAF = { is_ai = yes } c:GBR ?= { is_ai = yes } }
+				OR = { c:SAF ?= { is_ai = yes } c:GBR ?= { is_ai = yes } }
 			}
 			set_variable = sb_saf_accepts_federal_handoff
 		}
