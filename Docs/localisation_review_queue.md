@@ -819,7 +819,27 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_namibia_l_english.yml` | `sb_nam_survey_acclaimed_leader` | Expedition commander acclaim popularity modifier. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_namibian_coast_survey_progress_bar_desc` | Compact single-line Mission Progress bar label (`X/30`) replacing overflowing prose. |
 | `localization/english/sb_namibia_l_english.yml` | `sb_namibian_coast_expedition_peril_bar_desc` | Compact single-line Expedition Peril bar label (`X/8`) replacing overflowing prose. |
-| `localization/english/sb_namibia_l_english.yml` | `sb_nam_016_a_tt` | Flags on the Shore recall tooltip without the obsolete two-year retry text. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_nam_015_a_tt` | Failed coastal survey tooltip updated with interactive country link and hoverable Failed Expedition modifier tooltip. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_nam_016_a_tt` | Flags on the Shore recall tooltip updated with interactive country link and hoverable Failed Expedition modifier tooltip. |
+| `localization/english/sb_namibia_l_english.yml` | `sb_modifier_failed_expedition_tt` | Failed Expedition modifier name and effects tooltip for coastal survey failure or recall. |
+| `localization/english/sb_l_english.yml` | `event_effects_sb_cape.100_tt` | Cape Liberal Ascendancy outcome preview updated with formatted country link and hoverable modifier tooltip. |
+| `localization/english/sb_l_english.yml` | `event_effects_sb_cape.101_tt` | Cape Frontier Ascendant outcome preview updated with formatted country link and hoverable modifier tooltip. |
+| `localization/english/sb_l_english.yml` | `event_effects_sb_cape.102_tt` | Cape Compromise outcome preview updated with formatted country link and hoverable modifier tooltip. |
+| `localization/english/sb_l_english.yml` | `event_effects_sb_cape.104_tt` | Cape Unsettled Colony outcome preview updated with formatted country link and hoverable modifier tooltip. |
+| `localization/english/sb_l_english.yml` | `event_effects_sb_cape.125_tt` | Cape Liberal Revolution outcome preview delegating to `event_effects_sb_cape.101_tt`. |
+| `localization/english/sb_l_english.yml` | `sb_cape_liberal_victory_tt` | Cape Liberal Ascendancy static-modifier hover tooltip. |
+| `localization/english/sb_l_english.yml` | `sb_settler_victory_tt` | Settler Dominance static-modifier hover tooltip. |
+| `localization/english/sb_l_english.yml` | `sb_cape_frontier_compromise_tt` | Cape Frontier Compromise static-modifier hover tooltip. |
+| `localization/english/sb_l_english.yml` | `sb_cape_bitter_settlement_tt` | Cape Bitter Settlement static-modifier hover tooltip. |
+| `localization/english/sb_l_english.yml` | `event_effects_sb_transvaal_unity_tt` | Transvaal Reunification outcome preview updated with formatted country links and hoverable modifier tooltip. |
+| `localization/english/sb_l_english.yml` | `sb_boer_grand_principality_status_tt` | Grand Principality static-modifier hover tooltip. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidating Gaza outcome preview updated with hoverable modifier tooltip. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidated_recruitment_tt` | Consolidated Gaza Recruitment static-modifier hover tooltip. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_delagoa.020_tt` | Delagoa Route to the Sea outcome preview updated with formatted country adjective and hoverable modifier tooltips. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_delagoa_import_advantage_tt` | Delagoa Import Route static-modifier hover tooltip. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_delagoa_port_gateway_tt` | Delagoa Gateway static-modifier hover tooltip. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_zululand_zibhebhu_incorporation_legacy_tt` | Legacy of the Loyalist Chiefs static-modifier hover tooltip. |
+| `localization/english/sb_zululand_settlement_l_english.yml` | `sb_zululand_crown_incorporation_legacy_tt` | Legacy of the Restored Crown static-modifier hover tooltip. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_explanation` | Thirteen Chiefdoms movement-only Great Houses roster tooltip. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_neutral_heading` | Thirteen Chiefdoms Neutral sub-dropdown heading. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_chiefs_roster_amakhosi_heading` | Thirteen Chiefdoms amaKhosi sub-dropdown heading. |

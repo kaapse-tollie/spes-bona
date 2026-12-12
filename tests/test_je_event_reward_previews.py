@@ -114,9 +114,16 @@ class JournalEventRewardPreviewTests(unittest.TestCase):
     def test_cape_exposes_each_ending_and_caledon_has_no_false_alternatives(self):
         endings = [dict(direct_fields(v)) for k, v in direct_fields(self.journals["je_sb_cape_politics"])
                    if k == "outcome" and 'color = "gold_positive"' in v]
-        self.assertEqual(5, len(endings))
-        for fields, number in zip(endings, ("125", "100", "101", "102", "104")):
-            self.assertEqual(f"sb_cape.{number}.t", fields["header"])
+        expected = (
+            ("125", "liberal_revolution"),
+            ("100", "liberal_ascendancy"),
+            ("101", "frontier_ascendant"),
+            ("102", "cape_compromise"),
+            ("104", "unsettled_colony"),
+        )
+        self.assertEqual(len(expected), len(endings))
+        for fields, (number, ending) in zip(endings, expected):
+            self.assertEqual(f"je_sb_cape_politics_{ending}_header", fields["header"])
             self.assertEqual("je_standard_on_completion_header", fields["effect_header"])
             self.assertIn(f"EVENT = sb_cape.{number}", fields["effect"])
             self.assertIn(f"desc = event_effects_sb_cape.{number}_tt", fields["event_outcome_desc"])

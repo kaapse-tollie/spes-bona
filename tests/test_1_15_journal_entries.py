@@ -10,9 +10,10 @@ import re
 import unittest
 
 from tests.je_outcomes import outcome_nodes
+from tests.test_not_grouping import walk
 from tests.test_zulu_institutions_laws import statements
 from tools.check_override_inventory import extract_braced_object, top_level_matches
-from tools.validate import find_game_root
+from tools.validate import DEFAULT_CMF_ROOT, find_game_root
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = json.loads((ROOT / 'Docs/compatibility/evidence/1_15_0_journal_implementation/contracts.json').read_text())
@@ -307,6 +308,114 @@ class JournalMigrationTests(unittest.TestCase):
                 styled = extract_braced_object(renderer, renderer.index('com_progressbar_dynamic = {'))
                 self.assertIn('And(ScriptedProgressBar.IsDynamic, Not(ComProgressBarBaseColor.IsSet))', styled)
         self.assertNotIn('ScriptedProgressBar.IsDoubleSidedBad', (ROOT / 'gui/sb_zululand_chiefdoms_progress_bars.gui').read_text())
+
+
+def script_blocks(root, folder):
+    for path in sorted((root / 'common' / folder).rglob('*.txt')):
+        source = path.read_text(encoding='utf-8-sig')
+        for key, _, nodes in statements('file = {\n' + source + '\n}'):
+            if isinstance(nodes, list):
+                yield key.split(':')[-1], nodes
+
+
+def english(root):
+    entries = {}
+    line = re.compile(r'^[ \t]*([\w.-]+):\d*[ \t]*"(.*?)"[ \t]*(?:#.*)?$', re.M)
+    for path in sorted((root / 'localization/english').rglob('*.yml')):
+        entries.update(line.findall(path.read_text(encoding='utf-8-sig')))
+    return entries
+
+
+class JournalPresentationTests(unittest.TestCase):
+    reference = re.compile(r'\$([\w.-]+)(?:\|[^$]+)?\$')
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sb = english(ROOT)
+        vanilla = english(GAME) if GAME else {}
+        cls.loc = vanilla | cls.sb
+        cls.header_loc = vanilla | english(DEFAULT_CMF_ROOT) | cls.sb
+        cls.custom = dict(script_blocks(ROOT, 'customizable_localization'))
+        cls.modifiers = {key for root in (ROOT, GAME) if root for key, _ in script_blocks(root, 'static_modifiers')}
+        cls.headers, cls.descriptions = [], []
+        for journal, nodes in script_blocks(ROOT, 'journal_entries'):
+            for field, _, block in walk(nodes):
+                if field == 'outcome':
+                    cls.headers.extend((journal, key.strip('"')) for k, _, key in block if k == 'header')
+                elif field == 'event_outcome_desc':
+                    cls.descriptions.extend((journal, key.strip('"')) for k, _, key in walk(block)
+                                            if k == 'desc' and isinstance(key, str))
+
+    def check_header(self, key):
+        self.assertNotRegex(key, r'\.\d+\.t$')
+        text = self.header_loc.get(key)
+        if not GAME and text is None and key in ('je_standard_completion_header', 'je_standard_failure_header',
+                                                 'JOURNAL_ENTRY_TIMEOUT'):
+            return
+        self.assertIsNotNone(text, key)
+        custom = re.findall(r"GetCustom\('([\w.-]+)'\)", text)
+        if custom:
+            for name in custom:
+                branches = [v for k, _, v in walk(self.custom.get(name, [])) if k == 'localization_key']
+                self.assertTrue(branches, name)
+                for branch in branches:
+                    self.check_header(branch.strip('"'))
+            return
+        self.assertRegex(text, r'#(?:b|bold|title)\b', key)
+        if key != 'JOURNAL_ENTRY_TIMEOUT' or key in self.sb:
+            # Vanilla closes #title after the line break. SB also uses the reverse order.
+            self.assertRegex(text, r'\\n(?:#!)*$', key)
+
+    def test_outcome_headers_are_bold_and_separate_from_the_checklist(self):
+        self.assertTrue(self.headers)
+        for journal, key in self.headers:
+            with self.subTest(journal=journal, header=key):
+                self.check_header(key)
+
+    def expand(self, key, parents=()):
+        self.assertNotIn(key, parents)
+        text = self.loc.get(key)
+        self.assertIsNotNone(text, key)
+
+        def replace(match):
+            ref = match[1]
+            # Keep modifier labels intact so the hover must describe the displayed modifier.
+            if ref in self.sb and ref not in self.modifiers:
+                return self.expand(ref, parents + (key,))
+            if GAME and not ref.isupper():
+                self.assertTrue(ref in self.loc, f'{key}: missing localisation for {ref}')
+            return match[0]
+
+        return self.reference.sub(replace, text)
+
+    def test_outcome_descriptions_link_countries_and_matching_static_modifiers(self):
+        prefix = '#tooltippable;tooltip:[GetPlayer.GetTooltipTag],'
+        wrapper = re.compile(re.escape(prefix) + r'([\w.-]+)\s+(.+?)#!')
+        getter = re.compile(r"\[GetStaticModifier\('([\w.-]+)'\)\.(GetName|GetDesc)(?:\|[^]]+)?\]")
+
+        def check_tooltip(match):
+            key, label = match.groups()
+            calls = getter.findall(self.expand(key))
+            self.assertTrue(calls, key)
+            modifier = calls[0][0]
+            self.assertEqual({(modifier, 'GetName'), (modifier, 'GetDesc')}, set(calls), key)
+            if GAME or modifier != 'modifier_failed_expedition':
+                self.assertTrue(modifier in self.modifiers, f'{key}: unknown static modifier {modifier}')
+            for displayed in self.reference.findall(label) + [m for m, _ in getter.findall(label)]:
+                self.assertEqual(modifier, displayed, key)
+            return ''
+
+        self.assertTrue(self.descriptions)
+        for journal, key in self.descriptions:
+            with self.subTest(journal=journal, description=key):
+                if not GAME and key == 'event_effects_1848.2_tt' and key not in self.sb:
+                    continue
+                text = self.expand(key)
+                self.assertNotRegex(text, r'\[ROOT\.GetCountry\.Get(?:NameNoFormatting|AdjectiveNoFormatting|NameNoFlag)\b')
+                bare = wrapper.sub(check_tooltip, text)
+                self.assertNotIn(prefix, bare)
+                self.assertFalse([mod for mod, call in getter.findall(bare) if call == 'GetName'])
+                self.assertFalse(self.modifiers.intersection(self.reference.findall(bare)))
 
 
 if __name__ == '__main__':

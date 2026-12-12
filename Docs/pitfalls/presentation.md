@@ -202,7 +202,11 @@ immediately opens a delivery event with an absent template.
 A character-scoped
 scripted GUI can fail its type check before its predicates reject a stale
 character. Anchor the operation on a stable owner and pass the optional actor
-as a guarded saved scope.
+as a guarded saved scope. Treat handle validity (`Scope.GetCharacter.IsValid`)
+and liveness separately: Victoria 3's GUI `Character` type does not expose
+`IsAlive` (even where commented in Vanilla GUI files), so deferred-refresh
+rosters must gate row visibility through a country-rooted scripted GUI checking
+`is_character_alive = yes` on the saved character scope.
 
 <a id="ui-11"></a>
 
@@ -257,3 +261,25 @@ explicit Country context; a JournalEntry or player context can silently show
 foreign observers' records. Check the shared declaration against Vanilla/CMF,
 triage real parser diagnostics separately from an outdated validator schema,
 and verify both embedding contexts and character links in-game.
+
+<a id="ui-15"></a>
+
+## UI-15 — Format JE outcome headers with bolding and `\n`, and wrap outcome modifiers in hoverable tooltips
+
+Victoria 3 renders a journal entry `outcome`'s `header` inline immediately before
+the trigger checkbox list without adding bolding or a line break. Never point
+`header = ...` directly at an unformatted event `.t` title (and never add `\n` or
+bolding onto an event `.t` key, which would corrupt event popups). Give every
+custom outcome a dedicated header localisation key formatted with `#b ...#!\n`
+(or `#title ...#!\n`, matching native `je_standard_completion_header`).
+
+Inside `event_outcome_desc` (`event_effects_*_tt` and outcome tooltips), do not
+render country names with `GetNameNoFormatting`/`GetNameNoFlag` or static
+modifiers with bare `[GetStaticModifier('...').GetName]` or plain text. Follow
+Vanilla `1.15.3`'s `event_effects_l_english.yml` contract: use
+`[ROOT.GetCountry.GetName]` (or `[ROOT.GetCountry.GetAdjective]`) for interactive
+country links, and wrap every static modifier in
+`#tooltippable;tooltip:[GetPlayer.GetTooltipTag],<mod_id>_tt $<mod_id>$#!` paired
+with `<mod_id>_tt:0 "[GetStaticModifier('<mod_id>').GetName|v]\n[GetStaticModifier('<mod_id>').GetDesc]"`
+so hovering the modifier displays its actual effects. Both rules are enforced
+across all SB journal entries by `tests/test_1_15_journal_entries.py`.

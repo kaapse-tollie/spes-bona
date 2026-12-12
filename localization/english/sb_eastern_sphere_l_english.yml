@@ -30,7 +30,10 @@
  je_sb_consolidating_gaza_complete_lourenco_turmoil_tt:0 "Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] has [concept_turmoil] below #v 25%#!."
  je_sb_consolidating_gaza_complete_zambezia_turmoil_tt:0 "Gaza-held [GetStateRegion('STATE_ZAMBEZIA').GetName] has [concept_turmoil] below #v 25%#!."
  je_sb_consolidating_gaza_complete_zambezia_incorporated_tt:0 "Gaza-held [GetStateRegion('STATE_ZAMBEZIA').GetName] is fully incorporated."
- event_effects_sb_gaza.090_tt:0 "$event_effect_choose_one$ #indent_newline:3 \n• Govern through the tributary chiefs: #p 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_loyalist]\n• Bind the kingdom through the regiments: gain the permanent [GetStaticModifier('sb_gaza_consolidated_recruitment').GetName] modifier, while #n 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in both states become more [concept_radical]#!"
+
+ # TO REVIEW (non-event/JE keys)
+ event_effects_sb_gaza.090_tt:0 "$event_effect_choose_one$ #indent_newline:3 \n• Govern through the tributary chiefs: #p 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_loyalist]\n• Bind the kingdom through the regiments: gain the permanent #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_consolidated_recruitment_tt $sb_gaza_consolidated_recruitment$#! modifier, while #n 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in both states become more [concept_radical]#!"
+
  event_effects_sb_gaza.095_tt:0 "#n 50%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_radical]."
  je_sb_consolidating_gaza_fail_soshangane_tt:0 "Soshangane is no longer the ruler of [ROOT.GetCountry.GetName]."
  je_sb_consolidating_gaza_invalid_subject_tt:0 "[ROOT.GetCountry.GetName] is no longer independent."
@@ -39,6 +42,10 @@
  sb_gaza_open_regiments:0 "Opened Regiments"
  sb_gaza_narrow_regiments:0 "Narrow Regimental Core"
  sb_gaza_consolidated_recruitment:0 "Consolidated Gaza Recruitment"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_gaza_consolidated_recruitment_tt:0 "[GetStaticModifier('sb_gaza_consolidated_recruitment').GetName|v]\n[GetStaticModifier('sb_gaza_consolidated_recruitment').GetDesc]"
+
  sb_gaza_local_order:0 "Local Accommodation"
  # ### REVIEWED ###
  sb_gaza.001.t:0 "The Kingdom of the Limpopo"
@@ -95,9 +102,16 @@
  sb_delagoa_east_transvaal_railway_complete_tt:0 "[GetStateRegion('STATE_EAST_TRANSVAAL').GetName] has an operational $building_railway$."
  sb_delagoa_northern_transvaal_railway_complete_tt:0 "[GetStateRegion('STATE_NORTHERN_TRANSVAAL').GetName] has an operational $building_railway$."
  sb_delagoa_market_leader_transit_complete_tt:0 "[ROOT.GetCountry.GetName] has $transit_rights$ through the leader of the [Concept('concept_market', '$concept_market|q$')] containing [GetStateRegion('STATE_LOURENCO_MARQUES').GetName]."
- event_effects_sb_delagoa.020_tt:0 "• Every [ROOT.GetCountry.GetAdjectiveNoFormatting] state in [GetStateRegion('STATE_TRANSVAAL').GetName], [GetStateRegion('STATE_EAST_TRANSVAAL').GetName], and [GetStateRegion('STATE_NORTHERN_TRANSVAAL').GetName] gains the permanent [GetStaticModifier('sb_delagoa_import_advantage').GetName] modifier\n• Relations improve by #p 25#! with Mozambique and Portugal where they exist\n• The owner of [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] gains the permanent [GetStaticModifier('sb_delagoa_port_gateway').GetName] modifier and #p 25#! relations with each completed route actor"
+
+ # TO REVIEW (non-event/JE keys)
+ event_effects_sb_delagoa.020_tt:0 "• Every [ROOT.GetCountry.GetAdjective] state in [GetStateRegion('STATE_TRANSVAAL').GetName], [GetStateRegion('STATE_EAST_TRANSVAAL').GetName], and [GetStateRegion('STATE_NORTHERN_TRANSVAAL').GetName] gains the permanent #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_delagoa_import_advantage_tt $sb_delagoa_import_advantage$#! modifier\n• Relations improve by #p 25#! with Mozambique and Portugal where they exist\n• The owner of [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] gains the permanent #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_delagoa_port_gateway_tt $sb_delagoa_port_gateway$#! modifier and #p 25#! relations with each completed route actor"
+
  sb_delagoa_import_advantage:0 "Delagoa Import Route"
  sb_delagoa_port_gateway:0 "Delagoa Gateway"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_delagoa_import_advantage_tt:0 "[GetStaticModifier('sb_delagoa_import_advantage').GetName|v]\n[GetStaticModifier('sb_delagoa_import_advantage').GetDesc]"
+ sb_delagoa_port_gateway_tt:0 "[GetStaticModifier('sb_delagoa_port_gateway').GetName|v]\n[GetStaticModifier('sb_delagoa_port_gateway').GetDesc]"
  # ### TO REVIEW ###
  sb_delagoa.010.t:0 "Passage to Delagoa Bay"
  sb_delagoa.010.d:0 "[SCOPE.sCountry('sb_delagoa_actor_scope').GetName] has carried its railways across the Transvaal towards [GetStateRegion('STATE_LOURENCO_MARQUES').GetName], whose harbour lies inside our [concept_market]. Its envoys now seek transit rights through the port, promising steady freight for Delagoa Bay at the expense of British colonial harbours."

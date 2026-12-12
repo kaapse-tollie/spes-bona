@@ -163,7 +163,8 @@
  sb_nam.015.d: "The South West Africa mission has collapsed short of a permanent coastal foothold. Whether beaten back by perilous surf and thirst or recalled after losing its commander or political backing, the surviving detachments are returning home."
  sb_nam.015.f: "On the homeward deck, junior officers tied oilcloth around salt-stained logbooks and half-inked coastal profiles. Behind the wake, the Namibian breakers closed once more over unplanted beacons and abandoned casks—work that would have to wait for another year and another crew."
  sb_nam.015.a: "Bring home whoever remains"
- sb_nam_015_a_tt: "End the expedition, release its commander if surviving (adding the [GetCharacterTrait('wounded').GetName] trait), and end ongoing expedition costs. [ROOT.GetCountry.GetNameNoFlag] suffers a decaying #n Failed Expedition#! penalty and cannot launch another attempt for #v 2 years#!."
+ # TO REVIEW (non-event/JE keys)
+ sb_nam_015_a_tt: "End the expedition, release its commander if surviving (adding the [GetCharacterTrait('wounded').GetName] trait), and end ongoing expedition costs. [ROOT.GetCountry.GetName] suffers a decaying #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_modifier_failed_expedition_tt $modifier_failed_expedition$#! penalty and cannot launch another attempt for #v 2 years#!."
 
  # ### TO REVIEW ###
  sb_nam.016.t: "Flags on the Shore"
@@ -171,7 +172,8 @@
  sb_nam.016.f: "Through the boat-glass, fresh timber customs posts and a foreign ensign stood plain above the surf where our landing beacons had been meant to rise. The hydrographers rolled up their fair-drawn charts in silence; every sounding now measured someone else's anchorage."
  sb_nam.016.a: "Recall the mission"
  # TO REVIEW (non-event/JE keys)
- sb_nam_016_a_tt: "End the expedition, release its commander, and end ongoing expedition costs. [ROOT.GetCountry.GetNameNoFlag] suffers a decaying #n Failed Expedition#! penalty."
+ sb_nam_016_a_tt: "End the expedition, release its commander, and end ongoing expedition costs. [ROOT.GetCountry.GetName] suffers a decaying #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_modifier_failed_expedition_tt $modifier_failed_expedition$#! penalty."
+ sb_modifier_failed_expedition_tt: "[GetStaticModifier('modifier_failed_expedition').GetName|v]\n[GetStaticModifier('modifier_failed_expedition').GetDesc]"
 
  # ### TO REVIEW ###
  sb_nam.030.t: "The Benguela Fog"

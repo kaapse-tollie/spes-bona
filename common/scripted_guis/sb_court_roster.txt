@@ -22,6 +22,15 @@ sb_court_roster_has_house_members = {
  }
 }
 
+# The list can still contain a dead member until the deferred court refresh.
+sb_court_roster_house_member = {
+ scope = country saved_scopes = { sb_court_character }
+ is_shown = {
+  exists = scope:sb_court_character
+  scope:sb_court_character ?= { is_character_alive = yes }
+ }
+}
+
 sb_court_roster_allegiance = {
  scope = country saved_scopes = { sb_court_country sb_court_character }
  is_shown = {

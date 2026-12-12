@@ -9,6 +9,18 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class CourtHouseholds(unittest.TestCase):
+    def test_rosters_use_valid_character_handles(self):
+        for path in (ROOT/'gui').rglob('*.gui'):
+            gui=path.read_text(encoding='utf-8-sig')
+            self.assertNotRegex(gui, r'Character\.IsAlive\b', path)
+            if path.name in ('sb_chiefs_house_roster.gui','sb_court_house_roster.gui'):
+                rows=gui.split("GetList('sb_court_house_members')")[1:]
+                self.assertEqual(3 if 'chiefs' in path.name else 1,len(rows))
+                for row in rows:
+                    check=row.split('sb_court_character_button')[0]
+                    self.assertIn("And(Scope.GetCharacter.IsValid, GetScriptedGui('sb_court_roster_house_member').IsShown",check)
+                    self.assertIn("SetRoot(Country.MakeScope).AddScope('sb_court_character', Character.MakeScope)",check)
+
     def attach(self,rt,actor):
         actor['owner']=rt.country
         actor['vars']['sb_court_home_scope']=rt.country
@@ -122,11 +134,14 @@ class CourtHouseholds(unittest.TestCase):
         shown=rt.roster_shown
         self.assertTrue(shown('sb_court_roster_member',head))
         self.assertTrue(shown('sb_court_roster_has_house_members',head))
+        self.assertTrue(shown('sb_court_roster_house_member',junior))
         for actor in (prince,junior,outsider):self.assertFalse(shown('sb_court_roster_member',actor))
         self.assertTrue(shown('sb_court_roster_candidate',prince))
         self.assertTrue(shown('sb_court_roster_councillor',outsider))
         # A house leader with no other living members hides the "Members of ..." dropdown.
         junior['alive']=False
+        self.assertFalse(shown('sb_court_roster_house_member',junior))
+        self.assertFalse(shown('sb_court_roster_has_house_members',head))
         rt.backing()
         self.assertTrue(shown('sb_court_roster_member',head))
         self.assertFalse(shown('sb_court_roster_has_house_members',head))

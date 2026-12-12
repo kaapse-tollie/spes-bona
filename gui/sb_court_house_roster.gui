@@ -50,7 +50,7 @@ types sb_court_house_types {
          item = {
           flowcontainer = {
            datacontext = "[Scope.GetCharacter]"
-           visible = "[And(Scope.GetCharacter.IsValid, Scope.GetCharacter.IsAlive)]"
+           visible = "[And(Scope.GetCharacter.IsValid, GetScriptedGui('sb_court_roster_house_member').IsShown(GuiScope.SetRoot(Country.MakeScope).AddScope('sb_court_character', Character.MakeScope).End))]"
            direction = vertical spacing = 2
            sb_court_character_button = {
             size = { 448 35 }
