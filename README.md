@@ -25,7 +25,7 @@ Spes Bona is a Victoria 3 regional flavor mod for greater Southern Africa built 
 ## Requirements
 
 - Victoria 3 `1.15.3` (Steam build `27028128`, branch `public`), all DLC
-- Community Mod Framework `1.68.0` with patch `sb-1.15.3-r1`
+- Community Mod Framework `1.68.2` with patch `sb-1.15.3-r2`
 
 The working tree targets 1.15.3 and carries SB release version **0.22.1**.
 The [port report](Docs/compatibility/1_15_3_implementation.md) records the game
@@ -75,7 +75,7 @@ Run the validation suite from the repository root:
 python3 tools/validate.py
 ```
 
-Validation checks the pinned CMF `1.68.0` + `sb-1.15.3-r1` installation without changing it. Install or repair the canonical sibling directory `../Community Mod Framework` with `python3 -B tools/sync_cmf.py`: it verifies the exact release archive, applies the pinned patch in staging, verifies the resulting tree, and installs with rollback. `--check` is read-only; `--force` retains the patch; `--latest` is rejected for this pinned dependency. `--skip-cmf-sync` omits the synchronizer check but retains the installed-tree integrity check.
+Validation checks the pinned CMF `1.68.2` + `sb-1.15.3-r2` installation without changing it. Install or repair the canonical sibling directory `../Community Mod Framework` with `python3 -B tools/sync_cmf.py`: it verifies the exact release archive, applies the pinned patch in staging, verifies the resulting tree, and installs with rollback. `--check` is read-only; `--force` retains the patch; `--latest` is rejected for this pinned dependency. `--skip-cmf-sync` omits the synchronizer check but retains the installed-tree integrity check.
 
 When the proprietary dependencies are available, include explicit Vanilla/CMF comparison and Tiger validation:
 
@@ -93,7 +93,7 @@ writing. After an upstream graph or impassability change, rebuild explicitly wit
 `--write-network`, review the node/edge delta, then update the inventory and map
 hashes. See the [launch retest evidence](Docs/compatibility/1_15_0_launch_retest_2026_11_05.md).
 
-Release validation is pinned to CMF `1.68.0`, commit `b7a4e72a786a10200f4e8f0315f1d66446d452c6`, and GitHub asset SHA-256 `0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde`. The launcher dependency is `1.68.*`. During the 1.14 beta audit, the Workshop change log reported a reversion to its 1.13 payload, so use the exact GitHub asset until the Workshop copy is unambiguous.
+Release validation is pinned to CMF `1.68.2`, commit `2e66db0ebf0074f7561cde28da0259654addeca0`, and GitHub asset SHA-256 `9576760c44403011251d1dccc1e0b43b87f84731b1b92b105f9db64b2a64248f`. The launcher dependency is `1.68.*`. During the 1.14 beta audit, the Workshop change log reported a reversion to its 1.13 payload, so use the exact GitHub asset until the Workshop copy is unambiguous.
 
 On the primary development machine, the verified release plus the pinned compatibility patch is installed at `/Users/depro/Documents/Paradox Interactive/Victoria 3/mod/Community Mod Framework`.
 
@@ -109,4 +109,4 @@ What still matters most:
 - major pre-release balance pass for BST, SWZ, ZUL and GZA starting technologies, economies and literacy: [TODO and saved research briefs](Docs/audit_issues_open.md#major-pre-release-balance-todo--bantu-starting-positions)
 - small presentation and content polish
 
-The current dependency is the verified CMF release **plus** `sb-1.15.3-r1`; an unpatched release is unsupported. Install with `python3 -B tools/sync_cmf.py`. `--check` verifies the complete patched file tree without modifying it. See the [1.15.3 dependency review](Docs/compatibility/1_15_3_implementation.md#community-mod-framework).
+The current dependency is the verified CMF release **plus** `sb-1.15.3-r2`; an unpatched release is unsupported. Install with `python3 -B tools/sync_cmf.py`. `--check` verifies the complete patched file tree without modifying it. See the [1.15.3 dependency review](Docs/compatibility/1_15_3_implementation.md#community-mod-framework).

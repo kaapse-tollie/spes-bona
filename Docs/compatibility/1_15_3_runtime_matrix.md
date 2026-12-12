@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 1 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.0 + sb-1.15.3-r1` first and SB `0.22.1` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 12 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.22.1` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -16,7 +16,7 @@
 | 08 | As overlord and as dominion, inspect the relationship and the proposal descriptions. In eligible native treaty negotiations inspect the new protectorate and tributary articles. | SB’s dominion descriptions agree on the 10% payment and elective ordinary-war participation. Native treaty choices and acceptance tooltips resolve the intended parties. Record each relationship and displayed obligation. |
 | 09 | Follow a regional land route and a naval route on the fresh map. Include Hereroland’s building port and check the Benin and Bas Congo river cases with corresponding Vanilla controls. | Record the selected port, formation, route, arrival or failure, and any new pathfinding log lines. Compare each native control on the same build. [Naval graph check](../../tools/check_naval_network.py) |
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
-| 11 | In the Building Browser under CMF `1.68.0`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | Check whether the enclosing building tooltip remains visible or obscures the construction-amount menu (upstream CMF `1.68.0`’s `00_MPM_building_browser_panel.gui` predates `1.15.3`’s `tooltip_enabled` guard). |
+| 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
 
 ## Levy recruitment
 

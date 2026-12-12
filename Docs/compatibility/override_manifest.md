@@ -2,7 +2,7 @@
 
 The target is Victoria 3 `1.15.3` (Steam build `27028128`, Steam branch `public`, core depot manifest `8621285068416742654`).
 
-SB requires Community Mod Framework `1.68.0`, commit `b7a4e72a786a10200f4e8f0315f1d66446d452c6`, plus `sb-1.15.3-r1`. The launcher relationship is `1.68.*`. Static validation uses the official GitHub `release-1.68.0.zip` asset with SHA-256 `0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde`; moving latest/Workshop payloads are not substituted.
+SB requires Community Mod Framework `1.68.2`, commit `2e66db0ebf0074f7561cde28da0259654addeca0`, plus `sb-1.15.3-r2`. The launcher relationship is `1.68.*`. Static validation uses the official GitHub `release-1.68.2.zip` asset with SHA-256 `9576760c44403011251d1dccc1e0b43b87f84731b1b92b105f9db64b2a64248f`; moving latest/Workshop payloads are not substituted.
 
 The canonical machine-readable inventory is `Docs/compatibility/override_inventory.json`. It records every exact-path collision and keyed override with ownership, intended delta, load-order semantics, review date, and pinned source hashes. The complete OB1 semantic decisions are recorded in `Docs/compatibility/1_14_0_open_beta_1_rebase.md`. Schema version 3 also locks otherwise silent key/source collisions and non-shadowed upstream caller contracts.
 
@@ -20,7 +20,7 @@ python3 -B tools/validate.py \
 
 The validator reads the exact CMF tag, asset, and digest from the inventory and verifies that release plus the pinned compatibility patch. It fails closed on a different tag, asset, digest, metadata version, installed Steam build, branch, or core depot manifest. `--skip-cmf-sync` is available for offline work only. Installed Tiger 1.19.0 lacks the new JE/event schema and is not a 1.15 target validator. Repository semantic/hash checks remain mandatory, with engine verification separate.
 
-On Depro's development machine, the canonical CMF path is `/Users/depro/Documents/Paradox Interactive/Victoria 3/mod/Community Mod Framework`. Its contents are rebuilt from the verified GitHub release asset plus patch `sb-1.15.3-r1`. Upstream metadata remains unchanged; the patch revision and full installed-tree hash are locked separately.
+On Depro's development machine, the canonical CMF path is `/Users/depro/Documents/Paradox Interactive/Victoria 3/mod/Community Mod Framework`. Its contents are rebuilt from the verified GitHub release asset plus patch `sb-1.15.3-r2`. Upstream metadata remains unchanged; the patch revision and full installed-tree hash are locked separately.
 
 ## Inventory Surface
 
@@ -38,7 +38,7 @@ The exact-path set includes Southern African history, the Highveld event baselin
 
 ## Current 1.15.3 port
 
-The inventory verifies the 552 changed or added core files, 14 Vanilla contracts for the two CMF trigger patches and the installed CMF tree. The state-history shadow carries the two Kho homelands and the South Australia province transfer. All five army-law overrides use the native flat political-strength modifiers and the firearms reform gate. CMF 1.68.0 supplies the eleven party files and the six-point outliner spacing. [Implementation and digest comparison](1_15_3_implementation.md) · [DP replay](1_15_3_runtime_matrix.md)
+The inventory verifies the 552 changed or added core files, 14 Vanilla contracts for the two CMF trigger patches and the installed CMF tree. The state-history shadow carries the two Kho homelands and the South Australia province transfer. All five army-law overrides use the native flat political-strength modifiers and the firearms reform gate. CMF 1.68.2 supplies the eleven party files and the six-point outliner spacing. [Implementation and digest comparison](1_15_3_implementation.md) · [DP replay](1_15_3_runtime_matrix.md)
 
 ## Historical 1.15.2 port
 

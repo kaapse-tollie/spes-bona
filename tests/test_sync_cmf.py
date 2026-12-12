@@ -11,8 +11,8 @@ import zipfile
 from tools import sync_cmf
 
 
-VERSION = "1.68.0"
-EXPECTED_RELEASE_SHA256 = "0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde"
+VERSION = "1.68.2"
+EXPECTED_RELEASE_SHA256 = "9576760c44403011251d1dccc1e0b43b87f84731b1b92b105f9db64b2a64248f"
 
 
 class Response:
@@ -161,7 +161,7 @@ class CmfSynchronizationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             target = Path(temporary) / "Community Mod Framework"
             make_installed(target, "1.65.0", marker="keep")
-            opener, calls = fake_opener(requested_tag=VERSION, release_tag="1.68.1")
+            opener, calls = fake_opener(requested_tag=VERSION, release_tag="1.68.3")
 
             with self.assertRaisesRegex(sync_cmf.SyncError, f"expected exact tag '{VERSION}'"):
                 sync_cmf.synchronize(

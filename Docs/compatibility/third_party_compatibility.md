@@ -2,9 +2,9 @@
 
 The target is Victoria 3 `1.15.3`, Steam build `27028128`, branch `public`.
 
-SB requires Community Mod Framework `1.68.0` with patch `sb-1.15.3-r1`. The launcher dependency is pinned to `1.68.*`. Release validation pins exact tag `1.68.0`, commit `b7a4e72a786a10200f4e8f0315f1d66446d452c6`, asset `release-1.68.0.zip`, and SHA-256 `0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde`.
+SB requires Community Mod Framework `1.68.2` with patch `sb-1.15.3-r2`. The launcher dependency is pinned to `1.68.*`. Release validation pins exact tag `1.68.2`, commit `2e66db0ebf0074f7561cde28da0259654addeca0`, asset `release-1.68.2.zip`, and SHA-256 `9576760c44403011251d1dccc1e0b43b87f84731b1b92b105f9db64b2a64248f`.
 
-Use the verified [official GitHub 1.68.0 release](https://github.com/Victoria-3-Modding-Co-op/Community-Mod-Framework/releases/tag/1.68.0) with the pinned patch. Validation follows that exact tag and digest, not a moving latest release or an assumed Workshop payload.
+Use the verified [official GitHub 1.68.2 release](https://github.com/Victoria-3-Modding-Co-op/Community-Mod-Framework/releases/tag/1.68.2) with the pinned patch. Validation follows that exact tag and digest, not a moving latest release or an assumed Workshop payload.
 
 Spes Bona is a Southern Africa map, population, and flavor overhaul. It is not a light overlay.
 
@@ -45,7 +45,7 @@ is unchanged, followed by hidden expiry bookkeeping for NAL's Zulu cultural
 movement only. Mods replacing that helper must retain the scoped record call for
 SB's annexation modifier preservation. No generic modifier copying is provided.
 
-The 24 copied CMF definitions retain their framework hooks and SB rules. CMF supplies the six native secession opt-ins. CMF 1.68.0 supplies the dominance exception and joining weight in all eleven party files. The SB patch carries two trigger files for ideology and progress bars. [CMF comparison](1_15_3_implementation.md#community-mod-framework)
+The 24 copied CMF definitions retain their framework hooks and SB rules. CMF supplies the six native secession opt-ins. CMF 1.68.2 supplies the dominance exception and joining weight in all eleven party files. The SB patch carries two trigger files for ideology and progress bars. [CMF comparison](1_15_3_implementation.md#community-mod-framework)
 
 ## Hail Columbia
 
@@ -60,7 +60,7 @@ as a target validator. DP performs the fresh all-DLC launch and focused engine
 cases in the [1.15.3 runtime checklist](1_15_3_runtime_matrix.md). Source checks do not
 certify native event timing, GUI rendering or engine load order.
 
-SB uses CMF `1.68.0` plus `sb-1.15.3-r1`. The patch manifest and complete
+SB uses CMF `1.68.2` plus `sb-1.15.3-r2`. The patch manifest and complete
 installed-tree digest are pinned by the compatibility inventory. See the
 [implementation report](1_15_3_implementation.md); older reports remain historical.
 

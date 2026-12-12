@@ -22,7 +22,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 CMF_ID = "com.github.Victoria-3-Modding-Co-op.Community-Mod-Framework"
-CMF_PINNED_VERSION = "1.68.0"
+CMF_PINNED_VERSION = "1.68.2"
 DEFAULT_CMF_ROOT = ROOT.parent / "Community Mod Framework"
 TEXT_ROOTS = ("common", "events", "localization", "map_data")
 TRIGGER_EVENT_RE = re.compile(r"\btrigger_event\s*=\s*\{")

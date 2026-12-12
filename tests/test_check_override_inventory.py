@@ -99,12 +99,12 @@ class OverrideInventoryTests(unittest.TestCase):
             "generated_for_commit_baseline": "1" * 40,
             "dependencies": [{
                 "name": "Community Mod Framework",
-                "version": "1.68.0",
+                "version": "1.68.2",
                 "version_range": "1.68.*",
-                "commit": "b7a4e72a786a10200f4e8f0315f1d66446d452c6",
-                "release_tag": "1.68.0",
-                "asset_name": "release-1.68.0.zip",
-                "asset_sha256": "0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde",
+                "commit": "2e66db0ebf0074f7561cde28da0259654addeca0",
+                "release_tag": "1.68.2",
+                "asset_name": "release-1.68.2.zip",
+                "asset_sha256": "9576760c44403011251d1dccc1e0b43b87f84731b1b92b105f9db64b2a64248f",
             }],
             "approved_replace_paths": [],
             "state_region_blocks": [],
@@ -511,7 +511,7 @@ class OverrideInventoryTests(unittest.TestCase):
         (cmf / "common/scripted_effects").mkdir(parents=True)
         (cmf / "common/console_command_macros").mkdir(parents=True)
         (cmf / "gui/com_journal_injects").mkdir(parents=True)
-        (cmf / ".metadata/metadata.json").write_text(json.dumps({"version": "1.68.0"}))
+        (cmf / ".metadata/metadata.json").write_text(json.dumps({"version": "1.68.2"}))
         (cmf / "common/scripted_effects/com_international_situation_effects.txt").write_text(
             "com_set_situation_left_title = { set_variable = { } }\n"
             "com_set_situation_right_title = { set_variable = { } }\n"
@@ -526,7 +526,7 @@ class OverrideInventoryTests(unittest.TestCase):
 
         (cmf / "common/console_command_macros/com_macros.txt").write_text("")
         errors = CHECKER.validate(self.mod, self.game, self.inventory, cmf)
-        self.assertTrue(any("CMF 1.68.0 API com_container" in error for error in errors))
+        self.assertTrue(any("CMF 1.68.2 API com_container" in error for error in errors))
 
 
 if __name__ == "__main__":

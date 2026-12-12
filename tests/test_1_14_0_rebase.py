@@ -133,16 +133,16 @@ class RebaseTests(unittest.TestCase):
             if item["name"] == "Community Mod Framework"
         ]
         self.assertEqual(1, len(dependencies))
-        self.assertEqual("1.68.0", dependencies[0]["version"])
+        self.assertEqual("1.68.2", dependencies[0]["version"])
         self.assertEqual("1.68.*", dependencies[0]["version_range"])
-        self.assertEqual("1.68.0", dependencies[0]["release_tag"])
-        self.assertEqual("release-1.68.0.zip", dependencies[0]["asset_name"])
+        self.assertEqual("1.68.2", dependencies[0]["release_tag"])
+        self.assertEqual("release-1.68.2.zip", dependencies[0]["asset_name"])
         self.assertEqual(
-            "b7a4e72a786a10200f4e8f0315f1d66446d452c6",
+            "2e66db0ebf0074f7561cde28da0259654addeca0",
             dependencies[0]["commit"],
         )
         self.assertEqual(
-            "0d19fed8d3a1acdc1d59707419db2273db346778635fa79a6910e1d363360dde",
+            "9576760c44403011251d1dccc1e0b43b87f84731b1b92b105f9db64b2a64248f",
             dependencies[0]["asset_sha256"],
         )
 

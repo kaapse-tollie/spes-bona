@@ -140,7 +140,7 @@ class CompatibilityTests(unittest.TestCase):
     @unittest.skipIf(GAME is None or not CMF.is_dir(), "Victoria 3 game root or CMF installation unavailable")
     def test_two_trigger_payloads_and_eleven_release_parties_match_the_installed_tree(self):
         patch = cmf_patch.load_patch()
-        self.assertEqual(("1.68.0", "sb-1.15.3-r1"), (patch["base_tag"], patch["revision"]))
+        self.assertEqual(("1.68.2", "sb-1.15.3-r2"), (patch["base_tag"], patch["revision"]))
         self.assertEqual({"common/scripted_triggers/ycom_ideology_trigger_overrides.txt",
                           "common/scripted_triggers/com_progress_bar_triggers.txt"},
                          {e["path"] for e in patch["files"]})

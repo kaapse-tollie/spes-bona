@@ -106,7 +106,7 @@ runtime gains from comparable checkpoints.
 ## UPSTREAM-09 — Intersect dependency overrides by symbol and GUI type, not filename alone
 
 A dependency often redefines Vanilla GUI types or script objects inside
-prefixed filenames (for example, CMF `1.68.0` overrides Vanilla's
+prefixed filenames (for example, CMF `1.68.0`–`1.68.2` overrides Vanilla's
 `building_browser_building_item` from `gui/building_browser_panel.gui` inside
 `gui/00_MPM_building_browser_panel.gui`). Comparing only identical filenames
 against a Vanilla patch delta misses upstream additions in those overridden

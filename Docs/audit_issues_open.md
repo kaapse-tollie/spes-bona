@@ -1,14 +1,14 @@
 # Spes Bona Audit Issues — Open
 
-Last refreshed: 2026-12-01
+Last refreshed: 2026-12-12
 
 Approved implementation baseline: `48afe94` (Spes Bona `0.22.0`)
 
 Current implementation target: Victoria 3 `1.15.3`, Steam build `27028128`, branch `public`, core depot manifest `8621285068416742654`
 
-Installed dependency: Community Mod Framework `1.68.0`, commit `b7a4e72a786a10200f4e8f0315f1d66446d452c6`, plus `sb-1.15.3-r1`
+Installed dependency: Community Mod Framework `1.68.2`, commit `2e66db0ebf0074f7561cde28da0259654addeca0`, plus `sb-1.15.3-r2`
 
-The [CMF 1.67.9 update](compatibility/cmf_1_67_9_update_2026_11_19.md) moves the four-point bar gap to the shared outliner row. DP’s fresh-campaign visual checks are pending.
+The earlier [CMF 1.67.9 update](compatibility/cmf_1_67_9_update_2026_11_19.md) moved the four-point bar gap to the shared outliner row; the current 1.15.3 / CMF `1.68.2` baseline uses six-point spacing. DP’s fresh-campaign visual checks are pending.
 
 The [combined CMF 1.67.3 / game 1.15.1 patch](compatibility/cmf_1_67_3_and_1_15_1_patch_2026_11_11.md)
 imports the reviewed hotfix deltas while retaining SB's Griqua setup and
@@ -343,13 +343,13 @@ python3 -B tools/check_override_inventory.py \
 git diff --check
 ```
 
-The direct checker must report zero drift against build `27028128`, branch `public`, core depot manifest `8621285068416742654`, and CMF `1.68.0` plus `sb-1.15.3-r1`. The suite must also verify the depot delta, structured spline merge, localisation review boundaries and queue, subject/war contracts, AI-incorporation overrides, naval-port connectivity, delayed-event lifecycle, changed-file BOM state, and absence of stale live-baseline labels.
+The direct checker must report zero drift against build `27028128`, branch `public`, core depot manifest `8621285068416742654`, and CMF `1.68.2` plus `sb-1.15.3-r2`. The suite must also verify the depot delta, structured spline merge, localisation review boundaries and queue, subject/war contracts, AI-incorporation overrides, naval-port connectivity, delayed-event lifecycle, changed-file BOM state, and absence of stale live-baseline labels.
 
 Installed Tiger 1.19.0 lacks 1.15 JE outcomes and native once-only fields; it is not run as a target validator. See the [schema evidence](compatibility/evidence/1_15_0_implementation/tiger_schema.json). Repository semantic gates remain mandatory. A test that actually fails is a blocker; it cannot be relabelled `Engine pending`.
 
 Release support becomes strict only after every runtime-matrix row is recorded with a fresh campaign on the target build, exact command/save/load order, UTC timestamp, and rotated-log hashes, and fresh logs contain no new SB-authored errors.
 
-Current dependency: CMF `1.68.0` plus `sb-1.15.3-r1`. The patch manifest and expected installed-tree digest are pinned by the compatibility inventory. See the [1.15.3 implementation report](compatibility/1_15_3_implementation.md) and the [1.15.3 runtime matrix](compatibility/1_15_3_runtime_matrix.md).
+Current dependency: CMF `1.68.2` plus `sb-1.15.3-r2`. The patch manifest and expected installed-tree digest are pinned by the compatibility inventory. See the [1.15.3 implementation report](compatibility/1_15_3_implementation.md) and the [1.15.3 runtime matrix](compatibility/1_15_3_runtime_matrix.md).
 
 
 ## Resource discovery follow-up — 18 October 2026

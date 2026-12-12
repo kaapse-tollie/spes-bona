@@ -128,10 +128,10 @@ class CurrentCmfPatchTests(unittest.TestCase):
         self.assertEqual(tokens(cmf_body), tokens(without_cap))
 
     def test_current_patch_identity_and_upstream_contracts(self):
-        self.assertEqual("sb-1.15.3-r1", cmf_patch.REVISION)
+        self.assertEqual("sb-1.15.3-r2", cmf_patch.REVISION)
         patch = cmf_patch.load_patch()
-        self.assertEqual("1.68.0", patch["base_tag"])
-        self.assertEqual("b7a4e72a786a10200f4e8f0315f1d66446d452c6", patch["base_commit"])
+        self.assertEqual("1.68.2", patch["base_tag"])
+        self.assertEqual("2e66db0ebf0074f7561cde28da0259654addeca0", patch["base_commit"])
         previous = json.loads((ROOT / "patches/cmf/sb-1.15.2-r1/manifest.json").read_text())
         for field in ("files", "upstream_contracts"):
             retained = [entry for entry in previous[field] if not entry["path"].startswith("common/parties/")]
