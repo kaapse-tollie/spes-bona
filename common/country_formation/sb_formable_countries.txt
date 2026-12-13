@@ -24,49 +24,125 @@ STA = {
 	states = {
 		STATE_VRYSTAAT
 		STATE_DRAKENSBERG
+		STATE_TRANSVAAL
+		STATE_BOTSWANA
+		STATE_BECHUANALAND
+		STATE_NORTHERN_TRANSVAAL
+		STATE_EAST_TRANSVAAL
+		STATE_GRIQUALAND_WEST
 	}
 
-	required_states_fraction = 1.0
+	required_states_fraction = 0.375
 
 	ai_will_do = { always = yes }
 
 	possible = {
 		is_at_war = no
-		is_active_in_diplomatic_play = no
-		NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+		custom_tooltip = { text = sb_nguni_no_diplomatic_play_tt is_active_in_diplomatic_play = no }
 		country_definition = cd:BST
-		NOT = { has_variable = sb_bst_cap_disarmament_pending_var }
-		NOT = { has_variable = sb_bst_gun_war_play_scope }
-		NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
 		is_subject = no
-		has_variable = sb_sotho_tswana_nation_completed_var
-		c:TSW ?= {
+		has_law = law_type:law_national_supremacy
+		custom_tooltip = {
+			text = sb_sotho_tswana_nation_completed_tt
+			has_variable = sb_sotho_tswana_nation_completed_var
+		}
+		custom_tooltip = {
+			text = sb_sta_culture_fervor_tt
 			OR = {
-				NOT = { is_country_alive = yes }
-				AND = {
-					is_country_alive = yes
-					is_direct_subject_of = root
-					OR = {
-						is_subject_type = subject_type_tributary
-						is_subject_type = subject_type_vassal
-					}
-					liberty_desire <= 25
-				}
+				cu:sotho = { culture_current_fervor >= 25 }
+				cu:tswana = { culture_current_fervor >= 25 }
+				cu:pedi = { culture_current_fervor >= 25 }
+				cu:sotho_tswana = { culture_current_fervor >= 25 }
 			}
 		}
-		c:PDI ?= {
+		custom_tooltip = {
+			text = sb_sta_controls_vrystaat_tt
+			sb_sta_controls_vrystaat_direct_or_level_one_subject = yes
+		}
+		custom_tooltip = {
+			text = sb_sta_controls_drakensberg_tt
+			sb_sta_controls_drakensberg_direct_or_level_one_subject = yes
+		}
+		custom_tooltip = {
+			text = sb_sta_controls_transvaal_tt
+			sb_sta_controls_transvaal_direct_or_level_one_subject = yes
+		}
+		custom_tooltip = {
+			text = sb_sta_tsw_integrated_tt
+			sb_sta_tsw_integrated = yes
+		}
+		custom_tooltip = {
+			text = sb_sta_pdi_integrated_tt
+			sb_sta_pdi_integrated = yes
+		}
+		custom_tooltip = {
+			text = sb_sta_settlements_resolved_tt
+			NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+			NOT = { has_variable = sb_bst_cap_disarmament_pending_var }
+			NOT = { has_variable = sb_bst_gun_war_play_scope }
+			NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
+		}
+	}
+}
+
+NGN = {
+	states = {
+		STATE_ZULULAND
+		STATE_EAST_TRANSVAAL
+		STATE_LOURENCO_MARQUES
+		STATE_NATAL
+		STATE_EASTERN_CAPE
+		STATE_ZAMBEZI
+		STATE_ZAMBEZIA
+		STATE_TRANSVAAL
+		STATE_NORTHERN_TRANSVAAL
+	}
+
+	# One controlled region, with a foothold in each core checked separately.
+	required_states_fraction = 0.11
+
+	# Only the formation's seven cultures should feed the homeland claim check.
+	inherit_primary_culture = { always = no }
+	ai_will_do = { always = yes }
+
+	possible = {
+		is_at_war = no
+		custom_tooltip = { text = sb_nguni_no_diplomatic_play_tt is_active_in_diplomatic_play = no }
+		OR = {
+			country_definition = cd:ZUL
+			country_definition = cd:SWZ
+			country_definition = cd:GZA
+		}
+		is_subject = no
+		has_law = law_type:law_national_supremacy
+		custom_tooltip = {
+			text = sb_nguni_nation_completed_tt
+			has_variable = sb_nguni_nation_completed_var
+		}
+		custom_tooltip = {
+			text = sb_nguni_culture_fervor_tt
 			OR = {
-				NOT = { is_country_alive = yes }
-				AND = {
-					is_country_alive = yes
-					is_direct_subject_of = root
-					OR = {
-						is_subject_type = subject_type_tributary
-						is_subject_type = subject_type_vassal
-					}
-					liberty_desire <= 25
-				}
+				cu:zulu = { culture_current_fervor >= 25 }
+				cu:swazi = { culture_current_fervor >= 25 }
+				cu:xhosa = { culture_current_fervor >= 25 }
+				cu:ndebele = { culture_current_fervor >= 25 }
+				cu:shangaan = { culture_current_fervor >= 25 }
+				cu:ngoni = { culture_current_fervor >= 25 }
+				cu:nguni = { culture_current_fervor >= 25 }
 			}
+		}
+		custom_tooltip = {
+			text = sb_nguni_formation_lands_tt
+			sb_nguni_controls_core_eastern_sphere_land = yes
+		}
+		custom_tooltip = {
+			text = sb_nguni_subjects_integrated_tt
+			sb_nguni_subjects_integrated = yes
+		}
+		custom_tooltip = {
+			text = sb_nguni_settlements_resolved_tt
+			sb_nguni_settlements_clear = yes
+			NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
 		}
 	}
 }

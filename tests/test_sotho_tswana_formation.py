@@ -1,0 +1,542 @@
+"""Exercise STA formation, naming, cultural synthesis and the Zoutpansberg guards."""
+from itertools import product
+import unittest
+
+from tests.je_outcomes import outcome_nodes
+from tests.test_v022a_culture_split import SettlerRuntime, totals
+from tests.test_v022a_flags import FlagRuntime, FORMED, NAMES
+from tests.test_v022b_pillars_1_to_3 import direct, nested
+from tests.test_v022b_union_and_federation import SettlementRuntime
+from tests.test_zulu_court_politics import definitions
+from tests.test_zulu_frontier_followup import block, field
+from tests.test_zulu_institutions_laws import GAME, ROOT, statements
+
+
+EFFECTS = definitions('common/scripted_effects/sb_bst_effects.txt')
+TRIGGERS = definitions('common/scripted_triggers/sb_bst_triggers.txt')
+STA = block('common/country_formation/sb_formable_countries.txt', 'STA')
+POSSIBLE = field(STA, 'possible')
+JOURNAL = block('common/journal_entries/1-07_sb_bst_frontier.txt', 'je_sb_sotho_tswana_nation')
+OUTCOME = outcome_nodes(JOURNAL, 'complete')
+COMPLETION = field(OUTCOME, 'effect')
+COMPLETED = 'sb_sotho_tswana_nation_completed_var'
+SUPREMACY = 'law_type:law_national_supremacy'
+STORY_LOCK = 'sb_southern_formation_has_blocking_story_transaction'
+TRIGGERS[STORY_LOCK] = block('common/scripted_triggers/sb_saf_formation_triggers.txt', STORY_LOCK)
+CORES = ('VRYSTAAT', 'DRAKENSBERG', 'TRANSVAAL')
+CLIENTS = {'TSW': 'cu:tswana', 'PDI': 'cu:pedi'}
+ANNEXABLE = ('vassal', 'puppet')
+OTHER_LEVEL_ONE = ('crown_land', 'colony', 'sb_responsible_colony', 'sb_responsible_colony_monarchy',
+                   'sb_boer_confederal_partner', 'sb_zulu_chiefdoms', 'sb_confederal_state')
+LEVEL_TWO = ('tributary', 'protectorate', 'dominion', 'chartered_company', 'personal_union')
+PACT = {'unrecognized': 'tributary', 'recognized': 'protectorate'}
+# Vanilla 1.15.3 common/country_ranks.
+RANKS = {'unrecognized_power': 1, 'insignificant_power': 2, 'unrecognized_regional_power': 3,
+         'minor_power': 4, 'unrecognized_major_power': 5, 'major_power': 6, 'great_power': 7}
+EVENT = 'sb_boer_republics.110'
+FOUND = 'sb_found_zoutpansberg_republic'
+BIRTH = 'sb_formation.010'
+SYNTHESIS = 'sb_sta_apply_birth_of_new_nation_synthesis'
+FIRED = 'sb_sta_birth_of_new_nation_fired_var'
+
+
+class FormationRuntime(SettlementRuntime):
+    def __init__(self):
+        super().__init__()
+        self.triggers.update(TRIGGERS)
+        self.fervor = {}
+        self.pacts = []
+        self.changes = []
+        self.relations = {}
+        self.calls = []
+
+    def bst(self, recognition, rank=None):
+        rank = rank or ('unrecognized_regional_power' if recognition == 'unrecognized' else 'minor_power')
+        self.scopes['root'] = self.country_for('BST', alive=True, is_country_type=recognition,
+                                              country_rank=rank, laws={SUPREMACY})
+        return self.scopes['root']
+
+    def client(self, tag, kind='decentralized', rank='unrecognized_power', **fields):
+        # Rank is evaluated after a decentralised client becomes unrecognised.
+        return self.country_for(tag, alive=True, is_country_type=kind, country_rank=rank,
+                                primary_cultures={CLIENTS[tag]}, **fields)
+
+    def ref(self, key, scope, prev=None):
+        if key == 'root':
+            return self.scopes['root']
+        if key == 'culture_current_fervor':
+            return self.fervor.get(scope, 0)
+        if key == 'country_rank':
+            return RANKS[scope[key]]
+        if key.startswith('rank_value:'):
+            return RANKS[key.removeprefix('rank_value:')]
+        return super().ref(key, scope, prev)
+
+    def condition(self, nodes, scope, prev=None):
+        for node in nodes:
+            key, _, value = node
+            if key == 'country_has_primary_culture':
+                passed = value in scope.get('primary_cultures', ())
+            elif key == 'has_technology_researched':
+                passed = value in scope['technologies']
+            else:
+                passed = super().condition([node], scope, prev)
+            if not passed:
+                return False
+        return True
+
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key in EFFECTS:
+                self.effect(EFFECTS[key], scope, prev)
+            elif key == 'save_temporary_scope_as':
+                self.scopes[value] = scope
+            elif key == 'custom_tooltip':
+                continue
+            elif key == 'hidden_effect':
+                self.effect(value, scope, prev)
+            elif key == 'root':
+                self.effect(value, self.scopes['root'], scope)
+            elif key == 'create_diplomatic_pact':
+                client = self.ref(field(value, 'country'), scope, prev)
+                self.pacts.append((scope['id'], client['id'], field(value, 'type')))
+                if client.get('reject_pact'):
+                    continue
+                # Vanilla 1.15.3 common/defines/00_defines.txt, INITIAL_LIBERTY_DESIRE.
+                client.update(overlord=scope, is_subject_type='subject_type_' + field(value, 'type'),
+                              liberty_desire=50)
+            elif key == 'change_relations':
+                target = self.ref(field(value, 'country'), scope, prev)
+                pair = frozenset((scope['id'], target['id']))
+                self.relations[pair] = self.relations.get(pair, 0) + int(field(value, 'value'))
+            elif key == FOUND:
+                self.calls.append(scope['id'])
+            else:
+                if key == 'change_subject_type':
+                    self.changes.append((scope['id'], value))
+                super().effect([node], scope, prev)
+
+
+class NationalismTests(unittest.TestCase):
+    def test_completion_effect_hides_mutation_dependent_uplift_behind_custom_tooltip(self):
+        clients_effect = EFFECTS['sb_bst_centralize_sotho_tswana_clients']
+        self.assertEqual(['sb_bst_centralize_sotho_tswana_clients_tt'],
+                         direct(clients_effect, 'custom_tooltip'))
+        hidden_blocks = direct(clients_effect, 'hidden_effect')
+        self.assertEqual(1, len(hidden_blocks))
+        self.assertEqual([], direct(clients_effect, 'c:TSW'))
+        self.assertEqual([], direct(clients_effect, 'c:PDI'))
+        self.assertEqual(1, len(direct(hidden_blocks[0], 'c:TSW')))
+        self.assertEqual(1, len(direct(hidden_blocks[0], 'c:PDI')))
+
+    def test_completion_and_uplift_do_not_require_regional_power_rank(self):
+        trigger = field(OUTCOME, 'trigger')
+        self.assertEqual([], list(nested(EFFECTS['sb_bst_centralize_sotho_tswana_client'], 'can_have_as_subject')))
+        for rank in RANKS:
+            recognition = 'unrecognized' if rank.startswith('unrecognized_') else 'recognized'
+            rt = FormationRuntime()
+            bst = rt.bst(recognition, rank)
+            bst.update(owns_entire_state_region={'STATE_VRYSTAAT', 'STATE_DRAKENSBERG'},
+                       technologies={'nationalism'})
+            clients = [rt.client(tag) for tag in CLIENTS]
+            self.assertTrue(rt.condition(trigger, bst), rank)
+            rt.effect(COMPLETION, bst)
+            self.assertEqual([('BST', tag, PACT[recognition]) for tag in CLIENTS], rt.pacts, rank)
+            self.assertEqual({}, rt.relations, rank)
+            for client in clients:
+                self.assertEqual('unrecognized', client['is_country_type'])
+                self.assertEqual(50, client['liberty_desire'])
+
+    def test_new_pacts_use_vanilla_liberty_desire_and_bst_recognition(self):
+        for name in ('sb_bst_centralize_sotho_tswana_clients', 'sb_bst_centralize_sotho_tswana_client'):
+            self.assertEqual([], list(nested(EFFECTS[name], 'add_liberty_desire')), name)
+            self.assertEqual([], list(nested(EFFECTS[name], 'change_relations')), name)
+        for recognition, pact in PACT.items():
+            rt = FormationRuntime()
+            bst = rt.bst(recognition)
+            clients = [rt.client(tag) for tag in CLIENTS]
+            rt.effect(COMPLETION, bst)
+            self.assertIn(COMPLETED, bst['vars'])
+            self.assertEqual([('BST', tag, pact) for tag in CLIENTS], rt.pacts)
+            self.assertEqual({}, rt.relations)
+            self.assertEqual([], rt.changes)
+            for client in clients:
+                self.assertEqual('unrecognized', client['is_country_type'])
+                self.assertEqual(50, client['liberty_desire'])
+
+    def test_neutral_friendly_and_hostile_relations_survive_new_and_existing_pacts(self):
+        for recognition, existing, score in product(PACT, (False, True), (0, 38, -41)):
+            rt = FormationRuntime()
+            bst = rt.bst(recognition)
+            for tag in CLIENTS:
+                client = rt.client(tag)
+                if existing:
+                    client.update(overlord=bst, is_subject_type='subject_type_dominion')
+                rt.relations[frozenset(('BST', tag))] = score
+            before = rt.relations.copy()
+            rt.effect(COMPLETION, bst)
+            self.assertEqual(before, rt.relations, (recognition, existing, score))
+
+    def test_failed_pact_rolls_back_only_the_affected_client(self):
+        rt = FormationRuntime()
+        bst = rt.bst('unrecognized', 'unrecognized_power')
+        tsw = rt.client('TSW', reject_pact=True)
+        pdi = rt.client('PDI')
+        rt.effect(COMPLETION, bst)
+        self.assertEqual([('BST', tag, 'tributary') for tag in CLIENTS], rt.pacts)
+        self.assertEqual('decentralized', tsw['is_country_type'])
+        self.assertEqual('unrecognized', pdi['is_country_type'])
+        self.assertEqual({}, rt.relations)
+
+    def test_only_mismatched_level_two_clients_change_type(self):
+        for recognition, tag, old in product(PACT, CLIENTS, ANNEXABLE + OTHER_LEVEL_ONE + LEVEL_TWO):
+            with self.subTest(recognition=recognition, tag=tag, old=old):
+                rt = FormationRuntime()
+                bst = rt.bst(recognition)
+                client = rt.country_for(tag, alive=True, overlord=bst, is_country_type='recognized',
+                                        country_rank='insignificant_power', primary_cultures={'cu:zulu'},
+                                        is_subject_type='subject_type_' + old, liberty_desire=73)
+                rt.effect(COMPLETION, bst)
+                new = PACT[recognition] if old in LEVEL_TWO else old
+                self.assertEqual([], rt.pacts)
+                self.assertEqual([] if old == new else [(tag, 'subject_type_' + new)], rt.changes)
+                self.assertEqual({}, rt.relations)
+                self.assertEqual('recognized', client['is_country_type'])
+                self.assertEqual(73, client['liberty_desire'])
+
+    def test_dead_foreign_and_indirect_clients_receive_no_pact_or_relations(self):
+        for recognition, tag, case in product(PACT, CLIENTS, ('dead', 'foreign', 'indirect')):
+            rt = FormationRuntime()
+            bst = rt.bst(recognition)
+            client = rt.country_for(tag, alive=case != 'dead', is_country_type='unrecognized')
+            if case != 'dead':
+                lord = rt.country_for('CAP')
+                if case == 'indirect':
+                    lord['overlord'] = bst
+                client.update(overlord=lord, is_subject_type='subject_type_dominion')
+            rt.effect(COMPLETION, bst)
+            self.assertEqual(([], [], {}), (rt.pacts, rt.changes, rt.relations), (recognition, tag, case))
+
+
+class FormationTests(unittest.TestCase):
+    def setUp(self):
+        self.rt = FormationRuntime()
+        self.bst = self.rt.bst('unrecognized')
+        self.rt.fervor['cu:sotho'] = 25
+        self.bst['vars'][COMPLETED] = 1
+        for region in CORES:
+            self.rt.refs['s:STATE_' + region] = {'states': [{'owner': self.bst}]}
+
+    def test_national_supremacy_is_required_at_completion_and_again_at_formation(self):
+        self.bst.update(owns_entire_state_region={'STATE_VRYSTAAT', 'STATE_DRAKENSBERG'},
+                        technologies={'nationalism'})
+        completion = field(OUTCOME, 'trigger')
+        self.assertTrue(self.rt.condition(completion, self.bst))
+        self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
+        self.bst['laws'] = {'law_type:law_racial_segregation'}
+        self.assertFalse(self.rt.condition(completion, self.bst))
+        self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+        self.bst['laws'] = {SUPREMACY}
+        self.bst['technologies'].clear()
+        self.assertFalse(self.rt.condition(completion, self.bst))
+
+    def test_fervour_of_any_one_constituent_or_combined_culture_only_gates_formation(self):
+        self.bst.update(owns_entire_state_region={'STATE_VRYSTAAT', 'STATE_DRAKENSBERG'},
+                        technologies={'nationalism'})
+        cultures = {'cu:sotho', 'cu:tswana', 'cu:pedi', 'cu:sotho_tswana'}
+        self.rt.fervor = dict.fromkeys(cultures, 24.99)
+        self.rt.fervor['cu:zulu'] = 100
+        self.assertTrue(self.rt.condition(field(OUTCOME, 'trigger'), self.bst))
+        self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+        for culture, amount in product(cultures, (25, 50)):
+            self.rt.fervor[culture] = amount
+            self.assertTrue(self.rt.condition(POSSIBLE, self.bst), (culture, amount))
+            self.rt.fervor[culture] = 24.99
+
+    def test_state_count_guards_and_tooltips(self):
+        regions = CORES + ('BOTSWANA', 'BECHUANALAND', 'NORTHERN_TRANSVAAL', 'EAST_TRANSVAAL', 'GRIQUALAND_WEST')
+        self.assertCountEqual(['STATE_' + name for name in regions], [k for k, _, _ in field(STA, 'states')])
+        self.assertEqual(['0.375'], direct(STA, 'required_states_fraction'))
+        guards = statements("""possible = {
+            is_at_war = no
+            country_definition = cd:BST
+            is_subject = no
+            has_law = law_type:law_national_supremacy
+        }""")
+        self.assertCountEqual(guards, [n for n in POSSIBLE if n[0] != 'custom_tooltip'])
+        tips = {field(t, 'text'): [n for n in t if n[0] != 'text'] for t in direct(POSSIBLE, 'custom_tooltip')}
+        self.assertEqual([('is_active_in_diplomatic_play', '=', 'no')], tips['sb_nguni_no_diplomatic_play_tt'])
+        self.assertEqual([('has_variable', '=', COMPLETED)], tips['sb_sotho_tswana_nation_completed_tt'])
+        self.assertCountEqual(statements("""guards = {
+            NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+            NOT = { has_variable = sb_bst_cap_disarmament_pending_var }
+            NOT = { has_variable = sb_bst_gun_war_play_scope }
+            NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
+        }"""), tips['sb_sta_settlements_resolved_tt'])
+        self.assertIn('sb_sta_culture_fervor_tt', tips)
+        checks = {f'sb_sta_controls_{r.lower()}': '_direct_or_level_one_subject' for r in CORES}
+        checks.update({f'sb_sta_{tag.lower()}_integrated': '' for tag in CLIENTS})
+        for key, suffix in checks.items():
+            self.assertEqual([(key + suffix, '=', 'yes')], tips[key + '_tt'])
+        self.assertEqual(len(checks) + 4, len(direct(POSSIBLE, 'custom_tooltip')))
+        annexable = TRIGGERS['sb_is_annexable_level_one_subject_of_root']
+        self.assertCountEqual(['subject_type_' + t for t in ANNEXABLE], nested(annexable, 'is_subject_type'))
+        self.assertNotIn('subject_type_tributary', str(STA))
+        self.assertNotIn('subject_type_protectorate', str(STA))
+        self.assertNotIn('liberty_desire', str(STA))
+
+    def test_entire_core_region_including_every_split_owner(self):
+        self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
+        foreign = self.rt.country_for('GBR', alive=True)
+        subject = self.rt.country_for('TSW', alive=True, primary_cultures={'cu:tswana'})
+        decentralised = self.rt.country_for('WBL', alive=True, is_country_type='decentralized')
+        for region in CORES:
+            gate = TRIGGERS[f'sb_sta_controls_{region.lower()}_direct_or_level_one_subject']
+            states = self.rt.refs['s:STATE_' + region]['states']
+            for owners in ([], [foreign], [self.bst, foreign], [self.bst, decentralised]):
+                states[:] = [{'owner': owner} for owner in owners]
+                self.assertFalse(self.rt.condition(gate, self.bst), region)
+            for kind, lord, split in product(ANNEXABLE + LEVEL_TWO + OTHER_LEVEL_ONE,
+                                             (self.bst, foreign), (True, False)):
+                subject.update(overlord=lord, is_subject_type='subject_type_' + kind)
+                states[:] = [{'owner': subject}] + ([{'owner': self.bst}] if split else [])
+                self.assertEqual(kind in ANNEXABLE and lord is self.bst, self.rt.condition(gate, self.bst),
+                                 (region, kind, lord['id'], split))
+            states[:] = [{'owner': self.bst}]
+
+    def test_whole_and_split_cores_require_a_formation_primary_culture(self):
+        cases = (('MTB', {'cu:ndebele'}, False), ('CAP', {'cu:anglo_african'}, False),
+                 ('ZUL', {'cu:zulu'}, False), ('TSW', {'cu:tswana'}, True),
+                 ('PDI', {'cu:pedi'}, True), ('ZUL', {'cu:zulu', 'cu:sotho'}, True))
+        for region, kind, split, (tag, cultures, counts) in product(CORES, ANNEXABLE, (False, True), cases):
+            subject = self.rt.country_for(tag, alive=True, overlord=self.bst, primary_cultures=cultures,
+                                          is_subject_type='subject_type_' + kind)
+            core = self.rt.refs['s:STATE_' + region]
+            core['states'] = [{'owner': subject}] + ([{'owner': self.bst}] if split else [])
+            self.assertEqual(counts, self.rt.condition(TRIGGERS['sb_sta_controls_core_region'], core),
+                             (region, kind, split, tag, cultures))
+
+    def test_each_living_client_must_be_direct_and_annexable_even_outside_the_cores(self):
+        other = self.rt.country_for('CAP', alive=True, overlord=self.bst)
+        for tag, culture in CLIENTS.items():
+            branches = field(TRIGGERS[f'sb_sta_{tag.lower()}_integrated'], 'OR')
+            live_check = [('is_country_alive', '=', 'yes'), ('sb_is_sta_annexable_level_one_subject_of_root', '=', 'yes')]
+            self.assertIn(('c:' + tag, '?=', live_check), branches)
+            client = self.rt.country_for(tag, alive=False, primary_cultures={culture})
+            self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
+            client['alive'] = True
+            self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+            for kind, lord in product(ANNEXABLE + LEVEL_TWO + OTHER_LEVEL_ONE, (self.bst, other)):
+                client.update(overlord=lord, is_subject_type='subject_type_' + kind,
+                              liberty_desire=95 if kind in ANNEXABLE else 0)
+                self.assertEqual(kind in ANNEXABLE and lord is self.bst, self.rt.condition(POSSIBLE, self.bst),
+                                 (tag, kind, lord['id']))
+            client.update(overlord=self.bst, is_subject_type='subject_type_vassal', primary_cultures={'cu:zulu'})
+            self.assertFalse(self.rt.condition(POSSIBLE, self.bst), tag)
+            client['alive'] = False
+
+    def test_split_transvaal_after_nationalism_and_recognition(self):
+        del self.bst['vars'][COMPLETED]
+        tsw, pdi = [self.rt.client(tag) for tag in CLIENTS]
+        self.rt.refs['s:STATE_TRANSVAAL']['states'].append({'owner': tsw})
+        self.rt.effect(COMPLETION, self.bst)
+        self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+        self.bst['is_country_type'] = 'recognized'
+        tsw['is_subject_type'] = 'subject_type_puppet'
+        pdi['is_subject_type'] = 'subject_type_protectorate'
+        self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+        pdi['is_subject_type'] = 'subject_type_crown_land'
+        self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+        pdi['is_subject_type'] = 'subject_type_puppet'
+        self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
+
+
+class NameRuntime(FlagRuntime):
+    def condition(self, nodes, scope, prev=None):
+        for node in nodes:
+            key, _, value = node
+            if key == 'any_primary_culture':
+                passed = any(self.condition(value, culture, scope) for culture in scope['primary'])
+            elif key == 'has_discrimination_trait_group':
+                passed = value in scope['groups']
+            else:
+                passed = super().condition([node], scope, prev)
+            if not passed:
+                return False
+        return True
+
+
+class CountryNameTests(unittest.TestCase):
+    def test_only_four_subject_types_with_a_european_direct_overlord_get_the_easter_egg(self):
+        normal = (0, 'dyn_c_sb_ntswanatsatsi')
+        special = (100, 'dyn_c_sb_bophuthasothotswana')
+        names = direct(block(NAMES, 'STA'), 'dynamic_country_name')
+        self.assertEqual(2, len(names))
+        for rule in names:
+            self.assertEqual('yes', field(rule, 'is_main_tag_only'))
+            self.assertEqual(field(rule, 'name') + '_adj', field(rule, 'adjective'))
+        egg, = (rule for rule in names if field(rule, 'name') == special[1])
+        actor = field(field(egg, 'trigger'), 'scope:actor')
+        self.assertIn(('is_subject', '=', 'yes'), actor)
+        self.assertIn(('overlord', '?=', field(actor, 'overlord')), actor)
+        rt = NameRuntime()
+        sta = rt.country_for('STA')
+        self.assertEqual(normal, rt.select(NAMES, 'STA', sta))
+        european = rt.country_for('GBR')
+        african = rt.country_for('ZUL')
+        african.update(primary=[{'groups': {'heritage_group_african'}}], overlord=european)
+        european['primary'] = african['primary'] + [{'groups': {'heritage_group_european'}}]
+        for kind, lord in product(ANNEXABLE + OTHER_LEVEL_ONE + LEVEL_TWO, (european, african, None)):
+            sta.update(subject='subject_type_' + kind, overlord=lord)
+            eligible = kind in ('vassal', 'puppet', 'crown_land', 'colony') and lord is european
+            self.assertEqual(special if eligible else normal, rt.select(NAMES, 'STA', sta),
+                             (kind, lord and lord['id']))
+
+
+class SynthesisRuntime(SettlerRuntime):
+    """Extend the merger fixture to partial conversion in the forming country's states."""
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key == 'every_scope_state':
+                for state in scope['states']:
+                    self.effect(value, state, scope)
+            elif key == 'state_region':
+                self.effect(value, scope['state_region'], scope)
+            elif key == 'change_pop_culture':
+                size = int(scope['total_size'] * float(field(value, 'value')))
+                scope['total_size'] -= size
+                self.add_pop(scope['state'], size, field(value, 'target'), scope['is_pop_type'])
+            else:
+                super().effect([node], scope, prev)
+
+
+class BirthOfANationTests(unittest.TestCase):
+    def test_generic_unification_excludes_sta_and_ngn_and_preserves_vanilla(self):
+        relative = 'events/misc_unifications.txt'
+        self.assertTrue((ROOT / relative).is_file(), 'The Vanilla formation.17 override is missing')
+        generic = block(relative, 'formation.17')
+        exclusions = field(field(generic, 'trigger'), 'NOR')
+        for tag in ('STA', 'NGN', 'SAF'):
+            self.assertIn(('c:' + tag, '?=', 'THIS'), exclusions)
+        self.assertNotIn(('c:ROM', '?=', 'THIS'), exclusions)
+        if GAME:
+            additions = b'\t\t\tc:STA ?= THIS\n\t\t\tc:NGN ?= THIS\n'
+            self.assertEqual((GAME / relative).read_bytes(), (ROOT / relative).read_bytes().replace(additions, b'', 1))
+
+    def test_only_sta_dispatches_once_even_before_answering(self):
+        handler = 'sb_on_sta_country_formed'
+        event = block('events/sb_formation_events.txt', BIRTH)
+        dispatch = field(block(FORMED, handler), 'effect')
+        self.assertEqual(('set_variable', '=', FIRED), dispatch[0])
+        self.assertEqual('yes', field(field(dispatch, 'trigger_event'), 'popup'))
+        rt = FlagRuntime()
+        for tag in ('BST', 'STA', 'NGN', 'SAF'):
+            country = rt.country_for(tag)
+            for _ in range(2):
+                rt.dispatch(FORMED, 'on_country_formed', handler, country)
+            self.assertEqual(tag == 'STA', FIRED in country['vars'])
+            self.assertEqual([BIRTH] if tag == 'STA' else [], country.get('events', []))
+            self.assertEqual(tag == 'STA', rt.condition(field(event, 'trigger'), country))
+        self.assertEqual('yes', field(event, 'fire_only_once'))
+        option, = direct(event, 'option')
+        self.assertEqual(BIRTH + '.a', field(option, 'name'))
+        self.assertEqual('yes', field(option, 'default_option'))
+        self.assertEqual(['yes'], direct(option, SYNTHESIS))
+        self.assertEqual(['yes'], list(nested(event, SYNTHESIS)))
+
+    def test_original_homeland_claims_first_and_visible_timed_rewards(self):
+        synthesis = EFFECTS[SYNTHESIS]
+        self.assertEqual(('unification_claims_effect', '=', 'yes'), synthesis[0])
+        self.assertEqual(['yes'], list(nested(synthesis, 'unification_claims_effect')))
+        self.assertEqual(['sb_sta_birth_of_new_nation_synthesis_tt'], direct(synthesis, 'custom_tooltip'))
+        self.assertCountEqual([
+            [('name', '=', 'sb_sta_birth_of_new_nation'), ('months', '=', '120')],
+            [('name', '=', 'unification_prestige'), ('days', '=', 'very_long_modifier_time')],
+        ], direct(synthesis, 'add_modifier'))
+        for tag in ('sta', 'ngn'):
+            modifier = block('common/static_modifiers/sb_modifiers.txt', f'sb_{tag}_birth_of_new_nation')
+            self.assertEqual(['0.20'], direct(modifier, 'state_assimilation_mult'))
+
+    def test_only_owned_constituent_homelands_and_five_percent_of_each_local_cohort_change(self):
+        rt = SynthesisRuntime()
+        cultures = field(block('common/country_definitions/sb_countries.txt', 'STA'), 'cultures')
+        sta = rt.scopes['root'] = dict(id='STA', cultures={'cu:' + c for c, _, _ in cultures})
+        combined = 'cu:sotho_tswana'
+        self.assertEqual({'cu:sotho', 'cu:pedi', 'cu:tswana'}, sta['cultures'])
+        regions = [{'cultures': cs} for cs in (
+            {'cu:sotho', 'cu:zulu'}, {'cu:pedi', 'cu:tswana', combined}, {'cu:zulu'}, {'cu:tswana'})]
+        rt.regions = regions
+        sta['states'] = [dict(owner=sta, state_region=region, pops=[]) for region in regions[:3]]
+        first, second, third = sta['states']
+        foreign = dict(owner='ZUL', state_region=regions[3], pops=[])
+        for state, culture, size in ((first, 'cu:sotho', 200), (first, 'cu:zulu', 80),
+                                     (second, 'cu:pedi', 100), (second, combined, 10),
+                                     (third, 'cu:tswana', 400), (foreign, 'cu:tswana', 200)):
+            rt.add_pop(state, size, culture, 'farmers')
+        sta['pops'] = [pop for state in sta['states'] for pop in state['pops']]
+        hidden, = direct(EFFECTS[SYNTHESIS], 'hidden_effect')
+        self.assertEqual(('add_primary_culture', '=', combined), hidden[0])
+        conversion, = nested(hidden, 'change_pop_culture')
+        self.assertEqual('0.05', field(conversion, 'value'))
+        rt.effect(hidden, sta)
+        self.assertEqual({combined}, sta['cultures'])
+        self.assertEqual([{combined, 'cu:zulu'}, {combined}, {'cu:zulu'}, {'cu:tswana'}],
+                         [r['cultures'] for r in regions])
+        self.assertEqual({'cu:sotho': 190, 'cu:zulu': 80, combined: 10}, totals(first))
+        self.assertEqual({'cu:pedi': 95, combined: 15}, totals(second))
+        self.assertEqual({'cu:tswana': 380, combined: 20}, totals(third))
+        self.assertEqual({'cu:tswana': 200}, totals(foreign))
+
+
+class ZoutpansbergTests(unittest.TestCase):
+    def setUp(self):
+        self.rt = FormationRuntime()
+        self.cap = self.rt.scopes['root'] = self.rt.country_for('CAP', alive=True)
+        self.trn = self.rt.country_for('TRN', alive=True)
+
+    def test_dispatch_delivery_and_both_held_choices_require_live_transvaal(self):
+        pulse = block('common/on_actions/sb_cape_on_action_handlers.txt', 'sb_on_cape_monthly_pulse_country')
+        dispatch, = (field(b, 'limit') for b in nested(pulse, 'if') if any(
+            ('id', '=', EVENT) in e for e in direct(b, 'trigger_event') if isinstance(e, list)))
+        self.cap['vars']['sb_cape_balance_current'] = 30
+        event = block('events/sb_boer_republics_events.txt', EVENT)
+        options = direct(event, 'option')
+        self.assertCountEqual([EVENT + '.a', EVENT + '.b'], [field(o, 'name') for o in options])
+        for gate in (dispatch, field(event, 'trigger')):
+            self.assertIn(('c:TRN', '?=', [('is_country_alive', '=', 'yes')]), gate)
+            self.assertTrue(self.rt.condition(gate, self.cap))
+        for alive in (False, True):
+            self.trn['alive'] = alive
+            for gate in (dispatch, field(event, 'trigger')):
+                self.assertEqual(alive, self.rt.condition(gate, self.cap))
+            for option in options:
+                self.rt.calls.clear()
+                self.rt.effect(field(option, 'hidden_effect'), self.cap)
+                self.assertEqual(['TRN'] if alive else [], self.rt.calls, field(option, 'name'))
+
+    def test_founding_requires_live_transvaal_and_resolves_origin_before_creation(self):
+        founding = block('common/scripted_effects/sb_trek_migration.txt', FOUND)
+        self.assertEqual(1, len(list(nested(founding, 'create_country'))))
+        for live_trn, live_ora in product((False, True), (True, False, None)):
+            self.trn['alive'] = live_trn
+            ora = self.rt.country_for('ORA', alive=live_ora)
+            if live_ora is None:
+                del self.rt.refs['c:ORA']
+            self.rt.scopes['sb_zpb_origin_country'] = self.cap
+            actions = list(self.rt.branches(founding, self.trn))
+            if not live_trn:
+                self.assertEqual([], actions)
+                self.assertEqual([], list(self.rt.branches(founding, self.cap)))
+                continue
+            for node in actions:
+                if node[0] == 'create_country':
+                    self.assertEqual('ZPB', field(node[2], 'tag'))
+                    origin = field(node[2], 'origin')
+                    self.assertEqual('scope:sb_zpb_origin_country', origin)
+                    self.assertIs(ora if live_ora else self.trn, self.rt.ref(origin, self.trn))
+                    break
+                self.rt.effect([node], self.trn)
+            else:
+                self.fail('No creation for live TRN')

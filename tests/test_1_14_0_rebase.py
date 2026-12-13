@@ -43,7 +43,7 @@ class RebaseTests(unittest.TestCase):
             "8621285068416742654", inventory["target_core_depot_manifest"]
         )
         self.assertEqual(3, inventory["schema_version"])
-        self.assertEqual(48, len(inventory["same_path_files"]))
+        self.assertEqual(49, len(inventory["same_path_files"]))
         self.assertEqual(164, len(inventory["keyed_overrides"]))
         self.assertEqual(18, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
@@ -79,6 +79,7 @@ class RebaseTests(unittest.TestCase):
             "common/history/countries/vnd - venda.txt",
             "common/history/countries/xho - xhosa.txt",
             "common/history/pops/04_subsaharan_africa.txt",
+            "events/misc_unifications.txt",
         }
         v022_3_dec13_keyed = {
             ("common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt", "REPLACE", "MSK"),

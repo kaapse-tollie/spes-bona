@@ -266,76 +266,122 @@ sb_bst_return_to_gbr_as_puppet = {
 }
 
 sb_bst_centralize_sotho_tswana_clients = {
-	c:TSW ?= {
-		if = {
-			limit = { is_country_alive = yes }
-			if = {
-				limit = {
-					is_country_type = decentralized
-				}
-				set_country_type = unrecognized
-			}
-			if = {
-				limit = {
-					NOT = { is_subject_of = root }
-				}
-				root = {
-					create_diplomatic_pact = {
-						country = c:TSW
-						type = tributary
-					}
-				}
-			}
-			else_if = {
-				limit = {
-					is_subject_of = root
-					NOT = { is_subject_type = subject_type_tributary }
-				}
-				change_subject_type = subject_type_tributary
-			}
-			change_relations = {
-				country = root
-				value = 50
-			}
-			add_liberty_desire = -50
-		}
+	custom_tooltip = sb_bst_centralize_sotho_tswana_clients_tt
+	hidden_effect = {
+		c:TSW ?= { sb_bst_centralize_sotho_tswana_client = yes }
+		c:PDI ?= { sb_bst_centralize_sotho_tswana_client = yes }
 	}
-	c:PDI ?= {
+}
+
+# Client scope, with BST as the journal root. New pacts retain Vanilla's 50 Liberty Desire.
+sb_bst_centralize_sotho_tswana_client = {
+	if = {
+		limit = { is_country_alive = yes }
+		save_temporary_scope_as = sb_bst_target_client
 		if = {
-			limit = { is_country_alive = yes }
-			if = {
-				limit = {
-					is_country_type = decentralized
+			limit = { is_country_type = decentralized }
+			save_temporary_scope_as = sb_bst_uplifted_decentralized_client
+			set_country_type = unrecognized
+		}
+		if = {
+			limit = { is_subject = no }
+			root = {
+				if = {
+					limit = { is_country_type = unrecognized }
+					create_diplomatic_pact = { country = scope:sb_bst_target_client type = tributary }
 				}
-				set_country_type = unrecognized
+				else = {
+					create_diplomatic_pact = { country = scope:sb_bst_target_client type = protectorate }
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				is_direct_subject_of = root
+				# Preserve level-one subjects even when formation cannot annex them.
+				NOR = {
+					sb_is_annexable_level_one_subject_of_root = yes
+					is_subject_type = subject_type_crown_land
+					is_subject_type = subject_type_colony
+					is_subject_type = subject_type_sb_responsible_colony
+					is_subject_type = subject_type_sb_responsible_colony_monarchy
+					is_subject_type = subject_type_sb_boer_confederal_partner
+					is_subject_type = subject_type_sb_zulu_chiefdoms
+					is_subject_type = subject_type_sb_confederal_state
+				}
 			}
 			if = {
 				limit = {
-					NOT = { is_subject_of = root }
-				}
-				root = {
-					create_diplomatic_pact = {
-						country = c:PDI
-						type = tributary
-					}
-				}
-			}
-			else_if = {
-				limit = {
-					is_subject_of = root
 					NOT = { is_subject_type = subject_type_tributary }
+					root = { is_country_type = unrecognized }
 				}
 				change_subject_type = subject_type_tributary
 			}
-			change_relations = {
-				country = root
-				value = 50
+			else_if = {
+				limit = {
+					NOT = { is_subject_type = subject_type_protectorate }
+					root = { NOT = { is_country_type = unrecognized } }
+				}
+				change_subject_type = subject_type_protectorate
 			}
-			add_liberty_desire = -50
+		}
+		if = {
+			limit = {
+				scope:sb_bst_uplifted_decentralized_client ?= this
+				NOT = { is_direct_subject_of = root }
+			}
+			set_country_type = decentralized
 		}
 	}
 }
 
+sb_sta_apply_birth_of_new_nation_synthesis = {
+	# Vanilla checks the original primary cultures for outstanding homeland claims.
+	unification_claims_effect = yes
+
+	custom_tooltip = sb_sta_birth_of_new_nation_synthesis_tt
+	hidden_effect = {
+		add_primary_culture = cu:sotho_tswana
+		remove_primary_culture = cu:sotho
+		remove_primary_culture = cu:pedi
+		remove_primary_culture = cu:tswana
+
+		every_scope_state = {
+			state_region = {
+				if = {
+					limit = {
+						OR = {
+							is_homeland = cu:sotho
+							is_homeland = cu:pedi
+							is_homeland = cu:tswana
+						}
+					}
+					if = {
+						limit = { NOT = { is_homeland = cu:sotho_tswana } }
+						add_homeland = cu:sotho_tswana
+					}
+					if = { limit = { is_homeland = cu:sotho } remove_homeland = cu:sotho }
+					if = { limit = { is_homeland = cu:pedi } remove_homeland = cu:pedi }
+					if = { limit = { is_homeland = cu:tswana } remove_homeland = cu:tswana }
+				}
+			}
+		}
+
+		every_scope_pop = {
+			limit = {
+				OR = {
+					culture = cu:sotho
+					culture = cu:pedi
+					culture = cu:tswana
+				}
+			}
+			change_pop_culture = { target = cu:sotho_tswana value = 0.05 }
+		}
+	}
+
+	add_modifier = { name = sb_sta_birth_of_new_nation months = 120 }
+	add_modifier = { name = unification_prestige days = very_long_modifier_time }
+}
 
 # root = the exact Gun War diplomatic play.
 sb_cleanup_exact_bst_gun_war_runtime = {

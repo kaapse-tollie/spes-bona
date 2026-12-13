@@ -1,17 +1,53 @@
 ﻿# Spes Bona - Nguni formation triggers
 
-sb_nguni_controls_core_eastern_sphere_land = {
-	AND = {
-		s:STATE_ZULULAND = {
-			any_scope_state = { owner = ROOT }
-		}
-		s:STATE_EAST_TRANSVAAL = {
-			any_scope_state = { owner = ROOT }
-		}
-		s:STATE_LOURENCO_MARQUES = {
-			any_scope_state = { owner = ROOT }
+sb_nguni_nation_candidate = {
+	OR = {
+		country_definition = cd:ZUL
+		country_definition = cd:SWZ
+		country_definition = cd:GZA
+	}
+	is_subject = no
+	NOT = { exists = c:NGN }
+	NOT = { has_variable = sb_nguni_nation_completed_var }
+}
+
+sb_nguni_nation_available = {
+	sb_nguni_nation_candidate = yes
+	OR = {
+		has_technology_researched = nationalism
+		sb_nguni_controls_core_eastern_sphere_land = yes
+	}
+}
+
+sb_is_nguni_annexable_level_one_subject_of_root = {
+	sb_is_annexable_level_one_subject_of_root = yes
+	OR = {
+		country_has_primary_culture = cu:nguni
+		country_has_primary_culture = cu:ngoni
+		country_has_primary_culture = cu:zulu
+		country_has_primary_culture = cu:swazi
+		country_has_primary_culture = cu:xhosa
+		country_has_primary_culture = cu:ndebele
+		country_has_primary_culture = cu:shangaan
+	}
+}
+
+# State region scope. One qualifying split is enough.
+sb_nguni_has_foothold = {
+	any_scope_state = {
+		owner = {
+			OR = {
+				this = root
+				sb_is_nguni_annexable_level_one_subject_of_root = yes
+			}
 		}
 	}
+}
+
+sb_nguni_controls_core_eastern_sphere_land = {
+	s:STATE_ZULULAND = { sb_nguni_has_foothold = yes }
+	s:STATE_EAST_TRANSVAAL = { sb_nguni_has_foothold = yes }
+	s:STATE_LOURENCO_MARQUES = { sb_nguni_has_foothold = yes }
 }
 
 sb_xho_owns_all_rharhabe_frontier_provinces = {
@@ -63,23 +99,93 @@ sb_xhosa_frontier_war_target_is_launchable = {
 	}
 }
 
-sb_nguni_conqueror_path_open = {
-	sb_nguni_controls_core_eastern_sphere_land = yes
+sb_nguni_rivals_resolved = {
 	OR = {
-		AND = {
-			country_definition = cd:ZUL
-			NOT = { c:SWZ ?= { is_country_alive = yes } }
-			NOT = { c:GZA ?= { is_country_alive = yes } }
+		country_definition = cd:ZUL
+		NOT = { c:ZUL ?= { is_country_alive = yes } }
+		c:ZUL ?= { sb_is_nguni_annexable_level_one_subject_of_root = yes }
+	}
+	OR = {
+		country_definition = cd:SWZ
+		NOT = { c:SWZ ?= { is_country_alive = yes } }
+		c:SWZ ?= { sb_is_nguni_annexable_level_one_subject_of_root = yes }
+	}
+	OR = {
+		country_definition = cd:GZA
+		NOT = { c:GZA ?= { is_country_alive = yes } }
+		c:GZA ?= { sb_is_nguni_annexable_level_one_subject_of_root = yes }
+	}
+}
+
+sb_nguni_subjects_integrated = {
+	NOT = {
+		any_direct_subject = {
+			OR = {
+				country_definition = cd:ZUL
+				country_definition = cd:SWZ
+				country_definition = cd:GZA
+				country_definition = cd:NGI
+				country_definition = cd:MTB
+				country_definition = cd:XHO
+				country_definition = cd:MSK
+			}
+			is_country_alive = yes
+			NOT = { sb_is_nguni_annexable_level_one_subject_of_root = yes }
 		}
-		AND = {
-			country_definition = cd:SWZ
-			NOT = { c:ZUL ?= { is_country_alive = yes } }
-			NOT = { c:GZA ?= { is_country_alive = yes } }
+	}
+}
+
+sb_nguni_has_pending_natal_settlement = {
+	OR = {
+		has_variable = sb_natal_story_launch_pending_var
+		has_variable = sb_natal_story_launch_retry_queued_var
+		has_variable = sb_natal_story_launch_lease_var
+		has_variable = sb_natal_story_play_scope
+		has_variable = sb_natal_guns_bargain_generation_scope
+		has_variable = sb_natal_refusal_generation_scope
+	}
+}
+
+# Both stages also check the shared Southern African transaction lock.
+sb_nguni_settlements_clear = {
+	NOR = {
+		sb_nguni_has_pending_natal_settlement = yes
+		c:ZUL ?= { sb_nguni_has_pending_natal_settlement = yes }
+		has_global_variable = sb_zululand_chiefdoms_open_global_var
+		container_exists = sb_natal_guns_bargain_generation_state
+		container_exists = sb_natal_refusal_generation_state
+		container_exists = sb_natal_terminal_outcome_state
+		has_variable = sb_natal_terminal_outcome_scope
+		has_variable = sb_natal_terminal_outcome_pending_var
+		has_variable = sb_natal_terminal_outcome_popup_receipt_var
+		has_variable = sb_zulu_swazi_war_active_var
+		has_variable = sb_zulu_gaza_followup_pending_var
+		has_variable = sb_zulu_swazi_outcome_delivery_pending_var
+		c:ZUL ?= {
+			is_country_alive = yes
+			OR = {
+				has_variable = sb_zulu_swazi_war_active_var
+				has_variable = sb_zulu_gaza_followup_pending_var
+				has_variable = sb_zulu_swazi_outcome_delivery_pending_var
+				has_variable = sb_zulu_swazi_outcome_delivery_queued_var
+			}
 		}
-		AND = {
-			country_definition = cd:GZA
-			NOT = { c:ZUL ?= { is_country_alive = yes } }
-			NOT = { c:SWZ ?= { is_country_alive = yes } }
+		# An already open Griqualand East offer can still transfer Xhosa land.
+		c:CAP ?= { is_country_alive = yes has_variable = sb_griqualand_east_pending_var }
+	}
+}
+
+# MTB and MSK may also border a direct subject or share a neighbour with the founder.
+sb_nguni_within_two_borders = {
+	OR = {
+		is_adjacent_to_country = root
+		any_neighbouring_state = {
+			owner = {
+				OR = {
+					is_direct_subject_of = root
+					is_adjacent_to_country = root
+				}
+			}
 		}
 	}
 }

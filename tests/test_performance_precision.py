@@ -153,27 +153,29 @@ class PrecisionPerformanceTests(unittest.TestCase):
             else: self.assertEqual(a.visits, b.visits)
 
     def test_nguni_keeps_every_requirement_and_avoids_safety_scan_when_ineligible(self):
-        nodes = definition('common/decisions/sb_nguni_decisions.txt', 'sb_proclaim_nguni_nation')
+        nodes = definition('common/country_formation/sb_formable_countries.txt', 'NGN')
         current = field(nodes, 'possible')
-        self.assertEqual('914ae4c81e0f5159a83055ee33eb802a4bd16b02975a8141c81c196f8131d924',
+        self.assertEqual('d1992478503595ff47288252c04bb279c287cf33df8e818d003b19b52d874873',
                          digest(sorted(current, key=repr)))
         names = [field(v, 'text') if k == 'custom_tooltip' else k for k, _, v in current]
-        old_order = ('is_at_war', 'sb_nguni_no_diplomatic_play_tt', 'sb_nguni_settlements_resolved_tt',
-                     'has_technology_researched', 'sb_nguni_formation_lands_tt')
-        # All possible truth values of the unchanged, pure top-level predicates.
-        for outcomes in product((False, True), repeat=5):
-            truth = dict(zip(old_order, outcomes))
+        cheap = ('is_at_war', 'sb_nguni_no_diplomatic_play_tt', 'OR', 'is_subject', 'has_law',
+                 'sb_nguni_nation_completed_tt', 'sb_nguni_culture_fervor_tt')
+        safety = 'sb_nguni_settlements_resolved_tt'
+        checks = (*cheap, 'sb_nguni_formation_lands_tt', 'sb_nguni_subjects_integrated_tt')
+        # Compare all possible outcomes with the same requirements checked safety-first.
+        for outcomes in product((False, True), repeat=len(checks) + 1):
+            truth = dict(zip((safety, *checks), outcomes))
             visits = []
             def evaluate(order):
                 for name in order:
                     visits.append(name)
                     if not truth[name]: return False
                 return True
-            before = evaluate(old_order)
+            before = evaluate((safety, *checks))
             visits.clear()
             self.assertEqual(before, evaluate(names))
-            if not truth['has_technology_researched'] or not truth['sb_nguni_formation_lands_tt']:
-                self.assertNotIn('sb_nguni_settlements_resolved_tt', visits)
+            if not all(truth[name] for name in checks):
+                self.assertNotIn(safety, visits)
 
     def test_frontier_law_checks_boer_republics_before_the_native_geography(self):
         nodes = definition('common/laws/00_sb_governance_principles.txt', 'law_frontier_colonization', 'REPLACE')

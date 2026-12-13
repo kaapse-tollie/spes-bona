@@ -1,0 +1,135 @@
+﻿namespace = sb_formation
+
+# Birth of a New Nation
+sb_formation.010 = {
+	type = country_event
+	fire_only_once = yes
+	placement = root
+
+	title = sb_formation.010.t
+	desc = sb_formation.010.d
+	flavor = sb_formation.010.f
+
+	event_image = {
+		video = "africa_city_center"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:STA
+	}
+
+	immediate = {
+		save_scope_as = formation_country
+		capital = {
+			region = {
+				save_scope_as = capital_region_scope
+			}
+		}
+		every_country = {
+			limit = { has_diplomatic_relevance = root }
+			post_notification = unification_notification_generic
+		}
+	}
+
+	option = {
+		name = sb_formation.010.a
+		default_option = yes
+		sb_sta_apply_birth_of_new_nation_synthesis = yes
+	}
+}
+
+# Birth of a New Nation
+sb_formation.020 = {
+	type = country_event
+	fire_only_once = yes
+	placement = root
+
+	title = sb_formation.020.t
+	desc = sb_formation.020.d
+	flavor = sb_formation.020.f
+
+	event_image = {
+		video = "africa_city_center"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:NGN
+	}
+
+	immediate = {
+		save_scope_as = formation_country
+		capital = {
+			region = {
+				save_scope_as = capital_region_scope
+			}
+		}
+		every_country = {
+			limit = { has_diplomatic_relevance = root }
+			post_notification = unification_notification_generic
+		}
+	}
+
+	option = {
+		name = sb_formation.020.a
+		default_option = yes
+		sb_ngn_apply_birth_of_new_nation_synthesis = yes
+	}
+}
+
+# Cape reaction to the new Xhosa protector or tributary overlord
+sb_formation.030 = {
+	type = country_event
+	placement = root
+
+	title = sb_formation.030.t
+	desc = sb_formation.030.d
+	flavor = sb_formation.030.f
+
+	event_image = {
+		video = "africa_diplomats_negotiating"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:CAP
+		has_variable = sb_cap_xho_client_overlord_scope
+		var:sb_cap_xho_client_overlord_scope ?= { is_country_alive = yes }
+	}
+
+	immediate = {
+		var:sb_cap_xho_client_overlord_scope ?= { save_scope_as = sb_nguni_overlord }
+	}
+
+	option = {
+		name = sb_formation.030.a
+		default_option = yes
+		if = {
+			limit = {
+				country_definition = cd:CAP
+				has_variable = sb_cap_xho_client_overlord_scope
+				var:sb_cap_xho_client_overlord_scope ?= {
+					this = scope:sb_nguni_overlord
+					is_country_alive = yes
+				}
+			}
+			change_relations = { country = var:sb_cap_xho_client_overlord_scope value = -25 }
+		}
+		hidden_effect = {
+			if = {
+				limit = { var:sb_cap_xho_client_overlord_scope ?= scope:sb_nguni_overlord }
+				remove_variable = sb_cap_xho_client_overlord_scope
+			}
+		}
+	}
+}

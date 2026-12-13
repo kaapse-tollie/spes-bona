@@ -1,8 +1,18 @@
 ﻿l_english:
- sb_proclaim_nguni_nation:0 "Proclaim KwaNguni"
- sb_proclaim_nguni_nation_desc:0 "With the rival Nguni courts vanquished and land held from Zululand across the eastern escarpment to the Mozambican coast, the surviving realm can unite the Nguni peoples beneath the single crown of KwaNguni."
+# ### TO REVIEW ###
+ je_sb_nguni_nation:0 "A Nguni Nation"
+ je_sb_nguni_nation_reason:0 "Across Zululand, the eastern escarpment, and the Mozambican coast, rival Nguni courts have long divided kindred peoples beneath competing royal kraals. Should one kingdom prevail over its rivals and bind the realm in a common national order, neighbouring Nguni polities may be gathered beneath the single crown of KwaNguni."
+ je_sb_nguni_nation_status:0 "Control territory in [GetStateRegion('STATE_ZULULAND').GetName], [GetStateRegion('STATE_EAST_TRANSVAAL').GetName], and [GetStateRegion('STATE_LOURENCO_MARQUES').GetName], enact [GetLawType('law_national_supremacy').GetName], research Nationalism, settle the rival eastern courts, and clear active frontier crises to draw eligible Nguni neighbours into our fold before integrating direct clients as a [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')] to form KwaNguni."
 
 # TO REVIEW (non-event/JE keys)
  sb_nguni_no_diplomatic_play_tt:0 "Not an active participant in a [concept_diplomatic_play]."
  sb_nguni_settlements_resolved_tt:0 "All active Southern African frontier crises and pending settlements are resolved."
- sb_nguni_formation_lands_tt:0 "Own territory in [GetStateRegion('STATE_ZULULAND').GetName], [GetStateRegion('STATE_EAST_TRANSVAAL').GetName], and [GetStateRegion('STATE_LOURENCO_MARQUES').GetName], and neither of the other two kingdoms among KwaZulu, eSwatini, and Gaza still exists."
+ sb_nguni_formation_lands_tt:0 "Control territory in [GetStateRegion('STATE_ZULULAND').GetName], [GetStateRegion('STATE_EAST_TRANSVAAL').GetName], and [GetStateRegion('STATE_LOURENCO_MARQUES').GetName], directly or through a direct Nguni [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
+ sb_nguni_rivals_resolved_tt:0 "Each of the other two kingdoms among KwaZulu, eSwatini, and Gaza has ceased to exist or is our direct Nguni [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
+ sb_nguni_centralize_clients_tt:0 "Eligible independent Nguni neighbours along our borders are brought under [ROOT.GetCountry.GetName] as landed [ROOT.GetCountry.GetCustom('sb_initial_client_subject_concept')] subjects at #v 50#! [concept_liberty_desire] with existing [concept_relations] unchanged; any decentralised client whose pact fails remains decentralised. A newly aligned Xhosa client gains a [concept_claim] on [GetStateRegion('STATE_EASTERN_CAPE').GetName] and provokes a reaction from Cape Colony; integrating direct Nguni clients as a [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')] enables forming KwaNguni."
+ sb_nguni_nation_completed_tt:0 "Completed the #b $je_sb_nguni_nation$#! [concept_journal_entry]."
+ sb_nguni_subjects_integrated_tt:0 "Every living direct Nguni subject among KwaZulu, eSwatini, Gaza, Nguni Chiefdoms, Xhosa, Matabele, and Maseko is our [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
+ sb_nguni_culture_fervor_tt:0 "At least one of [GetCulture('zulu').GetName], [GetCulture('swazi').GetName], [GetCulture('xhosa').GetName], [GetCulture('ndebele').GetName], [GetCulture('shangaan').GetName], or [GetCulture('ngoni').GetName] has at least #v 25#! [concept_fervor]."
+ sb_ngn_birth_of_new_nation:0 "Birth of a New Nation"
+ sb_ngn_birth_of_new_nation_desc:0 "Royal assemblies, regiments, and provincial headmen draw the Nguni peoples into a single national fellowship."
+ sb_ngn_birth_of_new_nation_synthesis_tt:0 "[GetCulture('nguni').GetName] becomes our sole primary culture, replaces [GetCulture('zulu').GetName], [GetCulture('swazi').GetName], [GetCulture('xhosa').GetName], [GetCulture('ndebele').GetName], [GetCulture('shangaan').GetName], and [GetCulture('ngoni').GetName] [Concept('concept_homeland', '$concept_homelands|q$')] in state regions where we own land, and #v 5%#! of those [Concept('concept_pop', '$concept_pops|q$')] in our states immediately adopt [GetCulture('nguni').GetName] culture."

@@ -408,7 +408,7 @@ class MediumLowRemediationTests(unittest.TestCase):
         surfaces = (
             object_block(formation_triggers, "sb_can_form_b_saf"),
             object_block("common/country_formation/sb_formable_countries.txt", "STA"),
-            object_block("common/decisions/sb_nguni_decisions.txt", "sb_proclaim_nguni_nation"),
+            object_block("common/country_formation/sb_formable_countries.txt", "NGN"),
             object_block(confederal_triggers, "sb_saf_can_form_confederation"),
             object_block(confederal_triggers, "sb_saf_can_federate_with"),
         )

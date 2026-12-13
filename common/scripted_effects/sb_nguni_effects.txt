@@ -1,17 +1,100 @@
 ﻿# Spes Bona - Nguni formation helpers
 
-sb_nguni_apply_formation_inheritance = {
-
-	add_primary_culture = cu:zulu
-	add_primary_culture = cu:xhosa
-	add_primary_culture = cu:swazi
-	add_primary_culture = cu:ndebele
-	add_primary_culture = cu:shangaan
+# Client scope, with the founding kingdom as the journal root. Leave existing
+# pacts alone and let Vanilla initialise new pacts at 50 Liberty Desire.
+sb_nguni_centralize_client = {
 	if = {
-		limit = { has_variable = sb_ngu_inherited_gza_content_var }
-		add_primary_culture = cu:tsonga
+		limit = { is_country_alive = yes is_subject = no }
+		save_temporary_scope_as = sb_nguni_target_client
+		if = {
+			limit = { is_country_type = decentralized }
+			save_temporary_scope_as = sb_nguni_uplifted_client
+			set_country_type = unrecognized
+		}
+		root = {
+			if = {
+				limit = { is_country_type = unrecognized }
+				create_diplomatic_pact = { country = scope:sb_nguni_target_client type = tributary }
+			}
+			else = {
+				create_diplomatic_pact = { country = scope:sb_nguni_target_client type = protectorate }
+			}
+		}
+		if = {
+			limit = {
+				scope:sb_nguni_uplifted_client ?= this
+				NOT = { is_direct_subject_of = root }
+			}
+			set_country_type = decentralized
+		}
 	}
+}
 
+sb_nguni_centralize_clients = {
+	# Check both northern routes before new subjects can extend either route.
+	c:MTB ?= {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_subject = no
+				has_variable = sb_ndebele_opening_play_fired
+				has_state_in_state_region = STATE_ZAMBEZI
+				is_at_war = no
+				is_active_in_diplomatic_play = no
+				sb_nguni_within_two_borders = yes
+			}
+			save_temporary_scope_as = sb_nguni_mtb_client
+		}
+	}
+	c:MSK ?= {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_subject = no
+				sb_nguni_within_two_borders = yes
+			}
+			sb_nguni_centralize_client = yes
+		}
+	}
+	scope:sb_nguni_mtb_client ?= { sb_nguni_centralize_client = yes }
+
+	c:NGI ?= {
+		if = {
+			limit = { is_country_alive = yes is_subject = no is_adjacent_to_country = root }
+			sb_nguni_centralize_client = yes
+		}
+	}
+	c:XHO ?= {
+		if = {
+			limit = {
+				is_country_alive = yes
+				is_subject = no
+				OR = {
+					is_adjacent_to_country = root
+					AND = {
+						c:NGI ?= { is_country_alive = yes is_adjacent_to_country = root }
+						is_adjacent_to_country = c:NGI
+					}
+				}
+			}
+			sb_nguni_centralize_client = yes
+			if = {
+				limit = { is_direct_subject_of = root }
+				s:STATE_EASTERN_CAPE = { add_claim = c:XHO }
+				set_variable = sb_xho_nguni_client_var
+				if = {
+					limit = { c:CAP ?= { is_country_alive = yes } }
+					c:CAP = {
+						set_variable = { name = sb_cap_xho_client_overlord_scope value = root months = 4 }
+						trigger_event = { id = sb_formation.030 days = 1 popup = yes }
+					}
+				}
+			}
+		}
+	}
+}
+
+sb_nguni_apply_formation_inheritance = {
 	s:STATE_EASTERN_CAPE = { add_claim = ROOT }
 	s:STATE_NATAL = { add_claim = ROOT }
 	s:STATE_ZULULAND = { add_claim = ROOT }
@@ -20,6 +103,18 @@ sb_nguni_apply_formation_inheritance = {
 	s:STATE_TRANSVAAL = { add_claim = ROOT }
 	s:STATE_EAST_TRANSVAAL = { add_claim = ROOT }
 	s:STATE_LOURENCO_MARQUES = { add_claim = ROOT }
+	if = {
+		limit = {
+			OR = {
+				has_state_in_state_region = STATE_ZAMBEZIA
+				c:MSK ?= {
+					is_country_alive = yes
+					sb_is_nguni_annexable_level_one_subject_of_root = yes
+				}
+			}
+		}
+		s:STATE_ZAMBEZIA = { add_claim = ROOT }
+	}
 
 	if = {
 		limit = {
@@ -54,4 +149,71 @@ sb_nguni_apply_formation_inheritance = {
 		limit = { has_journal_entry = je_sb_zulu_kingdom }
 		sb_institutions_reconcile = yes
 	}
+}
+
+sb_ngn_apply_birth_of_new_nation_synthesis = {
+	# Check outstanding homeland claims while the constituent primaries still apply.
+	unification_claims_effect = yes
+
+	custom_tooltip = sb_ngn_birth_of_new_nation_synthesis_tt
+	hidden_effect = {
+		if = {
+			limit = { NOT = { country_has_primary_culture = cu:nguni } }
+			add_primary_culture = cu:nguni
+		}
+		remove_primary_culture = cu:zulu
+		remove_primary_culture = cu:swazi
+		remove_primary_culture = cu:xhosa
+		remove_primary_culture = cu:ndebele
+		remove_primary_culture = cu:shangaan
+		remove_primary_culture = cu:ngoni
+		if = {
+			limit = { country_has_primary_culture = cu:tsonga }
+			remove_primary_culture = cu:tsonga
+		}
+
+		every_scope_state = {
+			state_region = {
+				if = {
+					limit = {
+						OR = {
+							is_homeland = cu:zulu
+							is_homeland = cu:swazi
+							is_homeland = cu:xhosa
+							is_homeland = cu:ndebele
+							is_homeland = cu:shangaan
+							is_homeland = cu:ngoni
+						}
+					}
+					if = {
+						limit = { NOT = { is_homeland = cu:nguni } }
+						add_homeland = cu:nguni
+					}
+					if = { limit = { is_homeland = cu:zulu } remove_homeland = cu:zulu }
+					if = { limit = { is_homeland = cu:swazi } remove_homeland = cu:swazi }
+					if = { limit = { is_homeland = cu:xhosa } remove_homeland = cu:xhosa }
+					if = { limit = { is_homeland = cu:ndebele } remove_homeland = cu:ndebele }
+					if = { limit = { is_homeland = cu:shangaan } remove_homeland = cu:shangaan }
+					if = { limit = { is_homeland = cu:ngoni } remove_homeland = cu:ngoni }
+				}
+			}
+		}
+
+		every_scope_pop = {
+			limit = {
+				OR = {
+					culture = cu:zulu
+					culture = cu:swazi
+					culture = cu:xhosa
+					culture = cu:ndebele
+					culture = cu:shangaan
+					culture = cu:ngoni
+				}
+			}
+			change_pop_culture = { target = cu:nguni value = 0.05 }
+		}
+	}
+
+	add_modifier = { name = sb_ngn_birth_of_new_nation months = 120 }
+	add_modifier = { name = unification_prestige days = very_long_modifier_time }
 }

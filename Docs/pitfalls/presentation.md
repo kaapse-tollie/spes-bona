@@ -86,10 +86,14 @@ nested localisation would lose the required actors.
 Use a named
 `custom_tooltip` when raw variables or other implementation checks need a
 player-facing explanation. Vanilla literally renders unguarded variable checks as
-"the variable in question" (including inside journal `outcome.trigger` blocks and
-multi-option event triggers): hide internal bookkeeping and pagination flags, and
-wrap every player-actionable predicate in a `custom_tooltip` covering the full
-condition. Likewise, replace opaque automatic effect lines such as
+"the variable in question" (including inside `common/country_formation/*.txt`
+`possible` blocks, journal `outcome.trigger` blocks, and multi-option event
+triggers): inspect every player-facing trigger recursively through nested
+scripted triggers (including negated calls such as `NOT = { helper = yes }`),
+hide internal bookkeeping and pagination flags in `hidden_trigger`, and wrap
+every player-actionable variable predicate in a single named `custom_tooltip`
+covering the full condition. A static scan catches exposed variable checks, but
+cannot certify rendered hover text without in-game inspection. Likewise, replace opaque automatic effect lines such as
 "Random: becomes subject of…" with an explicit description naming the settled
 subject, overlord and pact type—or describing the eligible outcomes and fallback
 when selection is still conditional or the pact can fail. If one compound

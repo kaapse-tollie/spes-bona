@@ -104,7 +104,7 @@ sb_court_on_revolution_start = {
    if = { limit = { has_variable = sb_court_dynastic_test_pending_var NOT = { has_variable = sb_court_dynastic_war_scope } } sb_court_cancel_dynastic_crisis = yes }
    sb_court_track_revolution = yes
    if = {
-    limit = { country_definition = cd:ZUL exists = scope:target }
+    limit = { sb_is_zulu_dynasty_country = yes exists = scope:target }
     if = {
      limit = { var:sb_court_dynastic_opponent_scope ?= scope:target exists = var:sb_court_dynastic_war_scope }
      sb_court_register_reunion = { WAR = var:sb_court_dynastic_war_scope }

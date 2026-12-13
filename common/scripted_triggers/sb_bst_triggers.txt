@@ -207,6 +207,72 @@ sb_bst_boer_free_sta_route = {
 	}
 }
 
+sb_is_annexable_level_one_subject_of_root = {
+	is_direct_subject_of = root
+	OR = {
+		is_subject_type = subject_type_vassal
+		is_subject_type = subject_type_puppet
+	}
+}
+
+sb_has_sotho_tswana_formation_culture = {
+	OR = {
+		country_has_primary_culture = cu:sotho
+		country_has_primary_culture = cu:pedi
+		country_has_primary_culture = cu:tswana
+	}
+}
+
+sb_is_sta_annexable_level_one_subject_of_root = {
+	sb_is_annexable_level_one_subject_of_root = yes
+	sb_has_sotho_tswana_formation_culture = yes
+}
+
+# State region scope. Every split must belong to BST or a subject it will annex.
+sb_sta_controls_core_region = {
+	any_scope_state = { always = yes }
+	NOT = {
+		any_scope_state = {
+			owner = {
+				NOT = { this = root }
+				NOT = { sb_is_sta_annexable_level_one_subject_of_root = yes }
+			}
+		}
+	}
+}
+
+sb_sta_controls_vrystaat_direct_or_level_one_subject = {
+	s:STATE_VRYSTAAT = { sb_sta_controls_core_region = yes }
+}
+
+sb_sta_controls_drakensberg_direct_or_level_one_subject = {
+	s:STATE_DRAKENSBERG = { sb_sta_controls_core_region = yes }
+}
+
+sb_sta_controls_transvaal_direct_or_level_one_subject = {
+	s:STATE_TRANSVAAL = { sb_sta_controls_core_region = yes }
+}
+
+sb_sta_tsw_integrated = {
+	OR = {
+		NOT = { c:TSW ?= { is_country_alive = yes } }
+		c:TSW ?= {
+			is_country_alive = yes
+			sb_is_sta_annexable_level_one_subject_of_root = yes
+		}
+	}
+}
+
+sb_sta_pdi_integrated = {
+	OR = {
+		NOT = { c:PDI ?= { is_country_alive = yes } }
+		c:PDI ?= {
+			is_country_alive = yes
+			sb_is_sta_annexable_level_one_subject_of_root = yes
+		}
+	}
+}
+
 sb_bst_eligible_raid_donor = {
 	total_size >= 100
 	sb_is_dutch_settler = no

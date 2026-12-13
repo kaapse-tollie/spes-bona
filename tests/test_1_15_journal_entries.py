@@ -24,6 +24,8 @@ CHIEFDOMS_AMENDMENTS = json.loads((ROOT/'Docs/compatibility/chiefdoms_journal_am
 # terminal change permits the verified Transvaal protectorate to retain the JE.
 FRONTIER_TREK_RETAINED_FIELDS = "74871854694b011735786c01adb05878ea22d4bff6bd8063ca7774f4c3ea50bf"
 FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558fcc1c980b3601fbd44"
+# Sotho-Tswana nationhood also requires National Supremacy at completion.
+SOTHO_TSWANA_COMPLETE_TRIGGER = "10f443e9961b0a69ecda618fe29b3425da70e9c378d87b234824d58637665a8d"
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
 # The retired entry no longer writes a separate consolidation receipt.
@@ -184,6 +186,9 @@ class JournalMigrationTests(unittest.TestCase):
                                 continue
                             elif record['key'] == 'je_sb_great_trek' and (expected['kind'], key) == ('invalid', 'trigger_sha256'):
                                 value = FRONTIER_TREK_INVALID_TRIGGER
+                            elif (record['key'] == 'je_sb_sotho_tswana_nation'
+                                  and (expected['kind'], key) == ('complete', 'trigger_sha256')):
+                                value = SOTHO_TSWANA_COMPLETE_TRIGGER
                             elif record['key'] == 'je_sb_bechuanaland_corridor':
                                 value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
                             if record['key'] == 'je_sb_bst_ora_frontier' and expected['kind'] == 'complete':

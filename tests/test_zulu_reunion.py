@@ -236,4 +236,4 @@ class PreserveZuluKingdom(TestCase):
         start=str(HOOKS['sb_court_on_revolution_start'])
         self.assertIn('sb_court_dynastic_war_scope',start)
         self.assertIn('sb_court_tracked_war',start)
-        self.assertIn('cd:ZUL',start)
+        self.assertIn('sb_is_zulu_dynasty_country',start)

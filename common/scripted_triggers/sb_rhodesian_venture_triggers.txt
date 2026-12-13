@@ -19,6 +19,10 @@ sb_rhodesian_venture_has_available_commander = {
 
 # Root remains GBR when this trigger is evaluated in the seed owner's scope.
 sb_rhodesian_venture_seed_owner_is_eligible = {
+	NOR = {
+		country_definition = cd:NGN
+		overlord ?= { country_definition = cd:NGN }
+	}
 	OR = {
 		this = root
 		top_overlord = root

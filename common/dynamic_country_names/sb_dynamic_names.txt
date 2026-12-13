@@ -647,8 +647,33 @@ NGN = {
 
 STA = {
 	dynamic_country_name = {
-		name = dyn_c_sb_sotho_tswana_nation
-		adjective = dyn_c_sb_sotho_tswana_nation_adj
+		name = dyn_c_sb_bophuthasothotswana
+		adjective = dyn_c_sb_bophuthasothotswana_adj
+
+		is_main_tag_only = yes
+		priority = 100
+
+		trigger = {
+			scope:actor ?= {
+				is_subject = yes
+				OR = {
+					is_subject_type = subject_type_vassal
+					is_subject_type = subject_type_puppet
+					is_subject_type = subject_type_crown_land
+					is_subject_type = subject_type_colony
+				}
+				overlord ?= {
+					any_primary_culture = {
+						has_discrimination_trait_group = heritage_group_european
+					}
+				}
+			}
+		}
+	}
+
+	dynamic_country_name = {
+		name = dyn_c_sb_ntswanatsatsi
+		adjective = dyn_c_sb_ntswanatsatsi_adj
 
 		is_main_tag_only = yes
 		priority = 0

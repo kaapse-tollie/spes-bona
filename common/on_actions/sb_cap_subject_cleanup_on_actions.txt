@@ -9,7 +9,30 @@ on_become_independent = {
 }
 
 on_country_formed = {
-	on_actions = { sb_on_saf_flag_country_formed sb_on_bechuanaland_post_open_country_formed sb_on_afrikaner_country_formed }
+	on_actions = { sb_on_saf_flag_country_formed sb_on_bechuanaland_post_open_country_formed sb_on_afrikaner_country_formed sb_on_sta_country_formed sb_on_ngn_country_formed }
+}
+
+sb_on_sta_country_formed = {
+	trigger = {
+		country_definition = cd:STA
+		NOT = { has_variable = sb_sta_birth_of_new_nation_fired_var }
+	}
+	effect = {
+		set_variable = sb_sta_birth_of_new_nation_fired_var
+		trigger_event = { id = sb_formation.010 popup = yes }
+	}
+}
+
+sb_on_ngn_country_formed = {
+	trigger = {
+		country_definition = cd:NGN
+		NOT = { has_variable = sb_ngn_birth_of_new_nation_fired_var }
+	}
+	effect = {
+		set_variable = sb_ngn_birth_of_new_nation_fired_var
+		sb_nguni_apply_formation_inheritance = yes
+		trigger_event = { id = sb_formation.020 popup = yes }
+	}
 }
 
 on_state_owner_change = {

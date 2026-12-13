@@ -1,0 +1,583 @@
+"""Exercise KwaNguni's journal, client pacts, native formation and Cape handoff offline."""
+from itertools import product
+import unittest
+
+from tests.je_outcomes import outcome_nodes
+from tests.test_sotho_tswana_formation import (
+    ANNEXABLE, LEVEL_TWO, OTHER_LEVEL_ONE, PACT, SUPREMACY, FormationRuntime, SynthesisRuntime,
+)
+from tests.test_v022a_culture_split import totals
+from tests.test_v022a_flags import FORMED, FlagRuntime
+from tests.test_v022b_pillars_1_to_3 import direct, nested
+from tests.test_zulu_court_politics import definitions
+from tests.test_zulu_frontier_followup import block, field
+from tests.test_zulu_institutions_laws import GAME
+
+
+JE = block('common/journal_entries/1-18_sb_nguni_nation.txt', 'je_sb_nguni_nation')
+OUTCOME = outcome_nodes(JE, 'complete')
+COMPLETE = field(OUTCOME, 'trigger')
+REWARD = field(OUTCOME, 'effect')
+NGN = block('common/country_formation/sb_formable_countries.txt', 'NGN')
+FORM = field(NGN, 'possible')
+TRIGGERS = definitions('common/scripted_triggers/sb_nguni_triggers.txt')
+EFFECTS = definitions('common/scripted_effects/sb_nguni_effects.txt')
+BIRTH, REACTION = 'sb_formation.020', 'sb_formation.030'
+EVENTS = {key: block('events/sb_formation_events.txt', key) for key in (BIRTH, REACTION)}
+COMPLETED = 'sb_nguni_nation_completed_var'
+OVERLORD = 'sb_cap_xho_client_overlord_scope'
+FIRED = 'sb_ngn_birth_of_new_nation_fired_var'
+CORE = ('ZULULAND', 'EAST_TRANSVAAL', 'LOURENCO_MARQUES')
+REGIONS = CORE + ('NATAL', 'EASTERN_CAPE', 'ZAMBEZI', 'ZAMBEZIA', 'TRANSVAAL', 'NORTHERN_TRANSVAAL')
+FOUNDERS = ('ZUL', 'SWZ', 'GZA')
+CLIENTS = ('NGI', 'XHO', 'MTB', 'MSK')
+CULTURES = {'cu:zulu', 'cu:swazi', 'cu:shangaan', 'cu:ngoni', 'cu:xhosa', 'cu:ndebele'}
+
+
+class NguniRuntime(FormationRuntime):
+    """Reuse the STA pact fixture. Each border connects two country-owned states."""
+    def __init__(self, founder='ZUL', recognition='unrecognized'):
+        super().__init__()
+        self.triggers.update(TRIGGERS)
+        self.fervor['cu:zulu'] = 25
+        self.triggers['sb_gaza_has_target_holdings'] = block(
+            'common/scripted_triggers/sb_eastern_sphere_triggers.txt', 'sb_gaza_has_target_holdings')
+        self.founder = self.scopes['root'] = self.country_for(
+            founder, alive=True, is_country_type=recognition, technologies={'nationalism'}, laws={SUPREMACY})
+        for name in REGIONS:
+            region = self.refs['s:STATE_' + name] = {'states': [], 'claims': []}
+            if name in CORE:
+                state = dict(owner=self.founder, state_region=region, vars={})
+                self.founder['states'].append(state)
+                region['states'].append(state)
+
+    def neighbour(self, tag, other=None, **fields):
+        actor = self.country_for(tag, alive=True, is_country_type='decentralized', **fields)
+        other = other or self.founder
+        for a, b in ((actor, other), (other, actor)):
+            a.setdefault('neighbours', []).append({'owner': b})
+        return actor
+
+    def condition(self, nodes, scope, prev=None):
+        for node in nodes:
+            key, _, value = node
+            if key == 'hidden_trigger':
+                passed = self.condition(value, scope, prev)
+            elif key == 'is_adjacent_to_country':
+                target = self.ref(value, scope)
+                assert target is not None, value
+                passed = any(s['owner'] is target for s in scope.get('neighbours', []))
+            elif key == 'any_neighbouring_state':
+                passed = any(self.condition(value, s, scope) for s in scope.get('neighbours', []))
+            elif key == 'any_direct_subject':
+                passed = any(self.condition(value, c, scope) for c in self.refs.values()
+                             if c.get('overlord') is scope)
+            elif key == 'has_state_in_state_region':
+                passed = any(s['owner'] is scope for s in self.refs['s:' + value]['states'])
+            else:
+                passed = super().condition([node], scope, prev)
+            if not passed:
+                return False
+        return True
+
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key in EFFECTS:
+                self.effect(EFFECTS[key], scope, prev)
+            elif key == 'add_claim':
+                scope['claims'].append(self.ref(value.lower() if value == 'ROOT' else value, scope)['id'])
+            elif key == 'trigger_event' and field(value, 'id') == REACTION:
+                sender = self.scopes
+                self.scopes = {'root': scope}
+                if self.condition(field(EVENTS[REACTION], 'trigger'), scope):
+                    scope.setdefault('queue', []).append(value)
+                self.scopes = sender
+            elif key == 'add_journal_entry':
+                scope.setdefault('journal_entries', set()).add(field(value, 'type'))
+            elif key == 'sb_institutions_reconcile':
+                self.calls.append(scope['id'])
+            else:
+                super().effect([node], scope, prev)
+
+
+class JournalAndFormationTests(unittest.TestCase):
+    def test_journal_visibility_and_completion_follow_the_live_candidate(self):
+        self.assertEqual('yes', field(field(JE, 'activation_description'), 'always'))
+        self.assertEqual('je_group_historical_content', field(JE, 'group'))
+        for key in ('header', 'effect_header', 'conclusion_desc'):
+            self.assertTrue(field(OUTCOME, key))
+        for tag, tech, land in product((*FOUNDERS, 'NGI', 'CAP'), (True, False), (True, False)):
+            rt = NguniRuntime(tag)
+            actor = rt.founder
+            if not tech:
+                actor['technologies'].clear()
+            if not land:
+                rt.refs['s:STATE_ZULULAND']['states'].clear()
+            for gate in ('possible', 'is_shown_when_inactive'):
+                self.assertEqual(tag in FOUNDERS and (tech or land), rt.condition(field(JE, gate), actor))
+            self.assertEqual(tag in FOUNDERS and tech and land, rt.condition(COMPLETE, actor))
+        for reason in ('subject', 'formed', 'completed'):
+            rt = NguniRuntime()
+            if reason == 'subject':
+                rt.founder['overlord'] = rt.country_for('GBR')
+            elif reason == 'formed':
+                rt.country_for('NGN', alive=True)
+            else:
+                rt.founder['vars'][COMPLETED] = 1
+            for gate in (field(JE, 'possible'), field(JE, 'is_shown_when_inactive'), COMPLETE):
+                self.assertFalse(rt.condition(gate, rt.founder), reason)
+            self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), rt.founder))
+
+    def test_founder_receipt_law_and_native_gates(self):
+        self.assertEqual(['sb_nguni_centralize_clients_tt'], direct(REWARD, 'custom_tooltip'))
+        self.assertEqual(['yes'], direct(field(REWARD, 'hidden_effect'), 'sb_nguni_centralize_clients'))
+        self.assertCountEqual(['STATE_' + name for name in REGIONS], [k for k, _, _ in field(NGN, 'states')])
+        self.assertEqual('0.11', field(NGN, 'required_states_fraction'))
+        self.assertEqual('yes', field(field(NGN, 'ai_will_do'), 'always'))
+        for tag in FOUNDERS:
+            rt = NguniRuntime(tag)
+            actor = rt.founder
+            self.assertFalse(rt.condition(FORM, actor))
+            actor['laws'].clear()
+            self.assertFalse(rt.condition(COMPLETE, actor))
+            actor['laws'].add(SUPREMACY)
+            rt.effect(REWARD, actor)
+            self.assertEqual({COMPLETED, f'sb_ngu_inherited_{tag.lower()}_content_var'}, set(actor['vars']))
+            self.assertTrue(rt.condition(FORM, actor))
+            for key, value in (('is_at_war', True), ('is_active_in_diplomatic_play', True),
+                               ('overlord', rt.country_for('GBR')), ('id', 'NGI'), ('laws', set())):
+                before = actor.get(key)
+                actor[key] = value
+                self.assertFalse(rt.condition(FORM, actor), key)
+                actor[key] = before
+
+    def test_fervour_of_any_one_constituent_or_combined_culture_only_gates_formation(self):
+        rt = NguniRuntime()
+        cultures = CULTURES | {'cu:nguni'}
+        rt.fervor = dict.fromkeys(cultures, 24.99)
+        rt.fervor['cu:sotho'] = 100
+        self.assertTrue(rt.condition(COMPLETE, rt.founder))
+        rt.effect(REWARD, rt.founder)
+        self.assertFalse(rt.condition(FORM, rt.founder))
+        for culture, amount in product(cultures, (25, 50)):
+            rt.fervor[culture] = amount
+            self.assertTrue(rt.condition(FORM, rt.founder), (culture, amount))
+            rt.fervor[culture] = 24.99
+
+    def test_each_core_accepts_a_single_qualifying_split_at_both_stages(self):
+        for region, gate in product(CORE, (COMPLETE, FORM)):
+            rt = NguniRuntime()
+            if gate is FORM:
+                rt.founder['vars'][COMPLETED] = 1
+            foreign = rt.country_for('POR', alive=True)
+            client = rt.country_for('TST', alive=True, primary_cultures={'cu:swazi'})
+            states = rt.refs['s:STATE_' + region]['states']
+            states[:] = [{'owner': foreign}]
+            self.assertFalse(rt.condition(gate, rt.founder), region)
+            states.append({'owner': client})
+            for lord, kind in product((foreign, rt.founder), (*ANNEXABLE, 'tributary', 'colony', 'crown_land')):
+                client.update(overlord=lord, is_subject_type='subject_type_' + kind)
+                self.assertEqual(lord is rt.founder and kind in ANNEXABLE, rt.condition(gate, rt.founder),
+                                 (region, lord['id'], kind))
+            client.update(primary_cultures={'cu:tsonga'}, is_subject_type='subject_type_vassal')
+            self.assertFalse(rt.condition(gate, rt.founder))
+            states.append({'owner': rt.founder})
+            self.assertTrue(rt.condition(gate, rt.founder))
+
+    def test_each_other_kingdom_must_be_dead_or_directly_annexable(self):
+        for tag in FOUNDERS:
+            rt = NguniRuntime(tag)
+            other = rt.country_for('POR', alive=True)
+            for rival in set(FOUNDERS) - {tag}:
+                actor = rt.country_for(rival, alive=True, primary_cultures={'cu:zulu'})
+                self.assertFalse(rt.condition(COMPLETE, rt.founder))
+                for lord, kind in product((rt.founder, other), (*ANNEXABLE, 'protectorate', 'colony', 'crown_land')):
+                    actor.update(overlord=lord, is_subject_type='subject_type_' + kind)
+                    self.assertEqual(lord is rt.founder and kind in ANNEXABLE,
+                                     rt.condition(COMPLETE, rt.founder), (tag, rival, kind))
+                actor.update(alive=False)
+                self.assertTrue(rt.condition(COMPLETE, rt.founder))
+
+    def test_only_named_live_direct_subjects_block_formation(self):
+        for tag in (*FOUNDERS, *CLIENTS):
+            rt = NguniRuntime('SWZ' if tag == 'ZUL' else 'ZUL')
+            lord = rt.founder
+            lord['vars'][COMPLETED] = 1
+            other = rt.country_for('CAP', alive=True, overlord=lord, is_subject_type='subject_type_dominion')
+            actor = rt.country_for(tag, alive=True, primary_cultures={'cu:ngoni'})
+            for owner in (None, other):
+                actor['overlord'] = owner
+                self.assertTrue(rt.condition(FORM, lord), tag)
+            actor['overlord'] = lord
+            for kind in (*ANNEXABLE, *LEVEL_TWO, *OTHER_LEVEL_ONE):
+                actor['is_subject_type'] = 'subject_type_' + kind
+                self.assertEqual(kind in ANNEXABLE, rt.condition(FORM, lord), (tag, kind))
+            actor.update(alive=False)
+            self.assertTrue(rt.condition(FORM, lord))
+            actor.update(alive=True, is_subject_type='subject_type_vassal')
+            for culture in CULTURES | {'cu:nguni', 'cu:tsonga'}:
+                actor['primary_cultures'] = {culture}
+                self.assertEqual(culture != 'cu:tsonga', rt.condition(FORM, lord), (tag, culture))
+
+    def test_shared_and_local_story_transactions_block_both_stages(self):
+        natal = ('sb_natal_story_launch_pending_var', 'sb_natal_story_launch_retry_queued_var',
+                 'sb_natal_story_launch_lease_var', 'sb_natal_story_play_scope',
+                 'sb_natal_guns_bargain_generation_scope', 'sb_natal_refusal_generation_scope')
+        eastern = ('sb_zulu_swazi_war_active_var', 'sb_zulu_gaza_followup_pending_var',
+                   'sb_zulu_swazi_outcome_delivery_pending_var')
+        for gate in (COMPLETE, FORM):
+            rt = NguniRuntime('GZA')
+            if gate is FORM:
+                rt.founder['vars'][COMPLETED] = 1
+            zul = rt.country_for('ZUL', alive=True, overlord=rt.founder, is_subject_type='subject_type_puppet',
+                                 primary_cultures={'cu:zulu'})
+            cap = rt.country_for('CAP', alive=True)
+            self.assertTrue(rt.condition(gate, rt.founder))
+            for holder, names in (
+                    (rt.founder['vars'], (*natal, *eastern, 'sb_natal_terminal_outcome_scope',
+                                         'sb_natal_terminal_outcome_pending_var',
+                                         'sb_natal_terminal_outcome_popup_receipt_var')),
+                    (zul['vars'], (*natal, *eastern, 'sb_zulu_swazi_outcome_delivery_queued_var')),
+                    (rt.containers, ('sb_natal_terminal_outcome_state', 'sb_natal_guns_bargain_generation_state',
+                                     'sb_natal_refusal_generation_state')),
+                    (rt.global_vars, ('sb_zululand_chiefdoms_open_global_var',)),
+                    (cap['vars'], ('sb_xhosa_delivery_pending_var', 'sb_griqualand_east_pending_var'))):
+                for name in names:
+                    holder[name] = 1
+                    self.assertFalse(rt.condition(gate, rt.founder), name)
+                    del holder[name]
+            self.assertTrue(rt.condition(gate, rt.founder))
+
+
+class ClientTests(unittest.TestCase):
+    def test_vanilla_liberty_desire_and_no_relations_bonus_for_either_pact(self):
+        if GAME:
+            defines = (GAME / 'common/defines/00_defines.txt').read_text(encoding='utf-8-sig')
+            self.assertRegex(defines, r'(?m)^\s*INITIAL_LIBERTY_DESIRE\s*=\s*50\b')
+        for name in ('sb_nguni_centralize_clients', 'sb_nguni_centralize_client'):
+            for effect in ('add_liberty_desire', 'change_relations', 'change_subject_type'):
+                self.assertFalse(list(nested(EFFECTS[name], effect)))
+        for recognition, score in product(PACT, (0, 38, -41)):
+            rt = NguniRuntime('GZA', recognition)
+            for tag in CLIENTS:
+                client = rt.neighbour(tag)
+                if tag == 'MTB':
+                    client['vars']['sb_ndebele_opening_play_fired'] = 1
+                    rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': client})
+                rt.relations[frozenset(('GZA', tag))] = score
+            before = rt.relations.copy()
+            rt.effect(REWARD, rt.founder)
+            self.assertCountEqual([('GZA', tag, PACT[recognition]) for tag in CLIENTS], rt.pacts)
+            self.assertEqual(before, rt.relations)
+            for tag in CLIENTS:
+                actor = rt.refs['c:' + tag]
+                self.assertIs(rt.founder, actor['overlord'])
+                self.assertEqual(('unrecognized', 50), (actor['is_country_type'], actor['liberty_desire']))
+
+    def test_dead_and_existing_subjects_are_untouched_even_in_the_client_helper(self):
+        for tag, case in product(CLIENTS, ('dead', 'foreign', 'indirect', 'vassal', 'tributary')):
+            rt = NguniRuntime()
+            cap = rt.country_for('CAP', alive=True)
+            actor = rt.neighbour(tag, liberty_desire=79)
+            if case == 'dead':
+                actor['alive'] = False
+            elif case in ('foreign', 'indirect'):
+                actor['overlord'] = cap
+                if case == 'indirect':
+                    cap['overlord'] = rt.founder
+            else:
+                actor.update(overlord=rt.founder, is_subject_type='subject_type_' + case)
+            before = dict(actor)
+            rt.effect(REWARD, rt.founder)
+            rt.effect(EFFECTS['sb_nguni_centralize_client'], actor)
+            self.assertEqual(before, actor, (tag, case))
+            self.assertEqual(([], [], {}), (rt.pacts, rt.changes, rt.relations))
+            self.assertNotIn(OVERLORD, cap['vars'])
+            self.assertNotIn('sb_xho_nguni_client_var', actor['vars'])
+
+    def test_failure_restores_only_the_country_just_uplifted_and_never_grants_xhosa_rewards(self):
+        for kind in ('decentralized', 'unrecognized', 'recognized'):
+            rt = NguniRuntime()
+            cap = rt.country_for('CAP', alive=True)
+            ngi = rt.neighbour('NGI')
+            xho = rt.neighbour('XHO', ngi, reject_pact=True)
+            xho['is_country_type'] = kind
+            rt.effect(REWARD, rt.founder)
+            self.assertEqual(['NGI', 'XHO'], [tag for _, tag, _ in rt.pacts])
+            self.assertEqual('unrecognized', ngi['is_country_type'])
+            self.assertEqual(kind, xho['is_country_type'])
+            self.assertNotIn('sb_xho_nguni_client_var', xho['vars'])
+            self.assertEqual([], rt.refs['s:STATE_EASTERN_CAPE']['claims'])
+            self.assertNotIn('queue', cap)
+            self.assertNotIn(OVERLORD, cap['vars'])
+
+    def test_xhosa_needs_direct_adjacency_or_both_links_through_living_ngi(self):
+        for bridge in ('direct', 'NGI', 'foreign NGI', 'dead NGI', 'other subject', 'gap', 'remote NGI'):
+            rt = NguniRuntime()
+            cap = rt.country_for('CAP', alive=False)
+            if bridge == 'direct':
+                other = rt.founder
+            elif bridge == 'other subject':
+                other = rt.neighbour('SWZ', overlord=rt.founder)
+            else:
+                other = rt.neighbour('NGI', cap if bridge == 'remote NGI' else rt.founder)
+                if bridge == 'foreign NGI':
+                    other['overlord'] = cap
+                if bridge == 'dead NGI':
+                    other['alive'] = False
+                if bridge == 'gap':
+                    other = cap
+            xho = rt.neighbour('XHO', other)
+            rt.effect(REWARD, rt.founder)
+            eligible = bridge in ('direct', 'NGI', 'foreign NGI')
+            self.assertEqual(eligible, xho.get('overlord') is rt.founder, bridge)
+            self.assertEqual(eligible, 'sb_xho_nguni_client_var' in xho['vars'])
+            self.assertEqual(['XHO'] if eligible else [], rt.refs['s:STATE_EASTERN_CAPE']['claims'])
+            self.assertEqual(bridge in ('NGI', 'gap'), 'NGI' in [t for _, t, _ in rt.pacts])
+            self.assertNotIn('queue', cap)
+
+    def test_northern_routes_and_post_trek_matabele(self):
+        for tag, route in product(('MTB', 'MSK'), ('direct', 'shared', 'subject', 'distant')):
+            rt = NguniRuntime('GZA')
+            via = rt.founder
+            if route == 'shared':
+                via = rt.neighbour('POR')
+            elif route in ('subject', 'distant'):
+                via = rt.country_for('MTP', alive=True)
+                if route == 'subject':
+                    via['overlord'] = rt.founder
+            actor = rt.neighbour(tag, via)
+            if tag == 'MTB':
+                actor['vars']['sb_ndebele_opening_play_fired'] = 1
+                rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': actor})
+            rt.effect(REWARD, rt.founder)
+            self.assertEqual(route != 'distant', actor.get('overlord') is rt.founder, (tag, route))
+        for reason in ('before', 'no retreat', 'is_at_war', 'is_active_in_diplomatic_play'):
+            rt = NguniRuntime()
+            mtb = rt.neighbour('MTB')
+            if reason != 'before':
+                mtb['vars']['sb_ndebele_opening_play_fired'] = 1
+            if reason != 'no retreat':
+                rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': mtb})
+            if reason.startswith('is_'):
+                mtb[reason] = True
+            rt.effect(REWARD, rt.founder)
+            self.assertEqual([], rt.pacts, reason)
+
+    def test_new_northern_client_does_not_open_a_third_border(self):
+        for near, far in (('MTB', 'MSK'), ('MSK', 'MTB')):
+            rt = NguniRuntime()
+            rt.neighbour(far, rt.neighbour(near, rt.neighbour('POR')))
+            mtb = rt.refs['c:MTB']
+            mtb['vars']['sb_ndebele_opening_play_fired'] = 1
+            rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': mtb})
+            rt.effect(REWARD, rt.founder)
+            self.assertEqual([('ZUL', near, 'tributary')], rt.pacts)
+
+    def test_cape_reaction_checks_dispatch_delivery_and_held_option_without_resolving_politics(self):
+        event = EVENTS[REACTION]
+        trigger = field(event, 'trigger')
+        option, = direct(event, 'option')
+        self.assertEqual(REACTION + '.a', field(option, 'name'))
+        self.assertEqual('yes', field(option, 'default_option'))
+        effects = [n for n in option if n[0] not in ('name', 'default_option')]
+        self.assertNotIn('je_sb_cape_politics', repr(event))
+        for case in ('accept', 'retag', 'dead', 'replaced', 'expired'):
+            rt = NguniRuntime('SWZ')
+            cap = rt.country_for('CAP', alive=True, journal_entries={'je_sb_cape_politics'})
+            rt.neighbour('XHO', rt.neighbour('NGI'))
+            rt.effect(REWARD, rt.founder)
+            queued, = cap['queue']
+            self.assertEqual(('1', 'yes'), (field(queued, 'days'), field(queued, 'popup')))
+            self.assertIs(cap['vars'][OVERLORD], rt.founder)
+            rt.scopes = {'root': cap}
+            self.assertTrue(rt.condition(trigger, cap))
+            self.assertFalse(rt.condition(trigger, dict(cap, id='ABY')))
+            self.assertFalse(rt.condition(trigger, dict(cap, vars={})))
+            rt.founder['alive'] = False
+            self.assertFalse(rt.condition(trigger, cap))
+            rt.founder['alive'] = True
+            rt.effect(field(event, 'immediate'), cap)
+            if case == 'dead':
+                rt.founder['alive'] = False
+            elif case == 'retag':
+                rt.founder['id'] = 'NGN'
+            elif case == 'replaced':
+                cap['vars'][OVERLORD] = rt.country_for('GZA', alive=True)
+            elif case == 'expired':
+                del cap['vars'][OVERLORD]
+            rt.effect(effects, cap)
+            rt.effect(effects, cap)
+            pair = frozenset(('CAP', rt.founder['id']))
+            self.assertEqual({pair: -25} if case in ('accept', 'retag') else {}, rt.relations)
+            self.assertEqual(case == 'replaced', OVERLORD in cap['vars'])
+            self.assertEqual({'je_sb_cape_politics'}, cap['journal_entries'])
+
+
+class BirthTests(unittest.TestCase):
+    def test_native_callback_once_per_ngn_preserves_the_founders_journals(self):
+        handler = 'sb_on_ngn_country_formed'
+        dispatch = field(block(FORMED, handler), 'effect')
+        self.assertEqual(('set_variable', '=', FIRED), dispatch[0])
+        self.assertEqual('yes', field(field(dispatch, 'trigger_event'), 'popup'))
+        event = EVENTS[BIRTH]
+        self.assertEqual('yes', field(event, 'fire_only_once'))
+        self.assertEqual(['unification_notification_generic'], list(nested(event, 'post_notification')))
+        for tag in (*FOUNDERS, 'STA', 'NGN'):
+            rt = NguniRuntime(tag)
+            actor = rt.founder
+            self.assertEqual(tag == 'NGN', rt.condition(field(event, 'trigger'), actor))
+            if tag != 'NGN':
+                FlagRuntime.dispatch(rt, FORMED, 'on_country_formed', handler, actor)
+                self.assertNotIn(FIRED, actor['vars'])
+                self.assertNotIn('events', actor)
+        for tag, ongoing in product(FOUNDERS, (True, False)):
+            rt = NguniRuntime(tag)
+            actor = rt.founder
+            rt.effect(REWARD, actor)
+            actor['id'] = 'NGN'
+            actor['vars']['sb_prerogative_var'] = 43
+            if ongoing:
+                actor['journal_entries'] = {'je_sb_adopt_firearms', 'je_sb_zulu_kingdom' if tag == 'ZUL'
+                                            else 'je_sb_consolidating_gaza'}
+            for _ in range(2):
+                FlagRuntime.dispatch(rt, FORMED, 'on_country_formed', handler, actor)
+            self.assertIn(FIRED, actor['vars'])
+            self.assertEqual(['NGN'] if tag == 'ZUL' else [], rt.calls)
+            self.assertEqual(43, actor['vars']['sb_prerogative_var'])
+            self.assertIn('je_sb_adopt_firearms', actor['journal_entries'])
+            expected = ['sb_gaza.001', BIRTH] if tag == 'GZA' and not ongoing else [BIRTH]
+            self.assertEqual(expected, actor['events'])
+            for name in REGIONS:
+                self.assertEqual([] if name == 'ZAMBEZIA' else ['NGN'], rt.refs['s:STATE_' + name]['claims'])
+
+    def test_zambezia_claim_requires_land_or_integrated_msk(self):
+        for case in ('land', 'puppet', 'tributary', 'foreign', 'dead'):
+            rt = NguniRuntime('NGN')
+            region = rt.refs['s:STATE_ZAMBEZIA']
+            if case == 'land':
+                region['states'].append({'owner': rt.founder})
+            else:
+                rt.country_for('MSK', alive=case != 'dead', primary_cultures={'cu:ngoni'},
+                               overlord=rt.country_for('POR') if case == 'foreign' else rt.founder,
+                               is_subject_type='subject_type_tributary' if case == 'tributary' else 'subject_type_puppet')
+            rt.effect(EFFECTS['sb_nguni_apply_formation_inheritance'], rt.founder)
+            self.assertEqual(['NGN'] if case in ('land', 'puppet') else [], region['claims'], case)
+
+    def test_claims_precede_cultural_changes_and_timed_modifiers_are_visible(self):
+        option, = direct(EVENTS[BIRTH], 'option')
+        self.assertEqual(BIRTH + '.a', field(option, 'name'))
+        self.assertEqual('yes', field(option, 'default_option'))
+        synthesis = 'sb_ngn_apply_birth_of_new_nation_synthesis'
+        self.assertEqual(['yes'], direct(option, synthesis))
+        self.assertEqual(['yes'], list(nested(EVENTS[BIRTH], synthesis)))
+        actions = EFFECTS[synthesis]
+        self.assertEqual(('unification_claims_effect', '=', 'yes'), actions[0])
+        self.assertEqual(['yes'], list(nested(actions, 'unification_claims_effect')))
+        self.assertEqual(['sb_ngn_birth_of_new_nation_synthesis_tt'], direct(actions, 'custom_tooltip'))
+        self.assertCountEqual([
+            [('name', '=', 'sb_ngn_birth_of_new_nation'), ('months', '=', '120')],
+            [('name', '=', 'unification_prestige'), ('days', '=', 'very_long_modifier_time')],
+        ], direct(actions, 'add_modifier'))
+        modifier = block('common/static_modifiers/sb_modifiers.txt', 'sb_ngn_birth_of_new_nation')
+        self.assertEqual('0.20', field(modifier, 'state_assimilation_mult'))
+
+    def test_only_owned_constituent_homelands_and_five_percent_of_local_pops_change(self):
+        definition = block('common/country_definitions/sb_countries.txt', 'NGN')
+        primaries = {'cu:' + name for name, _, _ in field(definition, 'cultures')}
+        combined = 'cu:nguni'
+        self.assertEqual(CULTURES | {combined}, primaries)
+        self.assertEqual('no', field(field(NGN, 'inherit_primary_culture'), 'always'))
+        hidden = field(EFFECTS['sb_ngn_apply_birth_of_new_nation_synthesis'], 'hidden_effect')
+        conversion, = nested(hidden, 'change_pop_culture')
+        self.assertEqual('0.05', field(conversion, 'value'))
+        for initial in (primaries, CULTURES | {'cu:tsonga'}):
+            rt = SynthesisRuntime()
+            country = rt.scopes['root'] = dict(id='NGN', cultures=initial.copy())
+            rt.regions = [{'cultures': cs} for cs in (
+                CULTURES | {'cu:tsonga'}, {'cu:ngoni', combined}, {'cu:sotho'}, {'cu:xhosa'})]
+            country['states'] = [dict(owner=country, state_region=r, pops=[]) for r in rt.regions[:3]]
+            first, second, third = country['states']
+            foreign = dict(owner='CAP', state_region=rt.regions[3], pops=[])
+            for culture in CULTURES | {'cu:tsonga', combined}:
+                rt.add_pop(first, 200, culture, 'farmers')
+            rt.add_pop(second, 400, 'cu:zulu', 'farmers')
+            rt.add_pop(third, 100, 'cu:swazi', 'labourers')
+            rt.add_pop(foreign, 200, 'cu:xhosa', 'farmers')
+            country['pops'] = [p for s in country['states'] for p in s['pops']]
+            rt.effect(hidden, country)
+            self.assertEqual({combined}, country['cultures'])
+            self.assertEqual([{combined, 'cu:tsonga'}, {combined}, {'cu:sotho'}, {'cu:xhosa'}],
+                             [r['cultures'] for r in rt.regions])
+            self.assertEqual({**dict.fromkeys(CULTURES, 190), 'cu:tsonga': 200, combined: 260}, totals(first))
+            self.assertEqual({'cu:zulu': 380, combined: 20}, totals(second))
+            self.assertEqual({'cu:swazi': 95, combined: 5}, totals(third))
+            self.assertEqual({'cu:xhosa': 200}, totals(foreign))
+
+
+class StoryInteropTests(unittest.TestCase):
+    def test_court_reunion_checks_the_dynasty_of_the_original_country(self):
+        start = block('common/on_actions/sb_court_on_actions.txt', 'sb_court_on_revolution_start')
+        bind = block('common/scripted_effects/sb_court_reunion_effects.txt', 'sb_court_bind_reunion_play')
+        demand = block('common/scripted_triggers/sb_court_reunion_triggers.txt', 'sb_court_bound_take_power_demand')
+        registration, = (gate for gate in nested(start, 'limit') if 'scope:target' in direct(gate, 'exists'))
+        for site, body, guard in (
+            ('registration', start, registration),
+            ('play', bind, field(field(field(bind, 'if'), 'limit'), 'target')),
+            ('demand', demand, field(demand, 'scope:target_country')),
+        ):
+            with self.subTest(site=site):
+                self.assertEqual(['yes'], direct(guard, 'sb_is_zulu_dynasty_country'))
+                self.assertNotIn('cd:ZUL', list(nested(body, 'country_definition')))
+
+    def test_only_zul_and_zul_founded_ngn_qualify_for_court_reunion(self):
+        dynasty = block('common/scripted_triggers/sb_firearms_triggers.txt', 'sb_is_zulu_dynasty_country')
+        rt = NguniRuntime('ZUL')
+        self.assertTrue(rt.condition(dynasty, rt.founder))
+        self.assertFalse(rt.condition(dynasty, rt.country_for('NGN', alive=True)))
+        for tag in FOUNDERS:
+            rt = NguniRuntime(tag)
+            rt.effect(REWARD, rt.founder)
+            rt.founder['id'] = 'NGN'
+            rt.scopes['root'] = rt.country_for('GBR')
+            self.assertEqual(tag == 'ZUL', rt.condition(dynasty, rt.founder), tag)
+
+    def test_all_three_frontier_schedules_and_griqualand_require_decentralised_xhosa(self):
+        pulse = block('common/on_actions/sb_cape_on_action_handlers.txt', 'sb_on_cape_monthly_pulse_country')
+        scheduler, = (b for b in nested(pulse, 'if') if
+                      direct(field(b, 'limit'), 'sb_xhosa_frontier_war_target_is_launchable'))
+        self.assertEqual({'sb_frontier_ai_wars.' + n for n in ('100', '110', '120')},
+                         {field(e, 'id') for e in nested(scheduler, 'trigger_event')})
+        mineral = definitions('common/scripted_triggers/sb_mineral_discoveries_triggers.txt')
+        unsettled = 'sb_eastern_cape_frontier_is_unsettled'
+        delivery = block('events/sb_griqualand_east_events.txt', 'sb_griqualand_east.220')
+        for gate in (mineral['sb_cap_can_form_gle'], field(delivery, 'trigger')):
+            self.assertEqual(['yes'], direct(gate, unsettled))
+        rt = NguniRuntime('CAP')
+        xho = rt.neighbour('XHO')
+        xho['states'].append(dict(state_region=rt.refs['s:STATE_EASTERN_CAPE'], num_provinces=1))
+        for kind in ('decentralized', 'unrecognized', 'recognized'):
+            xho['is_country_type'] = kind
+            frontier, = direct(field(scheduler, 'limit'), 'c:XHO')
+            self.assertEqual(kind == 'decentralized', rt.condition(frontier, xho))
+            self.assertEqual(kind == 'decentralized', rt.condition(mineral[unsettled], rt.founder))
+
+    def test_charter_seed_and_province_transfers_protect_ngn_and_its_direct_subjects(self):
+        owner_check = 'sb_rhodesian_venture_seed_owner_is_eligible'
+        rt = NguniRuntime('GBR')
+        transfer = block('common/scripted_effects/sb_rhodesian_venture_effects.txt',
+                         'sb_rhodesian_venture_transfer_eligible_footprint')
+        self.assertEqual(['yes'], list(nested(rt.triggers['sb_rhodesian_venture_has_eligible_seed'], owner_check)))
+        branches = direct(transfer, 'if')
+        self.assertEqual(14, len(branches))
+        for branch in branches:
+            self.assertEqual(['yes'], list(nested(field(branch, 'limit'), owner_check)))
+        ngn = rt.country_for('NGN', alive=True, top_overlord=rt.founder)
+        mtb = rt.country_for('MTB', alive=True, overlord=ngn, top_overlord=rt.founder)
+        for owner in (ngn, mtb):
+            self.assertFalse(rt.condition(rt.triggers[owner_check], owner))
+        mtb['overlord'] = rt.founder
+        self.assertTrue(rt.condition(rt.triggers[owner_check], mtb))
+        unrelated = rt.country_for('MSH', is_country_type='decentralized')
+        self.assertTrue(rt.condition(rt.triggers[owner_check], unrelated))

@@ -1150,7 +1150,35 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_acts_of_union_l_english.yml` | `sb_au_imperial_hearings` | v0.22b Pillar 5 (F-SAF / Zambezi / Acts of Union / B-SAF) non-event/JE key. |
 | `localization/english/sb_acts_of_union_l_english.yml` | `sb_au_bilingual_services` | v0.22b Pillar 5 (F-SAF / Zambezi / Acts of Union / B-SAF) non-event/JE key. |
 | `localization/english/sb_acts_of_union_l_english.yml` | `sb_au_civil_service_english` | v0.22b Pillar 5 (F-SAF / Zambezi / Acts of Union / B-SAF) non-event/JE key. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_controls_vrystaat_tt` | Sotho-Tswana formation core-region tooltip (Vrystaat / Mangaung direct or level-1 subject control). |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_controls_drakensberg_tt` | Sotho-Tswana formation core-region tooltip (Drakensberg / Lesotho direct or level-1 subject control). |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_controls_transvaal_tt` | Sotho-Tswana formation core-region tooltip (Transvaal / Gauteng direct or level-1 subject control). |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_tsw_integrated_tt` | Sotho-Tswana formation strict Tswana level-1 integration tooltip. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_pdi_integrated_tt` | Sotho-Tswana formation strict Pedi level-1 integration tooltip. |
+| `localization/english/sb_bst_l_english.yml` | `sb_bst_centralize_sotho_tswana_clients_tt` | Nationalism JE completion preview tooltip hiding mutation-dependent uplift/rollback mechanics (UI-01/UI-02). |
 | `localization/english/sb_cultures_l_english.yml` | `sotho_tswana` | Unified Sotho-Tswana culture name (replaces constituent primaries in Ntswanatsatsi). |
 | `localization/english/sb_cultures_l_english.yml` | `ngoni` | Maseko and Jere Ngoni culture name (replaces retired `localization/english/replace/sb_culture_overrides_l_english.yml` `nguni` override; Vanilla supplies `Nguni`). |
+| `localization/english/sb_bst_l_english.yml` | `dyn_c_sb_ntswanatsatsi` | Default dynamic country name for STA (Ntswanatsatsi). |
+| `localization/english/sb_bst_l_english.yml` | `dyn_c_sb_ntswanatsatsi_adj` | Adjective for Ntswanatsatsi (Sotho-Tswana). |
+| `localization/english/sb_bst_l_english.yml` | `dyn_c_sb_bophuthasothotswana` | Dynamic country name for STA when a level-1 subject of a European-heritage overlord. |
+| `localization/english/sb_bst_l_english.yml` | `dyn_c_sb_bophuthasothotswana_adj` | Adjective for Bophuthasothotswana. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation` | Ntswanatsatsi 10-year +20% assimilation modifier name. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_desc` | Ntswanatsatsi 10-year +20% assimilation modifier description. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_synthesis_tt` | Hidden cultural synthesis summary for `sb_formation.010`. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_rivals_resolved_tt` | KwaNguni rival eastern courts resolution tooltip. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_centralize_clients_tt` | KwaNguni JE completion client-centralisation preview tooltip. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_nation_completed_tt` | KwaNguni native formation JE completion prerequisite tooltip. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_subjects_integrated_tt` | KwaNguni direct Nguni client level-1 integration tooltip. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation` | KwaNguni 10-year +20% assimilation modifier name. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation_desc` | KwaNguni 10-year +20% assimilation modifier description. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation_synthesis_tt` | Hidden cultural synthesis summary for `sb_formation.020`. |
+| `localization/english/sb_formation_l_english.yml` | `sb_level_one_subject_puppet` | Dynamic level-1 subject concept label for recognised countries (`[concept_puppet]`). |
+| `localization/english/sb_formation_l_english.yml` | `sb_level_one_subject_vassal` | Dynamic level-1 subject concept label for unrecognised countries (`[concept_vassal]`). |
+| `localization/english/sb_formation_l_english.yml` | `sb_initial_client_subject_protectorate` | Dynamic initial client subject concept label for recognised countries (`[concept_protectorate]`). |
+| `localization/english/sb_formation_l_english.yml` | `sb_initial_client_subject_tributary` | Dynamic initial client subject concept label for unrecognised countries (`[concept_tributary]`). |
+| `localization/english/sb_bst_l_english.yml` | `sb_sotho_tswana_nation_completed_tt` | Ntswanatsatsi formation prerequisite tooltip wrapping `sb_sotho_tswana_nation_completed_var`. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_settlements_resolved_tt` | Ntswanatsatsi formation frontier-crisis and settlement resolution tooltip wrapping internal transaction and disarmament variables. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_culture_fervor_tt` | Ntswanatsatsi formation 25+ fervour requirement tooltip for Sotho, Tswana, or Pedi. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_culture_fervor_tt` | KwaNguni formation 25+ fervour requirement tooltip for Zulu, Swazi, Xhosa, Ndebele, Shangaan, or Ngoni. |
 | `localization/english/sb_court_muster_l_english.yml` | `sb_court_dynastic_ai_muster` | Combined AI multi-state Zulu civil-war provisioning modifier alias (`$sb_court_dynastic_ai_supply$` — "Civil War Provisioning"). |
 | `localization/english/replace/sphere_of_influence_2_l_english.yml` | `custom_lobby_united_league` | Removed duplicated `"Cape "` prefix so Vanilla `[Country.GetAdjective]` renders `"Cape Sovereignty League"` cleanly instead of `"Cape Cape Sovereignty League"`. |

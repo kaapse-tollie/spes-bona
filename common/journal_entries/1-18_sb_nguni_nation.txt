@@ -1,0 +1,71 @@
+﻿je_sb_nguni_nation = {
+	activation_description = { always = yes }
+
+	group = je_group_historical_content
+	icon = "gfx/interface/icons/invention_icons/nationalism.dds"
+
+	is_shown_when_inactive = { sb_nguni_nation_available = yes }
+	possible = {
+		hidden_trigger = { sb_nguni_nation_available = yes }
+	}
+
+	status_desc = {
+		desc = je_sb_nguni_nation_status
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			hidden_trigger = { sb_nguni_nation_candidate = yes }
+			has_technology_researched = nationalism
+			has_law = law_type:law_national_supremacy
+			custom_tooltip = {
+				text = sb_nguni_formation_lands_tt
+				sb_nguni_controls_core_eastern_sphere_land = yes
+			}
+			custom_tooltip = {
+				text = sb_nguni_rivals_resolved_tt
+				sb_nguni_rivals_resolved = yes
+			}
+			custom_tooltip = {
+				text = sb_nguni_settlements_resolved_tt
+				sb_nguni_settlements_clear = yes
+				NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
+			}
+		}
+		effect = {
+			custom_tooltip = sb_nguni_centralize_clients_tt
+			hidden_effect = {
+				set_variable = sb_nguni_nation_completed_var
+				if = {
+					limit = { country_definition = cd:ZUL }
+					set_variable = sb_ngu_inherited_zul_content_var
+				}
+				else_if = {
+					limit = { country_definition = cd:GZA }
+					set_variable = sb_ngu_inherited_gza_content_var
+				}
+				else_if = {
+					limit = { country_definition = cd:SWZ }
+					set_variable = sb_ngu_inherited_swz_content_var
+				}
+				sb_nguni_centralize_clients = yes
+			}
+		}
+	}
+
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			hidden_trigger = { sb_nguni_nation_candidate = no }
+		}
+		effect = { }
+	}
+
+	weight = 1000
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
