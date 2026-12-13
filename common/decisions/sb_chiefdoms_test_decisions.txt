@@ -7,6 +7,10 @@
   NOT = { any_civil_war = { always = yes } }
   NOT = { container:sb_zululand_chiefdoms_state = { exists = var:sb_chiefs_war_scope } }
  }
- when_taken = { container:sb_zululand_chiefdoms_state = { set_variable = sb_chiefs_native_test_var } }
+ when_taken = {
+  # Expire the console opt-in after use. The choice belongs to this partition.
+  set_global_variable = { name = sb_chiefdoms_test_tools_enabled_var days = 1 }
+  container:sb_zululand_chiefdoms_state = { set_variable = sb_chiefs_native_test_var }
+ }
  ai_chance = { value = 0 }
 }

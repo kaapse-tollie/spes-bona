@@ -790,8 +790,7 @@ sb_court_reconcile_dynastic_record = {
  sb_court_reconcile_dynastic_supply = yes
 }
 
-# Called after the actual split and after the exact-war reconciliation above.
-# Both factions receive food relief; only AI factions receive the supply discount.
+# Recheck control on each actual faction. Keep replacement levies covered during a switch.
 sb_court_reconcile_dynastic_supply = {
  if = {
   limit = {
@@ -800,17 +799,38 @@ sb_court_reconcile_dynastic_supply = {
    exists = var:sb_court_dynastic_opponent_scope
    NOT = { has_variable = sb_court_dynastic_ended_var }
   }
-  if = { limit = { NOT = { has_modifier = sb_court_wartime_provisions } } add_modifier = { name = sb_court_wartime_provisions } }
   if = {
    limit = { is_ai = yes }
-   if = { limit = { NOT = { has_modifier = sb_court_dynastic_ai_supply } } add_modifier = { name = sb_court_dynastic_ai_supply } }
+   if = { limit = { has_modifier = sb_court_wartime_provisions } remove_modifier = sb_court_wartime_provisions }
+   if = {
+    limit = { has_variable = sb_court_muster_active_var }
+    if = { limit = { has_modifier = sb_court_dynastic_ai_supply } remove_modifier = sb_court_dynastic_ai_supply }
+    if = { limit = { NOT = { has_modifier = sb_court_dynastic_ai_muster } } add_modifier = { name = sb_court_dynastic_ai_muster } }
+   }
+   else = {
+    if = { limit = { has_modifier = sb_court_dynastic_ai_muster } remove_modifier = sb_court_dynastic_ai_muster }
+    if = { limit = { NOT = { has_modifier = sb_court_dynastic_ai_supply } } add_modifier = { name = sb_court_dynastic_ai_supply } }
+   }
+   if = { limit = { has_modifier = sb_court_muster_conscription_suspended } remove_modifier = sb_court_muster_conscription_suspended }
   }
-  else = { if = { limit = { has_modifier = sb_court_dynastic_ai_supply } remove_modifier = sb_court_dynastic_ai_supply } }
+  else = {
+   if = {
+    limit = { has_variable = sb_court_muster_active_var }
+    if = { limit = { NOT = { has_modifier = sb_court_muster_conscription_suspended } } add_modifier = { name = sb_court_muster_conscription_suspended } }
+   }
+   else_if = { limit = { has_modifier = sb_court_muster_conscription_suspended } remove_modifier = sb_court_muster_conscription_suspended }
+   if = { limit = { has_modifier = sb_court_dynastic_ai_muster } remove_modifier = sb_court_dynastic_ai_muster }
+   if = { limit = { has_modifier = sb_court_dynastic_ai_supply } remove_modifier = sb_court_dynastic_ai_supply }
+   if = { limit = { NOT = { has_modifier = sb_court_wartime_provisions } } add_modifier = { name = sb_court_wartime_provisions } }
+  }
  }
- else = {
-  if = { limit = { has_modifier = sb_court_wartime_provisions } remove_modifier = sb_court_wartime_provisions }
-  if = { limit = { has_modifier = sb_court_dynastic_ai_supply } remove_modifier = sb_court_dynastic_ai_supply }
- }
+ else = { sb_court_clear_dynastic_supply = yes }
+}
+sb_court_clear_dynastic_supply = {
+ if = { limit = { has_modifier = sb_court_wartime_provisions } remove_modifier = sb_court_wartime_provisions }
+ if = { limit = { has_modifier = sb_court_dynastic_ai_supply } remove_modifier = sb_court_dynastic_ai_supply }
+ if = { limit = { has_modifier = sb_court_dynastic_ai_muster } remove_modifier = sb_court_dynastic_ai_muster }
+ if = { limit = { has_modifier = sb_court_muster_conscription_suspended } remove_modifier = sb_court_muster_conscription_suspended }
 }
 sb_court_cancel_dynastic_crisis = {
  if = {
@@ -826,8 +846,7 @@ sb_court_clear_dynastic_record = {
  sb_court_clear_recruitment_trial = yes
  sb_court_demobilise_dynastic_muster = yes
  if = { limit = { NOT = { has_variable = sb_court_population_return_pending_var } } sb_court_clear_population_return = yes }
- if = { limit = { has_modifier = sb_court_dynastic_ai_supply } remove_modifier = sb_court_dynastic_ai_supply }
- if = { limit = { has_modifier = sb_court_wartime_provisions } remove_modifier = sb_court_wartime_provisions }
+ sb_court_clear_dynastic_supply = yes
  every_in_list = {
   variable = sb_court_dynastic_roster
   if = {

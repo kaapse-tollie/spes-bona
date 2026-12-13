@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tests.test_zulu_contested_crown import (
     ROOT, GAME, court, reserve, answer, split, definitions, VALUES,
+    AI_SUPPLY, AI_MUSTER, PROVISIONS, SUSPENSION, war_modifiers,
 )
 
 import tests.test_zulu_contested_crown as claimant
@@ -45,14 +46,13 @@ class MusterBehaviour(unittest.TestCase):
                 self.assertEqual(wanted,tuple(sum(b['level'] for b in st['buildings'] if b['type']==kind)
                     for kind in ('building_barrack','building_conscription_center')))
                 self.assertNotIn('sb_court_muster_active_var',side['vars'])
-                self.assertNotIn('sb_court_muster_conscription_suspended',side.get('modifiers',{}))
-                self.assertIn('sb_court_wartime_provisions',side.get('modifiers',{}))
+                self.assertEqual({PROVISIONS} if side is rt.country else {AI_SUPPLY},war_modifiers(side))
             self.assertFalse(hasattr(rt,'demolitions'))
             self.assertFalse(hasattr(rt,'pop_moves'))
             rt.run('sb_court_record_dynastic_end');rt.run('sb_court_resolve_dynastic_win')
             self.assertFalse(hasattr(rt,'demolitions'))
             for side in (rt.country,rebels):
-                self.assertNotIn('sb_court_wartime_provisions',side.get('modifiers',{}))
+                self.assertFalse(war_modifiers(side))
 
     def test_multi_state_levy_snapshot_survives_native_capacity_loss(self):
         for back_prince in (False,True):
@@ -67,9 +67,23 @@ class MusterBehaviour(unittest.TestCase):
             for side in (rt.country,rebels):
                 self.assertIn('sb_court_dynastic_scripted_muster_var',side['vars'])
                 self.assertIn('sb_court_muster_active_var',side['vars'])
-                self.assertIn('sb_court_muster_conscription_suspended',side['modifiers'])
-                self.assertIn('sb_court_wartime_provisions',side['modifiers'])
+                self.assertEqual({PROVISIONS,SUSPENSION} if side is rt.country else {AI_MUSTER},war_modifiers(side))
             self.assertFalse(rt.scopes['root'].get('modifiers'))
+
+    def test_old_muster_and_control_changes_keep_exactly_one_conscription_block(self):
+        rt,_,_,left,right=self.case()
+        rt.country['states']=[left];_,rebels=split(rt,native_rebel_states=[right])
+        for side in (rt.country,rebels):
+            side['modifiers']={AI_SUPPLY:1,PROVISIONS:1,SUSPENSION:1,'unrelated':1}
+        for human in (rt.country,rebels,None,None,rt.country):
+            for side in (rt.country,rebels):
+                side['player']=side is human
+                rt.run('sb_court_reconcile_dynastic_record',side)
+                expected={PROVISIONS,SUSPENSION} if side is human else {AI_MUSTER}
+                self.assertEqual(expected,war_modifiers(side))
+        rt.run('sb_court_record_dynastic_end')
+        for side in (rt.country,rebels):
+            self.assertEqual({'unrelated':1},side['modifiers'])
 
     def test_civilian_moves_cover_only_deficit_and_keep_the_donors_reserve(self):
         rt,_,_,mainland,natal=self.case()
@@ -127,8 +141,7 @@ class MusterBehaviour(unittest.TestCase):
             for side in (winner,loser):
                 self.assertNotIn('sb_court_muster_active_var',side['vars'])
                 self.assertNotIn('sb_court_dynastic_scripted_muster_var',side['vars'])
-                self.assertNotIn('sb_court_muster_conscription_suspended',side['modifiers'])
-                self.assertNotIn('sb_court_wartime_provisions',side['modifiers'])
+                self.assertFalse(war_modifiers(side))
             before=list(rt.demolitions);rt.run('sb_court_demobilise_dynastic_muster',winner)
             self.assertEqual(before,rt.demolitions)
 
@@ -145,20 +158,18 @@ class MusterBehaviour(unittest.TestCase):
     def test_provisioning_is_scoped_to_both_actual_sides_and_cleans_up_an_abandoned_war(self):
         for back_prince in (False,True):
             rt,_,_,left,right=self.case(back_prince=back_prince)
-            self.assertNotIn('sb_court_wartime_provisions',rt.country.get('modifiers',{}))
+            self.assertFalse(war_modifiers(rt.country))
             rt.country['states']=[left];_,rebels=split(rt,native_rebel_states=[right])
-            for side in (rt.country,rebels):
-                self.assertIn('sb_court_wartime_provisions',side['modifiers'])
-            self.assertNotIn('sb_court_wartime_provisions',rt.scopes['root'].get('modifiers',{}))
+            self.assertEqual({PROVISIONS,SUSPENSION},war_modifiers(rt.country))
+            self.assertEqual({AI_MUSTER},war_modifiers(rebels))
+            self.assertFalse(war_modifiers(rt.scopes['root']))
             # Explicit native disappearance, before a winner callback: the common
             # reconciliation path must remove relief from both stored participants.
             rt.country['wars']=[]
-            rt.run('sb_court_reconcile_dynastic_record')
-            for side in (rt.country,rebels):
-                self.assertNotIn('sb_court_wartime_provisions',side['modifiers'])
-            rt.run('sb_court_reconcile_dynastic_record')
-            for side in (rt.country,rebels):
-                self.assertNotIn('sb_court_wartime_provisions',side['modifiers'])
+            for _ in range(2):
+                rt.run('sb_court_reconcile_dynastic_record')
+                for side in (rt.country,rebels):
+                    self.assertFalse(war_modifiers(side))
 
     def test_largest_recruitment_state_receives_its_own_countrys_available_workers_first(self):
         rt,king,prince,*_=court()

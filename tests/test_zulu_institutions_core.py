@@ -341,6 +341,8 @@ class InstitutionalArithmeticTests(unittest.TestCase):
     def test_partition_weights_use_local_support_and_ordinary_target_resumes(self):
         rt = Runtime()
         rt.call('sb_institutions_reconcile')
+        balance = 'sb_prerogative_movement_balance_var'
+        self.assertNotIn(balance, rt.zul['vars'])
         rt.zul['movements'] = [
             {'type':'movement_sb_zulu_royal', 'support':.2},
             {'type':'movement_sb_zulu_chiefly', 'support':.8},
@@ -350,14 +352,17 @@ class InstitutionalArithmeticTests(unittest.TestCase):
         for federation, expected in [(False, -40), (True, 20)]:
             if federation: rt.zul['laws'].add('law_sb_federated_chiefdoms')
             rt.call('sb_institutions_recalculate')
+            self.assertAlmostEqual(60 if federation else -60, rt.zul['vars'][balance])
             self.assertAlmostEqual(expected, rt.zul['vars']['sb_prerogative_target_var'])
         rt.zul['cooperation'] = -27.4115
         rt.zul['movements'][0]['support'] = .8
         rt.call('sb_institutions_recalculate')
+        self.assertEqual(0, rt.zul['vars'][balance])
         self.assertAlmostEqual(-13.70575, rt.zul['vars']['sb_prerogative_target_var'])
         self.assertEqual(-2.06, round(rt.zul['vars']['sb_prerogative_monthly_change_var'], 2))
         rt.zul['partition_contest'] = False
         rt.call('sb_institutions_recalculate')
+        self.assertNotIn(balance, rt.zul['vars'])
         self.assertAlmostEqual(-27.4115, rt.zul['vars']['sb_prerogative_target_var'])
 
     def test_split_governments_use_their_own_movements(self):

@@ -19,6 +19,16 @@ GOVERNANCE = {'law_type:'+n for n in ('law_monarchy','law_social_monarchy','law_
 IG_TYPES = ('ig_armed_forces','ig_landowners','ig_devout','ig_industrialists','ig_intelligentsia','ig_petty_bourgeoisie','ig_rural_folk','ig_trade_unions')
 
 
+AI_SUPPLY = 'sb_court_dynastic_ai_supply'
+AI_MUSTER = 'sb_court_dynastic_ai_muster'
+PROVISIONS = 'sb_court_wartime_provisions'
+SUSPENSION = 'sb_court_muster_conscription_suspended'
+
+
+def war_modifiers(side):
+    return {AI_SUPPLY,AI_MUSTER,PROVISIONS,SUSPENSION}.intersection(side.get('modifiers',{}))
+
+
 class ClaimantRuntime(ReworkRuntime):
     """Native movement/war creation is supplied by tests; no allocation or winner is invented."""
     def calc(self,nodes,scope,prev=None):
@@ -157,8 +167,6 @@ class ClaimantRuntime(ReworkRuntime):
                 fields=dict((k,v) for k,_,v in value)
                 scope.setdefault('timed_writes',[]).append((fields['name'],float(fields['months'])))
                 super().effect([node],scope,prev)
-            elif key == 'set_global_variable': self.scopes['root']['vars'][value]=1
-            elif key == 'remove_global_variable': self.scopes['root']['vars'].pop(value,None)
             else: super().effect([node],scope,prev)
 
     @staticmethod
@@ -1065,48 +1073,75 @@ class ClaimantBehaviour(unittest.TestCase):
         self.assertIs(prince,rt.country['ruler']);self.assertIs(king,rebels['ruler'])
         self.assertEqual([],getattr(rt,'switches',[]))
 
+    def test_native_chiefdoms_decision_only_expires_an_existing_console_opt_in(self):
+        decision=definitions('common/decisions/sb_chiefdoms_test_decisions.txt')['sb_chiefdoms_native_test']
+        fields={k:v for k,_,v in decision}
+        gate='sb_chiefdoms_test_tools_enabled_var'
+        rt,*_=court()
+        partition={'vars':{}}
+        rt.containers['sb_zululand_chiefdoms_state']=partition
+        rt.global_vars.update(sb_zululand_chiefdoms_open_global_var=1,sb_zululand_live_zul_scope=rt.country)
+        self.assertFalse(rt.condition(fields['is_shown'],rt.country))
+        rt.global_vars[gate]=1
+        rt.country['player']=False
+        self.assertFalse(rt.condition(fields['is_shown'],rt.country))
+        rt.country['player']=True
+        self.assertTrue(rt.condition(fields['is_shown'],rt.country))
+        rt.scopes['root']['player']=True
+        self.assertFalse(rt.condition(fields['is_shown'],rt.scopes['root']))
+        rt.effect(fields['when_taken'],rt.country)
+        self.assertIn('sb_chiefs_native_test_var',partition['vars'])
+        self.assertNotIn(gate,rt.scopes['root']['vars'])
+        timer={k:v for k,_,v in fields['when_taken']}['set_global_variable']
+        self.assertEqual({'name':gate,'days':'1'},{k:v for k,_,v in timer})
+
     def test_supply_assistance_follows_ai_control_of_actual_factions(self):
-        modifier='sb_court_dynastic_ai_supply'
         for back_claimant in (False,True):
             rt,king,prince,_,_=court();reserve(rt,king,prince);answer(rt,back_claimant)
             rt.run('sb_court_reconcile_dynastic_supply')
-            self.assertNotIn(modifier,rt.country.get('modifiers',{}))
+            self.assertFalse(war_modifiers(rt.country))
             _,rebels=split(rt)
-            self.assertNotIn(modifier,rt.country.get('modifiers',{}))
-            self.assertEqual(1,rebels['modifiers'][modifier])
-            rt.country['player']=False;rebels['player']=True
-            for _ in range(2):
+            self.assertEqual({PROVISIONS},war_modifiers(rt.country))
+            self.assertEqual({AI_SUPPLY},war_modifiers(rebels))
+            # Repair both legacy relief grants and a stale levy block on a native split.
+            rt.country['modifiers'][AI_SUPPLY]=rebels['modifiers'][PROVISIONS]=1
+            rt.country['modifiers'][SUSPENSION]=1
+            for human in (True,False,False,True):
+                rt.country['player']=human;rebels['player']=not human
                 rt.run('sb_court_reconcile_dynastic_record')
                 rt.run('sb_court_reconcile_dynastic_record',rebels)
-            self.assertEqual(1,rt.country['modifiers'][modifier])
-            self.assertNotIn(modifier,rebels['modifiers'])
+                for side in (rt.country,rebels):
+                    expected=PROVISIONS if side['player'] else AI_SUPPLY
+                    self.assertEqual({expected},war_modifiers(side))
+                    self.assertEqual(1,side['modifiers'][expected])
             rt.run('sb_court_reconcile_dynastic_supply',rt.scopes['root'])
-            self.assertNotIn(modifier,rt.scopes['root'].get('modifiers',{}))
+            self.assertFalse(war_modifiers(rt.scopes['root']))
 
     def test_ai_supply_ends_with_exact_war_or_missing_war_recovery(self):
-        modifier='sb_court_dynastic_ai_supply'
         for lost_record in (False,True):
             rt,king,prince,_,_=court();rt.country['player']=False
             reserve(rt,king,prince);answer(rt);_,rebels=split(rt)
-            for side in (rt.country,rebels): self.assertEqual(1,side['modifiers'][modifier])
+            for side in (rt.country,rebels): self.assertEqual({AI_SUPPLY},war_modifiers(side))
             rt.scopes['target']={'id':'unrelated','vars':{}}
             rt.run('sb_court_record_dynastic_end')
-            for side in (rt.country,rebels): self.assertIn(modifier,side['modifiers'])
+            for side in (rt.country,rebels):
+                self.assertEqual({AI_SUPPLY},war_modifiers(side))
+                side['modifiers'][PROVISIONS]=1
             if lost_record:
                 rt.country['wars']=[]
                 rt.run('sb_court_reconcile_dynastic_record',rebels)
             else:
                 rt.scopes['target']=rebels
                 rt.run('sb_court_record_dynastic_end')
-            for side in (rt.country,rebels): self.assertNotIn(modifier,side['modifiers'])
+            for side in (rt.country,rebels): self.assertFalse(war_modifiers(side))
 
     def test_pending_or_cancelled_crisis_gets_no_ai_supply(self):
         rt,king,prince,_,_=court();rt.country['player']=False
         reserve(rt,king,prince);answer(rt);organising_war(rt)
         rt.run('sb_court_reconcile_dynastic_record')
-        self.assertNotIn('sb_court_dynastic_ai_supply',rt.country.get('modifiers',{}))
+        self.assertFalse(war_modifiers(rt.country))
         rt.run('sb_court_cancel_dynastic_crisis')
-        self.assertNotIn('sb_court_dynastic_ai_supply',rt.country.get('modifiers',{}))
+        self.assertFalse(war_modifiers(rt.country))
 
     def test_both_actual_winners_restore_law_preserve_third_prince_and_do_not_award_partition(self):
         for back_claimant,rebel_win in product((False,True),repeat=2):
@@ -1134,7 +1169,7 @@ class ClaimantBehaviour(unittest.TestCase):
                 for side in (rt.country,rebels):
                     self.assertIn(original,side['laws'])
                     self.assertNotIn('sb_court_dynastic_crisis_var',side['vars'])
-                    self.assertNotIn('sb_court_dynastic_ai_supply',side.get('modifiers',{}))
+                    self.assertFalse(war_modifiers(side))
                     self.assertNotIn('sb_zululand_contest_result_var',side['vars'])
                     self.assertEqual({'ideology_patriotic','ideology_jingoist'},side['ig:ig_armed_forces']['ideologies'])
                     for kind in IG_TYPES:
@@ -1344,9 +1379,12 @@ class ClaimantBehaviour(unittest.TestCase):
 class ClaimantContracts(unittest.TestCase):
     def test_supply_uses_native_consumption_modifier_and_existing_icons(self):
         modifiers=definitions('common/static_modifiers/sb_court_dynastic_modifiers.txt')
-        supply=dict((k,v) for k,_,v in modifiers['sb_court_dynastic_ai_supply'])
-        self.assertEqual({'icon','unit_supply_consumption_mult'},set(supply))
-        self.assertEqual(-0.5,float(supply['unit_supply_consumption_mult']))
+        supply={k:v for k,_,v in modifiers[AI_SUPPLY]}
+        self.assertEqual({'icon','unit_supply_consumption_mult','state_food_security_add'},set(supply))
+        self.assertEqual(-.75,float(supply['unit_supply_consumption_mult']))
+        self.assertEqual(.75,float(supply['state_food_security_add']))
+        self.assertEqual(dict(supply,state_conscription_rate_mult='-10'),{k:v for k,_,v in modifiers[AI_MUSTER]})
+        self.assertEqual({'icon','state_food_security_add'},{k for k,_,v in modifiers[PROVISIONS]})
         icons=[supply['icon']]+[v for body in definitions('common/static_modifiers/sb_institutions_modifiers.txt').values()
                                for k,_,v in body if k=='icon']
         self.assertEqual(4,len(icons))

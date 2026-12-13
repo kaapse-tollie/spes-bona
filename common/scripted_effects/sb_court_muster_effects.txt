@@ -39,7 +39,7 @@ sb_court_limit_dynastic_muster = {
 # Consolidate existing military households there, then balance across the two sides.
 sb_court_begin_dynastic_muster = {
  set_variable = sb_court_muster_active_var
- add_modifier = { name = sb_court_muster_conscription_suspended }
+ sb_court_reconcile_dynastic_supply = yes
  save_scope_as = sb_court_muster_country
  ordered_scope_state = {
   order_by = state_population position = 0 check_range_bounds = no
@@ -137,7 +137,6 @@ sb_court_demobilise_dynastic_muster = {
   every_scope_state = {
    if = { limit = { any_scope_building = { is_building_type = building_sb_court_muster } } remove_building = building_sb_court_muster }
   }
-  if = { limit = { has_modifier = sb_court_muster_conscription_suspended } remove_modifier = sb_court_muster_conscription_suspended }
   remove_variable = sb_court_muster_active_var
   remove_variable = sb_court_muster_state_scope
  }

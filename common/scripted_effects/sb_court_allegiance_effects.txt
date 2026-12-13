@@ -31,7 +31,11 @@ sb_court_annual_allegiances = {
    remove_variable = sb_court_annual_new_current_scope
    remove_variable = sb_court_annual_old_future_scope
    remove_variable = sb_court_annual_new_future_scope
-   set_variable = { name = sb_court_annual_weight_var value = var:sb_court_represented_weight_var }
+   # Refresh changed weights before the new allegiances rebuild house backing.
+   if = {
+    limit = { NOT = { var:sb_court_annual_weight_var ?= var:sb_court_represented_weight_var } }
+    set_variable = { name = sb_court_annual_weight_var value = var:sb_court_represented_weight_var }
+   }
    if = { limit = { var:sb_court_endorsement_var = 1 } set_variable = { name = sb_court_annual_old_current_scope value = scope:sb_court_country.ruler } }
    else_if = { limit = { var:sb_court_claimant_scope ?= { is_character_alive = yes } var:sb_court_endorsement_var = -1 } set_variable = { name = sb_court_annual_old_current_scope value = var:sb_court_claimant_scope } }
    if = { limit = { exists = var:sb_court_successor_pledge_scope } set_variable = { name = sb_court_annual_old_future_scope value = var:sb_court_successor_pledge_scope } set_variable = { name = sb_court_annual_new_future_scope value = var:sb_court_successor_pledge_scope } }

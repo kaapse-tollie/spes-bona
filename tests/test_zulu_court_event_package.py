@@ -3,6 +3,7 @@ from pathlib import Path
 import itertools
 import random
 import unittest
+from unittest.mock import patch
 from tests.test_zulu_court_politics import character, definitions, EFFECTS, TRIGGERS, VALUES, COURT_MODIFIERS
 from tests.test_zulu_court_rework import ReworkRuntime, court
 from tests.test_zulu_institutions_laws import statements
@@ -248,8 +249,12 @@ class AnnualTransitions(unittest.TestCase):
         rt,king,prince,rival,chiefs=setup()
         chiefs[0]['vars']['sb_court_endorsement_var']=1
         chiefs[0]['vars']['sb_court_successor_pledge_scope']=prince
+        weight=chiefs[0]['vars']['sb_court_represented_weight_var']
+        chiefs[0]['vars']['sb_court_annual_weight_var']=weight+10
         rt.rolls=[0]*200
-        rt.effect(EFFECTS['sb_court_annual_allegiances'],rt.country)
+        with patch.object(rt,'ref',wraps=rt.ref) as resolve:
+            rt.effect(EFFECTS['sb_court_annual_allegiances'],rt.country)
+            resolve.assert_any_call('var:sb_court_annual_weight_var',chiefs[0],rt.country)
         self.assertEqual(['sb_zulu_court.200'],rt.country['events'])
         self.assertEqual(1,king['vars']['sb_court_endorsement_var'])
         self.assertIs(prince,chiefs[0]['vars']['sb_court_annual_old_future_scope'])
@@ -258,6 +263,10 @@ class AnnualTransitions(unittest.TestCase):
         states=[dict(c['vars']) for c in chiefs]
         rt.effect(EFFECTS['sb_court_annual_allegiances'],rt.country)
         self.assertEqual(states,[c['vars'] for c in chiefs])
+        chiefs[0]['prominence']+=20
+        rt.backing()
+        self.assertNotEqual(weight,chiefs[0]['vars']['sb_court_represented_weight_var'])
+        self.assertEqual(weight,chiefs[0]['vars']['sb_court_annual_weight_var'])
         self.assertEqual({},rt.scopes['root']['vars'])
     def test_unchanged_harvest_is_silent_but_next_changed_year_reports_once(self):
         rt,king,p,r,chiefs=setup()

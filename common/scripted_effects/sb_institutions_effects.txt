@@ -36,7 +36,12 @@ sb_institutions_recalculate = {
   sb_court_update_heir_blocker = yes
   set_variable = { name = sb_institutional_reach_var value = sb_institutional_reach }
   if = { limit = { has_global_variable = sb_institutions_lobby_ready_global_var } sb_court_calculate_backing = yes }
-  set_variable = { name = sb_prerogative_movement_balance_var value = sb_prerogative_movement_balance }
+  # Only the Chiefdoms breakdown displays the movement lead at recalculation.
+  if = {
+   limit = { sb_chiefs_contest_country = yes }
+   set_variable = { name = sb_prerogative_movement_balance_var value = sb_prerogative_movement_balance }
+  }
+  else_if = { limit = { has_variable = sb_prerogative_movement_balance_var } remove_variable = sb_prerogative_movement_balance_var }
   set_variable = { name = sb_prerogative_target_var value = sb_prerogative_target }
   set_variable = { name = sb_prerogative_monthly_change_var value = sb_prerogative_monthly_change }
   if = { limit = { has_modifier = sb_prerogative_base_legitimacy } remove_modifier = sb_prerogative_base_legitimacy }
