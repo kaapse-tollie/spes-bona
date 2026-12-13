@@ -11,53 +11,8 @@
 #   - Native blue/red textures and a marker show the two poles. Political
 #     instability increases as either faction dominates (see tension modifier
 #     in 1-01_sb_cape_politics.txt on_monthly_pulse).
-#   - Monthly ticks: ~1 point/month for strong effects (active law),
-#     ~0.5 for moderate effects (IG in government), ~0.25 for minor effects.
-#
-# IMPLEMENTED DRIFT SOURCES:
-#   Liberal direction (positive values, bar moves toward 100):
-#     +0.3  cultural_exclusion law active
-#     +0.1 cultural_exclusion being enacted
-#     +1.5  multicultural law active
-#     +0.3 multicultural law being enacted
-#     +0.8  Universal suffrage law active
-#     +0.2 Universal suffrage being enacted
-#     +0.4 Census suffrage law active
-#     +0.2 Census suffrage being enacted
-#     +0.2  Wealth voting law active
-#     +0.1 Wealth voting being enacted
-#     +0.5 No colonial law active
-#     +0.1 Laissez-Faire law active
-#     +0.2 Command Economy law active
-#     +0.4  Intelligentsia in government
-#	  +0.2 Devout in government
-#     +0.1 Petty Bourgeoisie in government
-#     +0.1 Elected Bureaucrats law active
-#     +0.2 Guaranteed Liberties law active
-#
-#   Settler direction (negative values, bar moves toward 0):
-#     -0.1 Imperial Administration law active
-#     -0.2 Secret Police law active
-#     -0.2  Landed voting law active
-#     -0.1 Landed voting being enacted
-#     -0.3 Oligarchy law active
-#     -0.1 Oligarchy being enacted
-#     -0.5 Autocracy law active
-#     -0.2 Autocracy being enacted
-#     -0.3  Any colonialism law active
-#     -0.1 any colonialism law being enacted
-#     -0.7 national_supremacy law active
-#     -0.3 national_supremacy being enacted
-#     -1.5  Any slavery law active
-#     -0.4 any slavery law being enacted
-#     -0.2 Industry Banned law active
-#     -0.1 Agrarianism law active
-#     -0.2 Agrarianism being enacted
-#     -0.4  Rural Folk in government
-#     -0.2 Landowners in government
-#     -0.1 Armed Forces in government
-#     +0.1 favour liberals campaign active
-#     -0.1 favour settlers campaign active
+#   - Monthly drift towards +100 favours the Liberals, towards -100 the settlers.
+#     Each nested else lists a further alternative but only the first match counts.
 #
 # DESIGN NOTE: Xhosa frontier resistance remains part of the war and movement
 #   content, but no longer supplies automatic settler drift to this bar.
@@ -65,9 +20,7 @@
 # CROSS-REFERENCES:
 #   - Parent JE: common/journal_entries/1-01_sb_cape_politics.txt
 #   - Buttons: common/scripted_buttons/sb_cape_buttons.txt
-#     (favour modifiers affect IG strength, which affects government membership,
-#     which feeds into the IG-in-government drift below)
-#   - State trait: common/state_traits/ (state_trait_sb_xhosa_resistance)
+#     (favour modifiers contribute directly alongside IGs in government)
 #   - Localization: name/desc/second_desc keys in localization files
 # ==============================================================================
 
@@ -85,8 +38,8 @@ sb_cape_balance_bar = {
 	marker = yes							# Both extremes cause instability
 
 	monthly_progress = {
-		# Citizenship drift. Active-law and enactment bands are each mutually exclusive.
-		if = {
+		# Citizenship. The full franchise takes precedence over the restricted and unamended law.
+		progress_condition = {
 			limit = {
 				has_law = law_type:law_cultural_exclusion
 				active_law:lawgroup_citizenship = {
@@ -97,97 +50,98 @@ sb_cape_balance_bar = {
 				desc = "sb_cape_full_cqf_law"
 				value = 0.20
 			}
-		}
-		else_if = {
-			limit = {
-				has_law = law_type:law_cultural_exclusion
-				active_law:lawgroup_citizenship = {
-					has_amendment = amendment_type:amendment_sb_restricted_cape_qualified_franchise
+			else = {
+				limit = {
+					has_law = law_type:law_cultural_exclusion
+					active_law:lawgroup_citizenship = {
+						has_amendment = amendment_type:amendment_sb_restricted_cape_qualified_franchise
+					}
 				}
-			}
-			add = {
-				desc = "sb_cape_restricted_cqf_law"
-				value = 0.15
-			}
-		}
-		else_if = {
-			limit = { has_law = law_type:law_cultural_exclusion }
-			add = {
-				desc = "sb_cape_cultural_exclusion_law"
-				value = 0.10
-			}
-		}
-		else_if = {
-			limit = { has_law_or_variant = law_type:law_multicultural }
-			add = {
-				desc = "sb_cape_multicultural_law"
-				value = 0.50
-			}
-		}
-		else_if = {
-			limit = { has_law = law_type:law_ethnostate }
-			subtract = {
-				desc = "sb_cape_ethnostate_law"
-				value = 0.50
-			}
-		}
-		else_if = {
-			limit = { has_law = law_type:law_national_supremacy }
-			subtract = {
-				desc = "sb_cape_national_supremacy_law"
-				value = 0.20
-			}
-		}
-		else_if = {
-			limit = { has_law = law_type:law_racial_segregation }
-			subtract = {
-				desc = "sb_cape_racial_segregation_law"
-				value = 0.10
+				add = {
+					desc = "sb_cape_restricted_cqf_law"
+					value = 0.15
+				}
+				else = {
+					limit = { has_law = law_type:law_cultural_exclusion }
+					add = {
+						desc = "sb_cape_cultural_exclusion_law"
+						value = 0.10
+					}
+					else = {
+						limit = { has_law_or_variant = law_type:law_multicultural }
+						add = {
+							desc = "sb_cape_multicultural_law"
+							value = 0.50
+						}
+						else = {
+							limit = { has_law = law_type:law_ethnostate }
+							subtract = {
+								desc = "sb_cape_ethnostate_law"
+								value = 0.50
+							}
+							else = {
+								limit = { has_law = law_type:law_national_supremacy }
+								subtract = {
+									desc = "sb_cape_national_supremacy_law"
+									value = 0.20
+								}
+								else = {
+									limit = { has_law = law_type:law_racial_segregation }
+									subtract = {
+										desc = "sb_cape_racial_segregation_law"
+										value = 0.10
+									}
+								}
+							}
+						}
+					}
+				}
 			}
 		}
 
-		if = {
+		# Enactment contributes separately from the active law.
+		progress_condition = {
 			limit = { is_enacting_law = law_type:law_cultural_exclusion }
 			add = {
 				desc = "sb_cape_cultural_exclusion_enacting"
 				value = 0.05
 			}
-		}
-		else_if = {
-			limit = {
-				OR = {
-					is_enacting_law = law_type:law_multicultural
-					is_enacting_law = law_type:law_sb_non_racialism
+			else = {
+				limit = {
+					OR = {
+						is_enacting_law = law_type:law_multicultural
+						is_enacting_law = law_type:law_sb_non_racialism
+					}
 				}
-			}
-			add = {
-				desc = "sb_cape_multicultural_enacting"
-				value = 0.25
-			}
-		}
-		else_if = {
-			limit = { is_enacting_law = law_type:law_ethnostate }
-			subtract = {
-				desc = "sb_cape_ethnostate_enacting"
-				value = 0.25
-			}
-		}
-		else_if = {
-			limit = { is_enacting_law = law_type:law_national_supremacy }
-			subtract = {
-				desc = "sb_cape_national_supremacy_enacting"
-				value = 0.10
-			}
-		}
-		else_if = {
-			limit = { is_enacting_law = law_type:law_racial_segregation }
-			subtract = {
-				desc = "sb_cape_racial_segregation_enacting"
-				value = 0.05
+				add = {
+					desc = "sb_cape_multicultural_enacting"
+					value = 0.25
+				}
+				else = {
+					limit = { is_enacting_law = law_type:law_ethnostate }
+					subtract = {
+						desc = "sb_cape_ethnostate_enacting"
+						value = 0.25
+					}
+					else = {
+						limit = { is_enacting_law = law_type:law_national_supremacy }
+						subtract = {
+							desc = "sb_cape_national_supremacy_enacting"
+							value = 0.10
+						}
+						else = {
+							limit = { is_enacting_law = law_type:law_racial_segregation }
+							subtract = {
+								desc = "sb_cape_racial_segregation_enacting"
+								value = 0.05
+							}
+						}
+					}
+				}
 			}
 		}
 
-		# Bureaucracy drift. Appointed Bureaucrats are neutral.
+		# Imperial Administration survives only in old saves. Keep it out of the conditions list.
 		if = {
 			limit = { has_law = law_type:law_sb_imperial_administration }
 			subtract = {
@@ -195,7 +149,7 @@ sb_cape_balance_bar = {
 				value = 0.1
 			}
 		}
-		else_if = {
+		progress_condition = {
 			limit = { has_law = law_type:law_elected_bureaucrats }
 			add = {
 				desc = "sb_cape_elected_bureaucrats_law"
@@ -203,157 +157,123 @@ sb_cape_balance_bar = {
 			}
 		}
 
-		# Internal-security drift. No Home Affairs and National Guard are neutral.
-		if = {
+		# Internal security
+		progress_condition = {
 			limit = { has_law = law_type:law_secret_police }
 			subtract = {
 				desc = "sb_cape_secret_police_law"
 				value = 0.2
 			}
-		}
-		else_if = {
-			limit = { has_law = law_type:law_guaranteed_liberties }
-			add = {
-				desc = "sb_cape_guaranteed_liberties_law"
-				value = 0.2
+			else = {
+				limit = { has_law = law_type:law_guaranteed_liberties }
+				add = {
+					desc = "sb_cape_guaranteed_liberties_law"
+					value = 0.2
+				}
 			}
 		}
 
 		# Liberal drift
-
-			if = {
-				limit = {
-					has_law = law_type:law_universal_suffrage
-				}
-				add = {
-					desc = "sb_cape_universal_suffrage_law"
-					value = 0.8
+		progress_condition = {
+			limit = { has_law = law_type:law_universal_suffrage }
+			add = {
+				desc = "sb_cape_universal_suffrage_law"
+				value = 0.8
+			}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_universal_suffrage }
+			add = {
+				desc = "sb_cape_universal_suffrage_enacting"
+				value = 0.3
+			}
+		}
+		progress_condition = {
+			limit = { has_law = law_type:law_census_voting }
+			add = {
+				desc = "sb_cape_census_suffrage_law"
+				value = 0.4
+			}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_census_voting }
+			add = {
+				desc = "sb_cape_census_suffrage_enacting"
+				value = 0.1
+			}
+		}
+		progress_condition = {
+			limit = { has_law = law_type:law_wealth_voting }
+			add = {
+				desc = "sb_cape_wealth_voting_law"
+				value = 0.2
+			}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_wealth_voting }
+			add = {
+				desc = "sb_cape_wealth_voting_enacting"
+				value = 0.1
+			}
+		}
+		progress_condition = {
+			limit = { has_law = law_type:law_no_colonial_affairs }
+			add = {
+				desc = "sb_capl_no_colonial_affairs"
+				value = 0.5
+			}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_no_colonial_affairs }
+			add = {
+				desc = "sb_cape_law_no_colonial_affairs_enacting"
+				value = 0.2
+			}
+		}
+		progress_condition = {
+			limit = { has_law_or_variant = law_type:law_laissez_faire }
+			add = {
+				desc = "sb_cape_laissez_faire_law"
+				value = 0.1
+			}
+		}
+		progress_condition = {
+			limit = { has_law_or_variant = law_type:law_command_economy }
+			add = {
+				desc = "sb_cape_command_economy_law"
+				value = 0.2
+			}
+		}
+		progress_condition = {
+			limit = {
+				ig:ig_intelligentsia ?= { is_in_government = yes }
+			}
+			add = {
+				desc = "sb_cape_intelligentsia_in_govt"
+				value = 0.4
+			}
+		}
+		progress_condition = {
+			limit = {
+				ig:ig_devout ?= { is_in_government = yes }
+			}
+			add = {
+				desc = "sb_cape_devout_in_govt"
+				value = 0.2
+			}
+		}
+		progress_condition = {
+			limit = {
+				institution_investment_level = {
+					institution = institution_schools
+					value >= 5
 				}
 			}
-
-			if = {
-				limit = {
-					is_enacting_law = law_type:law_universal_suffrage
-				}
-				add = {
-					desc = "sb_cape_universal_suffrage_enacting"
-					value = 0.3
-				}
+			add = {
+				desc = "sb_cape_schools_institution_level"
+				value = 0.5
 			}
-
-			if = {
-				limit = {
-						has_law = law_type:law_census_voting
-				}
-				add = {
-					desc = "sb_cape_census_suffrage_law"
-					value = 0.4
-				}
-			}
-
-			if = {
-				limit = {
-						is_enacting_law = law_type:law_census_voting
-				}
-				add = {
-					desc = "sb_cape_census_suffrage_enacting"
-					value = 0.1
-				}
-			}
-
-			if = {
-				limit = {
-					has_law = law_type:law_wealth_voting
-				}
-				add = {
-					desc = "sb_cape_wealth_voting_law"
-					value = 0.2
-				}
-			}
-
-			if = {
-				limit = {
-					is_enacting_law = law_type:law_wealth_voting
-				}
-				add = {
-					desc = "sb_cape_wealth_voting_enacting"
-					value = 0.1
-				}
-			}
-
-			if = {
-				limit = {
-					has_law = law_type:law_no_colonial_affairs
-				}
-				add = {
-					desc = "sb_capl_no_colonial_affairs"
-					value = 0.5
-				}
-			}
-
-			if = {
-				limit = {
-					is_enacting_law = law_type:law_no_colonial_affairs
-				}
-				add = {
-					desc = "sb_cape_law_no_colonial_affairs_enacting"
-					value = 0.2
-				}
-			}
-
-			if = {
-				limit = {
-					has_law_or_variant = law_type:law_laissez_faire
-				}
-				add = {
-					desc = "sb_cape_laissez_faire_law"
-					value = 0.1
-				}
-			}
-
-			if = {
-				limit = {
-					has_law_or_variant = law_type:law_command_economy
-				}
-				add = {
-					desc = "sb_cape_command_economy_law"
-					value = 0.2
-				}
-			}
-
-			if = {
-				limit = {
-					ig:ig_intelligentsia ?= { is_in_government = yes }
-				}
-				add = {
-					desc = "sb_cape_intelligentsia_in_govt"
-					value = 0.4
-				}
-			}
-
-			if = {
-				limit = {
-					ig:ig_devout ?= { is_in_government = yes }
-				}
-				add = {
-					desc = "sb_cape_devout_in_govt"
-					value = 0.2
-				}
-			}
-
-			if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_schools
-						value >= 5
-					}
-				}
-				add = {
-					desc = "sb_cape_schools_institution_level"
-					value = 0.5
-				}
-			}
-			else_if = {
+			else = {
 				limit = {
 					institution_investment_level = {
 						institution = institution_schools
@@ -364,150 +284,129 @@ sb_cape_balance_bar = {
 					desc = "sb_cape_schools_institution_level"
 					value = 0.4
 				}
-			}
-			else_if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_schools
-						value >= 3
-					}
-				}
-				add = {
-					desc = "sb_cape_schools_institution_level"
-					value = 0.3
-				}
-			}
-			else_if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_schools
-						value >= 2
-					}
-				}
-				add = {
-					desc = "sb_cape_schools_institution_level"
-					value = 0.2
-				}
-			}
-			else_if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_schools
-						value >= 1
-					}
-				}
-				add = {
-					desc = "sb_cape_schools_institution_level"
-					value = 0.1
-				}
-			}
-
-				if = {
+				else = {
 					limit = {
-						ig:ig_petty_bourgeoisie ?= { is_in_government = yes }
+						institution_investment_level = {
+							institution = institution_schools
+							value >= 3
+						}
 					}
 					add = {
-						desc = "sb_cape_petty_bourgeoisie_in_govt"
-						value = 0.1
+						desc = "sb_cape_schools_institution_level"
+						value = 0.3
+					}
+					else = {
+						limit = {
+							institution_investment_level = {
+								institution = institution_schools
+								value >= 2
+							}
+						}
+						add = {
+							desc = "sb_cape_schools_institution_level"
+							value = 0.2
+						}
+						else = {
+							limit = {
+								institution_investment_level = {
+									institution = institution_schools
+									value >= 1
+								}
+							}
+							add = {
+								desc = "sb_cape_schools_institution_level"
+								value = 0.1
+							}
+						}
 					}
 				}
-
-				if = {
-					limit = { has_modifier = sb_cape_favour_liberals }
-					add = {
-						desc = "sb_cape_favour_liberals_drift"
-						value = 0.1
-					}
-				}
+			}
+		}
+		progress_condition = {
+			limit = {
+				ig:ig_petty_bourgeoisie ?= { is_in_government = yes }
+			}
+			add = {
+				desc = "sb_cape_petty_bourgeoisie_in_govt"
+				value = 0.1
+			}
+		}
+		progress_condition = {
+			limit = { has_modifier = sb_cape_favour_liberals }
+			add = {
+				desc = "sb_cape_favour_liberals_drift"
+				value = 0.1
+			}
+		}
 
 		# Settler drift
-			if = {
-				limit = {
-					has_law = law_type:law_landed_voting
-				}
-				subtract = {
-					desc = "sb_cape_landed_voting_law"
-					value = 0.2
-				}
+		progress_condition = {
+			limit = { has_law = law_type:law_landed_voting }
+			subtract = {
+				desc = "sb_cape_landed_voting_law"
+				value = 0.2
 			}
-
-			if = {
-				limit = {
-					is_enacting_law = law_type:law_landed_voting
-				}
-				subtract = {
-					desc = "sb_cape_landed_voting_enacting"
-					value = 0.1
-				}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_landed_voting }
+			subtract = {
+				desc = "sb_cape_landed_voting_enacting"
+				value = 0.1
 			}
-
-			if = {
-				limit = {
-					has_law = law_type:law_oligarchy
-				}
-				subtract = {
-					desc = "sb_cape_oligarchy_law"
-					value = 0.3
-				}
+		}
+		progress_condition = {
+			limit = { has_law = law_type:law_oligarchy }
+			subtract = {
+				desc = "sb_cape_oligarchy_law"
+				value = 0.3
 			}
-
-			if = {
-				limit = {
-					is_enacting_law = law_type:law_oligarchy
-				}
-				subtract = {
-					desc = "sb_cape_oligarchy_enacting"
-					value = 0.1
-				}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_oligarchy }
+			subtract = {
+				desc = "sb_cape_oligarchy_enacting"
+				value = 0.1
 			}
-
-			if = {
-				limit = {
-					has_law = law_type:law_autocracy
-				}
-				subtract = {
-					desc = "sb_cape_autocracy_law"
-					value = 0.5
-				}
+		}
+		progress_condition = {
+			limit = { has_law = law_type:law_autocracy }
+			subtract = {
+				desc = "sb_cape_autocracy_law"
+				value = 0.5
 			}
-
-			if = {
-				limit = {
-					is_enacting_law = law_type:law_autocracy
-				}
-				subtract = {
-					desc = "sb_cape_autocracy_enacting"
-					value = 0.2
-				}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_autocracy }
+			subtract = {
+				desc = "sb_cape_autocracy_enacting"
+				value = 0.2
 			}
-
-			if = {
-				limit = {
-					OR = {
+		}
+		progress_condition = {
+			limit = {
+				OR = {
 					has_law = law_type:law_frontier_colonization
 					has_law = law_type:law_colonial_resettlement
 					has_law = law_type:law_colonial_exploitation
 				}
 			}
-				subtract = {
-					desc = "sb_cape_any_colonial_law"
-					value = 0.3
+			subtract = {
+				desc = "sb_cape_any_colonial_law"
+				value = 0.3
+			}
+		}
+		progress_condition = {
+			limit = {
+				institution_investment_level = {
+					institution = institution_colonial_affairs
+					value >= 5
 				}
 			}
-
-			if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_colonial_affairs
-						value >= 5
-					}
-				}
-				subtract = {
-					desc = "sb_cape_colonial_institution_level"
-					value = 0.5
-				}
+			subtract = {
+				desc = "sb_cape_colonial_institution_level"
+				value = 0.5
 			}
-			else_if = {
+			else = {
 				limit = {
 					institution_investment_level = {
 						institution = institution_colonial_affairs
@@ -518,131 +417,118 @@ sb_cape_balance_bar = {
 					desc = "sb_cape_colonial_institution_level"
 					value = 0.4
 				}
-			}
-			else_if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_colonial_affairs
-						value >= 3
-					}
-				}
-				subtract = {
-					desc = "sb_cape_colonial_institution_level"
-					value = 0.3
-				}
-			}
-			else_if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_colonial_affairs
-						value >= 2
-					}
-				}
-				subtract = {
-					desc = "sb_cape_colonial_institution_level"
-					value = 0.2
-				}
-			}
-			else_if = {
-				limit = {
-					institution_investment_level = {
-						institution = institution_colonial_affairs
-						value >= 1
-					}
-				}
-				subtract = {
-					desc = "sb_cape_colonial_institution_level"
-					value = 0.1
-				}
-			}
-
-			if = {
-				limit = {
-					OR = {
-						is_enacting_law = law_type:law_frontier_colonization
-						is_enacting_law = law_type:law_colonial_resettlement
-						is_enacting_law = law_type:law_colonial_exploitation
-					}
-				}
-				subtract = {
-					desc = "sb_cape_any_colonial_law_enacting"
-					value = 0.1
-				}
-			}
-
-			if = {
-				limit = {
-					OR = {
-						has_law = law_type:law_legacy_slavery
-						has_law = law_type:law_discrete_inboekstelsel
-						has_law = law_type:law_debt_slavery
-						has_law = law_type:law_slave_trade
-						has_law = law_type:law_colonial_slavery
-					}
-			}
-				subtract = {
-					desc = "sb_cape_any_slavery_law"
-					value = 1.5
-				}
-			}
-
-			if = {
-				limit = {
-					OR = {
-							is_enacting_law = law_type:law_legacy_slavery
-							is_enacting_law = law_type:law_discrete_inboekstelsel
-							is_enacting_law = law_type:law_debt_slavery
-							is_enacting_law = law_type:law_slave_trade
-							is_enacting_law = law_type:law_colonial_slavery
+				else = {
+					limit = {
+						institution_investment_level = {
+							institution = institution_colonial_affairs
+							value >= 3
 						}
-				}
-				subtract = {
-					desc = "sb_cape_any_slavery_law_enacting"
-					value = 0.4
-				}
-			}
-
-			if = {
-				limit = {
-					has_law_or_variant = law_type:law_industry_banned
-				}
-				subtract = {
-					desc = "sb_cape_industry_banned_law"
-					value = 0.2
-				}
-			}
-
-			if = {
-				limit = {
-					has_law_or_variant = law_type:law_agrarianism
-				}
-				subtract = {
-					desc = "sb_cape_agrarianism_law"
-					value = 0.1
-				}
-			}
-
-			if = {
-				limit = {
-					is_enacting_law = law_type:law_agrarianism
-				}
-				subtract = {
-					desc = "sb_cape_agrarianism_enacting"
-					value = 0.2
+					}
+					subtract = {
+						desc = "sb_cape_colonial_institution_level"
+						value = 0.3
+					}
+					else = {
+						limit = {
+							institution_investment_level = {
+								institution = institution_colonial_affairs
+								value >= 2
+							}
+						}
+						subtract = {
+							desc = "sb_cape_colonial_institution_level"
+							value = 0.2
+						}
+						else = {
+							limit = {
+								institution_investment_level = {
+									institution = institution_colonial_affairs
+									value >= 1
+								}
+							}
+							subtract = {
+								desc = "sb_cape_colonial_institution_level"
+								value = 0.1
+							}
+						}
+					}
 				}
 			}
-
-			if = {
-				limit = {
-					ig:ig_rural_folk ?= { is_in_government = yes }
+		}
+		progress_condition = {
+			limit = {
+				OR = {
+					is_enacting_law = law_type:law_frontier_colonization
+					is_enacting_law = law_type:law_colonial_resettlement
+					is_enacting_law = law_type:law_colonial_exploitation
+				}
+			}
+			subtract = {
+				desc = "sb_cape_any_colonial_law_enacting"
+				value = 0.1
+			}
+		}
+		progress_condition = {
+			limit = {
+				OR = {
+					has_law = law_type:law_legacy_slavery
+					has_law = law_type:law_discrete_inboekstelsel
+					has_law = law_type:law_debt_slavery
+					has_law = law_type:law_slave_trade
+					has_law = law_type:law_colonial_slavery
+				}
+			}
+			subtract = {
+				desc = "sb_cape_any_slavery_law"
+				value = 1.5
+			}
+		}
+		progress_condition = {
+			limit = {
+				OR = {
+					is_enacting_law = law_type:law_legacy_slavery
+					is_enacting_law = law_type:law_discrete_inboekstelsel
+					is_enacting_law = law_type:law_debt_slavery
+					is_enacting_law = law_type:law_slave_trade
+					is_enacting_law = law_type:law_colonial_slavery
+				}
+			}
+			subtract = {
+				desc = "sb_cape_any_slavery_law_enacting"
+				value = 0.4
+			}
+		}
+		progress_condition = {
+			limit = { has_law_or_variant = law_type:law_industry_banned }
+			subtract = {
+				desc = "sb_cape_industry_banned_law"
+				value = 0.2
+			}
+		}
+		progress_condition = {
+			limit = { has_law_or_variant = law_type:law_agrarianism }
+			subtract = {
+				desc = "sb_cape_agrarianism_law"
+				value = 0.1
+			}
+		}
+		progress_condition = {
+			limit = { is_enacting_law = law_type:law_agrarianism }
+			subtract = {
+				desc = "sb_cape_agrarianism_enacting"
+				value = 0.2
+			}
+		}
+		progress_condition = {
+			limit = {
+				ig:ig_rural_folk ?= { is_in_government = yes }
 			}
 			subtract = {
 				desc = "sb_cape_rural_folk_in_govt"
 				value = 0.4
 			}
 		}
-
-		if = {
+		progress_condition = {
 			limit = {
 				ig:ig_landowners ?= { is_in_government = yes }
 			}
@@ -651,8 +537,7 @@ sb_cape_balance_bar = {
 				value = 0.2
 			}
 		}
-
-		if = {
+		progress_condition = {
 			limit = {
 				ig:ig_armed_forces ?= { is_in_government = yes }
 			}
@@ -661,38 +546,37 @@ sb_cape_balance_bar = {
 				value = 0.1
 			}
 		}
-
-			if = {
-				limit = { has_modifier = sb_cape_favour_settlers }
-				subtract = {
-					desc = "sb_cape_favour_settlers_drift"
-					value = 0.1
-				}
+		progress_condition = {
+			limit = { has_modifier = sb_cape_favour_settlers }
+			subtract = {
+				desc = "sb_cape_favour_settlers_drift"
+				value = 0.1
 			}
+		}
 
-			if = {
-				limit = {
-					has_variable = sb_cape_balance_current
-					var:sb_cape_balance_current >= 60
-				}
-				subtract = {
-					desc = "sb_cape_central_tendency"
-					value = 0.1
-				}
+		# Central tendency
+		progress_condition = {
+			limit = {
+				has_variable = sb_cape_balance_current
+				var:sb_cape_balance_current >= 60
 			}
-
-			if = {
-				limit = {
-					has_variable = sb_cape_balance_current
-					var:sb_cape_balance_current <= -60
-				}
-				add = {
-					desc = "sb_cape_central_tendency"
-					value = 0.1
-				}
+			subtract = {
+				desc = "sb_cape_central_tendency"
+				value = 0.1
+			}
+		}
+		progress_condition = {
+			limit = {
+				has_variable = sb_cape_balance_current
+				var:sb_cape_balance_current <= -60
+			}
+			add = {
+				desc = "sb_cape_central_tendency"
+				value = 0.1
 			}
 		}
 	}
+}
 
 	########################## START ZULU DYNASTY RELATED EFFECTS ########################################
 

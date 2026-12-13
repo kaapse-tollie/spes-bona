@@ -209,22 +209,63 @@ class CapeImperialIdeologyTests(unittest.TestCase):
             )
             self.assertEqual(1, bar.count(f'desc = "{desc}"'))
 
-    def test_cape_movement_ideologies_cover_bureaucracy_and_internal_security(self):
+    def test_cape_movement_law_stances(self):
         ideologies = {
             "ideology_sb_settler_separatist": {
+                "lawgroup_governance_principles": {
+                    "law_presidential_republic": "neutral",
+                    "law_parliamentary_republic": "neutral",
+                    "law_monarchy": "approve",
+                    "law_theocracy": "disapprove",
+                },
+                "lawgroup_distribution_of_power": {
+                    "law_autocracy": "strongly_disapprove",
+                    "law_oligarchy": "neutral",
+                    "law_technocracy": "strongly_disapprove",
+                    "law_elder_council": "disapprove",
+                    "law_sb_chiefly_council": "disapprove",
+                    "law_landed_voting": "strongly_approve",
+                    "law_wealth_voting": "approve",
+                    "law_census_voting": "neutral",
+                    "law_universal_suffrage": "disapprove",
+                    "law_labour_suffrage": "disapprove",
+                    "law_anarchy": "disapprove",
+                    "law_single_party_state": "strongly_disapprove",
+                },
                 "lawgroup_bureaucracy": {
-                    "law_hereditary_bureaucrats": "approve",
-                    "law_appointed_bureaucrats": "neutral",
-                    "law_elected_bureaucrats": "disapprove",
+                    "law_hereditary_bureaucrats": "neutral",
+                    "law_military_bureaucrats": "disapprove",
+                    "law_appointed_bureaucrats": "strongly_disapprove",
+                    "law_elected_bureaucrats": "approve",
                 },
                 "lawgroup_internal_security": {
-                    "law_no_home_affairs": "neutral",
-                    "law_secret_police": "strongly_approve",
-                    "law_national_guard": "approve",
-                    "law_guaranteed_liberties": "disapprove",
+                    "law_no_home_affairs": "approve",
+                    "law_secret_police": "strongly_disapprove",
+                    "law_national_guard": "neutral",
+                    "law_guaranteed_liberties": "strongly_approve",
+                },
+                "lawgroup_colonization": {
+                    "law_frontier_colonization": "strongly_approve",
+                    "law_colonial_resettlement": "approve",
+                    "law_colonial_exploitation": "neutral",
+                    "law_internal_colonization": "disapprove",
+                    "law_no_colonial_affairs": "strongly_disapprove",
+                },
+                "lawgroup_slavery": {
+                    "law_slave_trade": "neutral",
+                    "law_legacy_slavery": "approve",
+                    "law_colonial_slavery": "approve",
+                    "law_debt_slavery": "neutral",
+                    "law_slavery_banned": "disapprove",
                 },
             },
             "ideology_sb_cape_liberal": {
+                "lawgroup_governance_principles": {
+                    "law_parliamentary_republic": "strongly_approve",
+                    "law_presidential_republic": "approve",
+                    "law_monarchy": "disapprove",
+                    "law_theocracy": "strongly_disapprove",
+                },
                 "lawgroup_bureaucracy": {
                     "law_hereditary_bureaucrats": "strongly_disapprove",
                     "law_appointed_bureaucrats": "neutral",
@@ -252,6 +293,9 @@ class CapeImperialIdeologyTests(unittest.TestCase):
                         )
                     ),
                 )
+
+        inboekstelsel = object_block("common/laws/02_sb_inboekstelsel_slavery.txt", "law_discrete_inboekstelsel")
+        self.assertRegex(inboekstelsel, r"(?m)^\s*parent\s*=\s*law_legacy_slavery\b")
 
     def test_cape_balance_tracks_bureaucracy_and_internal_security_laws(self):
         bar = object_block(

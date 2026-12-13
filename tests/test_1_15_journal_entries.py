@@ -246,6 +246,24 @@ class JournalMigrationTests(unittest.TestCase):
         self.assertEqual(4, sum(r['custom'] for r in CONTRACTS['bars']))
         for record in CONTRACTS['bars']:
             nodes = definition(ROOT / record['file'], record['key'])
+            if record['key'] == 'sb_cape_balance_bar':
+                # Compare the native first-match chains against the original if/else_if
+                # contract, including every limit, sign, label, amount and position.
+                monthly = next(v for k, _, v in nodes if k == 'monthly_progress')
+                original = []
+                # The retired and elected bureaucracy laws cannot be active together.
+                elected = [('has_law', '=', 'law_type:law_elected_bureaucrats')]
+                for key, op, branch in monthly:
+                    self.assertIn(key, ('progress_condition', 'if'))
+                    kind = 'else_if' if branch[0] == ('limit', '=', elected) else 'if'
+                    while True:
+                        original.append((kind, op, branch[:2]))
+                        if len(branch) == 2:
+                            break
+                        (fallback,) = branch[2:]
+                        self.assertEqual('else', fallback[0])
+                        kind, op, branch = 'else_if', fallback[1], fallback[2]
+                monthly[:] = original
             if record['key'] == 'sb_zululand_chiefdom_balance_bar':
                 # 12 November: activism is a single red fill in both the full JE
                 # and CMF outliner. Keep the historical arithmetic contract.

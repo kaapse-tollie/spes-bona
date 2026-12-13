@@ -1150,3 +1150,4 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_acts_of_union_l_english.yml` | `sb_au_imperial_hearings` | v0.22b Pillar 5 (F-SAF / Zambezi / Acts of Union / B-SAF) non-event/JE key. |
 | `localization/english/sb_acts_of_union_l_english.yml` | `sb_au_bilingual_services` | v0.22b Pillar 5 (F-SAF / Zambezi / Acts of Union / B-SAF) non-event/JE key. |
 | `localization/english/sb_acts_of_union_l_english.yml` | `sb_au_civil_service_english` | v0.22b Pillar 5 (F-SAF / Zambezi / Acts of Union / B-SAF) non-event/JE key. |
+| `localization/english/replace/sphere_of_influence_2_l_english.yml` | `custom_lobby_united_league` | Removed duplicated `"Cape "` prefix so Vanilla `[Country.GetAdjective]` renders `"Cape Sovereignty League"` cleanly instead of `"Cape Cape Sovereignty League"`. |

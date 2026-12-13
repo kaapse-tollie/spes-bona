@@ -5,9 +5,8 @@
 #   2. Cape Liberal Movement — multi-racial franchise and inclusion
 #
 # DESIGN PATTERN: Follows vanilla ideological movement patterns for both Cape
-#   movements. ECSL is regionally constrained through its state weighting and
-#   frontier-only IG filter, rather than by using the broad pan-national
-#   category. Both are "CMF-compliant" — they use
+#   movements. ECSL retains its frontier recruitment and state weighting.
+#   Both are "CMF-compliant" — they use
 #   standard suppression/bolstering blocks, pop_support_factors lists, and
 #   the full character_support / pop_support / revolution / secession structure.
 #
@@ -30,7 +29,7 @@
 # frontier expansion, and local control of military/native affairs.
 #
 # Mechanically:
-#   - Category: ideological (so it only pressures the scripted frontier IGs)
+#   - Category: ideological
 #   - Only spawns for CAP when Eastern Cape state is owned
 #   - Revolution AND secession locked to STATE_EASTERN_CAPE only
 #     (state_weight = 0 for all other states)
@@ -56,13 +55,15 @@ movement_sb_eastern_cape_separatist = {
 
 	can_cause_obstinance = yes
 
-	# The separatist coalition should only pressure the frontier bloc, not every
-	# Cape interest group equally.
+	# Both Cape movements compete for the unions, industrialists and petty bourgeoisie.
 	can_pressure_interest_group = {
 		OR = {
 			is_interest_group_type = ig_armed_forces
 			is_interest_group_type = ig_landowners
 			is_interest_group_type = ig_rural_folk
+			is_interest_group_type = ig_trade_unions
+			is_interest_group_type = ig_industrialists
+			is_interest_group_type = ig_petty_bourgeoisie
 		}
 	}
 
@@ -108,6 +109,9 @@ movement_sb_eastern_cape_separatist = {
 				is_interest_group_type = ig_armed_forces
 				is_interest_group_type = ig_landowners
 				is_interest_group_type = ig_rural_folk
+				is_interest_group_type = ig_trade_unions
+				is_interest_group_type = ig_industrialists
+				is_interest_group_type = ig_petty_bourgeoisie
 			}
 		}
 		OR = {
@@ -134,11 +138,7 @@ movement_sb_eastern_cape_separatist = {
 		}
 	}
 
-	# Pop support: only European/settler cultures — Bantu and Khoisan heritage
-	# populations would NOT support a settler separatist movement. We also
-	# restrict support to the core frontier occupations so the movement maps
-	# cleanly onto Rural Folk, Landowners, and Armed Forces instead of bleeding
-	# into urban or clerical IGs.
+	# Frontier landholders, troops and traders share the same heritage restrictions.
 	pop_support_trigger = {
 		culture = {
 			NOT = { has_discrimination_trait = heritage_southern_bantu }
@@ -149,6 +149,8 @@ movement_sb_eastern_cape_separatist = {
 			is_pop_type = aristocrats
 			is_pop_type = soldiers
 			is_pop_type = officers
+			is_pop_type = shopkeepers
+			is_pop_type = capitalists
 		}
 	}
 
@@ -160,6 +162,8 @@ movement_sb_eastern_cape_separatist = {
 		movement_support_aristocrats
 		movement_support_officers
 		movement_support_soldiers
+		movement_support_shopkeepers
+		movement_support_capitalists
 		movement_support_nationalism_tech
 		movement_support_high_acceptance
 		movement_support_rural
@@ -237,6 +241,14 @@ movement_sb_eastern_cape_separatist = {
 				else_if = {
 					limit = { is_pop_type = officers }
 					add = { value = 15 desc = "POP_OFFICERS" }
+				}
+				else_if = {
+					limit = { is_pop_type = shopkeepers }
+					add = { value = 15 desc = "POP_SHOPKEEPERS" }
+				}
+				else_if = {
+					limit = { is_pop_type = capitalists }
+					add = { value = 15 desc = "POP_CAPITALISTS" }
 				}
 
 			# Urbanization — paradoxically, more urbanized frontier towns
@@ -332,6 +344,9 @@ movement_sb_eastern_cape_separatist = {
 				is_interest_group_type = ig_armed_forces
 				is_interest_group_type = ig_landowners
 				is_interest_group_type = ig_rural_folk
+				is_interest_group_type = ig_trade_unions
+				is_interest_group_type = ig_industrialists
+				is_interest_group_type = ig_petty_bourgeoisie
 			}
 		}
 
@@ -365,6 +380,9 @@ movement_sb_eastern_cape_separatist = {
 				is_interest_group_type = ig_armed_forces
 				is_interest_group_type = ig_landowners
 				is_interest_group_type = ig_rural_folk
+				is_interest_group_type = ig_trade_unions
+				is_interest_group_type = ig_industrialists
+				is_interest_group_type = ig_petty_bourgeoisie
 			}
 		}
 
@@ -599,13 +617,14 @@ movement_sb_cape_liberal = {
 
 	can_cause_obstinance = yes
 
-	# The Cape liberal coalition should remain centered on its historical reform
-	# bloc rather than bleeding into every interest group in the colony.
+	# The reform bloc also competes with the ECSL for the unions and industrialists.
 	can_pressure_interest_group = {
 		OR = {
 			is_interest_group_type = ig_intelligentsia
 			is_interest_group_type = ig_petty_bourgeoisie
 			is_interest_group_type = ig_devout
+			is_interest_group_type = ig_trade_unions
+			is_interest_group_type = ig_industrialists
 		}
 	}
 
@@ -647,6 +666,8 @@ movement_sb_cape_liberal = {
 				is_interest_group_type = ig_intelligentsia
 				is_interest_group_type = ig_petty_bourgeoisie
 				is_interest_group_type = ig_devout
+				is_interest_group_type = ig_trade_unions
+				is_interest_group_type = ig_industrialists
 			}
 		}
 		OR = {
