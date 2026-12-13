@@ -169,6 +169,19 @@ class ThreeCultureSplit(TestCase):
         self.assertEqual(totals(dest), {CAPE: 100, MARKER: 100, 'cu:promethean': 100, AFR: 100, BOER: 50})
         self.assertEqual(totals(donor), {CAPE: 950})
 
+    def test_transvaal_founding_adds_one_boer_seed_alongside_cape_transfers(self):
+        spawn = SCRIPTS['sb_spawn_transvaal_republic_v2']
+        package = 'sb_seed_trn_v2_start_package'
+        self.assertEqual(['yes'], list(descendants(spawn, package)))
+        country = field(SCRIPTS[package], 'c:TRN')
+        target = field(country, 'random_scope_state')
+        self.assertEqual([('state_region', '=', 's:STATE_TRANSVAAL')], field(target, 'limit'))
+        seeds = [v for k, _, v in target if k == 'create_pop']
+        self.assertEqual([{'culture': 'boer', 'religion': 'protestant', 'size': '1000'}],
+                         [{k: v for k, _, v in seed} for seed in seeds])
+        self.assertEqual(seeds, list(descendants(SCRIPTS[package], 'create_pop')))
+        self.assertEqual('yes', field(country, 'sb_move_trn_v2_cape_trekkers_to_transvaal'))
+
     def test_all_cape_transfers_keep_donor_regions_and_ratios(self):
         natal = 'common/scripted_effects/sb_natalia_effects.txt'
         cases = (

@@ -484,6 +484,18 @@ sb_bst_frontier.310 = {
 	option = {
 		name = sb_bst_frontier.310.a
 		default_option = yes
+		if = {
+			limit = {
+				ruler ?= {
+					has_template = BST_Moshoeshoe
+					is_character_alive = yes
+					NOT = { has_ideology = ideology:ideology_modernizer_leader }
+				}
+			}
+			ruler = {
+				set_ideology = ideology:ideology_modernizer_leader
+			}
+		}
 	}
 }
 

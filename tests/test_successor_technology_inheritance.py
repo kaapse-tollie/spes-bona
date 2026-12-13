@@ -50,11 +50,19 @@ class SuccessorTechnologyInheritanceTests(unittest.TestCase):
         self.assertEqual(6, len(trn_blocks))
         self.assertTrue(all("origin = c:ORA" in block for block in trn_blocks))
 
-        zoutpansberg = creation_blocks(
-            object_block(trek_path, "sb_found_zoutpansberg_republic"), "ZPB"
-        )
+        founding = object_block(trek_path, "sb_found_zoutpansberg_republic")
+        zoutpansberg = creation_blocks(founding, "ZPB")
         self.assertEqual(1, len(zoutpansberg))
-        self.assertIn("origin = c:ORA", zoutpansberg[0])
+        self.assertIn("origin = scope:sb_zpb_origin_country", zoutpansberg[0])
+        before_creation = " ".join(founding.split("create_country", 1)[0].split())
+        self.assertIn("limit = { c:TRN ?= { is_country_alive = yes } }", before_creation)
+        self.assertIn(
+            "if = { limit = { c:ORA ?= { is_country_alive = yes } } "
+            "c:ORA ?= { save_scope_as = sb_zpb_origin_country } } "
+            "else = { c:TRN ?= { save_scope_as = sb_zpb_origin_country } }",
+            before_creation,
+        )
+        assert_no_technology_grants(self, founding)
 
         klip_river = object_block(
             "common/scripted_effects/sb_klip_river_county_effects.txt",

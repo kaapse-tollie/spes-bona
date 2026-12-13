@@ -403,6 +403,11 @@ sb_seed_trn_v2_start_package = {
 			limit = {
 				state_region = s:STATE_TRANSVAAL
 			}
+			create_pop = {
+				culture = boer
+				religion = protestant
+				size = 1000
+			}
 			create_building = {
 				building = building_trade_center
 				add_ownership = {
@@ -684,78 +689,87 @@ sb_spawn_transvaal_republic_v2 = {
 # without duplicating the full spawn / migration / government wiring.
 sb_found_zoutpansberg_republic = {
 	if = {
-		limit = {
-			NOT = { exists = c:ZPB }
-		}
-		create_country = {
-			tag = ZPB
-			origin = c:ORA
-			province = p:x4760DD
-		}
-	}
-	s:STATE_NORTHERN_TRANSVAAL = {
-		set_owner_of_provinces = {
-			country = c:ZPB
-			provinces = {
-				x4760DD x24A528 xD34CB1 xCAEAEB xC9D165
+		limit = { c:TRN ?= { is_country_alive = yes } }
+		if = {
+			limit = {
+				NOT = { exists = c:ZPB }
+			}
+			if = {
+				limit = { c:ORA ?= { is_country_alive = yes } }
+				c:ORA ?= { save_scope_as = sb_zpb_origin_country }
+			}
+			else = {
+				c:TRN ?= { save_scope_as = sb_zpb_origin_country }
+			}
+			create_country = {
+				tag = ZPB
+				origin = scope:sb_zpb_origin_country
+				province = p:x4760DD
 			}
 		}
-		add_claim = c:ZPB
-		region_state:ZPB ?= {
-			set_state_type = incorporated
-			create_building = {
-				building = building_livestock_ranch
-				add_ownership = {
-					building = {
-						type = building_manor_house
-						country = c:ZPB
-						levels = 1
-						region = "STATE_NORTHERN_TRANSVAAL"
-					}
+		s:STATE_NORTHERN_TRANSVAAL = {
+			set_owner_of_provinces = {
+				country = c:ZPB
+				provinces = {
+					x4760DD x24A528 xD34CB1 xCAEAEB xC9D165
 				}
-				reserves = 1
-				activate_production_methods = { "pm_open_air_stockyards" "pm_simple_ranch" "pm_standard_fences" "pm_unrefrigerated" }
+			}
+			add_claim = c:ZPB
+			region_state:ZPB ?= {
+				set_state_type = incorporated
+				create_building = {
+					building = building_livestock_ranch
+					add_ownership = {
+						building = {
+							type = building_manor_house
+							country = c:ZPB
+							levels = 1
+							region = "STATE_NORTHERN_TRANSVAAL"
+						}
+					}
+					reserves = 1
+					activate_production_methods = { "pm_open_air_stockyards" "pm_simple_ranch" "pm_standard_fences" "pm_unrefrigerated" }
+				}
 			}
 		}
-	}
-	c:ZPB ?= {
-		set_variable = { name = keep_current_ruler_var days = 7 }
-		set_country_type = unrecognized
-		set_variable = sb_early_republic_var
+		c:ZPB ?= {
+			set_variable = { name = keep_current_ruler_var days = 7 }
+			set_country_type = unrecognized
+			set_variable = sb_early_republic_var
 			sb_apply_boer_republic_spawn_setup = yes
 			activate_law = law_type:law_national_supremacy
 			activate_law = law_type:law_discrete_inboekstelsel
 			sb_add_expanded_inboekstelsel_amendment = yes
 			activate_law = law_type:law_frontier_colonization
-		add_modifier = {
-			name = sb_trek_frontier_drive_zpb
-			months = 180
-		}
-			if = {
-			limit = { NOT = { has_journal_entry = je_sb_great_trek } }
-			add_journal_entry = { type = je_sb_great_trek }
-		}
-		sb_seed_zpb_initial_trekker_arrivals = yes
-		sb_receive_boer_founder = { TEMPLATE = ORA_hendrik_potgieter PERSON = sb_northern_hendrik TAG = ZPB GROUP = ig_armed_forces }
-		sb_receive_boer_founder = { TEMPLATE = TRN_stephanus_schoeman PERSON = sb_northern_schoeman TAG = ZPB GROUP = ig_landowners }
-		scope:sb_northern_schoeman ?= { set_as_interest_group_leader = yes }
-		if = {
-			limit = { exists = scope:sb_northern_hendrik }
-			scope:sb_northern_hendrik = {
-				set_as_interest_group_leader = yes
-				set_character_as_ruler = yes
+			add_modifier = {
+				name = sb_trek_frontier_drive_zpb
+				months = 180
 			}
-		}
-		else = { scope:sb_northern_schoeman ?= { set_character_as_ruler = yes } }
-		sb_replace_non_boer_startup_characters = yes
-		ruler ?= { if = { limit = { NOT = { has_role_of_type = general } } add_character_role = general } }
+			if = {
+				limit = { NOT = { has_journal_entry = je_sb_great_trek } }
+				add_journal_entry = { type = je_sb_great_trek }
+			}
+			sb_seed_zpb_initial_trekker_arrivals = yes
+			sb_receive_boer_founder = { TEMPLATE = ORA_hendrik_potgieter PERSON = sb_northern_hendrik TAG = ZPB GROUP = ig_armed_forces }
+			sb_receive_boer_founder = { TEMPLATE = TRN_stephanus_schoeman PERSON = sb_northern_schoeman TAG = ZPB GROUP = ig_landowners }
+			scope:sb_northern_schoeman ?= { set_as_interest_group_leader = yes }
+			if = {
+				limit = { exists = scope:sb_northern_hendrik }
+				scope:sb_northern_hendrik = {
+					set_as_interest_group_leader = yes
+					set_character_as_ruler = yes
+				}
+			}
+			else = { scope:sb_northern_schoeman ?= { set_character_as_ruler = yes } }
+			sb_replace_non_boer_startup_characters = yes
+			ruler ?= { if = { limit = { NOT = { has_role_of_type = general } } add_character_role = general } }
 			if = {
 				limit = { exists = scope:sb_boer_starting_commando_scope }
 				ruler ?= {
 					transfer_to_formation = scope:sb_boer_starting_commando_scope
 				}
 			}
-				ruler = {
+			ruler = {
 				if = {
 					limit = {
 						NOT = { has_trait = expert_colonial_administrator }
@@ -766,54 +780,55 @@ sb_found_zoutpansberg_republic = {
 			change_relations = {
 				country = root
 				value = -40
-		}
-		add_modifier = {
-			name = sb_trek_migration_cost
-			months = 24
-		}
 			}
-			c:ZPB ?= {
-				sb_ensure_boer_republic_compacts_for_root = yes
-				trigger_event = { id = sb_boer_republics.121 days = 1 popup = no }
+			add_modifier = {
+				name = sb_trek_migration_cost
+				months = 24
 			}
+		}
+		c:ZPB ?= {
+			sb_ensure_boer_republic_compacts_for_root = yes
+			trigger_event = { id = sb_boer_republics.121 days = 1 popup = no }
+		}
 		change_relations = {
 			country = c:ZPB
 			value = -40
-	}
-	c:ORA ?= {
+		}
+		c:ORA ?= {
+			if = {
+				limit = { has_variable = sb_voortrekker_start_var }
+				remove_variable = sb_voortrekker_start_var
+			}
+		}
+		sb_unlock_imperial_confederation_scheme = yes
 		if = {
-			limit = { has_variable = sb_voortrekker_start_var }
-			remove_variable = sb_voortrekker_start_var
-		}
-	}
-	sb_unlock_imperial_confederation_scheme = yes
-	if = {
-		limit = {
-			c:ORA ?= {
-				is_country_alive = yes
-				is_player = yes
+			limit = {
+				c:ORA ?= {
+					is_country_alive = yes
+					is_player = yes
+				}
 			}
+			c:ORA ?= { trigger_event = { id = sb_boer_republics.120 days = 8 popup = yes } }
 		}
-		c:ORA ?= { trigger_event = { id = sb_boer_republics.120 days = 8 popup = yes } }
-	}
-	if = {
-		limit = {
-			c:TRN ?= {
-				is_country_alive = yes
-				is_player = yes
+		if = {
+			limit = {
+				c:TRN ?= {
+					is_country_alive = yes
+					is_player = yes
+				}
 			}
+			c:TRN ?= { trigger_event = { id = sb_boer_republics.120 days = 5 popup = yes } }
 		}
-		c:TRN ?= { trigger_event = { id = sb_boer_republics.120 days = 5 popup = yes } }
-	}
-	if = {
-		limit = {
-			c:NAL ?= {
-				is_country_alive = yes
-				is_player = yes
-				sb_has_boer_or_afrikaner_primary = yes
+		if = {
+			limit = {
+				c:NAL ?= {
+					is_country_alive = yes
+					is_player = yes
+					sb_has_boer_or_afrikaner_primary = yes
+				}
 			}
+			c:NAL ?= { trigger_event = { id = sb_boer_republics.120 days = 8 popup = yes } }
 		}
-		c:NAL ?= { trigger_event = { id = sb_boer_republics.120 days = 8 popup = yes } }
 	}
 }
 

@@ -471,6 +471,32 @@ class FrontierTweaksTests(unittest.TestCase):
         self.assertIn("has_variable = sb_ora_annexed_bst_var", oranje_trigger)
         self.assertNotIn("owns_entire_state_region", basotho_result)
 
+    def test_caledon_victory_only_modernises_the_current_living_moshoeshoe(self):
+        from tests.test_zulu_court_politics import CourtRuntime
+        from tests.test_zulu_frontier_followup import block, field
+
+        event = block("events/sb_bst_frontier_events.txt", "sb_bst_frontier.310")
+        option = field(event, "option")
+        self.assertEqual("sb_bst_frontier.310.a", field(option, "name"))
+        effects = [n for n in option if n[0] not in ("name", "default_option")]
+        limit = field(field(effects, "if"), "limit")
+        self.assertIn(("ruler", "?=", field(limit, "ruler")), limit)
+        rt = CourtRuntime([])
+        bst = rt.scopes["root"] = {"id": "BST"}
+        modern = "ideology_modernizer_leader"
+        for template, alive, ideology, changes in (
+            (None, False, None, False),
+            ("BST_Moshoeshoe", False, "ideology_moderate", False),
+            ("successor", True, "ideology_moderate", False),
+            ("BST_Moshoeshoe", True, modern, False),
+            ("BST_Moshoeshoe", True, "ideology_moderate", True),
+        ):
+            ruler = bst["ruler"] = dict(template=template, alive=alive, ideology=ideology) if template else None
+            self.assertEqual(changes, bool(list(rt.branches(effects, bst))), (template, alive, ideology))
+            rt.effect(effects, bst)
+            if ruler:
+                self.assertEqual(modern if changes else ideology, ruler["ideology"])
+
     def test_drakensberg_settlement_invalidates_without_a_foothold(self):
         journal = object_block(
             "common/journal_entries/1-07_sb_bst_frontier.txt",
