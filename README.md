@@ -27,7 +27,7 @@ Spes Bona is a Victoria 3 regional flavor mod for greater Southern Africa built 
 - Victoria 3 `1.15.3` (Steam build `27028128`, branch `public`), all DLC
 - Community Mod Framework `1.68.2` with patch `sb-1.15.3-r2`
 
-The working tree targets 1.15.3 and carries SB release version **0.22.2**.
+The working tree targets 1.15.3 and carries SB release version **0.22.3**.
 The [port report](Docs/compatibility/1_15_3_implementation.md) records the game
 and CMF changes. DP’s [fresh-campaign replay](Docs/compatibility/1_15_3_runtime_matrix.md)
 covers army-law strength and reform, state ownership and homelands, party dominance, journal rendering and movement.
