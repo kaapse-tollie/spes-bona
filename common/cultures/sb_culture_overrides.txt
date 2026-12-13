@@ -3,10 +3,9 @@
 # Bantu heritage. Griqua history instead reflects Khoisan, enslaved, and Dutch
 # frontier ancestry, Dutch/Afrikaans speech, and strong Protestant influence.
 #
-# The vanilla nguni key is retained for compatibility but narrowed to the Ngoni
-# migrants represented by MSK. SB already gives Zulu, Swazi, Ndebele, and
-# Shangaan their own cultures, so the generic player-facing label is no longer
-# needed. Maseko and Jere remain political and dynastic branches of Ngoni.
+# The vanilla nguni key represents the unified Nguni culture. The Maseko and
+# Jere Ngoni retain their own name pool under ngoni. Sotho and Tswana share
+# the Sotho-Tswana language trait with Pedi.
 #
 # All cultures created by SB are defined in sb_southern_african_cultures.txt.
 
@@ -91,35 +90,170 @@ REPLACE:griqua = {
 }
 
 REPLACE:nguni = {
-	color = hsv{ 0.02 0.59 0.64 }
+	color = rgb{ 126 48 78 }
 	religion = animist
 	heritage = heritage_southern_bantu
 	language = language_nguni
 	seal_and_signature_texture = "gfx/interface/diplomatic_treaties/seal_and_signature_cultures/diplomatic_treaties_seal_and_signature_african.dds"
 	traditions = { }
-
-	# Maseko and Jere rulers, regents, and chiefly houses provide the historical
-	# core; shared Swazi/Nguni names reflect the migrants' southern origins.
 	male_common_first_names = {
-		Ngwana Magadlela Mgoola Mputa Chidyaonga Chikuse Chifisi Gomani
-		Zintambila Mandala Bvumbwe Kantsizi Kanduku Kabango Zithonga
-		Zwangendaba Ntabeni Mgayi Gwaza Mbelwa Mpezeni Cimtunga
-		Songea Chabruma Mbonani
+		Cetshwayo Dabulamanzi Dingiswayo Ntshingwayo Senzangakhona Zibhebhu
+		Mbandzeni Mswati Ngwane Sobhuza Somhlolo
+		Mthuthuzeli Paki Sipliwo Themba Uuka
+		Babiyane Gundwane Lobengula Mzilikazi Nkulumane
+		Godide Mawewe Muzila Nghunghunyane Soshangane
+		Chikuse Gomani Mpezeni Mputa Zwangendaba
 	}
 	female_common_first_names = {
-		Namulangeni Nyamazana naNgondo Chibweya
+		Langazana Magogo Mkabayi Mthaniya Ngqumbazi
 		Gwamile Labotsibeni Lomawa Tibati Tsandzile
-		Nandi Nomsa Nompumelelo Tsakane
+		Bukelwa Nolitha Noloyiso Nontathu Thobeka Vuyiswa
+		Lozikeyi Mncengence Mwaka Nompumelelo
+		Nandi Nomsa Tsakane
+		Namulangeni Nyamazana naNgondo Chibweya
 	}
 	noble_last_names = {
-		Maseko Jere Hlatshwayo Gama
+		Buthelezi Mthethwa Sibiya Dlamini Sigcawu Khumalo Nxumalo Maseko Jere
 	}
 	common_last_names = {
-		Kachindamoto Kachere Kanduku Bvumbwe Mzimela Phakathi Msane Ndwandwe
+		Biyela Khoza Mbatha Mchunu Zungu
+		Hlophe Mamba Mdluli Nkambule Shongwe
+		Dosini Gqunu Maduna Rhadebe Xesibe
+		Dlodlo Mabhena Ndiweni Ndlovu Sibanda
+		Hlatshwayo Jele Khosa Mpisane Zikode
+		Kachere Mzimela Phakathi Msane Ndwandwe
 	}
-
+	ethnicities = { 1 = african }
 	graphics = african
+}
+
+REPLACE:sotho= {
+	color= hsv{ 0.56 0.46 0.69 }
+	religion = animist
+	heritage = heritage_southern_bantu
+	language = language_sotho_tswana
+	traditions = { }
+	male_common_first_names = {
+		Amadi
+		Andikan
+		Aren
+		Averey
+		Bahari
+		Bakari
+		Bash
+		Bayode
+		Bitalo
+		Chane
+		Chata
+		Dakarai
+		Davu
+		Dume
+		Fabunni
+		Gamba
+		Genet
+		Guban
+		Hajari
+		Haruni
+		Ife
+		Ilo
+		Issay
+		Jabari
+		Jabilo
+		Jaguan
+		Kabili
+		Kamwimbile
+		Kasim
+		Kenyi
+		Khairi
+		Letsie
+		Makalo
+		Mansa
+		Morathi
+		Musawenkosi
+		Raimi
+		Razi
+		Reth
+	}
+	female_common_first_names = {
+		Arabang
+		Khalo
+		Mantsebo
+		Nomaka
+		Nthomeng
+		Senate
+	}
+	noble_last_names = {
+		Bamokoteli
+		Masupha
+		Moshoeshoe
+		Nkoebe
+	}
+	common_last_names = {
+		Leabua
+		Lerotholi
+		Mamohato
+		Masopha
+		Matsaba
+		Moerane
+		Moshoeshoe
+	}
 	ethnicities = {
 		1 = african
 	}
+	graphics = african
+	seal_and_signature_texture = "gfx/interface/diplomatic_treaties/seal_and_signature_cultures/diplomatic_treaties_seal_and_signature_african.dds"
+}
+
+REPLACE:tswana= {
+	color= rgb{ 192 123 31 }
+	religion = animist
+	heritage = heritage_southern_bantu
+	language = language_sotho_tswana
+	traditions = { }
+	male_common_first_names = {
+		Baruti
+		Bathoen
+		Boipelu
+		Gaone
+		Kabelo
+		Kedikilwe
+		Kefentse
+		Khama
+		Moetapele
+		Molefi
+		Morwe
+		Mosegi
+		Mothudi
+		Mowen
+		Sebele
+		Tale
+		Thabo
+		Turnelo
+	}
+	female_common_first_names = {
+		Thandi
+		Tshepo
+	}
+	noble_last_names = {
+		Kgosiemang
+		Mogale
+	}
+	common_last_names = {
+		Bakalaka
+		Bakgalakgadi
+		Bakgatla
+		Bakwna
+		Balete
+		Bamangwato
+		Bangwaketse
+		Barolong
+		Batawana
+		Batlokwa
+		Batsapong
+	}
+	ethnicities = {
+		1 = african
+	}
+	graphics = african
+	seal_and_signature_texture = "gfx/interface/diplomatic_treaties/seal_and_signature_cultures/diplomatic_treaties_seal_and_signature_african.dds"
 }

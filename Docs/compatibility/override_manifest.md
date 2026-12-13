@@ -7,7 +7,7 @@ SB requires Community Mod Framework `1.68.2`, commit `2e66db0ebf0074f7561cde28da
 The canonical machine-readable inventory is `Docs/compatibility/override_inventory.json`. It records every exact-path collision and keyed override with ownership, intended delta, load-order semantics, review date, and pinned source hashes. The complete OB1 semantic decisions are recorded in `Docs/compatibility/1_14_0_open_beta_1_rebase.md`. Schema version 3 also locks otherwise silent key/source collisions and non-shadowed upstream caller contracts.
 
 Since 1.15.2, Vanilla scopes both Paralegal event AI checks through the optional state owner.
-SB now inherits the event. The inventory contains 40 exact-path files.
+SB now inherits the event. The inventory contains 48 exact-path files.
 
 Run the complete local gate from the repository root:
 
@@ -26,11 +26,11 @@ On Depro's development machine, the canonical CMF path is `/Users/depro/Document
 
 The current lock covers:
 
-- `40` exact-path files;
-- `161` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
+- `48` exact-path files;
+- `164` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
 - `18` intentionally changed state-region blocks;
 - one registered additive `zz_` override;
-- all eight localization replace files plus key-level, multi-source pins for the 20 previously silent Vanilla key collisions;
+- all seven localization replace files plus key-level, multi-source pins for the 20 previously silent Vanilla key collisions;
 - two non-shadowed current AI caller/scoring contracts (`ai_strategy_default` and `state_transfer`); and
 - no approved `replace_path` directives.
 
@@ -136,7 +136,11 @@ All three AI incorporation replacements wrap the complete current 1.14.5 bodies.
 
 The Colonial Racialism amendment is a keyed OB1 rebase. Its only SB delta permits Rural Folk carrying Settler Colonialist to sponsor the amendment; Vanilla's approval gate and existing Armed Forces and Industrialist sponsors remain unchanged.
 
-Vanilla's internal `nguni` culture key is retained for compatibility but narrowed to the Central African Ngoni represented by Maseko. SB's separate Zulu, Swazi, Ndebele, and Shangaan cultures make the former generic label unnecessary; Ngoni keeps Southern Bantu heritage and the Nguni language family, receives its own historical name pool, and gains no state-wide Zambezia homeland.
+`common/cultures/sb_culture_overrides.txt` reclaims `REPLACE:nguni` for the unified Nguni culture. Its name pools draw from Zulu, Swazi, Xhosa, Ndebele, Shangaan and Ngoni. The Maseko and Jere definition moves intact to `ngoni` in `common/cultures/sb_southern_african_cultures.txt`. `REPLACE:MSK` in `common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt` changes only Maseko’s primary culture to `ngoni`. No Zambezia homeland is added. Vanilla supplies the Nguni label.
+
+`REPLACE:sotho` and `REPLACE:tswana` in `common/cultures/sb_culture_overrides.txt` change only the language to `language_sotho_tswana`, shared with Pedi and the new `sotho_tswana` culture.
+
+Eight new exact-path country histories change only Debt Slavery to Legacy Slavery (`hro - herero.txt`, `lzo - barotse.txt`, `msh - mashona.txt`, `nam - nama.txt`, `ovb - ovambo.txt`, `pdi - pedi.txt`, `san - san.txt`, and `vnd - venda.txt`), preserving all other Vanilla 1.15.3 history fields. Existing exact-path histories for GZA, MTB, TSW and XHO now start with Legacy Slavery (Gaza’s captive-export rework is deferred); NGI, TSO and ORL use SB-only histories and also start with Legacy Slavery. `common/history/pops/04_subsaharan_africa.txt` seeds 50,000 Ngoni and 40,000 Chewa in MSK and frees CAP’s 500 Cape Creoles in the Eastern Cape and LZO’s 4,000 Lunda and 3,000 Chewa in Zambia without altering state population totals.
 
 The `pink_map` decision is pinned to its OB1 object. Its DLC, independence, Portuguese Colonialism, and one-use gates remain unchanged; SB adds only colonial/company-subject colonization eligibility and routing through the durable Bechuanaland terminal outcome. The Vanilla Pink Map JE, presentation, modifiers, and favour transaction remain authoritative.
 

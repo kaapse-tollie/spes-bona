@@ -665,13 +665,14 @@ class FrontierTweaksTests(unittest.TestCase):
             "s:STATE_ZAMBEZIA",
         )
         maseko = object_block_from_source(zambezia, "region_state:MSK")
-        self.assertIn("culture = nguni", maseko)
+        self.assertIn("culture = ngoni", maseko)
+        self.assertNotIn("culture = nguni", maseko)
         self.assertIn("culture = chewa", maseko)
         self.assertNotIn("culture = shangaan", maseko)
 
-    def test_vanilla_nguni_key_is_presented_as_distinct_ngoni_culture(self):
+    def test_maseko_and_jere_have_a_distinct_ngoni_culture(self):
         ngoni = object_block(
-            "common/cultures/sb_culture_overrides.txt", "REPLACE:nguni"
+            "common/cultures/sb_southern_african_cultures.txt", "ngoni"
         )
         for token in (
             "heritage = heritage_southern_bantu",
@@ -683,18 +684,17 @@ class FrontierTweaksTests(unittest.TestCase):
         ):
             self.assertIn(token, ngoni)
 
-        localization = text(
-            "localization/english/replace/sb_culture_overrides_l_english.yml"
-        )
-        self.assertIn('nguni:0 "Ngoni"', localization)
-        self.assertNotIn('nguni:0 "Nguni"', localization)
-        self.assertNotIn(
-            "nguni:0",
-            text("localization/english/sb_cultures_l_english.yml"),
+        cultures_loc = text("localization/english/sb_cultures_l_english.yml")
+        self.assertIn('ngoni:0 "Ngoni"', cultures_loc)
+        self.assertIn('sotho_tswana:0 "Sotho-Tswana"', cultures_loc)
+        self.assertNotIn("nguni:0", cultures_loc)
+        self.assertFalse(
+            (ROOT / "localization/english/replace/sb_culture_overrides_l_english.yml").exists()
         )
 
         states = text("common/history/states/00_states.txt")
         zambezia = object_block_from_source(states, "s:STATE_ZAMBEZIA")
+        self.assertNotIn("add_homeland = cu:ngoni", zambezia)
         self.assertNotIn("add_homeland = cu:nguni", zambezia)
 
     def test_commandant_general_law_uses_opt_in_interest_group_commands(self):

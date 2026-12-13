@@ -43,11 +43,11 @@ class RebaseTests(unittest.TestCase):
             "8621285068416742654", inventory["target_core_depot_manifest"]
         )
         self.assertEqual(3, inventory["schema_version"])
-        self.assertEqual(40, len(inventory["same_path_files"]))
-        self.assertEqual(161, len(inventory["keyed_overrides"]))
+        self.assertEqual(48, len(inventory["same_path_files"]))
+        self.assertEqual(164, len(inventory["keyed_overrides"]))
         self.assertEqual(18, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
-        self.assertEqual(8, len(inventory["localization_replace_files"]))
+        self.assertEqual(7, len(inventory["localization_replace_files"]))
         self.assertEqual(20, len(inventory["localization_key_collisions"]))
         reviewed_entries = (
             inventory["same_path_files"]
@@ -65,8 +65,29 @@ class RebaseTests(unittest.TestCase):
             f"common/{folder}/zz_sb_colonial_autonomy.txt"
             for folder in ("diplomatic_actions", "diplomatic_plays", "war_goal_types")
         }
+        v022_3_dec13_paths = {
+            "common/history/countries/gza - gaza.txt",
+            "common/history/countries/hro - herero.txt",
+            "common/history/countries/lzo - barotse.txt",
+            "common/history/countries/msh - mashona.txt",
+            "common/history/countries/mtb - matabele.txt",
+            "common/history/countries/nam - nama.txt",
+            "common/history/countries/ovb - ovambo.txt",
+            "common/history/countries/pdi - pedi.txt",
+            "common/history/countries/san - san.txt",
+            "common/history/countries/tsw - botswana.txt",
+            "common/history/countries/vnd - venda.txt",
+            "common/history/countries/xho - xhosa.txt",
+            "common/history/pops/04_subsaharan_africa.txt",
+        }
+        v022_3_dec13_keyed = {
+            ("common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt", "REPLACE", "MSK"),
+            ("common/cultures/sb_culture_overrides.txt", "REPLACE", "nguni"),
+            ("common/cultures/sb_culture_overrides.txt", "REPLACE", "sotho"),
+            ("common/cultures/sb_culture_overrides.txt", "REPLACE", "tswana"),
+        }
         v022_rebases = {
-            "common/history/pops/04_subsaharan_africa.txt", "common/history/states/00_states.txt",
+            "common/history/states/00_states.txt",
             "events/iberia_events/struggle_for_the_highveld_events.txt",
             "da_stake_colonial_claim", "je_abolish_monarchy", "law_frontier_colonization",
             "ORA_francis_william_reitz", "ORA_johannes_brand", "TRN_frans_lion_cachet",
@@ -75,6 +96,12 @@ class RebaseTests(unittest.TestCase):
             "battle_victory_score", "is_in_guerilla_war", "dp_increase_autonomy",
         }
         for entry in reviewed_entries:
+            if (
+                entry.get("path") in v022_3_dec13_paths
+                or (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v022_3_dec13_keyed
+            ):
+                self.assertEqual("2026-12-13", entry["rebase_date"], entry)
+                continue
             saf_definition = (entry.get("key") == "SAF" and entry.get("mod_path") ==
                               "common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt")
             flag_or_name = entry.get("key") in {"NAL", "SAF"} and entry.get("mod_path") in {
