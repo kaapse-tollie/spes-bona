@@ -100,44 +100,44 @@ sb_cape_balance_bar = {
 		}
 
 		# Enactment contributes separately from the active law.
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_cultural_exclusion }
 			add = {
 				desc = "sb_cape_cultural_exclusion_enacting"
 				value = 0.05
 			}
-			else = {
-				limit = {
-					OR = {
-						is_enacting_law = law_type:law_multicultural
-						is_enacting_law = law_type:law_sb_non_racialism
-					}
+		}
+		else_if = {
+			limit = {
+				OR = {
+					is_enacting_law = law_type:law_multicultural
+					is_enacting_law = law_type:law_sb_non_racialism
 				}
-				add = {
-					desc = "sb_cape_multicultural_enacting"
-					value = 0.25
-				}
-				else = {
-					limit = { is_enacting_law = law_type:law_ethnostate }
-					subtract = {
-						desc = "sb_cape_ethnostate_enacting"
-						value = 0.25
-					}
-					else = {
-						limit = { is_enacting_law = law_type:law_national_supremacy }
-						subtract = {
-							desc = "sb_cape_national_supremacy_enacting"
-							value = 0.10
-						}
-						else = {
-							limit = { is_enacting_law = law_type:law_racial_segregation }
-							subtract = {
-								desc = "sb_cape_racial_segregation_enacting"
-								value = 0.05
-							}
-						}
-					}
-				}
+			}
+			add = {
+				desc = "sb_cape_multicultural_enacting"
+				value = 0.25
+			}
+		}
+		else_if = {
+			limit = { is_enacting_law = law_type:law_ethnostate }
+			subtract = {
+				desc = "sb_cape_ethnostate_enacting"
+				value = 0.25
+			}
+		}
+		else_if = {
+			limit = { is_enacting_law = law_type:law_national_supremacy }
+			subtract = {
+				desc = "sb_cape_national_supremacy_enacting"
+				value = 0.10
+			}
+		}
+		else_if = {
+			limit = { is_enacting_law = law_type:law_racial_segregation }
+			subtract = {
+				desc = "sb_cape_racial_segregation_enacting"
+				value = 0.05
 			}
 		}
 
@@ -181,7 +181,7 @@ sb_cape_balance_bar = {
 				value = 0.8
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_universal_suffrage }
 			add = {
 				desc = "sb_cape_universal_suffrage_enacting"
@@ -195,7 +195,7 @@ sb_cape_balance_bar = {
 				value = 0.4
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_census_voting }
 			add = {
 				desc = "sb_cape_census_suffrage_enacting"
@@ -209,7 +209,7 @@ sb_cape_balance_bar = {
 				value = 0.2
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_wealth_voting }
 			add = {
 				desc = "sb_cape_wealth_voting_enacting"
@@ -223,7 +223,7 @@ sb_cape_balance_bar = {
 				value = 0.5
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_no_colonial_affairs }
 			add = {
 				desc = "sb_cape_law_no_colonial_affairs_enacting"
@@ -347,7 +347,7 @@ sb_cape_balance_bar = {
 				value = 0.2
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_landed_voting }
 			subtract = {
 				desc = "sb_cape_landed_voting_enacting"
@@ -361,7 +361,7 @@ sb_cape_balance_bar = {
 				value = 0.3
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_oligarchy }
 			subtract = {
 				desc = "sb_cape_oligarchy_enacting"
@@ -375,7 +375,7 @@ sb_cape_balance_bar = {
 				value = 0.5
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_autocracy }
 			subtract = {
 				desc = "sb_cape_autocracy_enacting"
@@ -455,7 +455,7 @@ sb_cape_balance_bar = {
 				}
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = {
 				OR = {
 					is_enacting_law = law_type:law_frontier_colonization
@@ -483,7 +483,7 @@ sb_cape_balance_bar = {
 				value = 1.5
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = {
 				OR = {
 					is_enacting_law = law_type:law_legacy_slavery
@@ -512,7 +512,7 @@ sb_cape_balance_bar = {
 				value = 0.1
 			}
 		}
-		progress_condition = {
+		if = {
 			limit = { is_enacting_law = law_type:law_agrarianism }
 			subtract = {
 				desc = "sb_cape_agrarianism_enacting"

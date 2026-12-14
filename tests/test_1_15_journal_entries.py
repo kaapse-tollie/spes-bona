@@ -259,7 +259,10 @@ class JournalMigrationTests(unittest.TestCase):
                 # The retired and elected bureaucracy laws cannot be active together.
                 elected = [('has_law', '=', 'law_type:law_elected_bureaucrats')]
                 for key, op, branch in monthly:
-                    self.assertIn(key, ('progress_condition', 'if'))
+                    if key in ('if', 'else_if'):
+                        original.append((key, op, branch))
+                        continue
+                    self.assertEqual('progress_condition', key)
                     kind = 'else_if' if branch[0] == ('limit', '=', elected) else 'if'
                     while True:
                         original.append((kind, op, branch[:2]))
