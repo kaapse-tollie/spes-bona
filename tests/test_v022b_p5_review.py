@@ -79,6 +79,8 @@ class ConventionRuntime(RatificationRuntime):
                 passed = val.replace('company_type:', 'company:') in scope
             elif key in ('is_revolutionary', 'is_secessionist'):
                 passed = scope.get(key, False) == (val == 'yes')
+            elif key == 'country_tier':
+                passed = scope['country_tier'] == val
             elif key in ('var:sb_au_delegation', 'country_rank') and not isinstance(val, list):
                 passed = self.ref(key, scope, prev) == self.ref(val, scope, prev)
             else:
@@ -185,6 +187,25 @@ class ConventionRuntime(RatificationRuntime):
 
 
 class ConventionReview(unittest.TestCase):
+    def test_ordinary_federal_and_union_founders_need_a_local_settler_primary(self):
+        for tag in ('CAP', 'NAL'):
+            for culture in ('anglo_african', 'boer', 'cape_dutch', 'afrikaner', 'british', 'french'):
+                with self.subTest(tag=tag, culture=culture):
+                    rt = ConventionRuntime()
+                    actor = rt.subject(tag, colony=True)
+                    actor['country_has_primary_culture'] = {'cu:' + culture}
+                    region = rt.refs['s:STATE_NATAL'] = {'is_homeland': {'cu:anglo_african'}}
+                    actor['capital'] = {'state_region': region}
+                    actor['states'] = [actor['capital']]
+                    expected = culture not in ('british', 'french')
+                    self.assertEqual(expected, rt.condition(rt.triggers['sb_is_imperial_confederation_saf_candidate'], actor))
+                    rt.gbr['sb_au_signatories'] = [actor]
+                    rt.run('sb_au_select_founder')
+                    self.assertEqual(expected, rt.scopes.get('sb_saf_founder') is actor)
+                    del actor['overlord']
+                    actor['country_tier'] = 'grand_principality'
+                    self.assertEqual(expected, rt.condition(rt.triggers['sb_saf_is_ordinary_founder'], actor))
+
     def test_permanent_loss_prunes_only_original_members_and_expires_invitations(self):
         for loss in ('vanished', 'dead', 'retag', 'foreign'):
             rt = ConventionRuntime()

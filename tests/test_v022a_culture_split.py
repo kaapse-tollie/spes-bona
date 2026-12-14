@@ -286,8 +286,9 @@ class ThreeCultureSplit(TestCase):
         releases = ['on_country_released_as_' + mode for mode in ('independent', 'own_subject', 'company_subject', 'overlord_subject')]
         definition = block('common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt', 'REPLACE:SAF')
         installed = {'cu:' + name for name, _, _ in field(definition, 'cultures')}
-        british = {'cu:british', 'cu:anglo_african'}
-        cases = [('SAF', installed, british | {CAPE, BOER}, british | {AFR}),
+        anglo = 'cu:anglo_african'
+        self.assertEqual({anglo, CAPE, BOER, AFR}, installed)
+        cases = [('SAF', installed, {anglo, CAPE, BOER}, {anglo, AFR}),
                  ('SAF', {'cu:british'}, {'cu:british'}, {'cu:british', AFR}),
                  ('TRN', {BOER}, {BOER}, {AFR}),
                  ('D01', {AFR}, {BOER}, {AFR}),
