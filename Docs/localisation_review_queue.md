@@ -1182,3 +1182,9 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_culture_fervor_tt` | KwaNguni formation 25+ fervour requirement tooltip for Zulu, Swazi, Xhosa, Ndebele, Shangaan, or Ngoni. |
 | `localization/english/sb_court_muster_l_english.yml` | `sb_court_dynastic_ai_muster` | Combined AI multi-state Zulu civil-war provisioning modifier alias (`$sb_court_dynastic_ai_supply$` — "Civil War Provisioning"). |
 | `localization/english/replace/sphere_of_influence_2_l_english.yml` | `custom_lobby_united_league` | Removed duplicated `"Cape "` prefix so Vanilla `[Country.GetAdjective]` renders `"Cape Sovereignty League"` cleanly instead of `"Cape Cape Sovereignty League"`. |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_settler_colonialist_leader` | ECSL character ideology name (Settler-Colonialist). |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_settler_colonialist_leader_desc` | ECSL character ideology description (frontier settlement and landholder political rights). |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_smallholder_agrarian_leader` | Smallholder Agrarian character ideology name. |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_smallholder_agrarian_leader_desc` | Smallholder Agrarian character ideology description (independent family farms and taxation). |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_cape_liberal_leader` | Cape Liberal character ideology name. |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_cape_liberal_leader_desc` | Cape Liberal character ideology description (Cape constitutional liberalism and non-racial franchise). |

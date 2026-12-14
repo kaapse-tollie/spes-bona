@@ -44,13 +44,10 @@ movement_sb_eastern_cape_separatist = {
 	# Custom ideology defined in sb_ideologies.txt — settler separatism.
 	ideology = ideology_sb_settler_separatist
 
-	# Characters with these ideologies are drawn to ECSL leadership.
-	# Jingoist + ethno-nationalist = aggressive frontier expansion mindset.
-	# Traditionalist = conservative settlers who want local control.
 	character_ideologies = {
-		ideology_jingoist_leader
 		ideology_ethno_nationalist
-		ideology_traditionalist
+		ideology_sb_settler_colonialist_leader
+		ideology_sb_smallholder_agrarian_leader
 	}
 
 	can_cause_obstinance = yes
@@ -115,20 +112,19 @@ movement_sb_eastern_cape_separatist = {
 			}
 		}
 		OR = {
-			has_ideology = ideology:ideology_jingoist_leader
 			has_ideology = ideology:ideology_ethno_nationalist
-			has_ideology = ideology:ideology_traditionalist
+			has_ideology = ideology:ideology_sb_settler_colonialist_leader
+			has_ideology = ideology:ideology_sb_smallholder_agrarian_leader
 		}
 	}
 
-	# Character support weight: jingoist/ethno-nationalist leaders are 5x more
-	# committed than traditionalist ones (they want aggressive expansion, not just autonomy).
+	# Frontier expansionists and ethno-nationalists carry five times the smallholder weight.
 	character_support_weight = {
 		value = 250
 		if = {
 			limit = {
 				OR = {
-					has_ideology = ideology:ideology_jingoist_leader
+					has_ideology = ideology:ideology_sb_settler_colonialist_leader
 					has_ideology = ideology:ideology_ethno_nationalist
 				}
 			}
@@ -608,11 +604,10 @@ movement_sb_cape_liberal = {
 
 	ideology = ideology_sb_cape_liberal
 
-	# Liberal/reformer/humanitarian leaders support the cause.
 	character_ideologies = {
-		ideology_liberal_leader
-		ideology_reformer
+		ideology_sb_cape_liberal_leader
 		ideology_humanitarian
+		ideology_reformer
 	}
 
 	can_cause_obstinance = yes
@@ -671,9 +666,9 @@ movement_sb_cape_liberal = {
 			}
 		}
 		OR = {
-			has_ideology = ideology:ideology_liberal_leader
-			has_ideology = ideology:ideology_reformer
+			has_ideology = ideology:ideology_sb_cape_liberal_leader
 			has_ideology = ideology:ideology_humanitarian
+			has_ideology = ideology:ideology_reformer
 		}
 	}
 
@@ -683,7 +678,7 @@ movement_sb_cape_liberal = {
 		if = {
 			limit = {
 				OR = {
-					has_ideology = ideology:ideology_liberal_leader
+					has_ideology = ideology:ideology_sb_cape_liberal_leader
 					has_ideology = ideology:ideology_humanitarian
 				}
 			}

@@ -79,8 +79,7 @@ ideology_sb_settler_separatist = {
 	lawgroup_slavery = {
 		law_slave_trade = neutral
 		law_legacy_slavery = approve # Inboekstelsel inherits this stance.
-		law_colonial_slavery = approve
-		law_debt_slavery = neutral
+		law_debt_slavery = strongly_disapprove
 		law_slavery_banned = disapprove
 	}
 
@@ -384,6 +383,266 @@ ideology_sb_anglo_colonialism = {
 		law_regulatory_bodies = disapprove
 		law_worker_protections = strongly_disapprove
 	}
+}
+
+# Character counterpart of ideology_sb_settler_separatist.
+ideology_sb_settler_colonialist_leader = {
+	icon = "gfx/interface/icons/ideology_icons/ideology_leader/ideology_leader_sb_settler_colonialist.dds"
+	character_ideology = yes
+
+	lawgroup_governance_principles = {
+		law_presidential_republic = neutral
+		law_parliamentary_republic = neutral
+		law_monarchy  = approve
+		law_theocracy = disapprove
+	}
+
+	lawgroup_distribution_of_power = {
+		law_autocracy = strongly_disapprove
+		law_oligarchy = neutral
+		law_technocracy = strongly_disapprove
+		law_elder_council = disapprove
+		law_sb_chiefly_council = disapprove
+		law_landed_voting = strongly_approve
+		law_wealth_voting = approve
+		law_census_voting = neutral
+		law_universal_suffrage = disapprove
+		law_labour_suffrage = disapprove
+		law_anarchy = disapprove
+		law_single_party_state = strongly_disapprove
+	}
+
+	lawgroup_bureaucracy = {
+		law_hereditary_bureaucrats = neutral
+		law_military_bureaucrats = disapprove
+		law_appointed_bureaucrats = strongly_disapprove
+		law_elected_bureaucrats = approve
+	}
+
+	lawgroup_internal_security = {
+		law_no_home_affairs = approve
+		law_secret_police = strongly_disapprove
+		law_national_guard = neutral
+		law_guaranteed_liberties = strongly_approve
+	}
+
+	lawgroup_citizenship = {
+		law_ethnostate = strongly_approve
+		law_national_supremacy = approve
+		law_racial_segregation = neutral
+		law_cultural_exclusion = disapprove
+		law_multicultural = strongly_disapprove
+	}
+
+	lawgroup_colonization = {
+		law_frontier_colonization = strongly_approve
+		law_colonial_resettlement = approve
+		law_colonial_exploitation = neutral
+		law_internal_colonization = disapprove
+		law_no_colonial_affairs = strongly_disapprove
+	}
+
+	lawgroup_migration = {
+		law_migration_controls = strongly_approve
+		law_closed_borders = neutral
+		law_no_migration_controls = strongly_disapprove
+	}
+
+	lawgroup_slavery = {
+		law_slave_trade = neutral
+		law_legacy_slavery = approve
+		law_debt_slavery = strongly_disapprove
+		law_slavery_banned = disapprove
+	}
+
+	lawgroup_land_reform = {
+		law_serfdom = strongly_disapprove
+		law_tenant_farmers = strongly_disapprove
+		law_peasant_proprietorship = strongly_approve
+		law_commercialized_agriculture = neutral
+		law_collectivized_agriculture = disapprove
+	}
+
+	lawgroup_army_model = {
+		law_national_militia = strongly_approve
+		law_peasant_levies = strongly_disapprove
+	}
+
+	country_trigger = {
+		capital.region = sr:region_southern_africa
+		sb_has_southern_settler_primary = yes
+	}
+
+	interest_group_leader_trigger = {
+		OR = {
+			is_interest_group_type = ig_armed_forces
+			is_interest_group_type = ig_landowners
+			is_interest_group_type = ig_rural_folk
+			is_interest_group_type = ig_petty_bourgeoisie
+		}
+	}
+	non_interest_group_leader_trigger = {
+		interest_group ?= {
+			OR = {
+				is_interest_group_type = ig_armed_forces
+				is_interest_group_type = ig_landowners
+				is_interest_group_type = ig_rural_folk
+				is_interest_group_type = ig_petty_bourgeoisie
+			}
+		}
+	}
+
+	interest_group_leader_weight = { value = 100 }
+	non_interest_group_leader_weight = { value = 100 }
+}
+
+# Character counterpart of ideology_sb_kleinboer_agrarianism.
+ideology_sb_smallholder_agrarian_leader = {
+	icon = "gfx/interface/icons/ideology_icons/ideology_leader/ideology_leader_sb_smallholder_agrarian.dds"
+	character_ideology = yes
+
+	lawgroup_economic_system = {
+		law_agrarianism = strongly_approve
+		law_industry_banned = neutral
+		law_traditionalism = neutral
+		law_interventionism = neutral
+		law_cooperative_ownership = approve
+		law_laissez_faire = disapprove
+		law_command_economy = strongly_disapprove
+		law_extraction_economy = strongly_disapprove
+	}
+
+	lawgroup_land_reform = {
+		law_serfdom = strongly_disapprove
+		law_tenant_farmers = disapprove
+		law_commercialized_agriculture = neutral
+		law_collectivized_agriculture = neutral
+		law_peasant_proprietorship = strongly_approve
+	}
+
+	lawgroup_taxation = {
+		law_consumption_based_taxation = approve
+		law_per_capita_based_taxation = neutral
+		law_proportional_taxation = neutral
+		law_graduated_taxation = neutral
+		law_land_based_taxation = disapprove
+	}
+
+	country_trigger = {
+		capital.region = sr:region_southern_africa
+		sb_has_southern_settler_primary = yes
+	}
+
+	interest_group_leader_trigger = {
+		is_interest_group_type = ig_rural_folk
+	}
+	non_interest_group_leader_trigger = {
+		interest_group ?= {
+			is_interest_group_type = ig_rural_folk
+		}
+	}
+
+	interest_group_leader_weight = { value = 100 }
+	non_interest_group_leader_weight = { value = 100 }
+}
+
+# Character counterpart of ideology_sb_cape_liberal.
+ideology_sb_cape_liberal_leader = {
+	icon = "gfx/interface/icons/ideology_icons/ideology_leader/ideology_leader_liberal.dds"
+	character_ideology = yes
+
+	lawgroup_governance_principles = {
+		law_parliamentary_republic = strongly_approve
+		law_presidential_republic = approve
+		law_monarchy  = disapprove
+		law_theocracy = strongly_disapprove
+	}
+
+	lawgroup_distribution_of_power = {
+		law_census_voting = strongly_approve
+		law_wealth_voting = strongly_approve
+		law_universal_suffrage = approve
+		law_landed_voting = neutral
+		law_oligarchy = strongly_disapprove
+		law_autocracy = strongly_disapprove
+	}
+
+	lawgroup_bureaucracy = {
+		law_hereditary_bureaucrats = strongly_disapprove
+		law_appointed_bureaucrats = neutral
+		law_elected_bureaucrats = strongly_approve
+	}
+
+	lawgroup_internal_security = {
+		law_no_home_affairs = disapprove
+		law_secret_police = strongly_disapprove
+		law_national_guard = approve
+		law_guaranteed_liberties = strongly_approve
+	}
+
+	lawgroup_citizenship = {
+		law_multicultural = strongly_approve
+		law_cultural_exclusion = approve
+		law_subjecthood = neutral
+		law_racial_segregation = disapprove
+		law_national_supremacy = strongly_disapprove
+		law_ethnostate = strongly_disapprove
+	}
+
+	lawgroup_colonization = {
+		law_no_colonial_affairs = strongly_approve
+		law_colonial_resettlement = disapprove
+		law_frontier_colonization = disapprove
+		law_colonial_exploitation = strongly_disapprove
+	}
+
+	lawgroup_migration = {
+		law_migration_controls = approve
+		law_no_migration_controls = neutral
+		law_closed_borders = strongly_disapprove
+	}
+
+	lawgroup_free_speech = {
+		law_protected_speech = strongly_approve
+		law_right_of_assembly = approve
+		law_censorship = disapprove
+		law_outlawed_dissent = strongly_disapprove
+	}
+
+	lawgroup_education_system = {
+		law_public_schools = strongly_approve
+		law_religious_schools = strongly_approve
+		law_private_schools = approve
+		law_no_schools = strongly_disapprove
+	}
+
+	country_trigger = {
+		country_definition = cd:CAP
+	}
+
+	interest_group_leader_trigger = {
+		OR = {
+			is_interest_group_type = ig_intelligentsia
+			is_interest_group_type = ig_petty_bourgeoisie
+			is_interest_group_type = ig_devout
+			is_interest_group_type = ig_trade_unions
+			is_interest_group_type = ig_industrialists
+		}
+	}
+	non_interest_group_leader_trigger = {
+		interest_group ?= {
+			OR = {
+				is_interest_group_type = ig_intelligentsia
+				is_interest_group_type = ig_petty_bourgeoisie
+				is_interest_group_type = ig_devout
+				is_interest_group_type = ig_trade_unions
+				is_interest_group_type = ig_industrialists
+			}
+		}
+	}
+
+	interest_group_leader_weight = { value = 100 }
+	non_interest_group_leader_weight = { value = 100 }
 }
 
 # Colonial officers and Crown officials governing British Southern African dependencies.

@@ -254,8 +254,7 @@ class CapeImperialIdeologyTests(unittest.TestCase):
                 "lawgroup_slavery": {
                     "law_slave_trade": "neutral",
                     "law_legacy_slavery": "approve",
-                    "law_colonial_slavery": "approve",
-                    "law_debt_slavery": "neutral",
+                    "law_debt_slavery": "strongly_disapprove",
                     "law_slavery_banned": "disapprove",
                 },
             },
