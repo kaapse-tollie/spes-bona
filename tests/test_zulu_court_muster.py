@@ -208,6 +208,11 @@ class MusterContracts(unittest.TestCase):
         fields={k:v for k,_,v in modifiers['sb_court_wartime_provisions']}
         relief=float(fields['state_food_security_add'])
         self.assertEqual(.75,relief)
+        self.assertNotIn('unit_supply_consumption_mult',fields)
+        for name in (AI_SUPPLY,AI_MUSTER):
+            ai={k:v for k,_,v in modifiers[name]}
+            self.assertAlmostEqual(.05,1+float(ai['unit_supply_consumption_mult']))
+            self.assertEqual(relief,float(ai['state_food_security_add']))
         self.assertTrue((GAME/fields['icon'].strip('"')).is_file())
         source=(GAME/'common/defines/00_defines.txt').read_text(encoding='utf-8-sig')
         price_range=float(re.search(r'^\s*PRICE_RANGE\s*=\s*([\d.]+)',source,re.M)[1])

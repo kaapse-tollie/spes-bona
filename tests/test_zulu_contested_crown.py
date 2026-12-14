@@ -1381,7 +1381,7 @@ class ClaimantContracts(unittest.TestCase):
         modifiers=definitions('common/static_modifiers/sb_court_dynastic_modifiers.txt')
         supply={k:v for k,_,v in modifiers[AI_SUPPLY]}
         self.assertEqual({'icon','unit_supply_consumption_mult','state_food_security_add'},set(supply))
-        self.assertEqual(-.75,float(supply['unit_supply_consumption_mult']))
+        self.assertEqual(-.95,float(supply['unit_supply_consumption_mult']))
         self.assertEqual(.75,float(supply['state_food_security_add']))
         self.assertEqual(dict(supply,state_conscription_rate_mult='-10'),{k:v for k,_,v in modifiers[AI_MUSTER]})
         self.assertEqual({'icon','state_food_security_add'},{k for k,_,v in modifiers[PROVISIONS]})
