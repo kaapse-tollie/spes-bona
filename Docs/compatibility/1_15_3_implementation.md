@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 implementation
 
-**1 December 2026 (CMF updated 12 December 2026).** Spes Bona `0.22.4` targets Victoria 3 `1.15.3`, Steam public build `27028128`, all DLC, and CMF `1.68.2 + sb-1.15.3-r2`. The game port changes the political strength granted by seven army laws and merges three state-history changes; the 12 December dependency update rebases CMF from `1.68.0 + sb-1.15.3-r1` to `1.68.2 + sb-1.15.3-r2`. DP’s fresh-campaign replay is pending. [Runtime matrix](1_15_3_runtime_matrix.md)
+**1 December 2026 (CMF updated 12 December 2026).** Spes Bona `0.22.5` targets Victoria 3 `1.15.3`, Steam public build `27028128`, all DLC, and CMF `1.68.2 + sb-1.15.3-r2`. The game port changes the political strength granted by seven army laws and merges three state-history changes; the 12 December dependency update rebases CMF from `1.68.0 + sb-1.15.3-r1` to `1.68.2 + sb-1.15.3-r2`. DP’s fresh-campaign replay is pending. [Runtime matrix](1_15_3_runtime_matrix.md)
 
 ## Upstream evidence
 
