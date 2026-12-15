@@ -10,9 +10,18 @@
 	}
 	c:GBR = {
 		set_variable = sb_warren_kimberley_launch_var
-		create_diplomatic_play = {
-			type = dp_sb_bechuanaland_warren_kimberley_locked
-			target_country = scope:sb_warren_kimberley_target
+		if = {
+			limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_direct_route_var } }
+			create_diplomatic_play = {
+				type = dp_sb_bechuanaland_warren_kimberley_direct
+				target_country = scope:sb_warren_kimberley_target
+			}
+		}
+		else = {
+			create_diplomatic_play = {
+				type = dp_sb_bechuanaland_warren_kimberley_locked
+				target_country = scope:sb_warren_kimberley_target
+			}
 		}
 		if = {
 			limit = { has_variable = sb_warren_kimberley_launch_var }
@@ -94,7 +103,7 @@ sb_bechuanaland_add_kimberley_revoke_claim = {
 
 sb_bechuanaland_add_warren_primary_goals = {
 	if = {
-		limit = { is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_locked }
+		limit = { sb_bechuanaland_is_kimberley_warren_play = yes }
 		sb_bechuanaland_add_kimberley_region_demands = { DEMAND = bechuanaland REGION = STATE_BECHUANALAND }
 		sb_bechuanaland_add_kimberley_region_demands = { DEMAND = griqualand REGION = STATE_GRIQUALAND_WEST }
 	}
@@ -105,7 +114,7 @@ sb_bechuanaland_add_warren_primary_goals = {
 sb_bechuanaland_track_kimberley_warren_enforcement = {
 	if = {
 		limit = {
-			scope:diplomatic_play ?= { is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_locked }
+			scope:diplomatic_play ?= { sb_bechuanaland_is_kimberley_warren_play = yes }
 			container:sb_bechuanaland_corridor_state ?= { var:sb_bechuanaland_crisis_play_scope ?= scope:diplomatic_play }
 		}
 		sb_bechuanaland_track_kimberley_region_result = { DEMAND = bechuanaland }
@@ -140,7 +149,7 @@ sb_bechuanaland_track_kimberley_claim_result = {
 
 sb_bechuanaland_reconcile_kimberley_warren = {
 	if = {
-		limit = { is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_locked }
+		limit = { sb_bechuanaland_is_kimberley_warren_play = yes }
 		if = {
 			limit = {
 				OR = {
@@ -150,25 +159,25 @@ sb_bechuanaland_reconcile_kimberley_warren = {
 					sb_bechuanaland_kimberley_claim_was_revoked = { DEMAND = griqualand CLAIMANT = GBR REGION = STATE_GRIQUALAND_WEST }
 				}
 			}
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_boer_swa_terminal_evidence_var }
+			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_boer_corridor_evidence_var }
 		}
 		if = {
 			limit = {
 				sb_bechuanaland_kimberley_region_was_returned = { DEMAND = bechuanaland REGION = STATE_BECHUANALAND }
 				sb_bechuanaland_kimberley_region_was_returned = { DEMAND = griqualand REGION = STATE_GRIQUALAND_WEST }
 			}
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_terminal_evidence_var }
+			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_corridor_evidence_var }
 		}
 		else_if = {
 			limit = {
-				container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_terminal_evidence_var }
+				container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_corridor_evidence_var }
 				OR = {
 					sb_bechuanaland_kimberley_region_was_returned = { DEMAND = bechuanaland REGION = STATE_BECHUANALAND }
 					sb_bechuanaland_kimberley_region_was_returned = { DEMAND = griqualand REGION = STATE_GRIQUALAND_WEST }
 				}
 			}
 			# A territorial gain on one side and a successful demand on the other is mixed peace.
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_terminal_evidence_var }
+			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_corridor_evidence_var }
 		}
 	}
 }

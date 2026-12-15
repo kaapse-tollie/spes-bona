@@ -103,6 +103,9 @@ class StoryWarRouteTests(unittest.TestCase):
             "dp_sb_natal_crisis": "sb_story_humiliation",
             "dp_sb_martinus_humiliation": "sb_story_humiliation",
             "dp_sb_bechuanaland_warren_intervention_locked": "sb_story_humiliation",
+            "dp_sb_bechuanaland_warren_direct_intervention": "sb_story_humiliation",
+            "dp_sb_bechuanaland_warren_kimberley_direct": "sb_story_humiliation",
+            "dp_sb_bechuanaland_warren_kimberley_locked": "sb_story_humiliation",
             "dp_sb_bechuanaland_proxy_intervention_locked": "sb_story_humiliation",
             "dp_sb_nrp_boundary_confrontation": "sb_story_humiliation",
         }
@@ -241,9 +244,11 @@ class StoryWarRouteTests(unittest.TestCase):
         )
 
         self.assertIn("scope:initiator ?=", started)
-        self.assertEqual(
-            2, recorder.count("NOT = { exists = scope:enforced_by_timer }")
-        )
+        self.assertIn("sb_bechuanaland_record_colonial_objective = yes", recorder)
+        colonial = object_block("common/scripted_effects/sb_story_war_effects.txt",
+                                "sb_bechuanaland_record_colonial_objective")
+        for handler in (recorder, colonial):
+            self.assertIn("NOT = { exists = scope:enforced_by_timer }", handler)
         self.assertNotIn("sb_story_humiliation_timer_seen_global_var", recorder)
         story_goal = object_block(
             "common/war_goal_types/sb_story_war_goals.txt",
@@ -499,7 +504,7 @@ class StoryWarRouteTests(unittest.TestCase):
         bechuanaland_contracts = {
             "sb_bechuanaland_direct_launch_lease_var": "dp_sb_bechuanaland_direct_intervention_locked",
             "sb_bechuanaland_proxy_launch_lease_var": "dp_sb_bechuanaland_proxy_intervention_locked",
-            "sb_bechuanaland_warren_direct_launch_lease_var": "dp_sb_bechuanaland_warren_intervention_locked",
+            "sb_bechuanaland_warren_direct_launch_lease_var": "dp_sb_bechuanaland_warren_direct_intervention",
             "sb_bechuanaland_warren_proxy_launch_lease_var": "dp_sb_bechuanaland_warren_intervention_locked",
             "sb_bechuanaland_total_launch_lease_var": "dp_sb_bechuanaland_cap_sgo_return",
         }
@@ -1388,7 +1393,7 @@ class StoryWarRouteTests(unittest.TestCase):
         self.assertNotIn("sb_bechuanaland_set_british_crisis_victory", timer)
         self.assertNotIn("sb_bechuanaland_set_boer_swa_crisis_victory", timer)
         self.assertGreaterEqual(
-            resolver.count("dp_sb_bechuanaland_warren_intervention_locked"), 3
+            resolver.count("sb_bechuanaland_is_cape_warren_play = yes"), 2
         )
         self.assertGreaterEqual(
             resolver.count("dp_sb_bechuanaland_cap_sgo_return"), 2
@@ -1399,15 +1404,17 @@ class StoryWarRouteTests(unittest.TestCase):
         self.assertIn("sb_bechuanaland_set_british_crisis_victory = yes", resolver)
         self.assertIn("sb_bechuanaland_set_boer_swa_crisis_victory = yes", resolver)
         self.assertIn("var:sb_bechuanaland_crisis_play_scope = root", resolver)
-        self.assertIn("remove_variable = sb_bechuanaland_crisis_play_scope", resolver)
-        self.assertIn("sb_bechuanaland_british_terminal_evidence_var", resolver)
-        self.assertIn("sb_bechuanaland_boer_swa_terminal_evidence_var", resolver)
+        self.assertIn("sb_bechuanaland_clear_exact_goal_target_scopes = yes", resolver)
+        cleanup = object_block(path, "sb_bechuanaland_clear_exact_goal_target_scopes")
+        self.assertIn("remove_variable = sb_bechuanaland_crisis_play_scope", cleanup)
+        self.assertIn("sb_bechuanaland_british_corridor_evidence_var", resolver)
+        self.assertIn("sb_bechuanaland_boer_corridor_evidence_var", resolver)
         self.assertIn(
-            "NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_terminal_evidence_var } }",
+            "NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_corridor_evidence_var } }",
             resolver,
         )
         self.assertIn(
-            "NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_terminal_evidence_var } }",
+            "NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_corridor_evidence_var } }",
             resolver,
         )
         self.assertIn(

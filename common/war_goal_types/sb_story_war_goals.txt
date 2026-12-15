@@ -89,3 +89,64 @@ sb_natal_control = {
 	on_enforced = { sb_natal_story_record_objective = yes }
 	ai = { is_significant_demand = no }
 }
+
+# Colonial objectives settle by agreement or capitulation without transferring land.
+sb_caprivi_occupy_northern_cape = {
+	icon = "gfx/interface/icons/war_goals/return_state.dds"
+	kind = custom
+	settings = {
+		require_target_be_part_of_war
+		skip_build_list
+		assent_required
+	}
+	execution_priority = 18
+	contestion_type = control_target_state
+	target_type = state
+	possible = { always = no }
+	valid = {
+		country_definition = cd:SWA
+		scope:target_country ?= { country_definition = cd:CAP }
+		scope:target_state ?= {
+			state_region = s:STATE_NORTHERN_CAPE
+			owner = scope:target_country
+			num_provinces >= 1
+		}
+	}
+	maneuvers = {
+		value = 0
+		add = { desc = "MANEUVERS_BASE_VALUE" value = 10 }
+	}
+	infamy = { value = 0 }
+	on_enforced = { sb_bechuanaland_record_colonial_objective = yes }
+	ai = { is_significant_demand = no }
+}
+
+sb_caprivi_occupy_namaqualand = {
+	icon = "gfx/interface/icons/war_goals/return_state.dds"
+	kind = custom
+	settings = {
+		require_target_be_part_of_war
+		skip_build_list
+		assent_required
+	}
+	execution_priority = 18
+	contestion_type = control_target_state
+	target_type = state
+	possible = { always = no }
+	valid = {
+		country_definition = cd:CAP
+		scope:target_country ?= { country_definition = cd:SWA }
+		scope:target_state ?= {
+			state_region = s:STATE_NAMAQUALAND
+			owner = scope:target_country
+			num_provinces >= 1
+		}
+	}
+	maneuvers = {
+		value = 0
+		add = { desc = "MANEUVERS_BASE_VALUE" value = 10 }
+	}
+	infamy = { value = 0 }
+	on_enforced = { sb_bechuanaland_record_colonial_objective = yes }
+	ai = { is_significant_demand = no }
+}

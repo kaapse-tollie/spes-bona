@@ -99,13 +99,18 @@
 
  dp_sb_bechuanaland_direct_intervention_locked:0 "The Southern African Corridor Crisis"
  dp_sb_bechuanaland_direct_intervention_locked_desc:0 "A direct imperial confrontation will decide control of the Cape, South West Africa, and the British road into the Southern African interior."
- dp_sb_bechuanaland_direct_intervention_locked_tooltip:0 "A closed [concept_diplomatic_play] over the Southern African subject system. Neither side may add further war goals."
+
+ # TO REVIEW (non-event/JE keys)
+ dp_sb_bechuanaland_direct_intervention_locked_tooltip:0 "A direct imperial [concept_diplomatic_play] over the Southern African subject system. Both leaders may add further [Concept('concept_war_goal','war goals')]."
+
  dp_sb_bechuanaland_warren_intervention_locked:0 "The Warren Expedition"
  dp_sb_bechuanaland_warren_intervention_locked_desc:0 "Britain seeks to impose the Cape corridor settlement upon the Boer government standing behind the frontier settlements in Bechuanaland."
  dp_sb_bechuanaland_warren_intervention_locked_tooltip:0 "A closed [concept_diplomatic_play] over the Bechuanaland corridor. Neither side may add further war goals."
  dp_sb_bechuanaland_proxy_intervention_locked:0 "The Bechuanaland Proxy Crisis"
  dp_sb_bechuanaland_proxy_intervention_locked_desc:0 "South West Africa and the Cape contest the interior corridor while their imperial patrons limit the confrontation."
- dp_sb_bechuanaland_proxy_intervention_locked_tooltip:0 "A closed humiliation play between South West Africa and the Cape. Neither side may add further war goals."
+
+ # TO REVIEW (non-event/JE keys)
+ dp_sb_bechuanaland_proxy_intervention_locked_tooltip:0 "A closed proxy [concept_diplomatic_play] between South West Africa and the Cape contested over Northern Cape and Namaqualand, with Walvis Bay and Namaqualand claim demands as conditional secondaries. Neither side may add further [Concept('concept_war_goal','war goals')]."
 
  # 1.14 Namaqualand proxy route
  # TO REVIEW (non-event/JE keys)
@@ -146,9 +151,11 @@
  sb_bechuanaland_corridor.020.b:0 "We will respond through [SCOPE.sCountry('sb_swa_scope').GetNameNoFormatting]."
  sb_bechuanaland_corridor.020.c:0 "Let Warren have his road."
 
- sb_bechuanaland_corridor_020_direct_tt:0 "[SCOPE.sCountry('sb_gbr_scope').GetName] will open a [concept_diplomatic_play] against [SCOPE.sCountry('sb_warren_defender_scope').GetName]. We and [SCOPE.sCountry('sb_swa_scope').GetName] will support the Boer defence. The reciprocal Cape–[SCOPE.sCountry('sb_sgo_scope').GetName] corridor demands will be #b primary#!; every imperial transfer and Boer-subjugation [concept_war_goal] will be #b secondary#!."
+ # TO REVIEW (non-event/JE keys)
+ sb_bechuanaland_corridor_020_direct_tt:0 "[SCOPE.sCountry('sb_gbr_scope').GetName] will open a [concept_diplomatic_play] against [SCOPE.sCountry('sb_warren_defender_scope').GetName]. We and [SCOPE.sCountry('sb_swa_scope').GetName] will support the Boer defence. The disputed corridor demands and any eligible transfer of the Cape to us will be #b primary#!; other imperial transfer and Boer-subjugation [Concept('concept_war_goal','war goals')] will be #b secondary#!, and both leaders may add further demands."
 
- sb_bechuanaland_corridor_020_proxy_tt:0 "[SCOPE.sCountry('sb_gbr_scope').GetName] will open a [concept_diplomatic_play] against [SCOPE.sCountry('sb_warren_defender_scope').GetName], with [SCOPE.sCountry('sb_swa_scope').GetName] supporting the Boer defence while we remain #b neutral#!. The reciprocal Cape–[SCOPE.sCountry('sb_sgo_scope').GetName] corridor demands will be #b primary#!; every colonial and Boer-subjugation [concept_war_goal] will be #b secondary#!."
+ # TO REVIEW (non-event/JE keys)
+ sb_bechuanaland_corridor_020_proxy_tt:0 "[SCOPE.sCountry('sb_gbr_scope').GetName] will open a [concept_diplomatic_play] against [SCOPE.sCountry('sb_warren_defender_scope').GetName], with [SCOPE.sCountry('sb_swa_scope').GetName] supporting the Boer defence while we remain #b neutral#!. The disputed corridor demands and any eligible Northern Cape and Namaqualand colonial occupation objectives will be #b primary#!; any eligible Walvis Bay, South West Africa's Namaqualand claim revocation, and Boer-subjugation [Concept('concept_war_goal','war goals')] will be #b secondary#!."
 
  sb_bechuanaland_corridor_020_no_intervention_tt:0 "[SCOPE.sCountry('sb_gbr_scope').GetName]'s [concept_diplomatic_play] to #b subjugate#! every participating Boer nation. We will remain #b completely neutral#!."
 
@@ -313,3 +320,9 @@
  dp_sb_bechuanaland_warren_kimberley_locked: "Warren's Demand after Kimberley"
  dp_sb_bechuanaland_warren_kimberley_locked_desc: "Britain demands the cession of Bechuanaland and Griqualand West to the Cape."
  dp_sb_bechuanaland_warren_kimberley_locked_tooltip: "A [concept_diplomatic_play] over Bechuanaland and Griqualand West."
+ dp_sb_bechuanaland_warren_direct_intervention: "The Warren Expedition"
+ dp_sb_bechuanaland_warren_direct_intervention_desc: "Britain seeks to impose the Cape corridor settlement upon the Boer government in Bechuanaland while a rival power intervenes directly alongside South West Africa."
+ dp_sb_bechuanaland_warren_direct_intervention_tooltip: "A direct imperial [concept_diplomatic_play] over the Bechuanaland corridor. The rival sponsor may demand transfer of the Cape as a primary [concept_war_goal], and both leaders may add further demands."
+ dp_sb_bechuanaland_warren_kimberley_direct: "Warren's Demand after Kimberley"
+ dp_sb_bechuanaland_warren_kimberley_direct_desc: "Britain demands the cession of Bechuanaland and Griqualand West to the Cape while a rival power intervenes directly alongside South West Africa."
+ dp_sb_bechuanaland_warren_kimberley_direct_tooltip: "A direct imperial [concept_diplomatic_play] over Bechuanaland and Griqualand West. The rival sponsor may demand transfer of the Cape as a primary [concept_war_goal], and both leaders may add further demands."

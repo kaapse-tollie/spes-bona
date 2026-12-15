@@ -99,7 +99,9 @@ sb_bechuanaland_cap_has_exact_boer_endpoint = {
 				has_variable = sb_bechuanaland_boer_transfer_recipient_scope
 				any_in_list = { variable = sb_bechuanaland_boer_transfer_goal_targets this = c:CAP }
 			}
-			c:CAP = { is_direct_subject_of = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_transfer_recipient_scope }
+			container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_transfer_recipient_scope ?= {
+				c:CAP ?= { is_direct_subject_of = PREV }
+			}
 		}
 		AND = {
 			container:sb_bechuanaland_corridor_state = {
@@ -148,6 +150,26 @@ sb_bechuanaland_is_boer_swa_war_side_member = {
 		is_target_in_variable_list = {
 			name = sb_bechuanaland_boer_swa_war_side
 			target = PREV
+		}
+	}
+}
+
+# Bound play only. Older saves have the committed side but no support receipt.
+sb_bechuanaland_caprivi_without_boers = {
+	OR = {
+		is_diplomatic_play_type = dp_sb_bechuanaland_direct_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_namaqualand_locked
+	}
+	c:SWA ?= { sb_bechuanaland_is_boer_swa_war_side_member = yes }
+	container:sb_bechuanaland_corridor_state = {
+		has_variable = sb_bechuanaland_crisis_war_active_var
+		NOT = { has_variable = sb_bechuanaland_caprivi_boers_joined_var }
+		NOT = {
+			any_in_list = {
+				variable = sb_bechuanaland_boer_swa_war_side
+				sb_bechuanaland_is_boer_network_member = yes
+			}
 		}
 	}
 }
@@ -557,12 +579,55 @@ sb_bechuanaland_caprivi_decision_window_is_valid = {
 # pre-0.13.5 generic CAP-SGO annexation play; new launches use exact custom IDs.
 sb_bechuanaland_is_corridor_diplomatic_play = {
 	OR = {
-		is_diplomatic_play_type = dp_sb_bechuanaland_direct_intervention_locked
+		sb_bechuanaland_is_direct_crisis_play = yes
 		is_diplomatic_play_type = dp_sb_bechuanaland_warren_intervention_locked
 		is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_locked
 		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_intervention_locked
 		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_namaqualand_locked
 		is_diplomatic_play_type = dp_sb_bechuanaland_cap_sgo_return
+	}
+}
+
+# The older Warren IDs were shared. An unbacked expedition has no SWA
+# participant, and a direct intervention also commits the launch sponsor.
+sb_bechuanaland_is_proxy_crisis_play = {
+	OR = {
+		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_namaqualand_locked
+		AND = {
+			OR = {
+				is_diplomatic_play_type = dp_sb_bechuanaland_warren_intervention_locked
+				is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_locked
+			}
+			c:SWA ?= { sb_bechuanaland_is_boer_swa_war_side_member = yes }
+			NOT = {
+				container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_crisis_swa_overlord_scope ?= {
+					sb_bechuanaland_is_boer_swa_war_side_member = yes
+				}
+			}
+		}
+	}
+}
+
+sb_bechuanaland_is_direct_crisis_play = {
+	OR = {
+		is_diplomatic_play_type = dp_sb_bechuanaland_direct_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_direct_intervention
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_direct
+	}
+}
+
+sb_bechuanaland_is_cape_warren_play = {
+	OR = {
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_direct_intervention
+	}
+}
+
+sb_bechuanaland_is_kimberley_warren_play = {
+	OR = {
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_direct
 	}
 }
 
@@ -763,7 +828,47 @@ sb_bechuanaland_cap_has_corridor_foothold = {
 	}
 }
 
+# Follow the current relationship even if the launch sponsor has changed.
+sb_bechuanaland_has_live_colonial_opponent = {
+	c:SWA ?= {
+		overlord ?= {
+			sb_bechuanaland_swa_active_sponsor = yes
+			OR = {
+				is_player = yes
+				NOT = { has_variable = sb_bechuanaland_swa_overlord_knocked_out_var }
+			}
+		}
+	}
+}
+
+# A Boer-only peace can itself consolidate the entire region. Defer the
+# territorial outcome only while a sponsor can still raise Caprivi.
+sb_bechuanaland_colonial_dispute_still_live = {
+	container:sb_bechuanaland_corridor_state ?= {
+		has_variable = sb_bechuanaland_colonial_dispute_pending_var
+		NOT = { has_variable = sb_bechuanaland_caprivi_demanded_var }
+	}
+	c:SWA ?= { owns_entire_state_region = STATE_HEREROLAND }
+	sb_bechuanaland_caprivi_not_held_by_swa = yes
+	container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= {
+		sb_bechuanaland_swa_active_sponsor = yes
+		OR = {
+			is_player = yes
+			AND = {
+				sb_frontier_ai_scripting_enabled = yes
+				NOT = { has_variable = sb_bechuanaland_swa_overlord_knocked_out_var }
+				OR = {
+					c:SGO ?= { sb_bechuanaland_boer_actor = yes }
+					c:TRN ?= { sb_bechuanaland_boer_actor = yes }
+					c:ORA ?= { sb_bechuanaland_boer_actor = yes }
+				}
+			}
+		}
+	}
+}
+
 sb_bechuanaland_cap_controls_nw_corridor = {
+	NOT = { sb_bechuanaland_colonial_dispute_still_live = yes }
 	s:STATE_BECHUANALAND = {
 		any_scope_state = {
 			num_provinces >= 1
@@ -925,6 +1030,12 @@ sb_bechuanaland_boer_corridor_in_british_sphere = {
 
 sb_bechuanaland_british_power_bloc_victory_met = {
 	container_exists = sb_bechuanaland_corridor_state
+	NOT = {
+		AND = {
+			container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_colonial_dispute_pending_var }
+			sb_bechuanaland_has_live_colonial_opponent = yes
+		}
+	}
 	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_victory_var } }
 	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_unresolved_settlement_pending_var } }
 	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_war_active_var } }
@@ -939,8 +1050,7 @@ sb_bechuanaland_british_power_bloc_victory_met = {
 	}
 }
 
-# In bilateral Boers-vs-Britain mode (SWA British or gone), if no unaligned Boer
-# republic remains and no unaligned Boer country holds corridor land, Britain wins unopposed.
+# A defeated Caprivi sponsor can still rule SWA after the last Boer contestant leaves.
 sb_bechuanaland_british_unopposed_collapse_met = {
 	container_exists = sb_bechuanaland_corridor_state
 	NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boer_swa_victory_var } }
@@ -951,7 +1061,12 @@ sb_bechuanaland_british_unopposed_collapse_met = {
 		is_country_alive = yes
 		is_subject_of = c:GBR
 	}
-	sb_bechuanaland_in_boers_vs_britain_mode = yes
+	OR = {
+		sb_bechuanaland_in_boers_vs_britain_mode = yes
+		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= {
+			has_variable = sb_bechuanaland_swa_overlord_knocked_out_var
+		}
+	}
 	NOT = { c:SGO ?= { is_country_alive = yes } }
 	NOT = { any_country = { sb_bechuanaland_is_unaligned_boer_republic = yes } }
 	NOT = {
@@ -964,6 +1079,7 @@ sb_bechuanaland_british_unopposed_collapse_met = {
 }
 
 sb_bechuanaland_sgo_controls_nw_corridor = {
+	NOT = { sb_bechuanaland_colonial_dispute_still_live = yes }
 	c:SGO ?= {
 		sb_bechuanaland_boer_actor = yes
 		owns_entire_state_region = STATE_BECHUANALAND

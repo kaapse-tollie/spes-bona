@@ -118,6 +118,10 @@ je_sb_bechuanaland_finance_interior_trade_missions_button = {
 		else = {
 			add = -200
 		}
+		if = {
+			limit = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= { has_variable = sb_bechuanaland_swa_overlord_knocked_out_var } }
+			multiply = 0
+		}
 	}
 
 	effect = {
@@ -172,6 +176,10 @@ je_sb_bechuanaland_strengthen_colonial_garrison_button = {
 		}
 		else = {
 			add = -200
+		}
+		if = {
+			limit = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= { has_variable = sb_bechuanaland_swa_overlord_knocked_out_var } }
+			multiply = 0
 		}
 	}
 
@@ -296,6 +304,10 @@ je_sb_bechuanaland_demand_caprivi_button = {
 
 	ai_chance = {
 		value = 1000
+		if = {
+			limit = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= { has_variable = sb_bechuanaland_swa_overlord_knocked_out_var } }
+			multiply = 0
+		}
 	}
 
 	effect = {
@@ -358,6 +370,10 @@ je_sb_bechuanaland_send_crisis_support_button = {
 		}
 		else = {
 			add = -200
+		}
+		if = {
+			limit = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= { has_variable = sb_bechuanaland_swa_overlord_knocked_out_var } }
+			multiply = 0
 		}
 	}
 

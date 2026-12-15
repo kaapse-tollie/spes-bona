@@ -546,6 +546,37 @@ sb_on_bechuanaland_subject_status_changed = {
 					country_definition = cd:CAP
 				}
 			}
+			if = {
+				limit = {
+					country_definition = cd:SWA
+					has_variable = sb_bechuanaland_backdown_sponsor_scope
+				}
+				if = {
+					limit = { is_direct_subject_of = c:GBR }
+					var:sb_bechuanaland_backdown_sponsor_scope ?= { sb_bechuanaland_knock_out_sponsor = yes }
+				}
+				remove_variable = sb_bechuanaland_backdown_sponsor_scope
+			}
+			else_if = {
+				limit = {
+					country_definition = cd:CAP
+					has_variable = sb_bechuanaland_backdown_cape_recipient_scope
+					is_direct_subject_of = var:sb_bechuanaland_backdown_cape_recipient_scope
+					container:sb_bechuanaland_corridor_state ?= {
+						NOT = { has_variable = sb_bechuanaland_crisis_war_active_var }
+					}
+				}
+				# Use the recipient of the conceded transfer for both the
+				# settlement snapshot and restoration of the Cape's subject type.
+				container:sb_bechuanaland_corridor_state = {
+					set_variable = {
+						name = sb_bechuanaland_crisis_swa_overlord_scope
+						value = c:CAP.var:sb_bechuanaland_backdown_cape_recipient_scope
+					}
+				}
+				remove_variable = sb_bechuanaland_backdown_cape_recipient_scope
+				sb_bechuanaland_set_boer_swa_crisis_victory = yes
+			}
 			sb_bechuanaland_handle_post_open_lifecycle = yes
 		}
 	}

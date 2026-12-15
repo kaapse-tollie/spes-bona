@@ -911,22 +911,31 @@ sb_story_humiliation_record_enforcement = {
 			set_global_variable = sb_martinus_story_target_demand_accepted_global_var
 		}
 	}
-	else_if = {
+	else = { sb_bechuanaland_record_colonial_objective = yes }
+}
+
+# War-goal scope is the holder. Only the two proxy principals can give assent
+# to these objectives, including the missing-fragment humiliation fallback.
+sb_bechuanaland_record_colonial_objective = {
+	if = {
 		limit = {
 			NOT = { exists = scope:enforced_by_timer }
-			scope:diplomatic_play ?= { sb_bechuanaland_is_corridor_diplomatic_play = yes }
+			NOT = { has_global_variable = sb_bechuanaland_corridor_resolved_global_var }
+			# Backdown releases the binding and the lists used to classify Warren plays.
 			container:sb_bechuanaland_corridor_state ?= {
+				has_variable = sb_bechuanaland_crisis_war_active_var
 				has_variable = sb_bechuanaland_crisis_play_scope
 				var:sb_bechuanaland_crisis_play_scope = scope:diplomatic_play
 			}
+			scope:diplomatic_play ?= { sb_bechuanaland_is_proxy_crisis_play = yes }
 		}
 		if = {
-			limit = { sb_bechuanaland_is_british_war_side_member = yes }
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_humiliation_accepted_var }
+			limit = { country_definition = cd:CAP scope:target_country ?= { country_definition = cd:SWA } }
+			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_cap_colonial_objective_var }
 		}
 		else_if = {
-			limit = { sb_bechuanaland_is_boer_swa_war_side_member = yes }
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_boer_humiliation_accepted_var }
+			limit = { country_definition = cd:SWA scope:target_country ?= { country_definition = cd:CAP } }
+			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_swa_colonial_objective_var }
 		}
 	}
 }

@@ -344,8 +344,8 @@ dp_sb_bechuanaland_direct_intervention_locked = {
 	requires_interest_marker = no
 	blocked_by_diplomatic_status = no
 	add_infamy_for_starting_initiator_wargoals = no
-	initiator_can_add_war_goals = no
-	target_can_add_war_goals = no
+	initiator_can_add_war_goals = yes
+	target_can_add_war_goals = yes
 
 	texture = "gfx/interface/icons/war_goals/transfer_subject.dds"
 
@@ -408,6 +408,40 @@ dp_sb_bechuanaland_warren_intervention_locked = {
 	on_war_end = {}
 }
 
+dp_sb_bechuanaland_warren_direct_intervention = {
+	war_goal = sb_story_humiliation
+
+	requires_interest_marker = no
+	blocked_by_diplomatic_status = no
+	add_infamy_for_starting_initiator_wargoals = no
+	initiator_can_add_war_goals = yes
+	target_can_add_war_goals = yes
+
+	texture = "gfx/interface/icons/war_goals/return_state.dds"
+
+	selectable_in_lens = { always = no }
+
+	possible = {
+		country_definition = cd:GBR
+		c:CAP ?= {
+			is_country_alive = yes
+			is_subject_of = c:GBR
+		}
+		c:SGO ?= {
+			is_country_alive = yes
+			any_scope_state = { state_region = s:STATE_BECHUANALAND }
+		}
+		scope:target_country = {
+			is_country_alive = yes
+			NOT = { is_subject_of = c:GBR }
+		}
+	}
+
+	on_weekly_pulse = {}
+	on_war_begins = {}
+	on_war_end = {}
+}
+
 # A colonial proxy confrontation in which Britain defends the Cape, but the
 # South West African overlord remains outside the play.
 dp_sb_bechuanaland_proxy_intervention_locked = {
@@ -436,8 +470,7 @@ dp_sb_bechuanaland_proxy_intervention_locked = {
 	on_war_end = {}
 }
 
-# When the Cape still holds Walvis Bay, the limited proxy contest is a locked
-# South West African recovery of its Namaqualand partition rather than a feud.
+# Retained for proxy plays launched before the reciprocal occupation objectives.
 dp_sb_bechuanaland_proxy_namaqualand_locked = {
 	war_goal = return_state
 
@@ -702,6 +735,28 @@ dp_sb_bechuanaland_warren_kimberley_locked = {
 	add_infamy_for_starting_initiator_wargoals = no
 	initiator_can_add_war_goals = no
 	target_can_add_war_goals = no
+	texture = "gfx/interface/icons/war_goals/return_state.dds"
+
+	selectable_in_lens = { always = no }
+	possible = {
+		country_definition = cd:GBR
+		has_variable = sb_warren_kimberley_launch_var
+		sb_bechuanaland_warren_demand_is_current = yes
+		scope:target_country ?= container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_warren_defender_scope
+	}
+
+	on_weekly_pulse = {}
+	on_war_begins = {}
+	on_war_end = {}
+}
+
+dp_sb_bechuanaland_warren_kimberley_direct = {
+	war_goal = sb_story_humiliation
+	requires_interest_marker = no
+	blocked_by_diplomatic_status = no
+	add_infamy_for_starting_initiator_wargoals = no
+	initiator_can_add_war_goals = yes
+	target_can_add_war_goals = yes
 	texture = "gfx/interface/icons/war_goals/return_state.dds"
 
 	selectable_in_lens = { always = no }

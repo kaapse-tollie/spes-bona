@@ -1189,6 +1189,26 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_smallholder_agrarian_leader_desc` | Smallholder Agrarian character ideology description (independent family farms and taxation). |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_cape_liberal_leader` | Cape Liberal character ideology name. |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_cape_liberal_leader_desc` | Cape Liberal character ideology description (Cape constitutional liberalism and non-racial franchise). |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_northern_cape_type_name` | Bechuanaland corridor proxy custom occupation war goal (SWA targeting Cape Northern Cape). |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_northern_cape_type_desc` | Bechuanaland corridor proxy custom occupation war goal description. |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_northern_cape` | Bechuanaland corridor proxy custom occupation war goal draft name. |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_northern_cape_desc` | Bechuanaland corridor proxy custom occupation war goal draft description. |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_northern_cape_sway_desc` | Bechuanaland corridor proxy custom occupation war goal sway text. |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_namaqualand_type_name` | Bechuanaland corridor proxy custom occupation war goal (CAP targeting SWA Namaqualand). |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_namaqualand_type_desc` | Bechuanaland corridor proxy custom occupation war goal description. |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_namaqualand` | Bechuanaland corridor proxy custom occupation war goal draft name. |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_namaqualand_desc` | Bechuanaland corridor proxy custom occupation war goal draft description. |
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `war_goal_sb_caprivi_occupy_namaqualand_sway_desc` | Bechuanaland corridor proxy custom occupation war goal sway text. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_warren_direct_intervention` | Unlocked Cape Warren Direct diplomatic play name. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_warren_direct_intervention_desc` | Unlocked Cape Warren Direct diplomatic play description. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_warren_direct_intervention_tooltip` | Unlocked Cape Warren Direct diplomatic play tooltip. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_warren_kimberley_direct` | Unlocked Kimberley Warren Direct diplomatic play name. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_warren_kimberley_direct_desc` | Unlocked Kimberley Warren Direct diplomatic play description. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_warren_kimberley_direct_tooltip` | Unlocked Kimberley Warren Direct diplomatic play tooltip. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_direct_intervention_locked_tooltip` | Updated Caprivi Direct tooltip noting both leaders may now add further war goals. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `dp_sb_bechuanaland_proxy_intervention_locked_tooltip` | Updated proxy play tooltip reflecting Northern Cape / Namaqualand occupation primaries and conditional secondaries. |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_corridor_020_direct_tt` | Updated mechanical option tooltip reflecting primary Cape transfer and unlocked extra demands (event prose remains DP-reviewed). |
+| `localization/english/sb_bechuanaland_corridor_l_english.yml` | `sb_bechuanaland_corridor_020_proxy_tt` | Updated mechanical option tooltip reflecting colonial occupation primaries and conditional secondaries (event prose remains DP-reviewed). |
 | `localization/english/sb_boer_conventions_l_english.yml` | `sb_boer_convention_slavery_moratorium` | Twenty-year British convention slavery moratorium modifier name. |
 | `localization/english/sb_boer_conventions_l_english.yml` | `sb_boer_convention_slavery_moratorium_desc` | Twenty-year British convention slavery moratorium modifier description. |
 | `localization/english/sb_boer_conventions_l_english.yml` | `sb_boer_conventions_zpb_moratorium_tt` | Zoutpansberg frontier-unity moratorium warning tooltip. |

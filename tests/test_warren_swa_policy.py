@@ -106,10 +106,9 @@ class WarrenNegotiationTests(unittest.TestCase):
         resolve = object_block(CORRIDOR_EFFECTS, "sb_bechuanaland_resolve_crisis_war_at_end")
         self.assertIn("sb_bechuanaland_enter_boers_vs_britain_mode = yes", resolve)
         self.assertIn("sb_bechuanaland_clear_kimberley_play_state = yes", resolve)
-        self.assertIn("NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_british_terminal_evidence_var } }", resolve)
+        self.assertIn("NOT = { has_variable = sb_bechuanaland_british_corridor_evidence_var }", resolve)
         backdown = object_block(CORRIDOR_EFFECTS, "sb_bechuanaland_handle_crisis_backdown")
-        self.assertIn("is_diplomatic_play_type = dp_sb_bechuanaland_direct_intervention_locked", backdown)
-        self.assertIn("sb_bechuanaland_enter_boers_vs_britain_mode = yes", backdown)
+        self.assertIn("sb_bechuanaland_resolve_crisis_war_at_end = yes", backdown)
         widget = text("gui/sb_bechuanaland_corridor_progress_bars.gui")
         self.assertIn("sb_bechuanaland_hide_influence_bar_var", widget)
         outliner = text("gui/zzz_sb_international_situation_outliner.gui")
@@ -130,6 +129,47 @@ class WarrenNegotiationTests(unittest.TestCase):
         self.assertIn("var:sb_warren_sequence_var = scope:sb_warren_event_sequence", guard)
         self.assertIn("sb_bechuanaland_send_warren_answer = { OFFER = 0 }", repair)
         self.assertIn("sb_bechuanaland_cancel_warren_negotiation = yes", repair)
+
+    def test_only_direct_plays_allow_both_leaders_to_add_demands(self):
+        plays = "common/diplomatic_plays/sb_diplomatic_plays.txt"
+        prefix = "dp_sb_bechuanaland_"
+        direct = {"direct_intervention_locked", "warren_direct_intervention", "warren_kimberley_direct"}
+        locked = {"proxy_intervention_locked", "proxy_namaqualand_locked", "warren_intervention_locked",
+                  "warren_kimberley_locked", "cap_sgo_return"}
+        for route in direct | locked:
+            play = dict(expression(object_block(plays, prefix + route)))
+            for leader in ("initiator", "target"):
+                self.assertEqual("yes" if route in direct else "no", play[leader + "_can_add_war_goals"])
+        for route in ("direct", "proxy"):
+            launcher = object_block(CORRIDOR_EFFECTS, f"sb_bechuanaland_launch_warren_{route}_crisis")
+            target = "warren_direct_intervention" if route == "direct" else "warren_intervention_locked"
+            creation, = nested_blocks(launcher, "create_diplomatic_play")
+            self.assertEqual(prefix + target, dict(expression(creation))["type"])
+            self.assertIn("c:GBR = {", launcher)
+        kimberley = object_block(KIMBERLEY, "sb_bechuanaland_launch_kimberley_warren")
+        branches = dict((key, body) for key, body in dict(expression(kimberley))["c:GBR"]
+                        if key in ("if", "else") and "create_diplomatic_play" in dict(body))
+        self.assertIn("sb_bechuanaland_crisis_direct_route_var", str(dict(branches["if"])["limit"]))
+        for key, route in (("if", "direct"), ("else", "locked")):
+            goal = dict(dict(branches[key])["create_diplomatic_play"])
+            self.assertEqual(prefix + "warren_kimberley_" + route, goal["type"])
+            self.assertEqual("scope:sb_warren_kimberley_target", goal["target_country"])
+        for handler in ("add_warren_primary_goals", "track_kimberley_warren_enforcement", "reconcile_kimberley_warren"):
+            self.assertIn("sb_bechuanaland_is_kimberley_warren_play = yes",
+                          object_block(KIMBERLEY, "sb_bechuanaland_" + handler))
+
+    def test_warren_direct_retains_territorial_demands_and_adds_primary_cape_transfer(self):
+        config = object_block(CORRIDOR_EFFECTS, "sb_bechuanaland_configure_warren_direct_crisis_play")
+        self.assertIn("sb_bechuanaland_add_warren_primary_goals = yes", config)
+        self.assertIn("can_transfer_subject = c:CAP", config)
+        self.assertIn("is_direct_subject_of = c:GBR", config)
+        goals = [dict(expression(block)) for block in nested_blocks(config, "add_war_goal")]
+        transfers = {g["target_country"]: g for g in goals if g["type"] == "transfer_subject"}
+        self.assertEqual("scope:sb_bechuanaland_warren_direct_supporter", transfers["c:CAP"]["holder"])
+        self.assertEqual("yes", transfers["c:CAP"]["primary_demand"])
+        self.assertEqual("no", transfers["c:SWA"].get("primary_demand", "no"))
+        self.assertIn("sb_bechuanaland_configure_warren_direct_crisis_play = yes",
+                      object_block(KIMBERLEY, "sb_bechuanaland_configure_kimberley_warren"))
 
     def test_kimberley_uses_the_same_actual_states_for_peace_and_war(self):
         play = object_block("common/diplomatic_plays/sb_diplomatic_plays.txt",

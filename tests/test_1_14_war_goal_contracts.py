@@ -288,6 +288,29 @@ class WarGoalPolicySurfaceTests(unittest.TestCase):
                     findings.append(path.relative_to(ROOT).as_posix())
         self.assertEqual([], findings)
 
+    def test_proxy_objectives_require_assent_and_only_record_the_colonial_result(self):
+        goals = text("common/war_goal_types/sb_story_war_goals.txt")
+        for region, holder, target in (("NORTHERN_CAPE", "SWA", "CAP"), ("NAMAQUALAND", "CAP", "SWA")):
+            with self.subTest(region=region):
+                block = object_block(goals, "sb_caprivi_occupy_" + region.lower())
+                self.assertEqual("custom", scalar(block, "kind"))
+                self.assertEqual("control_target_state", scalar(block, "contestion_type"))
+                self.assertEqual("state", scalar(block, "target_type"))
+                self.assertEqual({"require_target_be_part_of_war", "skip_build_list", "assent_required"},
+                                 bare_setting_names(object_block(block, "settings")))
+                self.assertNotIn("mirrored_wargoal", block)
+                self.assertEqual("possible={always=no}", compact_script(object_block(block, "possible")))
+                valid = object_block(block, "valid")
+                self.assertEqual(f"cd:{holder}", scalar(valid, "country_definition"))
+                self.assertIn(f"scope:target_country ?= {{ country_definition = cd:{target} }}", valid)
+                self.assertIn(f"state_region = s:STATE_{region}", valid)
+                self.assertIn("owner = scope:target_country", valid)
+                self.assertEqual("maneuvers={value=0add={desc=\"MANEUVERS_BASE_VALUE\"value=10}}",
+                                 compact_script(object_block(block, "maneuvers")))
+                self.assertEqual("infamy={value=0}", compact_script(object_block(block, "infamy")))
+                self.assertEqual("on_enforced={sb_bechuanaland_record_colonial_objective=yes}",
+                                 compact_script(object_block(block, "on_enforced")))
+
     def test_every_sb_war_goal_declares_mirror_or_assent_policy(self):
         missing = []
         for path in sorted((ROOT / "common/war_goal_types").glob("*.txt")):

@@ -747,15 +747,12 @@ class BechuanalandPowerBlocAndInvalidationTests(unittest.TestCase):
 
         backdown = object_block(EFFECTS_PATH, "sb_bechuanaland_handle_crisis_backdown")
         resolve = object_block(EFFECTS_PATH, "sb_bechuanaland_resolve_crisis_war_at_end")
-        self.assertIn("sb_bechuanaland_sgo_in_british_power_bloc = yes", backdown)
-        self.assertIn("sb_bechuanaland_boer_corridor_in_british_sphere = yes", backdown)
+        # Both endpoints use the same political precedence and transfer predicates.
+        self.assertIn("sb_bechuanaland_resolve_crisis_war_at_end = yes", backdown)
+        self.assertIn("sb_bechuanaland_sgo_in_british_power_bloc = yes", resolve)
         self.assertIn("sb_bechuanaland_boer_corridor_in_british_sphere = yes", resolve)
-        # SWA-only Caprivi backdown continues in Boers-vs-Britain mode when no SGO goal or Boer subjugation occurred.
-        self.assertIn("sb_bechuanaland_swa_to_gbr_goal_added_var", backdown)
-        self.assertIn("NOT = { has_variable = sb_bechuanaland_sgo_corridor_goal_target_scope }", backdown)
-        self.assertIn("NOT = { has_variable = sb_bechuanaland_sgo_claim_goal_added_var }", backdown)
-        # British power-bloc/sphere war-end & backdown shortcuts require CAP to remain a British subject.
-        self.assertGreaterEqual(backdown.count("c:CAP ?= { is_country_alive = yes is_subject_of = c:GBR }"), 1)
+        self.assertIn("sb_bechuanaland_swa_to_gbr_goal_added_var", resolve)
+        self.assertIn("c:SWA ?= { is_country_alive = yes is_direct_subject_of = c:GBR }", resolve)
         self.assertGreaterEqual(resolve.count("c:CAP ?= { is_country_alive = yes is_subject_of = c:GBR }"), 1)
         # Unopposed collapse during war awards British victory instead of falling through to .042.
         self.assertLess(
