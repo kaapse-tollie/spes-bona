@@ -478,28 +478,6 @@ sb_on_spes_bona_diplo_play_war_start = {
 		sb_reconcile_blood_river_assistance_for_play = yes
 		sb_route_swazi_defensive_muster_for_play = yes
 		sb_reconcile_bst_gun_war_defence_for_play = yes
-		if = {
-			limit = {
-				is_diplomatic_play_type = dp_sb_natal_crisis
-				sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = c:ORA }
-				c:ORA ?= {
-					is_country_alive = yes
-					is_ai = yes
-					has_variable = sb_natal_war_active_var
-					has_variable = sb_natal_story_play_scope
-					var:sb_natal_story_play_scope = root
-				}
-				c:ZUL ?= {
-					has_variable = sb_natal_story_play_scope
-					var:sb_natal_story_play_scope = root
-				}
-			}
-			# ORA is the only active Boer war participant in fresh V2 Blood River
-			# starts, so this is the live front-commitment hook.
-			c:ORA ?= {
-				sb_ensure_ora_ai_natal_front_commitment = yes
-			}
-		}
 	}
 }
 

@@ -58,7 +58,22 @@ sb_frontier_play_artificial_assistance_enabled = {
 	}
 }
 
-# Country scope watchdog for permanent force floors and mobilization retries.
+# Diplomatic-play scope. Recheck the same opponents on each delayed deployment.
+sb_trn_frontier_deployment_eligible = {
+	sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = c:TRN }
+	any_scope_play_involved = {
+		OR = {
+			country_definition = cd:PHL
+			country_definition = cd:BST
+			country_definition = cd:SWZ
+			country_definition = cd:ZUL
+		}
+		is_diplomatic_play_committed_participant = yes
+		is_diplomatic_play_enemy_of = c:TRN
+	}
+}
+
+# Country scope watchdog for permanent force floors.
 # It succeeds when at least one play in which ROOT is a committed participant
 # independently qualifies under the two-rule matrix.
 sb_frontier_artificial_assistance_enabled = {

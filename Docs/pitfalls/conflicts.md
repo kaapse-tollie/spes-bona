@@ -4,7 +4,7 @@ Read when: Diplomatic plays, demands, civil-war callbacks or military allocation
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.x builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -173,6 +173,21 @@ assistance belongs to the tracked participants and needs terminal cleanup;
 repeated pulses must not remobilise already-mobilised formations. Native
 recruitment, caps, training, allocation and demobilisation require engine
 checks.
+
+In 1.15.3, `is_mobilized = no` only establishes the army’s current status.
+Use `sb_mobilize_available_frontier_armies` for frontier assistance. It checks
+for an army with at least one staffed battalion or a conscription-centre
+unit. Unraised conscripts can have zero manpower, so a blanket manpower
+check can skip an entire levy army. If generals are assigned, at least one
+must be free.
+
+Check eligibility on the saved play at dispatch and again when a retry
+fires. Several qualifying opponents should lead to one pass over the armies.
+Run that pass before creating a formation. A join or withdrawal can fire
+the same helper again while the new formation is still being set up.
+Keep retries separate from participant changes. The native UI also lists
+demobilisation cooldown and HQ control as possible blockers. The generic
+rejection does not identify which check failed. [Replay cases](../compatibility/1_15_3_runtime_matrix.md#blood-river-and-court-errors)
 
 If relief is intended for both native one-state and scripted multi-state splits,
 attach it to the common exact-war lifecycle, not only the muster helper. The

@@ -242,7 +242,7 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         mtb_loc = text("localization/english/sb_mtb_modifiers_l_english.yml")
         self.assertIn(' sb_native_conscription_MTB:0 "Mzilikazi\'s Host"', mtb_loc)
         self.assertIn(" sb_native_conscription_MTB_desc:0 ", mtb_loc)
-        self.assertIn("fully_mobilize_army = yes", mobilize)
+        self.assertIn("sb_mobilize_available_frontier_armies = yes", mobilize)
         for tag in ("ZUL", "SWZ", "GZA", "BST", "XHO"):
             self.assertIn(f"cd:{tag}", mobilize)
             self.assertIn(
@@ -438,6 +438,10 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         self.assertIn("sb_ora_blood_river_laager_active_var", clear_laager)
         self.assertIn("remove_modifier = sb_laager_defence", clear_laager)
         self.assertIn("remove_modifier = sb_laager_defence_ai", clear_laager)
+        # A participant change can create the commando, but must not reissue mobilisation.
+        first_pass = next(b for b in nested_blocks(reconcile, "if")
+                          if "sb_ensure_ora_ai_natal_front_commitment = yes" in b)
+        self.assertIn("NOT = { has_variable = sb_ora_blood_river_force_floor_created_var }", first_pass)
 
         floor = block(
             "common/scripted_effects/sb_natalia_effects.txt",
@@ -449,6 +453,10 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         self.assertNotIn("create_pop", floor)
         self.assertNotIn("create_building", floor)
         handlers = text("common/on_actions/sb_diplomatic_play_on_action_handlers.txt")
+        war_start = block("common/on_actions/sb_diplomatic_play_on_action_handlers.txt",
+                          "sb_on_spes_bona_diplo_play_war_start")
+        self.assertEqual(1, war_start.count("sb_reconcile_blood_river_assistance_for_play = yes"))
+        self.assertNotIn("sb_ensure_ora_ai_natal_front_commitment", war_start)
         self.assertGreaterEqual(
             handlers.count("sb_reconcile_blood_river_assistance_for_play = yes"), 3
         )
@@ -542,12 +550,11 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             "common/scripted_effects/sb_frontier_ai_deployment_effects.txt",
             "sb_schedule_trn_frontier_deployment_for_play",
         )
-        self.assertIn(
-            "sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = c:TRN }",
-            schedule,
-        )
-        self.assertIn("is_diplomatic_play_committed_participant = yes", schedule)
-        self.assertIn("is_diplomatic_play_enemy_of = c:TRN", schedule)
+        retry = block("events/sb_frontier_ai_wars_events.txt", "sb_frontier_ai_wars.900")
+        for caller in (schedule, retry):
+            self.assertIn("sb_trn_frontier_deployment_eligible = yes", caller)
+        self.assertEqual(["1", "7", "21", "45", "90", "180"],
+                         re.findall(r"id = sb_frontier_ai_wars\.900 days = (\d+)", schedule))
         self.assertNotIn("sb_frontier_artificial_assistance_enabled = yes", schedule)
 
         join = block(

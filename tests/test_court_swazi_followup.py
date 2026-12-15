@@ -4,12 +4,15 @@ from pathlib import Path
 import unittest
 
 from tests.test_zulu_court_event_package import setup, fields, EventRuntime
-from tests.test_zulu_court_politics import EFFECTS, definitions
+from tests.test_zulu_court_politics import EFFECTS, definitions, with_parameters
 from tests.test_zulu_institutions_laws import GAME, statements
 from tools.check_override_inventory import find_object
 
 ROOT = Path(__file__).resolve().parents[1]
 SWAZI = definitions('common/scripted_triggers/sb_swazi_triggers.txt')
+NATAL_WAR = definitions('common/scripted_triggers/sb_natal_interwar_triggers.txt')['sb_natal_story_is_bound_war']
+FORCES = definitions('common/scripted_effects/sb_frontier_force_effects.txt')
+RULES = definitions('common/scripted_triggers/sb_game_rule_triggers.txt')
 NATALIA = {'sb_ensure_ora_ai_natal_front_commitment': statements(find_object(
     (ROOT / 'common/scripted_effects/sb_natalia_effects.txt').read_text(encoding='utf-8-sig'),
     'sb_ensure_ora_ai_natal_front_commitment'))}
@@ -90,13 +93,32 @@ class FrontierRuntime(EventRuntime):
     def ref(self, key, scope, prev=None):
         if key == 'root':
             return self.scopes['root']
+        if key == 'c:' + self.country['id']:
+            return self.country
         return super().ref(key, scope, prev)
 
     def condition(self, nodes, scope, prev=None):
         results = []
         for key, op, value in nodes:
-            if key in ('is_army', 'is_mobilized', 'is_at_war'):
+            if key in RULES:
+                body = with_parameters(RULES[key], value) if isinstance(value, list) else RULES[key]
+                results.append(self.condition(body, scope, prev))
+            elif key == 'has_game_rule':
+                results.append(value in self.country.get('rules', set()))
+            elif key == 'any_scope_play_involved':
+                results.append(any(self.condition(value, actor, scope) for actor in scope['involved']))
+            elif key == 'is_diplomatic_play_enemy_of':
+                results.append(scope.get('enemy') is self.ref(value, scope, prev))
+            elif key == 'is_building_type':
+                results.append(scope['type'] == value)
+            elif key in ('is_army', 'is_mobilized', 'is_at_war', 'is_busy', 'is_war',
+                         'is_diplomatic_play_committed_participant'):
                 results.append(scope.get(key, False) == (value == 'yes'))
+            elif key in ('any_combat_unit', 'any_scope_general'):
+                group = 'units' if key == 'any_combat_unit' else 'generals'
+                results.append(any(self.condition(value, item, scope) for item in scope[group]))
+            elif key == 'sb_natal_story_is_bound_war':
+                results.append(self.condition(NATAL_WAR, scope, prev) == (value == 'yes'))
             elif key in ('initiator_is', 'target_is'):
                 results.append(scope[key.removesuffix('_is')] is self.ref(value, scope, prev))
             elif key == 'is_diplomatic_play_type':
@@ -108,7 +130,14 @@ class FrontierRuntime(EventRuntime):
     def effect(self, nodes, scope, prev=None):
         for node in self.branches(nodes, scope, prev):
             key, op, value = node
-            if key == 'every_military_formation':
+            if key in FORCES:
+                self.effect(FORCES[key], scope, prev)
+            elif key == 'create_military_formation':
+                units = [{'manpower': 1} for k, _, v in value if k == 'combat_unit'
+                         for _ in range(int(fields(v)['count']))]
+                scope['formations'].append(dict(is_army=fields(value)['type'] == 'army',
+                                                is_mobilized=False, calls=0, units=units, generals=[]))
+            elif key == 'every_military_formation':
                 for formation in scope['formations']:
                     if self.condition(fields(value)['limit'], formation, scope):
                         self.effect([n for n in value if n[0] != 'limit'], formation, scope)
@@ -182,22 +211,97 @@ class SwaziGoalSelection(unittest.TestCase):
 
 
 class MobilisationAndWarnings(unittest.TestCase):
-    def test_monthly_retry_skips_mobilised_armies_and_navies(self):
+    def test_monthly_retry_mobilises_only_available_armies_in_the_bound_war(self):
         rt = FrontierRuntime([])
         country = rt.country
-        country.update(id='ORA', is_ai=True, is_at_war=True)
-        country['vars'].update(sb_natal_war_active_var=1, sb_ora_blood_river_force_floor_created_var=1)
-        country['formations'] = [dict(is_army=army, is_mobilized=mobilised, calls=0) for army, mobilised in ((True, True), (True, False), (False, False))]
-        for _ in range(3):
-            rt.effect(NATALIA['sb_ensure_ora_ai_natal_front_commitment'], country)
-        self.assertEqual([0, 1, 0], [f['calls'] for f in country['formations']])
+        country.update(id='ORA', alive=True, is_ai=True, is_player=False, is_at_war=True,
+                       is_diplomatic_play_committed_participant=True)
+        zul = dict(id='ZUL', vars={}, enemy=country, is_diplomatic_play_committed_participant=True)
+        play = dict(type='dp_sb_natal_crisis', initiator=zul, target=country, is_war=True, involved=[zul, country])
+        rt.global_vars['sb_natal_story_war_active_global_var'] = 1
+        zul['vars']['sb_natal_story_play_scope'] = play
+        country['vars'].update(sb_natal_war_active_var=1, sb_natal_story_play_scope=play)
+        army = dict(is_army=True, is_mobilized=False, calls=0, units=[{'manpower': 1000}], generals=[])
+        busy = {'is_busy': True}
+        country['formations'] = [dict(army, is_mobilized=True), army, dict(army, is_army=False),
+                                 dict(army, units=[], generals=[{}]), dict(army, generals=[busy]),
+                                 dict(army, generals=[busy, {}]), dict(army, units=[{'manpower': 0}])]
+        commit = NATALIA['sb_ensure_ora_ai_natal_front_commitment']
+        rt.scopes['root'] = play
+        rt.effect(commit, country)
+        # Even if the new commando already exposes battalions, leave it out of its creation pass.
+        self.assertEqual(2, len(country['formations'][-1]['units']))
+        self.assertEqual([0, 1, 0, 0, 0, 1, 0, 0], [f['calls'] for f in country['formations']])
+        rt.scopes['root'] = country
+        country['formations'][-2]['units'][0]['manpower'] = 1
+        for _ in range(2):
+            rt.effect(commit, country)
+        self.assertEqual([0, 1, 0, 0, 0, 1, 1, 1], [f['calls'] for f in country['formations']])
+        army['is_mobilized'] = False
         for field, value in (('id', 'NAL'), ('is_ai', False), ('is_at_war', False)):
             old = country[field]
             country[field] = value
-            country['formations'][1]['is_mobilized'] = False
-            rt.effect(NATALIA['sb_ensure_ora_ai_natal_front_commitment'], country)
-            self.assertEqual([0, 1, 0], [f['calls'] for f in country['formations']])
+            rt.effect(commit, country)
+            self.assertFalse(army['is_mobilized'])
             country[field] = old
+        play['is_war'] = False  # ORA is at war elsewhere.
+        rt.effect(commit, country)
+        self.assertFalse(army['is_mobilized'])
+        play['is_war'] = True
+        zul['is_player'] = True  # Player Challenge is off for this play.
+        rt.effect(commit, country)
+        self.assertFalse(army['is_mobilized'])
+        zul['is_player'] = False
+        zul['vars'].clear()
+        rt.effect(commit, country)
+        self.assertFalse(army['is_mobilized'])
+
+    def test_war_start_keeps_unraised_conscripts_but_skips_unavailable_armies(self):
+        muster = FORCES['sb_mobilize_ai_frontier_historical_formation']
+        for tag in ('ZUL', 'SWZ', 'GZA', 'BST', 'XHO'):
+            with self.subTest(tag=tag):
+                rt = FrontierRuntime([])
+                army = dict(is_army=True, is_mobilized=False, calls=0, units=[{'manpower': 500}], generals=[])
+                conscript = dict(manpower=0, building={'type': 'building_conscription_center'})
+                armies = [army, dict(army, units=[conscript]), dict(army, units=[]),
+                          dict(army, generals=[{'is_busy': True}]), dict(army, is_mobilized=True)]
+                rt.country.update(id=tag, alive=True, is_ai=False, formations=armies)
+                rt.effect(muster, rt.country)
+                self.assertFalse(any(f['calls'] for f in armies))
+                rt.country['is_ai'] = True
+                rt.effect(muster, rt.country)
+                rt.effect(muster, rt.country)
+                self.assertEqual([1, 1, 0, 0, 0], [f['calls'] for f in armies])
+
+    def test_trn_retries_recheck_the_saved_play_and_mobilise_once_for_multiple_enemies(self):
+        event = fields(statements(find_object(
+            (ROOT/'events/sb_frontier_ai_wars_events.txt').read_text(encoding='utf-8-sig'), 'sb_frontier_ai_wars.900')))
+        rt = FrontierRuntime([])
+        trn = rt.country
+        army = dict(is_army=True, is_mobilized=False, calls=0, units=[{'manpower': 500}], generals=[])
+        trn.update(id='TRN', alive=True, is_ai=True, is_player=False, is_at_war=True,
+                   is_diplomatic_play_committed_participant=True, formations=[army])
+        opponents = [dict(id=tag, enemy=trn, is_diplomatic_play_committed_participant=True)
+                     for tag in ('PHL', 'BST', 'SWZ', 'ZUL')]
+        play = dict(is_war=True, vars={'sb_trn_frontier_deployment_train_active_var': 1}, involved=[trn])
+        rt.scopes.update(root=trn, sb_trn_frontier_deployment_play_scope=play)
+        self.assertFalse(rt.condition(event['trigger'], trn))
+        for actor in opponents:
+            play['involved'] = [trn, actor]
+            self.assertTrue(rt.condition(event['trigger'], trn))
+            actor['is_diplomatic_play_committed_participant'] = False
+            self.assertFalse(rt.condition(event['trigger'], trn))
+            actor['is_diplomatic_play_committed_participant'] = True
+        play['involved'] = [trn, *opponents]
+        opponents[0]['is_player'] = True
+        self.assertFalse(rt.condition(event['trigger'], trn))
+        trn['rules'] = {'sb_frontier_player_challenge_enabled'}
+        for _ in range(2):
+            self.assertTrue(rt.condition(event['trigger'], trn))
+            rt.effect(event['immediate'], trn)
+        self.assertEqual(1, army['calls'])
+        play['vars'].clear()
+        self.assertFalse(rt.condition(event['trigger'], trn))
 
     def test_ui_snapshots_remain_and_dead_cleanup_is_removed(self):
         self.assertNotIn('sb_court_play_rebels_var', (ROOT / 'common/scripted_effects/sb_court_actions_effects.txt').read_text())

@@ -141,6 +141,27 @@ sb_restore_ai_frontier_force_floors_for_play = {
 	}
 }
 
+# Country scope. Unraised levies can have zero manpower until mobilisation.
+sb_mobilize_available_frontier_armies = {
+	every_military_formation = {
+		limit = {
+			is_army = yes
+			is_mobilized = no
+			any_combat_unit = {
+				OR = {
+					manpower > 0
+					building ?= { is_building_type = building_conscription_center }
+				}
+			}
+			trigger_if = {
+				limit = { any_scope_general = { always = yes } }
+				any_scope_general = { is_busy = no }
+			}
+		}
+		fully_mobilize_army = yes
+	}
+}
+
 sb_mobilize_ai_frontier_historical_formation = {
 	if = {
 		limit = {
@@ -154,10 +175,7 @@ sb_mobilize_ai_frontier_historical_formation = {
 				country_definition = cd:XHO
 			}
 		}
-		every_military_formation = {
-			limit = { is_army = yes }
-			fully_mobilize_army = yes
-		}
+		sb_mobilize_available_frontier_armies = yes
 	}
 }
 

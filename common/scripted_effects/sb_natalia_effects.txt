@@ -385,7 +385,13 @@ sb_ensure_ora_ai_natal_front_commitment = {
 			is_ai = yes
 			has_variable = sb_natal_war_active_var
 			is_at_war = yes
+			var:sb_natal_story_play_scope ?= {
+				sb_natal_story_is_bound_war = yes
+				sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = c:ORA }
+			}
 		}
+		# Mobilise existing armies first. The new commando can join on a later pass.
+		sb_mobilize_available_frontier_armies = yes
 		if = {
 			limit = { NOT = { has_variable = sb_ora_blood_river_force_floor_created_var } }
 			set_variable = sb_ora_blood_river_force_floor_created_var
@@ -404,13 +410,6 @@ sb_ensure_ora_ai_natal_front_commitment = {
 					count = 1
 				}
 			}
-		}
-		every_military_formation = {
-			limit = {
-				is_army = yes
-				is_mobilized = no
-			}
-			fully_mobilize_army = yes
 		}
 	}
 }
@@ -496,13 +495,9 @@ sb_reconcile_blood_river_assistance_for_play = {
 			c:ZUL ?= { has_variable = sb_natal_story_play_scope var:sb_natal_story_play_scope = root }
 		}
 		c:ORA ?= {
+			# Participant changes may enable the initial muster. Only the monthly pulse retries it.
 			if = {
-				limit = {
-					is_ai = yes
-					root = {
-						sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = c:ORA }
-					}
-				}
+				limit = { NOT = { has_variable = sb_ora_blood_river_force_floor_created_var } }
 				sb_ensure_ora_ai_natal_front_commitment = yes
 			}
 			if = {
