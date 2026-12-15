@@ -942,10 +942,62 @@ sb_found_zoutpansberg_republic = {
 					}
 				}
 			}
-			sb_receive_boer_founder = { TEMPLATE = LYD_cornelis_potgieter PERSON = sb_eastern_cornelis TAG = LYD GROUP = ig_armed_forces }
-			scope:sb_eastern_cornelis ?= {
+			# The ordinary founder search excludes ZPB and can create an unused template.
+			clear_saved_scope = sb_potgieter_former_republic
+			random_character = {
+				limit = {
+					has_template = ORA_hendrik_potgieter
+					sb_active_boer_politician = yes
+					owner ?= { is_country_alive = yes }
+				}
+				if = {
+					limit = {
+						is_ruler_of_own_country = yes
+						owner = { sb_has_boer_or_afrikaner_primary = yes NOT = { country_definition = cd:LYD } }
+					}
+					owner = { save_temporary_scope_as = sb_potgieter_former_republic }
+				}
+				sb_move_boer_politician = { TAG = LYD GROUP = ig_armed_forces }
 				set_as_interest_group_leader = yes
 				set_character_as_ruler = yes
+			}
+			scope:sb_potgieter_former_republic ?= {
+				# Schoeman is already Zoutpansberg's alternate founding commandant.
+				if = {
+					limit = { country_definition = cd:ZPB }
+					random_scope_character = {
+						limit = { has_template = TRN_stephanus_schoeman sb_active_boer_politician = yes is_adult = yes }
+						set_character_as_ruler = yes
+					}
+				}
+				if = {
+					limit = { NOT = { exists = ruler } }
+					random_scope_character = {
+						limit = { is_interest_group_leader = yes sb_active_boer_politician = yes is_adult = yes }
+						set_character_as_ruler = yes
+					}
+				}
+				if = {
+					limit = { NOT = { exists = ruler } }
+					sb_save_republican_culture = { NAME = sb_successor_culture }
+					create_character = {
+						culture = scope:sb_successor_culture
+						religion = rel:protestant
+						interest_group = ig_armed_forces
+						ruler = yes
+					}
+				}
+				sb_ensure_commandant_general_ruler_command = yes
+			}
+			if = {
+				limit = { NOT = { ruler ?= { has_template = ORA_hendrik_potgieter } } }
+				sb_receive_boer_founder = { TEMPLATE = LYD_cornelis_potgieter PERSON = sb_eastern_cornelis TAG = LYD GROUP = ig_armed_forces }
+				scope:sb_eastern_cornelis ?= {
+					set_as_interest_group_leader = yes
+					set_character_as_ruler = yes
+				}
+			}
+			ruler ?= {
 				if = { limit = { NOT = { has_role_of_type = general } } add_character_role = general }
 			}
 			sb_replace_non_boer_startup_characters = yes

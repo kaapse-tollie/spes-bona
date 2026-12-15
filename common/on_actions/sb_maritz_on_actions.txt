@@ -1,0 +1,14 @@
+﻿# Scheduled on Maritz himself, so a change of ruler cannot redirect his death.
+sb_maritz_death = {
+	effect = {
+		if = {
+			limit = {
+				exists = this
+				is_character_alive = yes
+				has_template = ORA_gerrit_maritz
+				game_date >= 1838.9.23
+			}
+			kill_character = yes
+		}
+	}
+}

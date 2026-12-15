@@ -297,3 +297,5 @@ Two keyed overrides support the twenty-year slavery moratorium under the Bloemfo
 - `common/scripted_effects/zz_sb_slavery_ideology_effects.txt` (`REPLACE:switch_from_colonial_slavery_to_pro_slavery`) preserves Vanilla behaviour outside Inboekstelsel while keeping Boer Landowners on `ideology_sb_pro_inboekstelsel` when Inboekstelsel is active or already held. Post-abolition removal uses the additive yearly event `sb_boer_conventions.164` rather than shadowing `events/law_events/slavery_laws.txt`.
 
 The Orange Free State starts with `ideology_sb_pro_inboekstelsel` in `common/history/countries/ora - oranje.txt`. Event `sb_boer_conventions.163` checks the Landowners again on day one after global history runs.
+
+The character history in `common/history/characters/ora - oranje.txt` schedules Gerrit Maritz’s death on the original character.
