@@ -23,6 +23,32 @@ def object_block(path: str, name: str) -> str:
 
 
 class FrontierTweaksTests(unittest.TestCase):
+    def test_waterboersland_and_philippolis_start_at_plus_fifty(self):
+        from tests.test_not_grouping import definition, field
+
+        pair = {"c:WBL", "c:PHL"}
+        relations = []
+        for path in (ROOT / "common/history/diplomacy").glob("*.txt"):
+            for country, _, effects in definition(path, "DIPLOMACY"):
+                if country not in pair:
+                    continue
+                for effect, _, params in effects:
+                    if effect == "set_relations" and {country, field(params, "country")} == pair:
+                        relations.append(field(params, "value"))
+        self.assertEqual(["50"], relations)
+
+    def test_xhosa_resistance_preserves_frontier_effects_without_infrastructure_loss(self):
+        from tests.test_not_grouping import definition, field
+
+        trait = definition("common/state_traits/sb_state_traits.txt", "state_trait_sb_xhosa_resistance")
+        self.assertEqual({
+            "state_colony_growth_speed_mult": "-0.66",
+            "state_construction_mult": "-0.05",
+            "building_group_bg_agriculture_tax_mult": "-0.05",
+            "building_group_bg_ranching_tax_mult": "-0.05",
+            "building_mobilization_cost_mult": "0.05",
+        }, {k: v for k, _, v in field(trait, "modifier")})
+
     def test_blood_river_firearms_progress_avoids_zero_delta_variables(self):
         path = "common/scripted_effects/sb_firearms_effects.txt"
         progress = object_block(path, "sb_update_firearms_progress")
