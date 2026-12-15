@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import unittest
 
-from tools.check_override_inventory import extract_braced_object, find_object
+from tools.check_override_inventory import extract_braced_object, extract_top_level_blocks, find_object
 from tools.validate import find_game_root
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,6 +119,24 @@ class ReformGateTests(unittest.TestCase):
                     ('country_soldiers_pol_str_add', '=', soldiers),
                     ('country_aristocrats_pol_str_add', '=', aristocrats),
                 ])
+
+    def test_amabutho_uses_native_infantry_conscript_restriction(self):
+        law = find_object(read(ROOT, 'common/laws/03_sb_amabutho_system.txt'), 'law_sb_amabutho_system')
+        modifiers = statements(child(law, 'modifier'))
+        self.assertIn(('country_can_only_conscript_peasants_bool', '=', 'yes'), modifiers)
+        self.assertIn(('country_can_conscript_protected_subsistence_employment_bool', '=', 'yes'), modifiers)
+
+        # CanBuildConscript checks the unit flag separately from regular recruitment.
+        native = extract_top_level_blocks(read(GAME, 'common/combat_unit_types/00_land_combat_unit_types.txt'))
+        units = {key: statements(body) for key, body in native.items()}
+        eligible = {key for key, fields in units.items() if ('conscript_peasant_levies', '=', 'yes') in fields}
+        for tier in ('irregular', 'line', 'skirmish', 'trench', 'squad'):
+            self.assertIn(f'combat_unit_type_{tier}_infantry', eligible)
+        for group in ('cavalry', 'artillery'):
+            members = {key for key, fields in units.items()
+                       if ('group', '=', 'combat_unit_group_' + group) in fields}
+            self.assertTrue(members)
+            self.assertFalse(eligible & members)
 
     def test_decree_has_only_owner_active_gate_and_keeps_native_weekly_invalidation_contract(self):
         source = read(GAME, 'common/decrees/00_decree.txt')

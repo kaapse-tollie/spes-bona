@@ -151,7 +151,7 @@ class CompatibilityTests(unittest.TestCase):
 
     def test_customary_levies_enable_protected_recruitment_and_preserve_authored_caps(self):
         for file, name, rate, barracks, peasant_only in (
-            ("03_sb_amabutho_system.txt", "law_sb_amabutho_system", "0.30", "25", False),
+            ("03_sb_amabutho_system.txt", "law_sb_amabutho_system", "0.30", "25", True),
             ("04_sb_chiefly_levy.txt", "law_sb_chiefly_levy", "0.60", "5", True),
         ):
             with self.subTest(law=name):

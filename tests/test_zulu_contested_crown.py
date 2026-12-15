@@ -1380,9 +1380,10 @@ class ClaimantContracts(unittest.TestCase):
     def test_supply_uses_native_consumption_modifier_and_existing_icons(self):
         modifiers=definitions('common/static_modifiers/sb_court_dynastic_modifiers.txt')
         supply={k:v for k,_,v in modifiers[AI_SUPPLY]}
-        self.assertEqual({'icon','unit_supply_consumption_mult','state_food_security_add'},set(supply))
+        self.assertEqual({'icon','unit_supply_consumption_mult','state_food_security_add','state_sell_orders_grain_add'},set(supply))
         self.assertEqual(-.95,float(supply['unit_supply_consumption_mult']))
         self.assertEqual(.75,float(supply['state_food_security_add']))
+        self.assertEqual(1,float(supply['state_sell_orders_grain_add']))
         self.assertEqual(dict(supply,state_conscription_rate_mult='-10'),{k:v for k,_,v in modifiers[AI_MUSTER]})
         self.assertEqual({'icon','state_food_security_add'},{k for k,_,v in modifiers[PROVISIONS]})
         icons=[supply['icon']]+[v for body in definitions('common/static_modifiers/sb_institutions_modifiers.txt').values()
