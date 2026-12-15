@@ -331,6 +331,25 @@ sb_bechuanaland_ai_in_default_or_bankrupt = {
 	}
 }
 
+# Mirror the 75% weakness penalties in both sponsor consultations.
+sb_bechuanaland_ai_swa_gdp_advantage = {
+	NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+	c:CAP ?= { is_country_alive = yes }
+	c:SWA ?= {
+		gdp > c:CAP.gdp
+		gdp >= { value = c:CAP.gdp multiply = 1.25 }
+	}
+}
+
+sb_bechuanaland_ai_swa_army_advantage = {
+	NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+	c:CAP ?= { is_country_alive = yes }
+	c:SWA ?= {
+		army_power_projection > c:CAP.army_power_projection
+		army_power_projection >= { value = c:CAP.army_power_projection multiply = 1.25 }
+	}
+}
+
 sb_bechuanaland_ai_has_positive_finances = {
 	net_fixed_income > 0
 	gold_reserves > 0
@@ -1328,4 +1347,45 @@ sb_bechuanaland_warren_first_choice_is_current = {
 sb_bechuanaland_warren_consultation_is_current = {
 	sb_bechuanaland_warren_event_is_current = { PHASE = 2 RECIPIENT = sb_warren_sponsor_scope }
 	sb_bechuanaland_warren_sponsor_is_current = yes
+}
+
+# Only the AI history rule can prescribe these answers. A player on either
+# side, including a saved defender or sponsor outside the usual tags, keeps
+# the ordinary strategic calculation for everyone involved.
+sb_bechuanaland_ai_strict_history = {
+	sb_frontier_ai_behavior_strict_historical = yes
+	is_ai = yes
+	NOR = {
+		c:GBR ?= { is_player = yes }
+		c:CAP ?= { is_player = yes }
+		c:SWA ?= {
+			OR = {
+				is_player = yes
+				overlord ?= { is_player = yes }
+			}
+		}
+		c:SGO ?= { is_player = yes }
+		c:TRN ?= { is_player = yes }
+		c:ORA ?= { is_player = yes }
+		c:WBL ?= { is_player = yes }
+		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= { is_player = yes }
+		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope ?= { is_player = yes }
+		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_warren_defender_scope ?= { is_player = yes }
+		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_caprivi_requester_scope ?= { is_player = yes }
+		container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_crisis_swa_overlord_scope ?= { is_player = yes }
+		container:sb_bechuanaland_corridor_state.var:sb_warren_sponsor_scope ?= { is_player = yes }
+	}
+}
+
+sb_bechuanaland_ai_gbr_weighs_caprivi = {
+	sb_bechuanaland_ai_strict_history = no
+	sb_bechuanaland_ai_in_default_or_bankrupt = no
+}
+
+sb_bechuanaland_ai_sponsor_must_stand_down = {
+	OR = {
+		sb_bechuanaland_ai_in_default_or_bankrupt = yes
+		sb_bechuanaland_has_no_british_security_treaty = no
+		has_variable = sb_bechuanaland_swa_overlord_knocked_out_var
+	}
 }

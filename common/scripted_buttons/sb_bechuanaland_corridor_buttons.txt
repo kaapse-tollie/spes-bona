@@ -220,6 +220,10 @@ je_sb_bechuanaland_send_warren_expedition_button = {
 
 	ai_chance = {
 		value = 1000
+		if = {
+			limit = { sb_frontier_ai_scripting_enabled = no }
+			multiply = 0
+		}
 	}
 
 	effect = {
@@ -258,6 +262,10 @@ je_sb_bechuanaland_gbr_direct_warren_button = {
 
 	ai_chance = {
 		value = 1000
+		if = {
+			limit = { sb_frontier_ai_scripting_enabled = no }
+			multiply = 0
+		}
 	}
 
 	effect = {
@@ -373,6 +381,13 @@ je_sb_bechuanaland_send_crisis_support_button = {
 		}
 		if = {
 			limit = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope ?= { has_variable = sb_bechuanaland_swa_overlord_knocked_out_var } }
+			multiply = 0
+		}
+		if = {
+			limit = {
+				sb_bechuanaland_ai_strict_history = yes
+				NOT = { container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_crisis_swa_overlord_scope ?= { this = PREV } }
+			}
 			multiply = 0
 		}
 	}

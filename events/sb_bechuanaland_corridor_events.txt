@@ -62,6 +62,9 @@ sb_bechuanaland_corridor.011 = {
 	}
 }
 
+# All four sponsor consultations scale the dynamic weights by four so
+# fractional infamy adjustments remain whole. Each intervention unit
+# represents five points, hence 5 x 4, while peace uses individual points.
 sb_bechuanaland_corridor.012 = {
 	type = country_event
 	placement = root
@@ -105,53 +108,14 @@ sb_bechuanaland_corridor.012 = {
 			}
 		}
 		ai_chance = {
-			base = 5
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = 50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = 15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = -5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = -5
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_direct_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 25 infamy < 50 } factor = 0.80 }
+			modifier = { trigger = { infamy >= 50 infamy < 75 } factor = 0.60 }
+			modifier = { trigger = { infamy >= 75 infamy < 95 } factor = 0.40 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.10 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 	option = {
@@ -171,64 +135,11 @@ sb_bechuanaland_corridor.012 = {
 			}
 		}
 		ai_chance = {
-			base = 60
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = -30
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = -30
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_proxy_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.75 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 	option = {
@@ -242,88 +153,12 @@ sb_bechuanaland_corridor.012 = {
 			}
 		}
 		ai_chance = {
-			base = 35
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = -50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = 30
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = 35
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_peace_remainder }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 100 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 200 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 300 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no } factor = 4 }
 		}
 	}
 }
@@ -454,53 +289,14 @@ sb_bechuanaland_corridor.020 = {
 			sb_bechuanaland_queue_warren_direct_crisis = yes
 		}
 		ai_chance = {
-			base = 5
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = 50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = 15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = -5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = -5
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_direct_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 25 infamy < 50 } factor = 0.80 }
+			modifier = { trigger = { infamy >= 50 infamy < 75 } factor = 0.60 }
+			modifier = { trigger = { infamy >= 75 infamy < 95 } factor = 0.40 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.10 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 
@@ -515,64 +311,11 @@ sb_bechuanaland_corridor.020 = {
 			sb_bechuanaland_queue_warren_proxy_crisis = yes
 		}
 		ai_chance = {
-			base = 60
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = -30
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = -30
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_proxy_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.75 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 
@@ -595,88 +338,12 @@ sb_bechuanaland_corridor.020 = {
 		}
 		custom_tooltip = sb_bechuanaland_influence_boer_gain_5_tt
 		ai_chance = {
-			base = 35
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = -50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = 30
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = 35
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_peace_remainder }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 100 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 200 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 300 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no } factor = 4 }
 		}
 	}
 }
@@ -721,53 +388,14 @@ sb_bechuanaland_corridor.021 = {
 			sb_bechuanaland_queue_warren_direct_crisis = yes
 		}
 		ai_chance = {
-			base = 5
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = 50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = 15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = -5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = -5
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_direct_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 25 infamy < 50 } factor = 0.80 }
+			modifier = { trigger = { infamy >= 50 infamy < 75 } factor = 0.60 }
+			modifier = { trigger = { infamy >= 75 infamy < 95 } factor = 0.40 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.10 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 
@@ -782,64 +410,11 @@ sb_bechuanaland_corridor.021 = {
 			sb_bechuanaland_queue_warren_proxy_crisis = yes
 		}
 		ai_chance = {
-			base = 60
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = -30
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = -30
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_proxy_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.75 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 
@@ -862,88 +437,12 @@ sb_bechuanaland_corridor.021 = {
 		}
 		custom_tooltip = sb_bechuanaland_influence_boer_gain_5_tt
 		ai_chance = {
-			base = 35
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = -50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = 30
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var }
-				}
-				add = 35
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_peace_remainder }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 100 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 200 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 300 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no } factor = 4 }
 		}
 	}
 }
@@ -994,17 +493,22 @@ sb_bechuanaland_corridor.030 = {
 		}
 		custom_tooltip = sb_bechuanaland_influence_swa_gain_5_tt
 		ai_chance = {
-			base = 70
+			base = 80
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = yes } add = 20 }
+			modifier = { trigger = { sb_bechuanaland_ai_gbr_weighs_caprivi = yes infamy >= 25 infamy < 50 } add = 5 }
+			modifier = { trigger = { sb_bechuanaland_ai_gbr_weighs_caprivi = yes infamy >= 50 infamy < 75 } add = 10 }
+			modifier = { trigger = { sb_bechuanaland_ai_gbr_weighs_caprivi = yes infamy >= 75 infamy < 95 } add = 20 }
+			modifier = { trigger = { sb_bechuanaland_ai_gbr_weighs_caprivi = yes infamy >= 95 } add = 50 }
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_gbr_at_war_with_other_gp = yes
 				}
 				add = 30
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					naval_power_projection >= {
 						value = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope.naval_power_projection
@@ -1015,7 +519,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					gdp >= {
 						value = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope.gdp
@@ -1026,28 +530,28 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_has_positive_finances = yes
 				}
 				add = -15
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_is_running_deficit = yes
 				}
 				add = 15
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_has_brewing_insurrection = yes
 				}
 				add = 15
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					has_diplomatic_pact = { who = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope type = rivalry }
 				}
@@ -1055,7 +559,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" >= relations_threshold:friendly
 				}
@@ -1063,7 +567,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" >= relations_threshold:amicable
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" < relations_threshold:friendly
@@ -1072,7 +576,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" >= relations_threshold:cordial
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" < relations_threshold:amicable
@@ -1081,7 +585,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" > relations_threshold:poor
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" < relations_threshold:cordial
@@ -1090,7 +594,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" <= relations_threshold:poor
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" > relations_threshold:cold
@@ -1099,7 +603,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" <= relations_threshold:cold
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" > relations_threshold:hostile
@@ -1108,7 +612,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" <= relations_threshold:hostile
 				}
@@ -1155,21 +659,21 @@ sb_bechuanaland_corridor.030 = {
 			}
 		}
 		ai_chance = {
-			base = 30
+			base = 20
 			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+				trigger = { sb_bechuanaland_ai_gbr_weighs_caprivi = no }
 				factor = 0
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_gbr_at_war_with_other_gp = yes
 				}
 				add = -30
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					naval_power_projection >= {
 						value = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope.naval_power_projection
@@ -1180,7 +684,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					gdp >= {
 						value = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope.gdp
@@ -1191,28 +695,28 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_has_positive_finances = yes
 				}
 				add = 15
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_is_running_deficit = yes
 				}
 				add = -15
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					sb_bechuanaland_ai_has_brewing_insurrection = yes
 				}
 				add = -15
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					has_diplomatic_pact = { who = container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope type = rivalry }
 				}
@@ -1220,7 +724,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" >= relations_threshold:friendly
 				}
@@ -1228,7 +732,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" >= relations_threshold:amicable
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" < relations_threshold:friendly
@@ -1237,7 +741,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" >= relations_threshold:cordial
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" < relations_threshold:amicable
@@ -1246,7 +750,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" > relations_threshold:poor
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" < relations_threshold:cordial
@@ -1255,7 +759,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" <= relations_threshold:poor
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" > relations_threshold:cold
@@ -1264,7 +768,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" <= relations_threshold:cold
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" > relations_threshold:hostile
@@ -1273,7 +777,7 @@ sb_bechuanaland_corridor.030 = {
 			}
 			modifier = {
 				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+					sb_bechuanaland_ai_gbr_weighs_caprivi = yes
 					container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_swa_overlord_scope }
 					"relations(container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_swa_overlord_scope)" <= relations_threshold:hostile
 				}
@@ -1334,67 +838,14 @@ sb_bechuanaland_corridor.031 = {
 			sb_bechuanaland_queue_caprivi_direct_crisis = yes
 		}
 		ai_chance = {
-			base = 30
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = 50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = 15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 5
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_direct_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 25 infamy < 50 } factor = 0.80 }
+			modifier = { trigger = { infamy >= 50 infamy < 75 } factor = 0.60 }
+			modifier = { trigger = { infamy >= 75 infamy < 95 } factor = 0.40 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.10 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 
@@ -1419,64 +870,12 @@ sb_bechuanaland_corridor.031 = {
 			sb_bechuanaland_queue_caprivi_proxy_crisis = yes
 		}
 		ai_chance = {
-			base = 10
-			modifier = {
-				trigger = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-				factor = 0
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 5
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = 15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = -30
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_proxy_units }
+			modifier = { trigger = { always = yes } factor = 20 }
+			modifier = { trigger = { infamy >= 75 infamy < 95 } factor = 0.90 }
+			modifier = { trigger = { infamy >= 95 } factor = 0.50 }
+			modifier = { trigger = { OR = { sb_bechuanaland_ai_strict_history = yes sb_bechuanaland_ai_sponsor_must_stand_down = yes } } factor = 0 }
 		}
 	}
 
@@ -1500,81 +899,12 @@ sb_bechuanaland_corridor.031 = {
 		}
 		custom_tooltip = sb_bechuanaland_influence_boer_gain_5_tt
 		ai_chance = {
-			base = 60
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					has_diplomatic_pact = { who = c:GBR type = rivalry }
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					naval_power_projection >= c:GBR.naval_power_projection
-				}
-				add = -50
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					gdp >= c:GBR.gdp
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_has_positive_finances = yes
-				}
-				add = -15
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					sb_bechuanaland_ai_is_running_deficit = yes
-				}
-				add = 10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection > c:CAP.army_power_projection
-						army_power_projection < { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -10
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 }
-					}
-				}
-				add = -20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					NOT = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
-					c:CAP ?= { is_country_alive = yes }
-					c:SWA ?= {
-						army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 }
-					}
-				}
-				add = 30
-			}
+			base = 0
+			sb_ai_weight_from_percent = { VALUE = sb_bechuanaland_sponsor_peace_remainder }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 100 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 200 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_sponsor_peace_weight >= 300 } add = 100 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no } factor = 4 }
 		}
 	}
 }
@@ -1630,6 +960,7 @@ sb_bechuanaland_corridor.032 = {
 			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = 5 }
 			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = 10 }
 			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = yes } factor = 0 }
 		}
 	}
 
@@ -1639,15 +970,16 @@ sb_bechuanaland_corridor.032 = {
 		if = { limit = { sb_bechuanaland_caprivi_boer_choice_is_valid = yes } sb_bechuanaland_choose_boer_crisis_neutrality = yes }
 		ai_chance = {
 			base = 20
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = 10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = -20 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = -20 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = -5 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = 10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = -5 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = 10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = yes } add = 80 }
 		}
 	}
 }
@@ -1703,6 +1035,7 @@ sb_bechuanaland_corridor.033 = {
 			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = 5 }
 			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = 10 }
 			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = yes } factor = 0 }
 		}
 	}
 
@@ -1712,15 +1045,16 @@ sb_bechuanaland_corridor.033 = {
 		if = { limit = { sb_bechuanaland_caprivi_boer_choice_is_valid = yes } sb_bechuanaland_choose_boer_crisis_neutrality = yes }
 		ai_chance = {
 			base = 45
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = -20 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = 10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = -5 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = -10 }
-			modifier = { trigger = { sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = 10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_is_trn_with_confederal_ora = yes } add = -20 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_is_ora_kimberley_winner = yes } add = -20 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_is_trn_confederal_kimberley_winner = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_gdp_above_cap = yes } add = -5 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_gdp_twice_cap = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_gdp_at_most_three_quarters_cap = yes } add = 10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_army_above_cap = yes } add = -5 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_army_twice_cap = yes } add = -10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = no sb_bechuanaland_ai_main_boer_army_at_most_three_quarters_cap = yes } add = 10 }
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = yes } add = 55 }
 		}
 	}
 }
@@ -1807,7 +1141,10 @@ sb_bechuanaland_corridor.035 = {
 				annex = c:SGO
 			}
 		}
-		ai_chance = { base = 90 }
+		ai_chance = {
+			base = 90
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = yes } add = 10 }
+		}
 	}
 
 	option = {
@@ -1823,7 +1160,10 @@ sb_bechuanaland_corridor.035 = {
 			}
 			sb_bechuanaland_set_british_crisis_victory = yes
 		}
-		ai_chance = { base = 10 }
+		ai_chance = {
+			base = 10
+			modifier = { trigger = { sb_bechuanaland_ai_strict_history = yes } factor = 0 }
+		}
 	}
 }
 

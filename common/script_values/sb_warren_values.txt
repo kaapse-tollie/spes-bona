@@ -1,7 +1,7 @@
 ﻿# Spes Bona - Warren Expedition AI strength calculations & stand-firm weights
 #
 # All ratios use army_power_projection and naval_power_projection rather than
-# raw battalion counts. Stand-firm weights return exact percentages in [2, 98]
+# raw battalion counts. Dynamic stand-firm weights are in [2, 98]
 # with yield = 100 - stand_firm.
 
 sb_warren_british_regional_army_pp = {
@@ -94,6 +94,14 @@ sb_warren_gp_balance_ratio = {
 
 # Evaluated in Boer defender (ROOT) scope for sb_bechuanaland_corridor.013.
 sb_warren_boer_stand_firm_weight = {
+	value = 0
+	if = {
+		limit = { sb_bechuanaland_ai_strict_history = no }
+		add = sb_warren_boer_dynamic_stand_firm_weight
+	}
+}
+
+sb_warren_boer_dynamic_stand_firm_weight = {
 	value = 0
 	if = {
 		limit = {
@@ -274,4 +282,121 @@ sb_warren_boer_stand_firm_weight = {
 sb_warren_boer_yield_weight = {
 	value = 100
 	subtract = sb_warren_boer_stand_firm_weight
+}
+
+# The current and legacy consultations share the same strategic adjustments.
+# Caprivi assigns five of the local superiority points to direct intervention.
+sb_bechuanaland_swa_army_bonus = {
+	value = 0
+	if = {
+		limit = {
+			c:CAP ?= { is_country_alive = yes }
+			c:SWA ?= { army_power_projection >= { value = c:CAP.army_power_projection multiply = 2 } }
+		}
+		add = 20
+	}
+	else_if = {
+		limit = {
+			c:CAP ?= { is_country_alive = yes }
+			c:SWA ?= { army_power_projection > c:CAP.army_power_projection }
+		}
+		add = 10
+	}
+}
+
+sb_bechuanaland_sponsor_direct_score = {
+	value = 0
+	if = {
+		limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_decision_pending_var } }
+		add = 10
+		if = { limit = { has_diplomatic_pact = { who = c:GBR type = rivalry } } add = 10 }
+		if = { limit = { sb_bechuanaland_ai_is_running_deficit = yes } add = -15 }
+		if = { limit = { sb_bechuanaland_swa_army_bonus > 0 } add = 5 }
+	}
+	else = {
+		add = 5
+		if = { limit = { has_diplomatic_pact = { who = c:GBR type = rivalry } } add = 5 }
+		if = { limit = { sb_bechuanaland_ai_is_running_deficit = yes } add = -5 }
+		if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var } } add = -5 }
+	}
+	if = { limit = { naval_power_projection >= c:GBR.naval_power_projection } add = 50 }
+	if = { limit = { gdp >= c:GBR.gdp } add = 20 }
+	if = { limit = { sb_bechuanaland_ai_has_positive_finances = yes } add = 15 }
+}
+
+sb_bechuanaland_sponsor_proxy_score = {
+	value = 0
+	if = {
+		limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_decision_pending_var } }
+		add = 30
+		if = { limit = { has_diplomatic_pact = { who = c:GBR type = rivalry } } add = 5 }
+		if = { limit = { sb_bechuanaland_ai_is_running_deficit = yes } add = 5 }
+		if = { limit = { sb_bechuanaland_swa_army_bonus > 0 } add = -5 }
+	}
+	else = {
+		add = 60
+		if = { limit = { has_diplomatic_pact = { who = c:GBR type = rivalry } } add = 10 }
+		if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_conceded_var } } add = -30 }
+	}
+	add = sb_bechuanaland_swa_army_bonus
+	if = {
+		limit = {
+			c:CAP ?= { is_country_alive = yes }
+			c:SWA ?= { gdp <= { value = c:CAP.gdp multiply = 0.75 } }
+		}
+		add = -20
+	}
+	if = {
+		limit = {
+			c:CAP ?= { is_country_alive = yes }
+			c:SWA ?= { army_power_projection <= { value = c:CAP.army_power_projection multiply = 0.75 } }
+		}
+		add = -30
+	}
+	if = { limit = { sb_bechuanaland_ai_swa_gdp_advantage = yes } add = 20 }
+	if = { limit = { sb_bechuanaland_ai_swa_army_advantage = yes } add = 30 }
+}
+
+# Every strategic adjustment is mirrored in retreat. Take the complement
+# before flooring the three scores independently, then apply infamy.
+sb_bechuanaland_sponsor_peace_weight = {
+	value = 100
+	if = {
+		limit = { sb_bechuanaland_ai_strict_history = no }
+		if = {
+			limit = { sb_bechuanaland_ai_in_default_or_bankrupt = yes }
+			value = 35
+			if = { limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_caprivi_decision_pending_var } } add = 25 }
+		}
+		else = {
+			subtract = sb_bechuanaland_sponsor_direct_score
+			subtract = sb_bechuanaland_sponsor_proxy_score
+			min = 1
+		}
+		if = { limit = { infamy >= 95 } add = 50 }
+		else_if = { limit = { infamy >= 75 } add = 20 }
+		else_if = { limit = { infamy >= 50 } add = 10 }
+		else_if = { limit = { infamy >= 25 } add = 5 }
+		if = { limit = { sb_bechuanaland_ai_sponsor_must_stand_down = yes } add = 200 }
+	}
+}
+
+# The event helper accepts whole units through 100. Intervention scores
+# are multiples of five (at most 110 direct or 140 proxy). Peace can
+# reach 375 and needs single-point precision, so add its hundreds separately.
+sb_bechuanaland_sponsor_direct_units = {
+	value = sb_bechuanaland_sponsor_direct_score
+	min = 0
+	divide = 5
+}
+
+sb_bechuanaland_sponsor_proxy_units = {
+	value = sb_bechuanaland_sponsor_proxy_score
+	min = 0
+	divide = 5
+}
+
+sb_bechuanaland_sponsor_peace_remainder = {
+	value = sb_bechuanaland_sponsor_peace_weight
+	modulo = 100
 }
