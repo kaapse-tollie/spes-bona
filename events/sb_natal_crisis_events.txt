@@ -136,11 +136,36 @@ sb_natal_crisis.019 = {
 							name = sb_zul_blood_river_positive_roll_var
 							months = 24
 						}
-						add_modifier = {
-							name = sb_blood_river_zulu_limited_support
-							months = 15
+						sb_apply_zul_blood_river_dynamic_support = yes
+						if = {
+							limit = {
+								has_variable = sb_institutions_active_var
+								ruler ?= { has_template = ZUL_dingane is_character_alive = yes }
+							}
+							sb_court_calculate_backing = yes
+							ordered_in_list = {
+								variable = sb_court_members
+								limit = {
+									sb_court_episode_opponent = yes
+									sb_court_recruitable_backer = yes
+								}
+								order_by = prominence
+								max = 3
+								check_range_bounds = no
+								sb_court_commit_to_patron = { PATRON = scope:sb_court_country.ruler }
+							}
+							ordered_in_list = {
+								variable = sb_court_members
+								limit = { sb_court_episode_neutral = yes }
+								order_by = prominence
+								position = 0
+								check_range_bounds = no
+								sb_court_commit_to_patron = { PATRON = scope:sb_court_country.ruler }
+							}
+							# Apply the AI support award of 20 and Dingane's extra 20 before checking for a challenge.
+							sb_change_prerogative = { VALUE = 40 }
 						}
-						sb_zulu_add_dynastic_stability_20 = yes
+						else = { sb_zulu_add_dynastic_stability_20 = yes }
 						sb_boost_firearms_progress_10 = yes
 					}
 					70 = { # the relief force is destroyed

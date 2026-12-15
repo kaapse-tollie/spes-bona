@@ -16,12 +16,13 @@ STORY = {key: statements(re.sub(r'\btags\s*=\s*\{[^}]*\}', '', body))
              (ROOT/'common/scripted_effects/sb_story_war_effects.txt').read_text(encoding='utf-8-sig')).items()}
 DYNASTY = definitions('common/scripted_effects/sb_zulu_dynasty_effects.txt')
 FIREARMS = definitions('common/scripted_effects/sb_firearms_effects.txt')
-LAAGER = statements(find_object((ROOT/'common/scripted_effects/sb_natalia_effects.txt').read_text(encoding='utf-8-sig'), 'sb_clear_ora_blood_river_laager'))
+NATALIA = definitions('common/scripted_effects/sb_natalia_effects.txt')
 TRIGGERS = definitions('common/scripted_triggers/sb_natal_interwar_triggers.txt')
 TRIGGERS.update(definitions('common/scripted_triggers/sb_swazi_triggers.txt'))
+TRIGGERS.update(definitions('common/scripted_triggers/sb_game_rule_triggers.txt'))
 EVENT_TEXT = (ROOT/'events/sb_natal_crisis_events.txt').read_text(encoding='utf-8-sig')
 EVENTS = {f'sb_natal_crisis.{number}': statements(find_object(EVENT_TEXT, f'sb_natal_crisis.{number}'))
-          for number in ('070', '080', '081', '082')}
+          for number in ('019', '070', '080', '081', '082')}
 
 
 class OutcomeRuntime(EventRuntime):
@@ -43,6 +44,7 @@ class OutcomeRuntime(EventRuntime):
         self.contexts = {}
         self.peace_requests = []
         self.peace_event_scopes = {}
+        self.modifier_grants = []
         for actor in (self.country, self.ora):
             actor['vars']['sb_natal_story_play_scope'] = self.play
         self.scopes['root'] = self.play
@@ -68,7 +70,10 @@ class OutcomeRuntime(EventRuntime):
             if key == 'trigger_else':
                 if branch is False and not self.condition(value, scope, prev): return False
                 continue
-            if key in TRIGGERS: result = self.condition(TRIGGERS[key], scope, prev) == (value == 'yes')
+            if key == 'sb_frontier_play_has_committed_player_enemy':
+                result = fields(value)['RECIPIENT'] in scope.get('player_enemies', set())
+            elif key in TRIGGERS: result = self.condition(TRIGGERS[key], scope, prev) == (value == 'yes')
+            elif key == 'has_game_rule': result = value in scope.get('rules', set())
             elif key == 'container_exists': result = value in self.containers
             elif key == 'has_global_variable': result = value in self.globals
             elif key == 'is_country_alive': result = scope.get('alive', False) == (value == 'yes')
@@ -82,9 +87,7 @@ class OutcomeRuntime(EventRuntime):
     def effect(self, nodes, scope, prev=None):
         for node in self.branches(nodes, scope, prev):
             key, _, value = node
-            if key == 'sb_clear_ora_blood_river_laager':
-                self.effect(LAAGER, scope, prev)
-            elif key.startswith('sb_found_natalia_after_'):
+            if key.startswith('sb_found_natalia_after_'):
                 scope.setdefault('settlements', []).append(key)
                 scope['vars']['sb_natal_path_resolved_var'] = 1
             elif key == 'sb_zulu_maybe_open_swazi_question':
@@ -93,6 +96,12 @@ class OutcomeRuntime(EventRuntime):
                 pass  # Native modifier/bar rendering is not simulated.
             elif key in STORY or key in DYNASTY or key in FIREARMS:
                 self.effect(STORY.get(key, DYNASTY.get(key, FIREARMS.get(key))), scope, prev)
+            elif key in NATALIA:
+                self.effect(NATALIA[key], scope, prev)
+            elif key == 'add_modifier' and isinstance(value, list) and 'months' in fields(value):
+                f = fields(value)
+                self.modifier_grants.append((scope['id'], f['name'], f['months']))
+                super().effect([node], scope, prev)
             elif key == 'create_container':
                 f = fields(value)
                 target = {'id': f['name'], 'vars': {}, 'parent': self.ref(f['parent'], scope, prev)}
@@ -151,6 +160,85 @@ class OutcomeRuntime(EventRuntime):
 
 
 class BloodRiverOutcomeEvents(unittest.TestCase):
+    def test_dynamic_support_recruits_three_rival_backers_and_one_neutral_by_prominence_once(self):
+        for case, count, expected, gain in (
+            ('no_neutral', 4, [1, 2, 3], 40), ('full', 3, [0, 1, 2, 3], 40),
+            ('two', 2, [0, 1, 3], 40), ('one', 1, [0, 3], 40), ('no_rivals', 0, [3], 40),
+            ('other_ruler', 2, [], 20), ('no_relief', 2, [], 0), ('player', 2, [], 0),
+        ):
+            with self.subTest(case=case):
+                rt = OutcomeRuntime()
+                zul = rt.country
+                zul.update(is_ai=case != 'player', is_player=case == 'player',
+                           rules={'sb_frontier_ai_behavior_dynamic_historical'})
+                rt.ora.update(is_ai=True)
+                zul['vars']['sb_prerogative_var'] = 0
+                king, prince, *chiefs = zul['members']
+                if case == 'other_ruler':
+                    king['template'] = 'ZUL_cetshwayo_heir'
+                chiefs[0]['template'] = 'ZUL_ndlela_kasompisi'
+                for i, chief in enumerate(chiefs):
+                    chief['prominence'] = (40, 65, 50, 95)[i]
+                    if i < count:
+                        chief['vars'].update(sb_court_endorsement_var=-1, sb_court_claimant_scope=prince,
+                                             sb_court_successor_pledge_scope=prince)
+                if case == 'no_neutral':
+                    # The weakest rival backer represents a larger house than the third-ranked backer.
+                    junior = character('junior', chiefs[0]['vars']['sb_court_following_var'], 35)
+                    junior['owner'] = zul
+                    junior['vars']['sb_court_home_scope'] = zul
+                    zul['members'].append(junior)
+                rt.rolls = [0.30 if case == 'no_relief' else 0]
+                rt.open('019', zul)
+                rt.open('019', zul)
+                self.assertEqual([] if case == 'player' else [[30, 70]], rt.choices)
+                self.assertEqual(gain, zul['vars']['sb_prerogative_var'])
+                self.assertEqual(bool(gain), 'sb_blood_river_zulu_limited_support' in zul.get('modifiers', {}))
+                self.assertNotIn('sb_blood_river_dingane_popularity', king.get('modifiers', {}))
+                self.assertEqual(26 if gain else 0, zul['vars'].get('sb_firearms_supply_weeks_var', 0))
+                rt.backing()
+                self.assertCountEqual([chiefs[i]['id'] for i in expected],
+                                      [c['id'] for c in king['sb_court_current_supporters']])
+                self.assertIs(prince, prince['vars']['sb_court_claimant_scope'])
+                for i, chief in enumerate(chiefs[:count]):
+                    self.assertIs(prince, chief['vars']['sb_court_successor_pledge_scope'])
+                    self.assertIs(None if i in expected else prince, chief['vars'].get('sb_court_claimant_scope'))
+
+    def test_zulu_war_readiness_tracks_participants_without_stacking(self):
+        support = 'sb_blood_river_zulu_limited_support'
+        for challenge in (False, True):
+            with self.subTest(challenge=challenge):
+                rt = OutcomeRuntime()
+                zul = rt.country
+                zul.update(is_ai=True, is_player=False, rules={'sb_frontier_ai_behavior_dynamic_historical'})
+                zul['vars']['sb_prerogative_var'] = 0
+                rt.ora.update(is_ai=True)
+                rt.ora['vars']['sb_ora_blood_river_force_floor_created_var'] = 1
+                rt.rolls = [0]
+                # Chiefdom absorption grants its separate award before the support roll.
+                rt.effect(DYNASTY['sb_zulu_add_dynastic_stability_10'], zul)
+                self.assertTrue(rt.open('019', zul))
+                self.assertEqual(50, zul['vars']['sb_prerogative_var'])
+                rt.scopes['root'] = rt.play
+                if challenge:
+                    rt.play['rules'] = {'sb_frontier_player_challenge_enabled'}
+                reconcile = NATALIA['sb_reconcile_blood_river_assistance_for_play']
+                rt.effect(reconcile, rt.play)
+                self.assertEqual([('ZUL', support, '15')], rt.modifier_grants)
+                rt.play['player_enemies'] = {'c:ZUL'}
+                rt.effect(reconcile, rt.play)
+                self.assertNotIn(support, zul['modifiers'])
+                self.assertEqual(challenge, 'sb_blood_river_zulu_relief_mobilization' in zul['modifiers'])
+                rt.play['player_enemies'].clear()
+                rt.effect(reconcile, rt.play)
+                self.assertIn(support, zul['modifiers'])
+                self.assertEqual(2, rt.modifier_grants.count(('ZUL', support, '15')))
+                self.assertEqual([[30, 70]], rt.choices)
+                self.assertEqual(50, zul['vars']['sb_prerogative_var'])
+                for _ in range(2):
+                    rt.effect(NATALIA['sb_cleanup_blood_river_assistance_for_play'], rt.play)
+                self.assertNotIn(support, zul['modifiers'])
+
     def stranded_play(self, route='guns', accepted=('initiator',)):
         rt = OutcomeRuntime(); z = rt.country; ora = rt.ora
         prefix = 'sb_natal_guns_bargain' if route == 'guns' else 'sb_natal_refusal'
@@ -203,10 +291,13 @@ class BloodRiverOutcomeEvents(unittest.TestCase):
 
     def test_deleted_play_recovery_uses_original_participants_after_retag_and_during_other_wars(self):
         rt=self.stranded_play();z=rt.country;ora=rt.ora
+        rt.effect(NATALIA['sb_apply_zul_blood_river_dynamic_support'],z)
+        self.assertIn('sb_blood_river_zulu_limited_support',z['modifiers'])
         z['id']='NGN';ora['id']='SAF'
         z['is_at_war']=True;ora['is_at_war']=True
         rt.countries={'c:ZUL':{'id':'replacement-ZUL','vars':{}},'c:ORA':{'id':'replacement-ORA','vars':{}}}
         rt.effect(STORY['sb_natal_story_recover_generation'],rt.scopes['root'])
+        self.assertNotIn('sb_blood_river_zulu_limited_support',z['modifiers'])
         self.assertIn('sb_natal_crisis.080',z['events'])
         self.assertTrue(rt.open('080',z))
         self.assertTrue(rt.answer('080',z))

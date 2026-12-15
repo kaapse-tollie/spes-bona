@@ -390,7 +390,7 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             "sb_frontier_ai_behavior_strict_historical = yes",
             "30 = {",
             "70 = {",
-            "name = sb_blood_river_zulu_limited_support",
+            "sb_apply_zul_blood_river_dynamic_support = yes",
             "name = sb_zul_blood_river_no_relief_roll_var",
             "months = 15",
         ):
@@ -402,6 +402,11 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         )
         self.assertIn("unit_offense_mult = 0.05", limited)
         self.assertIn("unit_defense_mult = 0.05", limited)
+        self.assertRegex(limited, r"(?m)^\s*building_training_rate_add = 1000\s*$")
+        for other in ("sb_blood_river_zulu_no_relief", "sb_blood_river_zulu_relief_mobilization"):
+            self.assertNotIn("building_training_rate_add", block("common/static_modifiers/sb_modifiers.txt", other))
+        self.assertIn('sb_blood_river_zulu_limited_support:0 "Zulu War Readiness"',
+                      text("localization/english/sb_l_english.yml"))
         self.assertNotIn("sb_ora_blood_river_player_zul_extra_force_var", resolver)
         self.assertNotIn("remove_modifier = sb_laager_defence", resolver)
         for token in (
@@ -412,7 +417,8 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             "sb_ensure_ora_ai_natal_front_commitment = yes",
             "sb_clear_ora_blood_river_laager = yes",
             "remove_modifier = sb_blood_river_zulu_no_relief",
-            "remove_modifier = sb_blood_river_zulu_limited_support",
+            "sb_apply_zul_blood_river_dynamic_support = yes",
+            "sb_clear_zul_blood_river_dynamic_support = yes",
             "remove_modifier = sb_blood_river_zulu_relief_mobilization",
             "sb_apply_zul_blood_river_readiness = yes",
             "has_variable = sb_zul_blood_river_positive_roll_var",

@@ -757,7 +757,7 @@ sb_natal_story_clear_terminal_outcome = {
 sb_story_humiliation_clear_natal_state = {
 	scope:sb_natal_resolved_initiator ?= {
 		if = { limit = { has_modifier = sb_blood_river_zulu_no_relief } remove_modifier = sb_blood_river_zulu_no_relief }
-		if = { limit = { has_modifier = sb_blood_river_zulu_limited_support } remove_modifier = sb_blood_river_zulu_limited_support }
+		sb_clear_zul_blood_river_dynamic_support = yes
 		if = { limit = { has_modifier = sb_blood_river_zulu_relief_mobilization } remove_modifier = sb_blood_river_zulu_relief_mobilization }
 	}
 	scope:sb_natal_resolved_target ?= { sb_clear_ora_blood_river_laager = yes }

@@ -1215,3 +1215,5 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_pro_inboekstelsel` | Inboekstelsel Patronage ideology name. |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_pro_inboekstelsel_desc` | Landowner support for bound apprenticeship and opposition to abolition. |
 | `localization/english/sb_bst_l_english.yml` | `pm_sb_customary_muster_conscription` | Traditional training production method for Amabutho and Chiefly Levy conscription centres. |
+| `localization/english/sb_l_english.yml` | `sb_blood_river_zulu_limited_support` | Zulu War Readiness modifier name for the favourable Blood River roll. |
+| `localization/english/sb_l_english.yml` | `sb_blood_river_zulu_limited_support_desc` | Muster of the amabutho in Natal. |
