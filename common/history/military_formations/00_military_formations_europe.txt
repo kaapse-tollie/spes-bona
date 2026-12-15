@@ -3766,7 +3766,7 @@
 
 	c:POR ?= {
 		# SB assigns six fixed battalions to Angola and Zambezia without changing Portugal's total.
-		# Angola's regular core still recruits in metropolitan Portugal; only its irregular battalion is local.
+		# Keep Vanilla's barracks in Estremadura (12), Beira (6) and Alentejo (3).
 		create_military_formation = {
 			type = army
 			hq_region = sr:region_southern_europe
@@ -3852,7 +3852,7 @@
 
 			combat_unit = {
 				type = unit_type:combat_unit_type_irregular_infantry
-				state_region = s:STATE_SOUTH_ANGOLA
+				state_region = s:STATE_ESTREMADURA
 				count = 1
 			}
 
@@ -3870,8 +3870,14 @@
 
 			combat_unit = {
 				type = unit_type:combat_unit_type_irregular_infantry
-				state_region = s:STATE_ZAMBEZIA
-				count = 2
+				state_region = s:STATE_BEIRA
+				count = 1
+			}
+
+			combat_unit = {
+				type = unit_type:combat_unit_type_irregular_infantry
+				state_region = s:STATE_ALENTEJO
+				count = 1
 			}
 		}
 

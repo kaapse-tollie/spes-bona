@@ -44,7 +44,7 @@ class RebaseTests(unittest.TestCase):
         )
         self.assertEqual(3, inventory["schema_version"])
         self.assertEqual(49, len(inventory["same_path_files"]))
-        self.assertEqual(164, len(inventory["keyed_overrides"]))
+        self.assertEqual(165, len(inventory["keyed_overrides"]))
         self.assertEqual(18, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
         self.assertEqual(7, len(inventory["localization_replace_files"]))

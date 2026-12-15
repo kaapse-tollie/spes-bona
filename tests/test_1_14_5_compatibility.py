@@ -126,9 +126,9 @@ class PortParityTests(unittest.TestCase):
         sb = parse(read(ROOT, path))
         native_por, sb_por = child(vanilla, "c:POR"), child(sb, "c:POR")
         armies = [n for n in sb_por if ("type", "=", "army") in n[2]]
-        # Pre-rebase Portuguese redistribution and African formations, not Vanilla's armies.
+        # The African armies keep their HQs and recruit from the three metropolitan states.
         digest = hashlib.sha256(json.dumps(armies, sort_keys=True).encode()).hexdigest()
-        self.assertEqual("95d121af4d367da381ee433673adea06849fcb1ff6eabac8579d09382a880cc4", digest)
+        self.assertEqual("0840db15731e4edcf7d665c363f86cd423410ac4306c25d4c5518b11802580de", digest)
         for country in (native_por, sb_por):
             country[:] = [n for n in country if ("type", "=", "army") not in n[2]]
         self.assertEqual(vanilla, sb)

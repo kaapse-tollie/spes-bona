@@ -1,8 +1,8 @@
 {
   "version": 1,
   "inventory": {
-    "dispatch_count": 446,
-    "sha256": "31772074a1a37434ce47582236ec36b33ba23b2b30066aa8fa0666982c78ee25"
+    "dispatch_count": 447,
+    "sha256": "869f6225845b6d7b8a789788cdb85134384a0656489477e3952029e44e6e1df0"
   },
   "routes": [
     {
@@ -505,6 +505,14 @@
       "cancellation_handling": "Expired or superseded reservations cannot launch the next phase. The monthly campaign handler can recover an outstanding HQ or peace settlement.",
       "idempotent_outcome": "The council consumes its reservation, the war consumes the HQ wait, and the terminal resolver commits the episode once.",
       "centralized_cleanup": "sb_bg_finish_episode restores participants and removes active campaign state."
+    },
+    {
+      "name": "vanilla_zanj_colonial_administration",
+      "classification": "mechanical-finalizer",
+      "event_ids": [
+        "colonial_administration_events.1"
+      ],
+      "rationale": "Unmodified Vanilla 1-day confirmation popup retained inside the keyed REPLACE:je_colonial_administration_button_zanj override (which adds only the AI Portugal Companhia de Mocambique gate)."
     }
   ]
 }

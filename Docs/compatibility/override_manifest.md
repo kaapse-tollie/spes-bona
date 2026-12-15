@@ -27,7 +27,7 @@ On Depro's development machine, the canonical CMF path is `/Users/depro/Document
 The current lock covers:
 
 - `49` exact-path files;
-- `164` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
+- `165` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
 - `18` intentionally changed state-region blocks;
 - one registered additive `zz_` override;
 - all seven localization replace files plus key-level, multi-source pins for the 20 previously silent Vanilla key collisions;
@@ -286,3 +286,7 @@ The ZUL character-history override delegates Mpande's politician role to his tem
 ## Zulu names-only culture override — 29 October 2026
 
 `common/cultures/sb_zulu_names.txt` replaces Vanilla's `zulu` definition solely to revise its four name pools. All non-name fields, including the current treaty-seal texture, remain identical to installed 1.14.5. The keyed inventory pins both definitions; `tests/test_zulu_names.py` checks non-name parity, unique pool entries, localisation and retained royal template identities. See the [names/traits evidence brief](../zulu_royal_names_traits_2026_10_29.md). No CMF patch change is required.
+
+## SB 0.22.5 overrides from the 14 December 2026 playtest
+
+Portugal’s Angolan and Mozambican armies recruit in metropolitan Portugal through `common/history/military_formations/00_military_formations_europe.txt`. The `REPLACE:je_colonial_administration_button_zanj` override in `common/scripted_buttons/zz_sb_portuguese_east_africa.txt` requires only AI Portugal to own the Mozambique Company before establishing the Zanj administration.
