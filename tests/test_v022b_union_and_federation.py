@@ -313,15 +313,27 @@ class ConstitutionalBoundaries(unittest.TestCase):
         self.gbr['vars']['sb_au_ratified'] = 1
         self.assertTrue(self.rt.condition([('custom_tooltip', '=', union_requirement)], saf))
 
+    def test_native_saf_uses_only_southern_settler_homelands(self):
+        native = block('common/country_formation/sb_formable_countries.txt', 'SAF')
+        self.assertIn(('use_culture_states', '=', 'yes'), native)
+        self.assertFalse({'states', 'geographic_region'}.intersection(k for k, _, _ in native))
+        self.assertEqual('1.0', field(native, 'required_states_fraction'))
+        for gate in ('possible', 'ai_will_do'):
+            self.assertEqual([('always', '=', 'no')], field(native, gate))
+        saf = block('common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt', 'REPLACE:SAF')
+        cultures = [k for k, _, _ in field(saf, 'cultures')]
+        self.assertNotIn('british', cultures)
+        self.assertCountEqual(('anglo_african', 'cape_dutch', 'boer', 'afrikaner'), cultures)
+
     def test_ordinary_core_single_foreign_province_and_changing_homelands(self):
         full = self.rt.triggers['sb_can_form_b_saf']
         required = next(v for v in direct(full, 'custom_tooltip') if field(v, 'text') == 'decision_sb_form_b_saf_core_tt')
         regions = [field(params, 'REGION') for params in direct(required, 'sb_saf_owns_core_homeland_if_present')]
-        native = block('common/country_formation/sb_formable_countries.txt', 'SAF')
-        self.assertEqual([key for key, _, _ in field(native, 'states')], regions)
-        self.assertEqual(11, len(set(regions)))
-        self.assertNotIn('STATE_ZAMBEZI', regions)
-        self.assertEqual([('always', '=', 'no')], field(native, 'possible'))
+        self.assertCountEqual(regions, [
+            'STATE_CAPE_COLONY', 'STATE_EASTERN_CAPE', 'STATE_NORTHERN_CAPE', 'STATE_GRIQUALAND_WEST',
+            'STATE_VRYSTAAT', 'STATE_DRAKENSBERG', 'STATE_NATAL', 'STATE_ZULULAND',
+            'STATE_TRANSVAAL', 'STATE_EAST_TRANSVAAL', 'STATE_NORTHERN_TRANSVAAL',
+        ])
         for region in regions:
             self.rt.refs['s:' + region] = {'is_homeland': set()}
         self.trn['owns_entire_state_region'] = set(regions[:-1])
@@ -329,8 +341,9 @@ class ConstitutionalBoundaries(unittest.TestCase):
         for culture in ('boer', 'cape_dutch', 'afrikaner', 'anglo_african'):
             self.rt.refs['s:' + regions[-1]]['is_homeland'] = {'cu:' + culture}
             self.assertFalse(self.rt.condition(gates, self.trn))
-        self.rt.refs['s:' + regions[-1]]['is_homeland'] = {'cu:sotho'}
-        self.assertTrue(self.rt.condition(gates, self.trn))
+        for culture in ('sotho', 'british'):
+            self.rt.refs['s:' + regions[-1]]['is_homeland'] = {'cu:' + culture}
+            self.assertTrue(self.rt.condition(gates, self.trn))
         self.rt.refs['s:' + regions[-1]]['is_homeland'] = {'cu:boer'}
         self.trn['owns_entire_state_region'].add(regions[-1])
         self.assertTrue(self.rt.condition(gates, self.trn))
