@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 15 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.22.5` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 15 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.22.6` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -28,7 +28,28 @@
 
 ## Levy recruitment
 
+**Playtest SB 0.22.5.2** — Replay `blood-river-buildup-sb-22-5_1838_02_01.v3` with Dynamic Historical and both sides under AI control. Check the top lighting on the metallic red Amabutho icon and **Traditional training** on the Zululand conscription centre. The method contributes +100 training plus +20 per level and retains 99 soldiers per officer. The saved centre has 19 levels, giving +480 if all levels count.
+
+On the 30% **Zulu War Readiness** roll, check the Zululand conscription centre for a flat +1,000 Training Rate from readiness and verify that Dingane receives no Popularity bonus from the muster. Readiness lasts 15 months and should clear if the play ends early or a player joins against ZUL. If the player leaves and readiness returns, check that the training bonus applies only once.
+
+Check that AI Dingane gains 40 Prerogative (+20 for AI ZUL and +20 for Dingane), capped at 100. Up to three eligible backers of rival claimants should join his current coalition in order of personal Prominence. The eligible neutral representative with the highest personal Prominence should also join, even if no rival backers qualify. At the checkpoint Ndlela kaSompisi is the only eligible rival backer and Mkabayi is the leading neutral (71 Prominence). Check the rankings again when the play starts. Succession pledges should survive and later changes of participant should not repeat the award. The 70% outcome and player-controlled ZUL give none of these benefits.
+
+Record the separate +10 Prerogative for chiefdom absorption (`sb_natal_crisis.026.a`) if that option starts the play. On this route the combined gain before the cap is +50 for AI Dingane with Zulu War Readiness, or +10 for a player or an unsupported AI.
+
 Branch a fresh save before mobilisation under Amabutho and repeat under Chiefly Levy. Include protected incorporated subsistence employment and an unprotected control. At declaration and weeks **1, 4 and 12**, record reserve levels, ordered and raised battalions, manpower, soldier and officer hires, available workers, training and supply. The scripted rates are 0.30 and 0.60 respectively. Both laws allow recruitment from protected employment and cap conscription centres at 25. Chiefly Levy also carries `country_can_only_conscript_peasants_bool` (which in Vanilla restricts conscript battalions to non-mechanised infantry unit types — verify battalion eligibility separately from soldier and officer hiring). The archived 1.15.0 manpower figures provide a dated comparison for this exercise. [Historical levy baseline](evidence/1_15_2_implementation/levy_baseline.json)
+
+## Blood River and court errors
+
+The 15 December review found eight ORA mobilisation rejections in four distinct error logs. The 1 November diagnostic recorded three monthly rejections. The 13 December log recorded one monthly rejection and two when Transvaal joined. Two 15 December logs recorded one monthly rejection each. Only one log attributed the invalid-country errors to the court buttons. These are selected diagnostic logs, so they cannot establish a per-campaign rate.
+
+**Pending DP replay.** Cold-launch with the February checkpoint above for Blood River and use a fresh error log for each control.
+
+- Open and pin the Zulu court journal. Switch to observer and return to ZUL with the overview open, with the detail panel open and with both closed. Check Back, the pinned action count and both succession buttons. The 15 December log recorded 72 invalid-country errors per button and 432 from CMF’s organisation group check between 16:36:15 and 16:36:19. The active view is unknown.
+- During the Chiefdoms contest, inspect the shared journal across a civil-war reunion. Check that the departed side’s roster disappears and the surviving country’s roster and intervention lines remain available to foreign participants.
+- Let AI ORA enter the war and run through Transvaal’s entry and two monthly pulses. Confirm one new commando, no `Scope formation cannot be mobilized` rejection and no duplicate orders. Check that reinforcements mobilise or merge into the existing army. Native AI may act before the next scripted pass.
+- Check Transvaal with several qualifying opponents and after a player joins with Player Challenge off. The delayed deployment should make at most one pass on each scheduled date and stop when the saved play no longer qualifies. In a separate XHO war, verify that a conscript-only army can still mobilise. The 1836 start save has six zero-manpower units in formation 385 linked to conscription centre 6283.
+
+The 16:38:23 rejection came from the monthly callback during 19–24 July 1838. The 1 September snapshot records war 16777219 starting on 18 July, ORA formation 369099373 created on 21 July and marked `is_mobilized dead`, and four mobilised battalions in formation 384. This narrows the timing but leaves the rejected formation and native reason unknown. Snapshot SHA-256 `c7e1a801a6a16cd6db0c336ded513dad0761568235f64ed0348c6e62a2c3b724`.
 
 ## Matched battle replay
 
