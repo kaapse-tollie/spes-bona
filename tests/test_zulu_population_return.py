@@ -6,6 +6,7 @@ import unittest
 
 from tests import test_zulu_contested_crown as claimant
 from tests.test_zulu_contested_crown import ClaimantRuntime, court, reserve, answer, split
+from tests.test_zulu_frontier_followup import field
 from tests.test_zulu_institutions_laws import statements
 from tools.check_override_inventory import find_object
 
@@ -32,6 +33,9 @@ class PopulationRuntime(ClaimantRuntime):
     def ref(self, key, scope, prev=None):
         if key == 'state_population' and scope is not None and 'pops' in scope:
             return population(scope)
+        if key == 'var:sb_court_barracks_remaining_var':
+            # A numeric comparison on an absent variable is a script error.
+            return scope['vars']['sb_court_barracks_remaining_var']
         return super().ref(key, scope, prev)
 
 
@@ -83,6 +87,17 @@ class PopulationReturn(unittest.TestCase):
     @staticmethod
     def barracks(state):
         return sum(b['level'] for b in state['buildings'] if b['type'] == 'building_barrack')
+
+    def test_barracks_return_preview_before_the_counter_is_set(self):
+        rt, _, _, _, natal = self.case()
+        loop = field(claimant.EFFECTS['sb_court_return_barracks_region'], 'every_scope_state')
+        gate = field(field(loop, 'if'), 'limit')
+        counter = 'sb_court_barracks_remaining_var'
+        rt.scopes['root']['vars'][counter] = 1
+        self.assertFalse(rt.condition(gate, natal))
+        for remaining in (0, 1):
+            natal['owner']['vars'][counter] = remaining
+            self.assertEqual(remaining > 0, rt.condition(gate, natal))
 
     def test_cancelled_preparation_returns_barracks_without_moving_people(self):
         rt, king, prince, mainland, natal = self.case()

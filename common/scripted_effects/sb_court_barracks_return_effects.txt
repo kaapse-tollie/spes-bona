@@ -89,7 +89,7 @@ sb_court_return_barracks_region = {
  every_scope_state = {
   limit = { state_region = $FROM$ any_scope_building = { is_building_type = building_barrack } }
   if = {
-   limit = { owner.var:sb_court_barracks_remaining_var > 0 }
+   limit = { owner = { has_variable = sb_court_barracks_remaining_var var:sb_court_barracks_remaining_var > 0 } }
    owner = {
     set_variable = { name = sb_court_regular_total_var value = 0 }
     set_variable = { name = sb_court_regular_largest_var value = -1 }

@@ -22,7 +22,10 @@ HOOKS = definitions('common/on_actions/sb_court_on_actions.txt')
 class ReunionNatives:
     def condition(self, nodes, scope, prev=None):
         for node in nodes:
-            key, _, value = node
+            key, op, value = node
+            # Optional equality still evaluates the right-hand reference at play start.
+            if key == 'this' and op == '?=':
+                assert self.ref(value,scope,prev) is not None, value
             if key == 'play_participant_has_war_goal_of_type_against':
                 target = self.ref(field(value,'target'),scope,prev)
                 demand = (scope['id'],target['id'],field(value,'type'))
