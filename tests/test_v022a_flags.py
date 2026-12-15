@@ -386,7 +386,7 @@ class ConstitutionalFlags(unittest.TestCase):
         for tag, capital in (('LJT', 'STATE_HEREROLAND'), ('NRD', 'STATE_ZAMBEZI')):
             definition = source(TAGS, tag)
             self.assertEqual([field(definition, name) for name in ('country_type', 'tier', 'capital')],
-                             ['unrecognized', 'principality', capital])
+                             ['unrecognized', 'city_state', capital])
             self.assertEqual(field(definition, 'cultures'), [('boer', 'bare', 'boer')])
             pattern = re.compile(r'^(?:\w+:)?' + tag + r'\s*=\s*\{', re.M)
             owners = []

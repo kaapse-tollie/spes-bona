@@ -832,6 +832,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_l_english.yml` | `sb_cape_frontier_compromise_tt` | Cape Frontier Compromise static-modifier hover tooltip. |
 | `localization/english/sb_l_english.yml` | `sb_cape_bitter_settlement_tt` | Cape Bitter Settlement static-modifier hover tooltip. |
 | `localization/english/sb_l_english.yml` | `event_effects_sb_transvaal_unity_tt` | Transvaal Reunification outcome preview updated with formatted country links and hoverable modifier tooltip. |
+| `localization/english/sb_l_english.yml` | `event_effects_sb_boer_prestige.001_tt` | Orange Free State Grand Principality standing outcome preview tooltip for Settling the Drakensberg and Labour at the Diamond Fields. |
 | `localization/english/sb_l_english.yml` | `sb_boer_grand_principality_status_tt` | Grand Principality static-modifier hover tooltip. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidating Gaza outcome preview updated with hoverable modifier tooltip. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidated_recruitment_tt` | Consolidated Gaza Recruitment static-modifier hover tooltip. |

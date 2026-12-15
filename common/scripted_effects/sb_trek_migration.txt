@@ -252,15 +252,15 @@ sb_great_trek_finalize_republic = {
 	}
 	if = {
 		limit = {
-			NOT = { has_modifier = sb_boer_principality_status }
+			country_tier = city_state
+			NOR = {
+				has_modifier = sb_boer_principality_status
+				has_modifier = sb_boer_grand_principality_status
+			}
 		}
 		add_modifier = { name = sb_boer_principality_status }
 	}
 	sb_great_trek_final_boer_slice_reward = yes
-	add_modifier = {
-		name = sb_prestige_gain_medium
-		months = long_modifier_time
-	}
 	every_scope_state = {
 		remove_modifier = sb_trek_migration_pull
 	}
@@ -279,6 +279,14 @@ sb_great_trek_finalize_republic = {
 		}
 		trigger_event = { id = sb_boer_republics.130 days = 10 popup = yes }
 	}
+}
+
+sb_promote_boer_grand_principality = {
+	if = {
+		limit = { has_modifier = sb_boer_principality_status }
+		remove_modifier = sb_boer_principality_status
+	}
+	add_modifier = { name = sb_boer_grand_principality_status }
 }
 
 sb_seed_zpb_initial_trekker_arrivals = {

@@ -1,0 +1,59 @@
+﻿namespace = sb_boer_prestige
+
+sb_boer_prestige.001 = {
+	type = country_event
+	fire_only_once = yes
+	placement = root
+	title = sb_boer_prestige.001.t
+	desc = sb_boer_prestige.001.d
+	flavor = sb_boer_prestige.001.f
+	event_image = { video = "ip3_official_reading_dictate" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:ORA
+		has_variable = sb_settled_drakensberg_var
+		has_variable = sb_ora_diamond_labour_completed_var
+		NOT = { has_modifier = sb_boer_grand_principality_status }
+	}
+
+	immediate = { sb_promote_boer_grand_principality = yes }
+
+	option = {
+		name = sb_boer_prestige.001.a
+		default_option = yes
+		custom_tooltip = sb_boer_grand_principality_status_tt
+	}
+}
+
+sb_boer_prestige.002 = {
+	type = country_event
+	fire_only_once = yes
+	placement = root
+	title = sb_boer_prestige.002.t
+	desc = sb_boer_prestige.002.d
+	flavor = sb_boer_prestige.002.f
+	event_image = { video = "unspecific_ruler_speaking_to_people" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:TRN
+		is_country_alive = yes
+		NOT = { has_modifier = sb_boer_grand_principality_status }
+		# Match dyn_c_sb_suid_afrikaanse_republiek, including the Swazi exception.
+		NOT = { has_variable = sb_early_republic_var }
+		sb_controls_transvaal_except_swazi = yes
+	}
+
+	immediate = { sb_promote_boer_grand_principality = yes }
+
+	option = {
+		name = sb_boer_prestige.002.a
+		default_option = yes
+		custom_tooltip = sb_boer_grand_principality_status_tt
+	}
+}

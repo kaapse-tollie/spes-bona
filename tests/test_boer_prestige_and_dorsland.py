@@ -8,11 +8,22 @@ from unittest.mock import patch
 from tests.test_boer_leadership import AF, HENDRIK, SCHOEMAN, LeadershipRuntime, START, TREK, fields
 from tests.test_klip_river_refugees import COURT_EFFECTS, EFFECTS
 from tests.test_natal_zululand_gameplay_contract import object_block
-from tests.test_v022b_pillars_1_to_3 import nested
-from tests.test_zulu_court_politics import GAME, definitions
+from tests.test_v022b_pillars_1_to_3 import FrontierB123Runtime, RandRuntime, nested
+from tests.test_zulu_court_politics import GAME, TRIGGERS, definitions
 from tests.test_zulu_institutions_laws import statements
 
+MIGRATION = definitions(TREK)
+ORDINARY = 'sb_boer_principality_status'
+GRAND = 'sb_boer_grand_principality_status'
 HOOKS = 'common/on_actions/sb_maritz_on_actions.txt'
+PRESTIGE = 'events/sb_boer_prestige_events.txt'
+TAGS = ('ORA', 'TRN', 'LYD', 'ZPB', 'LJT', 'NRD', 'NAL', 'SGO', 'KLR', 'NRP', 'BCM')
+
+
+def completion(file, journal):
+    entry = definitions('common/journal_entries/' + file + '.txt')[journal]
+    return next(fields(body)['effect'] for key, _, body in entry
+                if key == 'outcome' and fields(body).get('header') == 'je_standard_completion_header')
 
 
 class HistoryTests(unittest.TestCase):
@@ -63,6 +74,180 @@ class HistoryTests(unittest.TestCase):
         self.assertFalse(maritz['alive'])
         self.assertTrue(successor['alive'])
         self.assertFalse(world.condition(check, maritz))
+
+
+class PrestigeTests(unittest.TestCase):
+    def test_boer_definitions(self):
+        country = 'common/country_definitions/'
+        overrides = country + 'zz_sb_southern_africa_country_definition_overrides.txt'
+        for tag in TAGS:
+            path = country + 'sb_countries.txt' if tag in ('LYD', 'ZPB', 'LJT', 'NRD') else overrides
+            key = 'REPLACE:' + tag if tag in ('ORA', 'TRN', 'NAL') else tag
+            if tag == 'BCM':
+                path = country + 'sb_boer_guerrilla_countries.txt'
+            data = fields(statements(object_block(path, key)))
+            if tag == 'BCM':
+                data.update(fields(statements(object_block(overrides, 'INJECT:BCM'))))
+            self.assertEqual('city_state', data['tier'], tag)
+
+    def test_trek_never_stacks_or_demotes(self):
+        modifiers = definitions('common/static_modifiers/sb_modifiers.txt')
+        self.assertEqual(['5', '10'], [fields(modifiers[key])['country_prestige_add'] for key in (ORDINARY, GRAND)])
+        finalise = MIGRATION['sb_great_trek_finalize_republic']
+        self.assertNotIn('sb_prestige_gain_medium', str(finalise))
+        grants = [node for node in finalise if ORDINARY in str(node)]
+        for tier, initial, expected in (('city_state', {}, {ORDINARY}), ('city_state', {GRAND: 1}, {GRAND}),
+                                        ('principality', {}, set())):
+            world = FrontierB123Runtime()
+            country = world.tags['LYD']
+            country.update(country_tier=tier, modifiers=initial, city_state='city_state')
+            world.effect(grants, country)
+            self.assertEqual(expected, set(country['modifiers']))
+            self.assertFalse(list(world.branches(grants, country)))
+
+    def test_oranje_needs_both_successes_in_either_order(self):
+        drakensberg = completion('1-07_sb_bst_frontier', 'je_sb_settle_drakensberg')
+        diamonds = completion('1-06_sb_griqualand_west', 'je_sb_griqualand_west_migrant_labour')
+        event = fields(statements(object_block(PRESTIGE, 'sb_boer_prestige.001')))
+        for first, last in ((drakensberg, diamonds), (diamonds, drakensberg)):
+            world = FrontierB123Runtime()
+            ora = world.tags['ORA']
+            ora['modifiers'] = {ORDINARY: 1}
+            for step, eligible in ((first, False), (last, True)):
+                world.effect([node for node in step if node[0] != 's:STATE_DRAKENSBERG'], ora)
+                self.assertEqual(['sb_boer_prestige.001'] if eligible else [], ora.pop('events', []))
+                self.assertEqual(eligible, world.condition(event['trigger'], ora))
+            for tag in set(TAGS) - {'ORA'}:
+                self.assertFalse(world.condition(event['trigger'], dict(ora, id=tag)))
+            with patch.dict(COURT_EFFECTS, MIGRATION):
+                world.effect(event['immediate'], ora)
+            self.assertEqual({GRAND}, set(ora['modifiers']))
+            self.assertFalse(world.condition(event['trigger'], ora))
+
+    def test_legacy_diamond_fields_backfill_requires_completed_homeland_and_kimberley(self):
+        class DiamondRuntime(RandRuntime):
+            def ref(self, key, scope, prev=None):
+                if key == 's:STATE_GRIQUALAND_WEST':
+                    return self.region
+                return super().ref(key, scope, prev)
+
+        hooks = definitions(HOOKS)
+        name = 'sb_backfill_ora_diamond_labour'
+        self.assertIn(name, fields(fields(hooks['on_monthly_pulse'])['on_actions']))
+        handler = fields(hooks[name])
+        receipt = 'sb_ora_diamond_labour_completed_var'
+        drakensberg = completion('1-07_sb_bst_frontier', 'je_sb_settle_drakensberg')
+        for seeded, owned, homeland, active, settled in product((False, True), repeat=5):
+            world = DiamondRuntime()
+            ora = world.countries['ORA'] = dict(id='ORA', alive=True, vars={})
+            ora['p:x68B5E8.state.owner'] = ora if owned else {'id': 'CAP'}
+            world.region = {'homelands': {'cu:boer'} if homeland else set()}
+            if seeded:
+                world.global_vars['sb_kimberley_remaining_potential_seeded_var'] = 1
+            if active:
+                ora['journal_entries'] = {'je_sb_griqualand_west_migrant_labour'}
+            if settled:
+                ora['vars']['sb_settled_drakensberg_var'] = 1
+            if world.condition(handler['trigger'], ora):
+                world.effect(fields(handler['effect'])['c:ORA'], ora)
+            eligible = seeded and owned and homeland and not active
+            self.assertEqual(eligible, receipt in ora['vars'])
+            self.assertFalse(world.condition(handler['trigger'], ora))
+            if not settled:
+                self.assertNotIn('events', ora)
+                world.effect([node for node in drakensberg if node[0] != 's:STATE_DRAKENSBERG'], ora)
+            self.assertEqual(['sb_boer_prestige.001'] if eligible else [], ora.get('events', []))
+
+    @patch.dict(TRIGGERS, definitions('common/scripted_triggers/sb_great_trek_triggers.txt'))
+    def test_legacy_grand_status_is_reconciled_once_before_sar(self):
+        handler = fields(definitions(HOOKS)['sb_check_sar_proclamation'])
+        event = fields(statements(object_block(PRESTIGE, 'sb_boer_prestige.002')))
+        restored = {fields(body)['name'] for body in nested(handler['effect'], 'add_modifier')}
+        removed = set(nested(handler['effect'], 'remove_modifier'))
+        self.assertLessEqual(restored | removed, definitions('common/static_modifiers/sb_modifiers.txt').keys())
+        for early, north, trek in product((False, True), repeat=3):
+            world = FrontierB123Runtime()
+            trn = world.tags['TRN']
+            trn.update(modifiers={GRAND: 1}, owns_entire_state_region={'STATE_TRANSVAAL'})
+            for province, _, _ in TRIGGERS['sb_controls_lydenburg_core']:
+                world.provinces[province[2:].split('.')[0]] = {'state': {'owner': trn}}
+            if north:
+                trn['owns_entire_state_region'].add('STATE_NORTHERN_TRANSVAAL')
+            if early:
+                trn['vars']['sb_early_republic_var'] = 1
+            if trek:
+                trn['vars']['sb_great_trek_completed_var'] = 1
+            pulse = fields(handler['effect'])['c:TRN']
+            if world.condition(handler['trigger'], trn):
+                world.effect(pulse, trn)
+            if north and not early:
+                self.assertEqual({GRAND}, set(trn['modifiers']))
+                self.assertNotIn('events', trn)
+                continue
+            self.assertEqual({ORDINARY} if trek else set(), set(trn['modifiers']))
+            self.assertFalse(world.condition(event['trigger'], trn))
+            trn['vars'].pop('sb_early_republic_var', None)
+            trn['owns_entire_state_region'].add('STATE_NORTHERN_TRANSVAAL')
+            self.assertTrue(world.condition(handler['trigger'], trn))
+            world.effect(pulse, trn)
+            self.assertEqual('sb_boer_prestige.002', trn['events'][-1])
+            self.assertTrue(world.condition(event['trigger'], trn))
+            with patch.dict(COURT_EFFECTS, MIGRATION):
+                world.effect(event['immediate'], trn)
+            trn['owns_entire_state_region'].clear()
+            self.assertFalse(world.condition(handler['trigger'], trn))
+            self.assertEqual({GRAND}, set(trn['modifiers']))
+
+    @patch.dict(TRIGGERS, definitions('common/scripted_triggers/sb_great_trek_triggers.txt'))
+    def test_sar_tracks_the_name_including_conquest_without_unity(self):
+        name = statements(object_block('common/dynamic_country_names/sb_dynamic_names.txt', 'REPLACE:TRN'))
+        naming = next(fields(fields(body)['trigger'])['scope:actor'] for key, _, body in name
+                      if fields(body)['name'] == 'dyn_c_sb_suid_afrikaanse_republiek')
+        event = fields(statements(object_block(PRESTIGE, 'sb_boer_prestige.002')))
+        unity = completion('1-05_sb_transvaal_unity', 'je_sb_transvaal_unity')
+        self.assertNotIn(GRAND, str(unity))
+        hooks = definitions(HOOKS)
+        self.assertIn('sb_check_sar_proclamation', fields(fields(hooks['on_monthly_pulse'])['on_actions']))
+        handler = fields(hooks['sb_check_sar_proclamation'])
+        pulse = fields(handler['effect'])['c:TRN']
+        for early, west, north, east, unified in product((False, True), repeat=5):
+            world = FrontierB123Runtime()
+            trn = world.tags['TRN']
+            if early:
+                trn['vars']['sb_early_republic_var'] = 1
+            if unified:
+                trn['vars']['sb_transvaal_unity_resolved_var'] = 1
+            trn['owns_entire_state_region'] = {region for region, held in (
+                ('STATE_TRANSVAAL', west), ('STATE_NORTHERN_TRANSVAAL', north)) if held}
+            for province, _, _ in TRIGGERS['sb_controls_lydenburg_core']:
+                world.provinces[province[2:].split('.')[0]] = {'state': {'owner': trn if east else world.tags['LYD']}}
+            self.assertTrue(world.condition(handler['trigger'], trn))
+            world.effect(pulse, trn)
+            self.assertEqual(['sb_boer_prestige.002'], trn['events'])
+            self.assertEqual(west and north and east and not early, world.condition(naming, trn))
+            self.assertEqual(world.condition(naming, trn), world.condition(event['trigger'], trn))
+            if not early and west and north and east:
+                for tag in set(TAGS) - {'TRN'}:
+                    self.assertFalse(world.condition(event['trigger'], dict(trn, id=tag)))
+                with patch.dict(COURT_EFFECTS, MIGRATION):
+                    world.effect(event['immediate'], trn)
+                self.assertEqual({GRAND}, set(trn['modifiers']))
+                self.assertFalse(world.condition(event['trigger'], trn))
+                self.assertFalse(world.condition(handler['trigger'], trn))
+
+    def test_founders_get_the_landowner_hook_after_their_laws(self):
+        hook = 'sb_apply_boer_pro_inboekstelsel_ideology'
+        for effect, tag in (('sb_spawn_transvaal_republic_v2', 'TRN'), ('sb_found_zoutpansberg_republic', 'ZPB'),
+                            ('sb_found_lydenburg_republic', 'LYD')):
+            setup = next(body for body in nested(statements(object_block(TREK, effect)), 'c:' + tag)
+                         if 'sb_apply_boer_republic_spawn_setup' in fields(body))
+            keys = [k for k, _, _ in setup]
+            self.assertGreater(keys.index(hook), max(i for i, key in enumerate(keys)
+                                                     if key in ('activate_law', 'sb_apply_boer_republic_spawn_setup')))
+        entry = fields(definitions('common/journal_entries/1-02_sb_great_trek.txt')['je_sb_great_trek'])
+        world = FrontierB123Runtime()
+        for tag in ('LJT', 'NRD', 'NAL', 'KLR', 'NRP', 'SGO'):
+            self.assertIn((hook, '=', 'yes'), list(world.branches(entry['immediate'], {'id': tag})))
 
 
 @patch.dict(COURT_EFFECTS, {**EFFECTS, **definitions('common/scripted_effects/sb_boer_commandant_effects.txt')})

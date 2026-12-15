@@ -12,3 +12,71 @@ sb_maritz_death = {
 		}
 	}
 }
+
+on_monthly_pulse = { on_actions = { sb_backfill_ora_diamond_labour sb_check_sar_proclamation } }
+
+# The old Diamond Fields outcome left the homeland but no country receipt.
+sb_backfill_ora_diamond_labour = {
+	trigger = {
+		has_global_variable = sb_kimberley_remaining_potential_seeded_var
+		c:ORA ?= {
+			is_country_alive = yes
+			NOT = { has_variable = sb_ora_diamond_labour_completed_var }
+			NOT = { has_journal_entry = je_sb_griqualand_west_migrant_labour }
+			p:x68B5E8.state.owner = this
+			s:STATE_GRIQUALAND_WEST = { sb_is_republican_homeland = yes }
+		}
+	}
+	effect = {
+		c:ORA ?= {
+			set_variable = sb_ora_diamond_labour_completed_var
+			if = {
+				limit = { has_variable = sb_settled_drakensberg_var }
+				trigger_event = { id = sb_boer_prestige.001 popup = yes }
+			}
+		}
+	}
+}
+
+# The SAR name can follow conquest or peaceful reunification in either order.
+sb_check_sar_proclamation = {
+	trigger = {
+		c:TRN ?= {
+			is_country_alive = yes
+			OR = {
+				NOT = { has_variable = sb_sar_status_reconciled_var }
+				NOT = { has_modifier = sb_boer_grand_principality_status }
+			}
+		}
+	}
+	effect = {
+		c:TRN ?= {
+			# Check the old Lydenburg award once. Later territorial losses do not revoke the proclamation.
+			if = {
+				limit = { NOT = { has_variable = sb_sar_status_reconciled_var } }
+				set_variable = sb_sar_status_reconciled_var
+				if = {
+					limit = {
+						has_modifier = sb_boer_grand_principality_status
+						OR = {
+							has_variable = sb_early_republic_var
+							NOT = { sb_controls_transvaal_except_swazi = yes }
+						}
+					}
+					remove_modifier = sb_boer_grand_principality_status
+					if = {
+						limit = {
+							has_variable = sb_great_trek_completed_var
+							NOT = { has_modifier = sb_boer_principality_status }
+						}
+						add_modifier = { name = sb_boer_principality_status }
+					}
+				}
+			}
+			if = {
+				limit = { NOT = { has_modifier = sb_boer_grand_principality_status } }
+				trigger_event = { id = sb_boer_prestige.002 popup = yes }
+			}
+		}
+	}
+}

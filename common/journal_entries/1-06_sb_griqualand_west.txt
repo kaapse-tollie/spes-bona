@@ -77,7 +77,24 @@ je_sb_griqualand_west_migrant_labour = {
 				}
 			}
 		}
-		effect = {}
+		effect = {
+			if = {
+				limit = { country_definition = cd:ORA }
+				set_variable = sb_ora_diamond_labour_completed_var
+				if = {
+					limit = { has_variable = sb_settled_drakensberg_var }
+					trigger_event = { id = sb_boer_prestige.001 popup = yes }
+				}
+			}
+		}
+		event_outcome_desc = {
+			first_valid = {
+				triggered_desc = {
+					trigger = { country_definition = cd:ORA has_variable = sb_settled_drakensberg_var }
+					desc = event_effects_sb_boer_prestige.001_tt
+				}
+			}
+		}
 	}
 
 	outcome = {

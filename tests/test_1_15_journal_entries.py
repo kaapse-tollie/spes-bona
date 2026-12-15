@@ -69,10 +69,16 @@ COASTAL_SURVEY_OUTCOMES = {
 # Guard container access in status_desc, keep settled participants through outcome delivery,
 # and present DLC-style amaKhosi + uSuthu (with conditional Boer Commitment) outcomes.
 ZULULAND_CHIEFDOMS_RETAINED_FIELDS = "54de32bfa653cddbd9af8fb0b66a5f6217845d819d4340cfa07a729ffa5d387e"
+# The second successful Orange Free State journal opens the prestige event.
+ORA_PRESTIGE_COMPLETION_EFFECTS = {
+    'je_sb_griqualand_west_migrant_labour': '38f357a6b667d7b812bf4d7fce7c77bd685d00910d280ae9f87724a0bfa3fa9b',
+    'je_sb_settle_drakensberg': '1baf333775f7c4c7581408cfb8426710ec2ae566378822f0ca8481b30aec52b7',
+}
 # Both unity entries require independent partners and invalidate on subjugation.
+# The SAR name now determines Transvaal's prestige independently of Lydenburg.
 TRANSVAAL_UNITY_RETAINED_FIELDS = "b26ade93bb27c7898e088aae370dfbfe46d37542b35f4c492312a5910be02d50"
 TRANSVAAL_UNITY_OUTCOMES = {
-    ("complete", "effect_sha256"): "6fb06ff40967466bc829660de4fd88ab0fe10ca6845609924ca3b5223256cfb2",
+    ("complete", "effect_sha256"): "5f9fc298304414d379a7f3cb77c9f0a6cb89c7ce0107732f5a2189f062d3b9a9",
     ("invalid", "trigger_sha256"): "033f7280295047133f0555d6dabd7df7518ccefc1cef5ae2de5c26ec69cc290f",
 }
 ZPB_UNITY_RETAINED_FIELDS = "04aa425b781cfd5e96db5509a5ad1467b7887ef4a6b0c73c90476f9c5a376389"
@@ -212,6 +218,9 @@ class JournalMigrationTests(unittest.TestCase):
                                 value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_zpb_unity':
                                 value = ZPB_UNITY_OUTCOMES.get((expected['kind'], key), value)
+                            elif (record['key'] in ORA_PRESTIGE_COMPLETION_EFFECTS
+                                  and (expected['kind'], key) == ('complete', 'effect_sha256')):
+                                value = ORA_PRESTIGE_COMPLETION_EFFECTS[record['key']]
                             elif record['key'] == 'je_sb_transvaal_unity':
                                 value = TRANSVAAL_UNITY_OUTCOMES.get((expected['kind'], key), value)
                             if record['key'] == 'je_sb_bst_ora_frontier' and expected['kind'] == 'complete':
