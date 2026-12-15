@@ -598,7 +598,7 @@ class FrontierB123Runtime(CourtRuntime):
 
 
 class FrontierRepublicsWPB123(TestCase):
-    def test_dorsland_decision_claims_and_civilising_mission(self):
+    def test_dorsland_namaqualand_claims_and_malaria_prevention(self):
         decision = block('common/decisions/sb_namibia_decisions.txt', 'decision_sb_sponsor_dorsland_trek')
         for researched, claim_h, claim_n, taker in product((False, True), (False, True), (False, True), ('TRN', 'ORA')):
             with self.subTest(researched=researched, hereroland=claim_h, namaqualand=claim_n, taker=taker):
@@ -606,11 +606,11 @@ class FrontierRepublicsWPB123(TestCase):
                 rt.tags['LJT']['alive'] = False
                 country = rt.tags[taker]
                 if researched:
-                    country['has_technology_researched'] = {'civilizing_mission'}
+                    country['has_technology_researched'] = {'malaria_prevention'}
                 rt.tags['SWA']['has_claim'] = ({'s:STATE_HEREROLAND'} if claim_h else set()) | ({'s:STATE_NAMAQUALAND'} if claim_n else set())
                 shown = rt.condition(field(decision, 'is_shown'), country)
                 possible = rt.condition(field(decision, 'possible'), country)
-                self.assertEqual(taker == 'TRN' and researched and not (claim_h or claim_n), shown and possible)
+                self.assertEqual(taker == 'TRN' and researched and not claim_n, shown and possible)
         self.assertIn(('province', '=', 'p:x59AF4D'), field(field(field(decision, 'when_taken'), 'hidden_effect'), 'create_country'))
 
     def test_noord_creation_requires_actual_colony_and_boer_outcome(self):

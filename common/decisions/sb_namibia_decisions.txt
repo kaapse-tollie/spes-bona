@@ -137,14 +137,10 @@ decision_sb_sponsor_dorsland_trek = {
 		NOT = { has_global_variable = sb_dorsland_trek_founded }
 	}
 	possible = {
-		has_technology_researched = civilizing_mission
+		has_technology_researched = malaria_prevention
 		custom_tooltip = {
 			text = sb_dorsland_no_claimants_tt
-			NOT = {
-				any_country = {
-					OR = { has_claim = s:STATE_HEREROLAND has_claim = s:STATE_NAMAQUALAND }
-				}
-			}
+			NOT = { any_country = { has_claim = s:STATE_NAMAQUALAND } }
 		}
 	}
 	when_taken = {

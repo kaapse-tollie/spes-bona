@@ -298,3 +298,25 @@ class LydenburgTests(unittest.TestCase):
             hendrik.update(status)
             self.assertEqual('LYD_cornelis_potgieter', self.install(world)['template'])
             self.assertIs(world.countries['ZPB'], hendrik['owner'])
+
+
+class DorslandTests(unittest.TestCase):
+    def test_claims_technology_and_founding_guards(self):
+        decision = fields(definitions('common/decisions/sb_namibia_decisions.txt')['decision_sb_sponsor_dorsland_trek'])
+        for tech, herero, nama, founded, living, tag in product(
+                ('civilizing_mission', 'malaria_prevention'), *[(False, True)] * 4, ('TRN', 'ORA')):
+            world = FrontierB123Runtime()
+            world.tags['LJT']['alive'] = living
+            if founded:
+                world.global_vars['sb_dorsland_trek_founded'] = 1
+            country = world.tags[tag]
+            country['has_technology_researched'] = {tech}
+            world.tags['SWA']['has_claim'] = {region for region, held in (
+                ('s:STATE_HEREROLAND', herero), ('s:STATE_NAMAQUALAND', nama)) if held}
+            eligible = world.condition(decision['is_shown'] + decision['possible'], country)
+            self.assertEqual(tag == 'TRN' and tech == 'malaria_prevention' and not (nama or founded or living),
+                             eligible, (tech, herero, nama, founded, living, tag))
+        frontier = definitions('common/scripted_effects/sb_frontier_republics_effects.txt')
+        for nodes in (decision['when_taken'], frontier['sb_frontier_initialise_ljt'],
+                      frontier['sb_frontier_settle_trek_republic']):
+            self.assertNotIn('has_claim', str(nodes))
