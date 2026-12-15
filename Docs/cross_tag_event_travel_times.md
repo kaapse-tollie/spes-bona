@@ -50,7 +50,7 @@ The 1880 threshold represents the December 1879 international cable. The three-d
 | Zoutpansberg convention | TRN-ZPB `5`; ZPB appeal to ORA `8`, LYD `3`, NAL `8`; replies to TRN are ORA `5`, LYD `4`, NAL `5`, ZPB `5`. |
 | Boer compact renewals | Uses the ten-pair matrix above, evaluated from proposer and recipient. |
 | Marthinus coercive claim | TRN-ORA `5`; ORA-LYD `7`; ORA-ZPB `8`; ORA-NAL `5`; the `21-day` reply aggregation window remains unchanged. |
-| Other Boer notices | NAL-TRN voluntary union `5`; CAP-TRN Grey proposal `10`; ZPB creation notices to ORA/TRN/NAL `8/5/8`; TRN-SWZ border correspondence `5` each way. |
+| Other Boer notices | NAL-TRN voluntary union `5`; ZPB creation notices to ORA/TRN/NAL `8/5/8`; TRN-SWZ border correspondence `5` each way. (Sir George Grey's CAP-ORA and CAP-TRN proposals are retired.) |
 
 ### Imperial correspondence
 
@@ -200,11 +200,11 @@ The `minimum lag` column is the earliest defensible delay for the event as writt
 | `sb_boer_conventions.142/.160`, British anti-slavery response and Albany imposition | 1850s-1870s | London to TRN/ORA/ABY, roughly `9,100-9,780 km` | Steam mail, later cable | Often `7-90 days`, with longer retry timers | `45-55 days` before 1879; `1 day` after 1879. A DP created by the British response needs no additional second delay. |
 | `sb_boer_conventions.143-.151`, ZPB invokes the Boer compact | 1850s-1860s | ZPB-TRN `330-480 km`; ZPB-LYD `240 km`; ZPB-ORA `760 km`; ZPB-NAL `730 km` | Frontier courier | All appeals and the TRN summary use `3 days` | TRN `4-5`; LYD `3`; ORA `8`; NAL `8`. The equal three-day fan-out is implausible for ORA and NAL. |
 | `sb_boer_compacts.010`, compact-renewal offers | Any date | Dynamic pair: ORA-TRN `280-420 km`; ORA-ZPB `760`; ORA-LYD `610`; ORA-NAL `410`; TRN-ZPB `330-480`; TRN-LYD `230-380`; TRN-NAL `450-480`; ZPB-LYD `240`; ZPB-NAL `730`; LYD-NAL `500` | Frontier courier, later telegraph | Every recipient gets the offer after `1 day` | Before telegraph: respectively `3-5`, `8`, `7`, `5`, `4-5`, `3-4`, `5`, `3`, `8`, and `5 days`. Use `1 day` only once the relevant pair has telegraph access. |
-| `sb_martinus_confederation.002 -> .001`, Grey's Cape/Orange proposal | 1854-1861 | Cape Town-Bloemfontein about `910 km` | Cape post route | `7 days` | `6 days`. Current value is sound. |
+| `sb_martinus_confederation.002 -> .001`, Grey's Cape/Orange proposal *(retired)* | 1854-1861 | Cape Town-Bloemfontein about `910 km` | Retired (abstracted via Power Bloc subjugation) | Retired | Retired; save-compatibility stubs only. |
 | `sb_martinus_confederation.010-.048`, coercive Pretorius claim | 1854-1860s | TRN-ORA `280 km` from Potchefstroom or `420 km` from Pretoria; ORA-LYD `610`; ORA-ZPB `760`; ORA-NAL `410` | Frontier courier | TRN-ORA `7`; ORA backer events `7`; aggregate TRN response `21` | TRN-ORA `3-5`; ORA-LYD `7`; ORA-ZPB `8`; ORA-NAL `5`. The 21-day aggregation safely allows every reply. |
 | `sb_martinus_confederation.080-.082`, election and shared presidency | 1850s onward | Same ORA political process | Same-country administration | `1 day` | `0-1 day`; exempt. |
 | `sb_martinus_confederation.120-.121`, Natalia voluntarily joins the union | 1850s onward | Pietermaritzburg-Potchefstroom/Pretoria about `450-480 km` | Frontier courier | `3 days` | `5 days` before telegraph; `1 day` once connected. |
-| `sb_martinus_confederation.131 -> .130`, Grey's Transvaal proposal | Late 1850s-1860s | Cape Town-Potchefstroom/Pretoria about `1,270-1,310 km` | Cape post plus frontier courier | `7 days` | About `9-12 days` before a through telegraph route. |
+| `sb_martinus_confederation.131 -> .130`, Grey's Transvaal proposal *(retired)* | Late 1850s-1860s | Cape Town-Potchefstroom/Pretoria about `1,270-1,310 km` | Retired (abstracted via Power Bloc subjugation) | Retired | Retired; save-compatibility stubs only. |
 | `sb_swazi_border.1-.4`, TRN-SWZ border claim | 1850s-1860s | Potchefstroom-Lobamba about `410 km`, or Pretoria-Lobamba `310 km` | Frontier courier | `7 days` each way | `4-5 days`. Current value is conservative. |
 | `sb_cape.103/.200-.205`, Albany secession and London response | 1850s-1870s | Cape Town-London `9,670 km`; Cape Town-Grahamstown `750 km` | Steam mail and Cape post; Cape-Grahamstown telegraph after 1864 | CAP-GBR can be immediate; GBR-CAP `7/21 days`; CAP-ABY `14 days` | CAP-London `42-50 days` in the 1850s, `30 days` in the 1870s before 1879, then `1 day`; Cape-ABY `5 days` before 1864 or `1 day` after. The pre-cable imperial replies are too fast. |
 | `sb_cape.020/.030/.031`, Responsible Government | 1850s-1872 normally, but dynamic | Cape Town-London `9,670 km` | Steam mail, later cable | Several `1-7 day` follow-ups | `30-50 days` before 1879; `1 day` after 1879. Same-CAP cleanup events remain exempt. |
@@ -288,7 +288,7 @@ These are convenient script-facing bands for a future implementation pass. They 
 | `sb_griqualand_west` | Kimberley rows. |
 | `sb_imperial_confederation` | Scheme, Delagoa response, and Natal acceleration rows. |
 | `sb_klip_river_county` | Klip River row. |
-| `sb_martinus_confederation` | Grey, coercive claim, election, and NAL union rows. |
+| `sb_martinus_confederation` | Coercive claim, election, and NAL union rows (Grey proposal rows retired). |
 | `sb_namibia` | Mission/SWA administration row. |
 | `sb_natal_crisis` | Retief/Blood River and British ultimatum rows. |
 | `sb_swazi_border` | TRN-SWZ row. |

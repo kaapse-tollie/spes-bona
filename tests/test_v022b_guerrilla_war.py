@@ -3,6 +3,7 @@ import re
 import unittest
 
 from tests.test_zulu_court_politics import CourtRuntime, definitions as parcel_definitions, with_parameters
+from tests.test_zulu_frontier_followup import block, field
 from tests.test_zulu_institutions_laws import ROOT as PARCEL_ROOT
 from tools.check_override_inventory import extract_top_level_blocks as parcel_blocks
 
@@ -768,6 +769,85 @@ class GuerrillaEpisodeTests(unittest.TestCase):
         self.assertNotIn('remove_variable = sb_guerrilla_harshness_var', finish)
         self.assertIn('is_subject_of = c:GBR', finish.split('sb_bg_restore_republic')[0])
         self.assertNotIn('activate_law', find_object(effects, 'sb_bg_pacify_member'))
+
+
+class PretoriusEligibilityRuntime(ConstitutionRuntime):
+    def condition(self, nodes, scope, prev=None):
+        for key, op, value in nodes:
+            if key in ('is_at_war', 'is_active_in_diplomatic_play'):
+                if scope.get(key, False) != (value == 'yes'):
+                    return False
+            elif not super().condition([(key, op, value)], scope, prev):
+                return False
+        return True
+
+
+class GreyDeprecationTests(unittest.TestCase):
+    events = 'events/sb_martinus_confederation_events.txt'
+    ids = ('001', '002', '130', '131')
+
+    def test_no_dispatchers_eligibility_triggers_or_grey_variables_remain(self):
+        from tools.validate import mask_script_comments
+
+        retired = re.compile(
+            r'\bsb_martinus_(?:\w*grey\w*|\w*cape_alignment\w*|ora_cape_offer_live)\b'
+            r'|\bsb_martinus_confederation\.(?:' + '|'.join(self.ids) + r')\b'
+        )
+        for folder in ('common', 'events'):
+            for path in (PARCEL_ROOT / folder).rglob('*.txt'):
+                text = path.read_text(encoding='utf-8-sig')
+                if 'sb_martinus_' not in text:
+                    continue
+                # Only the four definitions may mention these IDs, even in event pools.
+                expected = [f'sb_martinus_confederation.{n}' for n in self.ids] if path == PARCEL_ROOT / self.events else []
+                self.assertCountEqual(expected, retired.findall(mask_script_comments(text)), path)
+
+    def test_queued_and_held_grey_events_cannot_apply_any_effect(self):
+        for number in self.ids:
+            with self.subTest(number=number):
+                event = block(self.events, f'sb_martinus_confederation.{number}')
+                self.assertCountEqual(event, [
+                    ('type', '=', 'country_event'),
+                    ('orphan', '=', 'yes'),
+                    ('hidden', '=', 'yes'),
+                    ('trigger', '=', [('always', '=', 'no')]),
+                    ('cancellation_trigger', '=', [('always', '=', 'yes')]),
+                ])
+
+    def test_existing_cape_dependency_keeps_its_pact_and_restoration_goal(self):
+        subject = 'subject_type_sb_cape_confederal_dependency'
+        action = 'sb_cape_confederal_dependency'
+        goal = 'sb_reestablish_cape_confederal_dependency'
+        dependency = block('common/subject_types/sb_subject_types.txt', subject)
+        self.assertEqual(action, field(dependency, 'diplomatic_action'))
+        self.assertEqual(goal, field(dependency, 're_establish_war_goal'))
+        pact = field(block('common/diplomatic_actions/sb_subject_relationships.txt', action), 'pact')
+        restoration = block('common/war_goal_types/sb_subject_restoration_war_goals.txt', goal)
+        self.assertEqual(subject, field(pact, 'subject_type'))
+        self.assertEqual(subject, field(restoration, 'subject_type'))
+
+    def test_pretorius_requires_current_independence_even_with_old_save_flags(self):
+        rt = PretoriusEligibilityRuntime()
+        ora = rt.refs['c:ORA']
+        ora.update(primaries={'cu:boer'}, laws={'law_type:law_presidential_republic'})
+        ora['vars'].update(sb_great_trek_completed_var=1, sb_martinus_blocked_by_cape_alignment_var=1,
+                           sb_martinus_cape_alignment_resolved_var=1)
+        for key in ('sb_martinus_ora_is_independent_candidate', 'sb_martinus_ora_has_durable_independent_authority'):
+            gate = block('common/scripted_triggers/sb_martinus_confederation_triggers.txt', key)
+            ora['overlord'] = rt.refs['c:CAP']
+            self.assertFalse(rt.condition(gate, ora))
+            del ora['overlord']
+            self.assertTrue(rt.condition(gate, ora))
+
+    def test_imperial_control_still_requires_a_level_one_subject(self):
+        rt = ConstitutionRuntime()
+        ora = rt.refs['c:ORA']
+        gate = block('common/scripted_triggers/sb_eastern_sphere_triggers.txt',
+                     'sb_is_imperial_confederation_level_1_british_subject')
+        ora.update(overlord=rt.gbr, top_overlord=rt.gbr, subject_type='subject_type_protectorate')
+        self.assertFalse(rt.condition(gate, ora))
+        ora['subject_type'] = 'subject_type_puppet'
+        self.assertTrue(rt.condition(gate, ora))
 
 
 class GuerrillaCampaignActionTests(unittest.TestCase):

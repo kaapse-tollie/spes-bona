@@ -157,10 +157,16 @@ class MonthlyTraversalParityTests(unittest.TestCase):
 
     def test_formation_retains_every_live_guard_and_scope(self):
         pinned = sorted(atoms(self.formation()))
-        # Only the obsolete Warren British-alignment country guard was retired.
-        self.assertEqual(226, len(pinned))
-        self.assertEqual('4beab08e6b139f0b1ac287a2f63898ad149472bfc7bf4eaf4e3f55ffc576c74c',
+        self.assertEqual(224, len(pinned))
+        self.assertEqual('69c164cc9c791cb3b3b644a7992913887f050a534902dd6c2b795f0a1b6b38cf',
                          sha256(repr(pinned).encode()).hexdigest())
+
+    def test_old_grey_reservations_do_not_block_formation(self):
+        countries = [
+            dict(id='ORA', vars={'sb_martinus_cape_alignment_pending_var'}),
+            dict(id='TRN', vars={'sb_martinus_trn_grey_confederation_pending_var'}),
+        ]
+        self.assertFalse(Runtime(countries).condition(self.formation(), {'id': 'FOREIGN_ROOT'}))
 
     def test_every_story_guard_still_blocks_even_on_retagged_holders(self):
         new = self.formation()

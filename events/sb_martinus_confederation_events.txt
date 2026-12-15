@@ -1,137 +1,23 @@
 ﻿namespace = sb_martinus_confederation
 
-# 1850s Boer confederal crisis: Grey alignment, Martinus Pretorius ambition,
-# dual presidency, confederation upgrade, and the British response.
+# Martinus Pretorius, the Dual Presidency and the Natalia union.
+# Grey's Confederation proposals are deprecated in favour of Vanilla Sovereign Empire Power Bloc subjugation.
+# Keep the four Grey event IDs inert for queued and open offers in older saves.
 
 sb_martinus_confederation.001 = {
 	type = country_event
-	placement = root
-
-	title = sb_martinus_confederation.001.t
-	desc = sb_martinus_confederation.001.d
-	flavor = sb_martinus_confederation.001.f
-
-	event_image = {
-		video = "gfx/event_pictures/africa_diplomats_negotiating.bk2"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_default.dds"
-	duration = 3
-
-	trigger = {
-		sb_martinus_ora_can_receive_cape_alignment = yes
-	}
-
-	option = {
-		name = sb_martinus_confederation.001.a
-		default_option = yes
-		set_variable = sb_martinus_cape_alignment_resolved_var
-		set_variable = sb_martinus_blocked_by_cape_alignment_var
-		if = {
-			limit = { has_variable = sb_martinus_cape_alignment_pending_var }
-			remove_variable = sb_martinus_cape_alignment_pending_var
-		}
-		c:CAP ?= {
-			create_diplomatic_pact = {
-				country = root
-				type = sb_cape_confederal_dependency
-			}
-			change_relations = {
-				country = root
-				value = 25
-			}
-		}
-		c:GBR ?= {
-			change_relations = {
-				country = root
-				value = 20
-			}
-		}
-		ai_chance = {
-			base = 55
-			modifier = {
-				trigger = {
-					c:GBR ?= {
-						relations:root >= relations_threshold:amicable
-					}
-				}
-				add = 25
-			}
-			modifier = {
-				trigger = {
-					has_variable = sb_bloemfontein_convention_accepted_var
-				}
-				add = 15
-			}
-		}
-	}
-
-	option = {
-		name = sb_martinus_confederation.001.b
-		set_variable = sb_martinus_cape_alignment_resolved_var
-		if = {
-			limit = { has_variable = sb_martinus_cape_alignment_pending_var }
-			remove_variable = sb_martinus_cape_alignment_pending_var
-		}
-		add_modifier = {
-			name = sb_ora_republican_defiance
-			months = 60
-		}
-		change_relations = {
-			country = c:CAP
-			value = -15
-		}
-		change_relations = {
-			country = c:GBR
-			value = -15
-		}
-		ai_chance = {
-			base = 45
-			modifier = {
-				trigger = {
-					ig:ig_armed_forces ?= { is_in_government = yes }
-				}
-				add = 20
-			}
-		}
-	}
+	orphan = yes
+	hidden = yes
+	trigger = { always = no }
+	cancellation_trigger = { always = yes }
 }
 
-# Cape-facing prelude to the Orange Free State alignment offer.
 sb_martinus_confederation.002 = {
 	type = country_event
-	placement = root
-
-	title = sb_martinus_confederation.002.t
-	desc = sb_martinus_confederation.002.d
-	flavor = sb_martinus_confederation.001.f
-
-	event_image = {
-		video = "gfx/event_pictures/africa_diplomats_negotiating.bk2"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_default.dds"
-	duration = 3
-
-	trigger = {
-		country_definition = cd:CAP
-		sb_cap_is_self_governing_colony = yes
-		c:ORA ?= {
-			has_variable = sb_martinus_cape_alignment_pending_var
-			sb_martinus_ora_can_receive_cape_alignment = yes
-		}
-	}
-
-	option = {
-		name = sb_martinus_confederation.002.a
-		default_option = yes
-		c:ORA ?= {
-			trigger_event = { id = sb_martinus_confederation.001 days = 7 popup = yes }
-		}
-		ai_chance = { base = 100 }
-	}
+	orphan = yes
+	hidden = yes
+	trigger = { always = no }
+	cancellation_trigger = { always = yes }
 }
 
 sb_martinus_confederation.010 = {
@@ -2072,134 +1958,16 @@ sb_martinus_confederation.121 = {
 
 sb_martinus_confederation.130 = {
 	type = country_event
-	placement = root
-
-	title = sb_martinus_confederation.130.t
-	desc = sb_martinus_confederation.130.d
-	flavor = sb_martinus_confederation.130.f
-
-	event_image = {
-		video = "gfx/event_pictures/africa_diplomats_negotiating.bk2"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_default.dds"
-	duration = 3
-
-	trigger = {
-		sb_martinus_trn_can_receive_grey_confederation = yes
-	}
-
-	option = {
-		name = sb_martinus_confederation.130.a
-		default_option = yes
-		set_variable = sb_martinus_trn_grey_confederation_resolved_var
-		set_variable = sb_martinus_trn_grey_confederation_blocked_var
-		if = {
-			limit = { has_variable = sb_martinus_trn_grey_confederation_pending_var }
-			remove_variable = sb_martinus_trn_grey_confederation_pending_var
-		}
-		c:CAP ?= {
-			create_diplomatic_pact = {
-				country = root
-				type = sb_cape_confederal_dependency
-			}
-			change_relations = {
-				country = root
-				value = 25
-			}
-		}
-		c:GBR ?= {
-			change_relations = {
-				country = root
-				value = 20
-			}
-		}
-		ai_chance = {
-			base = 70
-			modifier = {
-				trigger = {
-					c:GBR ?= {
-						relations:root >= relations_threshold:amicable
-					}
-				}
-				add = 20
-			}
-			modifier = {
-				trigger = {
-					c:ORA ?= {
-						is_country_alive = yes
-						is_direct_subject_of = c:CAP
-					}
-				}
-				add = 15
-			}
-		}
-	}
-
-	option = {
-		name = sb_martinus_confederation.130.b
-		set_variable = sb_martinus_trn_grey_confederation_resolved_var
-		if = {
-			limit = { has_variable = sb_martinus_trn_grey_confederation_pending_var }
-			remove_variable = sb_martinus_trn_grey_confederation_pending_var
-		}
-		add_modifier = {
-			name = sb_ora_republican_defiance
-			months = 60
-		}
-		change_relations = {
-			country = c:CAP
-			value = -15
-		}
-		change_relations = {
-			country = c:GBR
-			value = -15
-		}
-		ai_chance = {
-			base = 30
-			modifier = {
-				trigger = {
-					ig:ig_armed_forces ?= { is_in_government = yes }
-				}
-				add = 20
-			}
-		}
-	}
+	orphan = yes
+	hidden = yes
+	trigger = { always = no }
+	cancellation_trigger = { always = yes }
 }
 
-# Cape-facing prelude to Grey's Transvaal confederation offer.
 sb_martinus_confederation.131 = {
 	type = country_event
-	placement = root
-
-	title = sb_martinus_confederation.131.t
-	desc = sb_martinus_confederation.131.d
-	flavor = sb_martinus_confederation.130.f
-
-	event_image = {
-		video = "gfx/event_pictures/africa_diplomats_negotiating.bk2"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_default.dds"
-	duration = 3
-
-	trigger = {
-		country_definition = cd:CAP
-		sb_cap_is_self_governing_colony = yes
-		c:TRN ?= {
-			has_variable = sb_martinus_trn_grey_confederation_pending_var
-			sb_martinus_trn_can_receive_grey_confederation = yes
-		}
-	}
-
-	option = {
-		name = sb_martinus_confederation.131.a
-		default_option = yes
-		c:TRN ?= {
-			trigger_event = { id = sb_martinus_confederation.130 days = 10 popup = yes }
-		}
-		ai_chance = { base = 100 }
-	}
+	orphan = yes
+	hidden = yes
+	trigger = { always = no }
+	cancellation_trigger = { always = yes }
 }

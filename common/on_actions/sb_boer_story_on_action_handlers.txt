@@ -313,20 +313,6 @@ sb_on_trek_monthly_pulse_country = {
 
 			# 1850s Boer confederal crisis hooks. These only schedule one-off events
 			# or sync the active TRN-ORA confederal subject relationship.
-			if = {
-				limit = {
-					sb_martinus_ora_can_receive_cape_alignment = yes
-				NOT = { has_variable = sb_martinus_cape_alignment_pending_var }
-			}
-			set_variable = {
-				name = sb_martinus_cape_alignment_pending_var
-				days = 120
-			}
-			c:CAP ?= {
-				trigger_event = { id = sb_martinus_confederation.002 days = 14 popup = yes }
-			}
-		}
-
 		if = {
 			limit = { country_definition = cd:TRN has_variable = sb_martinus_union_install_pending_var }
 			sb_martinus_try_complete_pending_union_install = yes
@@ -765,20 +751,6 @@ sb_on_zpb_monthly_pulse_country = {
 					}
 				}
 			}
-
-		if = {
-			limit = {
-				sb_martinus_trn_can_receive_grey_confederation = yes
-				NOT = { has_variable = sb_martinus_trn_grey_confederation_pending_var }
-			}
-			set_variable = {
-				name = sb_martinus_trn_grey_confederation_pending_var
-				days = 120
-			}
-			c:CAP ?= {
-				trigger_event = { id = sb_martinus_confederation.131 days = 14 popup = yes }
-			}
-		}
 
 		if = {
 			limit = {
