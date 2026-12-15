@@ -13,6 +13,26 @@ GAME = find_game_root(None)
 
 @unittest.skipIf(GAME is None, "installed Vanilla sources unavailable")
 class OverlayContracts(unittest.TestCase):
+    def test_journal_panels_require_a_country_before_cmf_queries_groups_and_buttons(self):
+        hud = (GAME / 'gui/ingame_hud.gui').read_text(encoding='utf-8-sig')
+        cmf = ROOT.parent / 'Community Mod Framework/gui'
+        detail = (cmf / 'com_gui_journal_entry.gui').read_text(encoding='utf-8-sig')
+        overview = (cmf / 'com_gui_journal.gui').read_text(encoding='utf-8-sig')
+        self.assertIn('using = information_panels\n', hud)
+        self.assertIn('GuiScope.SetRoot(AccessPlayer.MakeScope)', detail)
+        self.assertIn('datamodel = "[JournalEntry.GetScriptedButtons]"', detail)
+        self.assertIn("ComJournalGroupSGui('com_international_organization_journal_entry_group_sgui')", overview)
+
+        header = 'template information_panels {'
+        native = extract_braced_object(hud, hud.index(header))
+        overlay = (ROOT / 'gui/zzz_sb_journal_entry_panel.gui').read_text(encoding='utf-8-sig')
+        panel = extract_braced_object(overlay, overlay.index(header))
+        guard = extract_braced_object(panel, panel.index('hbox = {'))
+        self.assertIn('visible = "[AccessPlayer.IsValid]"', guard)
+        panels = 'journal_entry_panel = {}\n\tjournal_panel = {}'
+        self.assertIn(panels.replace('\n\t', '\n\t\t'), guard)
+        self.assertEqual(native, panel.replace(guard, panels))
+
     def test_shared_outliner_row_keeps_cmf_spacing_and_sb_bar_visibility(self):
         source = (ROOT / 'gui/zzz_sb_international_situation_outliner.gui').read_text(encoding='utf-8-sig')
         cmf = (ROOT.parent / 'Community Mod Framework/gui/00_com_outliner_ongoing_types.gui').read_text(encoding='utf-8-sig')
@@ -28,6 +48,10 @@ class OverlayContracts(unittest.TestCase):
         cmf_bar_visibility = 'visible = "[Not( IsDataModelEmpty( JournalEntry.GetScriptedProgressBars ) )]"'
         self.assertEqual(1, actual.count(spacing))
         self.assertEqual(1, actual.count(bar_visibility))
+        # Both the visibility expression and native action-count text query scripted buttons.
+        guard = 'blockoverride "flowcontainer_properties" {\n\t\t\tvisible = "[AccessPlayer.IsValid]"'
+        self.assertIn(guard, actual)
+        actual = actual.replace(guard, 'blockoverride "flowcontainer_properties" {')
         expected, count = re.subn(
             r'blockoverride "progressbars_spacing"\s*\{\s*spacing = 6\s*\}', spacing, expected
         )

@@ -3,6 +3,7 @@
  parentanchor = hcenter direction = vertical spacing = 12
  flowcontainer = {
   datacontext = "[GetGlobalVariable('sb_zululand_live_zul_scope').GetCountry]"
+  visible = "[Country.IsValid]"
   direction = vertical spacing = 12
   textbox = { text = "sb_chiefs_contest_status" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 } }
   divider_clean = { }
@@ -36,6 +37,7 @@
  }
  flowcontainer = {
   datacontext = "[GetGlobalVariable('sb_zululand_live_zul_scope').GetCountry]"
+  visible = "[Country.IsValid]"
   direction = vertical ignoreinvisible = yes spacing = 2
   tooltip = "sb_usuthu_influence_tooltip"
   textbox = { text = "sb_chiefs_active_interventions" autoresize = yes multiline = yes minimumsize = { 504 -1 } maximumsize = { 504 -1 } }
@@ -66,9 +68,11 @@
   item = {
    flowcontainer = {
     datacontext = "[Scope.GetCountry]"
-    visible = "[GetScriptedGui('sb_chiefs_roster_country').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+    visible = "[Scope.GetCountry.IsValid]"
     direction = vertical spacing = 8
-    sb_chiefs_house_roster = { }
+    sb_chiefs_house_roster = {
+     visible = "[GetScriptedGui('sb_chiefs_roster_country').IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+    }
    }
   }
  }

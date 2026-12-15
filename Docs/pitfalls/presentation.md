@@ -212,6 +212,20 @@ and liveness separately: Victoria 3's GUI `Character` type does not expose
 rosters must gate row visibility through a country-rooted scripted GUI checking
 `is_character_alive = yes` on the saved character scope.
 
+An untyped trigger error at a button’s `visible` block can indicate an
+invalid country supplied by the UI. A single transition can produce many
+log entries as widgets refresh. Compare timestamps and callers before
+counting incidents or changing button eligibility.
+
+Guard the parent of the query. The CMF journal overview and detail panel
+both query groups through `AccessPlayer`, and the pinned action count can
+evaluate button visibility even with the panel closed. A country journal
+widget can check `JournalEntry.GetCountry.IsValid` as in Vanilla’s
+`rlit_widgets.gui`. Shared situations can lack a journal country. Instead,
+check the country in the live data context and each list item before using
+it as a scripted GUI root. Test country changes, observer transitions and
+the disappearance of a rebel country with the journal open and pinned.
+
 <a id="ui-11"></a>
 
 ## UI-11 — Give each button one interaction target

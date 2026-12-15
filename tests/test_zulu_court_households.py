@@ -9,6 +9,20 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class CourtHouseholds(unittest.TestCase):
+    def test_country_scoped_rosters_wait_for_each_actual_owner(self):
+        court = (ROOT/'gui/sb_prerogative_progress_bars.gui').read_text(encoding='utf-8-sig')
+        self.assertIn('visible = "[JournalEntry.GetCountry.IsValid]"', court.split('textbox = {', 1)[0])
+        chiefs = (ROOT/'gui/sb_zululand_chiefdoms_progress_bars.gui').read_text(encoding='utf-8-sig')
+        self.assertNotIn('JournalEntry.GetCountry', chiefs)
+        live = '''datacontext = "[GetGlobalVariable('sb_zululand_live_zul_scope').GetCountry]"'''
+        self.assertEqual(2, chiefs.count(live))
+        for panel in chiefs.split(live)[1:]:
+            self.assertIn('visible = "[Country.IsValid]"', panel.split('textbox = {', 1)[0])
+        row = chiefs.split('datacontext = "[Scope.GetCountry]"', 1)[1]
+        parent, roster = row.split('sb_chiefs_house_roster = {', 1)
+        self.assertIn('visible = "[Scope.GetCountry.IsValid]"', parent)
+        self.assertIn("GetScriptedGui('sb_chiefs_roster_country').IsShown(GuiScope.SetRoot(Country.MakeScope)", roster)
+
     def test_rosters_use_valid_character_handles(self):
         for path in (ROOT/'gui').rglob('*.gui'):
             gui=path.read_text(encoding='utf-8-sig')
