@@ -296,7 +296,18 @@ class CapeImperialIdeologyTests(unittest.TestCase):
         inboekstelsel = object_block("common/laws/02_sb_inboekstelsel_slavery.txt", "law_discrete_inboekstelsel")
         self.assertRegex(inboekstelsel, r"(?m)^\s*parent\s*=\s*law_legacy_slavery\b")
 
-    def test_cape_balance_tracks_bureaucracy_and_internal_security_laws(self):
+    def test_cape_settlers_prefer_national_supremacy_and_boers_prefer_ethnostate(self):
+        settlers = ("settler_separatist", "settler_colonialist_leader", "settler_colonialist")
+        boers = ("volksraad_elitism", "volksraad_elitism_leader", "afrikaner_bond_settler", "ng_kerk")
+        for name in settlers + boers:
+            with self.subTest(ideology=name):
+                ideology = object_block("common/ideologies/sb_ideologies.txt", f"ideology_sb_{name}")
+                group = object_block_from_source(ideology, "lawgroup_citizenship")
+                stances = dict(re.findall(r"^\s*(law_\w+)\s*=\s*(\w+)", group, re.MULTILINE))
+                self.assertEqual("strongly_approve" if name in settlers else "approve", stances["law_national_supremacy"])
+                self.assertEqual("approve" if name in settlers else "strongly_approve", stances["law_ethnostate"])
+
+    def test_cape_balance_tracks_bureaucracy_and_ignores_internal_security(self):
         bar = object_block(
             "common/scripted_progress_bars/sb_progress_bars.txt",
             "sb_cape_balance_bar",
@@ -304,8 +315,6 @@ class CapeImperialIdeologyTests(unittest.TestCase):
         expected = {
             "sb_cape_imperial_administration_law": "0.1",
             "sb_cape_elected_bureaucrats_law": "0.1",
-            "sb_cape_secret_police_law": "0.2",
-            "sb_cape_guaranteed_liberties_law": "0.2",
         }
         for desc, value in expected.items():
             self.assertRegex(
@@ -317,6 +326,8 @@ class CapeImperialIdeologyTests(unittest.TestCase):
             "law_appointed_bureaucrats",
             "law_no_home_affairs",
             "law_national_guard",
+            "law_secret_police",
+            "law_guaranteed_liberties",
         ):
             self.assertNotIn(neutral_law, bar)
 

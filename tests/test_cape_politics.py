@@ -65,8 +65,8 @@ class CapePolitics(unittest.TestCase):
         labels = (ROOT / 'localization/english/sb_l_english.yml').read_text(encoding='utf-8-sig')
         keys = set(re.findall(r'^\s*([\w.]+):', labels, re.M))
         rows = [(k, v) for k, _, v in walk(MONTHLY) if k in ('progress_condition', 'else', 'if', 'else_if')]
-        self.assertEqual(59, len(rows))
-        self.assertEqual(43, sum(k in ('progress_condition', 'else') for k, _ in rows))
+        self.assertEqual(57, len(rows))
+        self.assertEqual(41, sum(k in ('progress_condition', 'else') for k, _ in rows))
         for kind, row in rows:
             limit = field(row, 'limit')
             enacting = any(k == 'is_enacting_law' for k, _, _ in walk(limit))
@@ -91,7 +91,9 @@ class CapePolitics(unittest.TestCase):
         self.assertEqual(-10, drift('sb_imperial_administration'))
         self.assertEqual(10, drift('elected_bureaucrats'))
         self.assertEqual(50, drift('sb_non_racialism'))
-        self.assertEqual(-50, drift('ethnostate', 'secret_police', enacting='no_colonial_affairs'))
+        for security in ('no_home_affairs', 'national_guard', 'secret_police', 'guaranteed_liberties'):
+            self.assertEqual(0, drift(security), security)
+            self.assertEqual(-30, drift('ethnostate', security, enacting='no_colonial_affairs'), security)
         self.assertEqual(-20, drift('multicultural', 'agrarianism', enacting='landed_voting',
                                     cabinet=('rural_folk', 'landowners', 'petty_bourgeoisie'),
                                     modifiers=('sb_cape_favour_liberals',), balance=60))

@@ -68,6 +68,8 @@ COASTAL_SURVEY_OUTCOMES = {
 # Guard container access in status_desc, keep settled participants through outcome delivery,
 # and present DLC-style amaKhosi + uSuthu (with conditional Boer Commitment) outcomes.
 ZULULAND_CHIEFDOMS_RETAINED_FIELDS = "54de32bfa653cddbd9af8fb0b66a5f6217845d819d4340cfa07a729ffa5d387e"
+# The original Cape monthly sequence with only the two Internal Security factors removed.
+CAPE_BALANCE_RETAINED_FIELDS = "b68d204c419a1ca5a68110d1fffd472715f255efe27cb32f616a807decb8b5a5"
 
 
 def digest(value):
@@ -251,7 +253,9 @@ class JournalMigrationTests(unittest.TestCase):
         self.assertEqual(4, sum(r['custom'] for r in CONTRACTS['bars']))
         for record in CONTRACTS['bars']:
             nodes = definition(ROOT / record['file'], record['key'])
+            retained_fields = record['retained_fields_sha256']
             if record['key'] == 'sb_cape_balance_bar':
+                retained_fields = CAPE_BALANCE_RETAINED_FIELDS
                 # Compare the native first-match chains against the original if/else_if
                 # contract, including every limit, sign, label, amount and position.
                 monthly = next(v for k, _, v in nodes if k == 'monthly_progress')
@@ -298,7 +302,7 @@ class JournalMigrationTests(unittest.TestCase):
                     return [(k, op, strip_hover_guards(v) if isinstance(v, list) else v)
                             for k, op, v in ns if (k, op, v) not in guard]
                 nodes = strip_hover_guards(nodes)
-            self.assertEqual(record['retained_fields_sha256'], digest([n for n in nodes if n[0] not in styling]), record['key'])
+            self.assertEqual(retained_fields, digest([n for n in nodes if n[0] not in styling]), record['key'])
             fields = {k: v for k, _, v in nodes}
             self.assertNotIn('double_sided_bad', fields)
             if record['custom'] and record['key'] != 'sb_zululand_chiefdom_balance_bar':
