@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import struct
 import unittest
 
 from tests.je_outcomes import outcome_field, outcome_nodes
@@ -132,17 +133,24 @@ class FrontierTweaksTests(unittest.TestCase):
         self.assertNotIn("amendment_sb_chiefly_levy", amendments)
 
     def test_customary_muster_uses_low_officer_staffing_and_excludes_competitors(self):
+        from tests.test_not_grouping import definition, field
+
         path = "common/production_methods/sb_customary_muster.txt"
-        muster = object_block(path, "pm_sb_customary_muster_conscription")
-        for token in (
-            "soldiers = 99",
-            "officers = 1",
-            "law_sb_amabutho_system",
-            "law_sb_chiefly_levy",
-            "building_training_rate_add = 100",
-            "building_training_rate_add = 20",
-        ):
-            self.assertIn(token, muster)
+        key = "pm_sb_customary_muster_conscription"
+        muster = definition(path, key)
+        self.assertEqual([
+            ("unscaled", "=", [("building_training_rate_add", "=", "100")]),
+            ("level_scaled", "=", [("building_training_rate_add", "=", "20")]),
+        ], field(muster, "building_modifiers"))
+        self.assertEqual({"soldiers": "99", "officers": "1"},
+                         {k: v for k, _, v in field(muster, "profession_ratio")})
+        self.assertCountEqual(["law_sb_amabutho_system", "law_sb_chiefly_levy"],
+                              [k for k, _, _ in field(muster, "unlocking_laws")])
+        self.assertIn(f'{key}:0 "Traditional training"', text("localization/english/sb_bst_l_english.yml"))
+        icon = ROOT / field(muster, "texture").strip('"')
+        header = icon.read_bytes()[:128]
+        self.assertEqual(b"DDS ", header[:4])
+        self.assertEqual((104, 104, 7), struct.unpack_from("<II8xI", header, 12))  # Height, width, mip levels.
 
         for method in (
             "pm_no_organization_conscription",
