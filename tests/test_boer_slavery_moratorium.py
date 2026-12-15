@@ -46,6 +46,9 @@ class ConventionRuntime(SettlementRuntime):
     def condition(self, nodes, scope, prev=None):
         for node in nodes:
             key, _, value = node
+            # 1.15.3 resolves these nested type blocks as building_type at load time.
+            if key in ('currently_enacting_law.type', 'type') and isinstance(value, list):
+                raise AssertionError(f'Cannot enter a law_type through {key}')
             if key == 'is_same_law_group_as':
                 passed = scope in SLAVERY | {BAN} and value in SLAVERY | {BAN}
             elif key == 'is_enacting_law':
@@ -171,13 +174,15 @@ class BoerSlaveryTests(unittest.TestCase):
         self.ora['laws'] = set()
         for law in SLAVERY | {BAN, 'law_type:law_national_militia'}:
             self.rt.scopes['sb_bg_law_type'] = law
+            active = {'type': law}
+            self.ora['active_law:lawgroup_slavery'] = active if law in SLAVERY | {BAN} else {'type': BAN}
             for locked in (True, False):
                 self.ora['modifiers'] = {LOCK} if locked else set()
                 self.rt.scopes['root']['modifiers'] = set() if locked else {LOCK}
                 actions = list(self.rt.branches(law_actions, self.ora))
                 self.assertEqual(not locked or law not in SLAVERY, bool(direct(actions, 'activate_law')))
                 self.assertEqual(not locked or law not in SLAVERY | {BAN},
-                                 self.rt.condition([('OR', '=', amendment_guard)], {'type': law}))
+                                 self.rt.condition([('OR', '=', amendment_guard)], active))
 
     def test_ora_startup_after_global_history_and_foreign_root_idempotence(self):
         history = field(block('common/history/countries/ora - oranje.txt', 'COUNTRIES'), 'c:ORA')

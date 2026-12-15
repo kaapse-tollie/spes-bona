@@ -4,7 +4,7 @@ Read when: Scope changes, shared helpers, saved actors or foreign event roots.
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.1 builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.3 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -29,6 +29,14 @@ intended actor.
 enter its `owner` before country operations. International journal pulses
 can have no country root. A country predicate at either root can fail even
 when the intended country is eligible.
+
+In 1.15.3 the loader reported a `building_type` and `law_type` conflict when
+`is_same_law_group_as` was nested inside `currently_enacting_law.type` or
+an active law’s `type` block. Use country-level `is_enacting_law` checks for
+pending bills. Inside `every_active_law`, compare `this` with the country’s
+active law, such as `scope:sb_bg_republic.active_law:lawgroup_slavery`.
+A fixture that treats every `type` link as a law type misses this failure.
+Check a fresh launch log.
 
 Option AI conditions also inherit the event's scope. Evaluate country-only
 predicates in the intended country context; a state event can enter its `owner`

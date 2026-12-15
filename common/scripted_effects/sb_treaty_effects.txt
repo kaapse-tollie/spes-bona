@@ -1103,8 +1103,13 @@ sb_apply_boer_convention_acceptance = {
 	set_country_type = recognized
 	if = {
 		limit = {
-			currently_enacting_law.type ?= { is_same_law_group_as = law_type:law_slavery_banned }
-			NOT = { is_enacting_law = law_type:law_slavery_banned }
+			OR = {
+				is_enacting_law = law_type:law_legacy_slavery
+				is_enacting_law = law_type:law_discrete_inboekstelsel
+				is_enacting_law = law_type:law_debt_slavery
+				is_enacting_law = law_type:law_slave_trade
+				is_enacting_law = law_type:law_colonial_slavery
+			}
 		}
 		cancel_enactment = yes
 	}
