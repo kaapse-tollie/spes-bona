@@ -2,9 +2,10 @@
 # including an unbacked replacement for a pledge that is no longer available.
 sb_bechuanaland_open_warren_decision = {
 	sb_bechuanaland_reserve_warren_decision = yes
+	c:GBR = { set_variable = { name = sb_bechuanaland_response_window_var months = 4 } }
 	container:sb_bechuanaland_corridor_state = {
 		set_variable = { name = sb_warren_phase_var value = $PHASE$ }
-		set_variable = { name = sb_warren_choice_window_var months = 4 }
+		set_variable = sb_warren_choice_window_var
 		if = { limit = { NOT = { has_variable = sb_warren_sequence_var } } set_variable = { name = sb_warren_sequence_var value = 0 } }
 		change_variable = { name = sb_warren_sequence_var add = 1 }
 	}

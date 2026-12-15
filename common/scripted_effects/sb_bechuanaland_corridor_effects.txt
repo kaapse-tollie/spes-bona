@@ -5,7 +5,7 @@
 #   phase marker, score, and participant list.
 # - The one contextless corridor JE receives only the scopes and values needed by
 #   its presentation; it is addressed through GBR's standard je: link.
-# - Country variables are reserved for country-local cooldowns and modifiers.
+# - GBR times the mutually exclusive response windows. The container owns their flags.
 # - Queue effects consume one decision lease before recording one pending route.
 # - Launch effects consume that route only after all participants validate.
 # - Settlement effects save their event scopes before destroying the container.
@@ -1131,6 +1131,44 @@ sb_bechuanaland_remove_british_botswana_claim = {
 	}
 }
 
+# Container scope. Native duration counters on this holder do not tick.
+sb_bechuanaland_expire_corridor_timers = {
+	if = {
+		limit = { has_variable = sb_bechuanaland_resolution_grace_var }
+		if = {
+			# Recover the opening date of an old save from the shared JE. An
+			# outstanding popup has no saved start date, so allow one full window.
+			limit = { NOT = { has_variable = sb_bechuanaland_grace_until_var } }
+			set_variable = {
+				name = sb_bechuanaland_grace_until_var
+				value = {
+					value = game_date
+					add = 360
+					c:GBR ?= { je:je_sb_bechuanaland_corridor ?= { subtract = journal_entry_age } }
+				}
+			}
+			c:GBR ?= { set_variable = { name = sb_bechuanaland_response_window_var months = 4 } }
+		}
+		if = {
+			limit = { var:sb_bechuanaland_grace_until_var <= game_date }
+			remove_variable = sb_bechuanaland_resolution_grace_var
+			remove_variable = sb_bechuanaland_grace_until_var
+		}
+	}
+	if = {
+		limit = { NOT = { c:GBR ?= { has_variable = sb_bechuanaland_response_window_var } } }
+		if = {
+			limit = { has_variable = sb_bechuanaland_caprivi_decision_pending_var }
+			sb_bechuanaland_clear_escalation_decision = yes
+		}
+		if = { limit = { has_variable = sb_warren_choice_window_var } remove_variable = sb_warren_choice_window_var }
+		if = { limit = { has_variable = sb_bechuanaland_crisis_boer_choice_dispatched_var } remove_variable = sb_bechuanaland_crisis_boer_choice_dispatched_var }
+		if = { limit = { has_variable = sb_bechuanaland_sgo_annexation_offer_pending_var } remove_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
+		if = { limit = { has_variable = sb_bechuanaland_british_settlement_pending_var } remove_variable = sb_bechuanaland_british_settlement_pending_var }
+		if = { limit = { has_variable = sb_bechuanaland_boer_swa_settlement_pending_var } remove_variable = sb_bechuanaland_boer_swa_settlement_pending_var }
+	}
+}
+
 # Root-agnostic terminal routing for prerequisites lost after the corridor opens.
 sb_bechuanaland_handle_post_open_lifecycle = {
 	if = {
@@ -1149,6 +1187,7 @@ sb_bechuanaland_handle_post_open_lifecycle = {
 			NOT = { has_global_variable = sb_bechuanaland_corridor_resolved_global_var }
 			container_exists = sb_bechuanaland_corridor_state
 		}
+		container:sb_bechuanaland_corridor_state = { sb_bechuanaland_expire_corridor_timers = yes }
 		sb_bechuanaland_refresh_influence_scopes = yes
 		if = {
 			limit = { NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_boers_vs_britain_mode_var } } }
@@ -1276,7 +1315,9 @@ sb_bechuanaland_open_corridor_is = {
 	set_global_variable = sb_bechuanaland_corridor_open_global_var
 	sb_bechuanaland_create_corridor_container = yes
 	container:sb_bechuanaland_corridor_state = {
-		set_variable = { name = sb_bechuanaland_resolution_grace_var months = 12 }
+		set_variable = sb_bechuanaland_resolution_grace_var
+		set_variable = { name = sb_bechuanaland_grace_until_var value = game_date }
+		change_variable = { name = sb_bechuanaland_grace_until_var add = 360 }
 	}
 	sb_bechuanaland_clear_arid_corridor_modifier = yes
 	s:STATE_BOTSWANA = { add_claim = c:GBR }
@@ -1791,9 +1832,10 @@ sb_bechuanaland_reserve_warren_decision = {
 
 sb_bechuanaland_reserve_caprivi_decision = {
 	# Outlive each three-month Caprivi event; keep attempt_active_var until resolved or repaired.
+	c:GBR = { set_variable = { name = sb_bechuanaland_response_window_var months = 4 } }
 	container:sb_bechuanaland_corridor_state = {
-		set_variable = { name = sb_bechuanaland_crisis_decision_pending_var months = 4 }
-		set_variable = { name = sb_bechuanaland_caprivi_decision_pending_var months = 4 }
+		set_variable = sb_bechuanaland_crisis_decision_pending_var
+		set_variable = sb_bechuanaland_caprivi_decision_pending_var
 		set_variable = sb_bechuanaland_caprivi_attempt_active_var
 	}
 }
@@ -1806,9 +1848,8 @@ sb_bechuanaland_queue_sgo_annexation_offer = {
 			sb_bechuanaland_crisis_escalation_available = yes
 		}
 		# Outlive the three-month event so the monthly pulse cannot cancel or re-dispatch it.
-		container:sb_bechuanaland_corridor_state = {
-			set_variable = { name = sb_bechuanaland_sgo_annexation_offer_pending_var months = 4 }
-		}
+		c:GBR = { set_variable = { name = sb_bechuanaland_response_window_var months = 4 } }
+		container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_sgo_annexation_offer_pending_var }
 		c:SGO ?= { trigger_event = { id = sb_bechuanaland_corridor.035 days = 1 popup = yes } }
 	}
 }
@@ -1833,9 +1874,8 @@ sb_bechuanaland_queue_british_settlement_once = {
 		if = {
 			limit = { c:GBR ?= { is_country_alive = yes } }
 			# Outlive the three-month event so the monthly pulse cannot cancel or re-dispatch it.
-			container:sb_bechuanaland_corridor_state = {
-				set_variable = { name = sb_bechuanaland_british_settlement_pending_var months = 4 }
-			}
+			c:GBR = { set_variable = { name = sb_bechuanaland_response_window_var months = 4 } }
+			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_settlement_pending_var }
 			c:GBR ?= { trigger_event = { id = sb_bechuanaland_corridor.040 popup = yes } }
 		}
 		else = {
@@ -3718,9 +3758,8 @@ sb_bechuanaland_try_launch_pending_crisis = {
 						NOT = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_boer_choice_dispatched_var } }
 					}
 					# Outlive the three-month event so the monthly pulse cannot dispatch duplicates.
-					container:sb_bechuanaland_corridor_state = {
-						set_variable = { name = sb_bechuanaland_crisis_boer_choice_dispatched_var months = 4 }
-					}
+					c:GBR = { set_variable = { name = sb_bechuanaland_response_window_var months = 4 } }
+					container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_crisis_boer_choice_dispatched_var }
 					if = {
 						limit = { container:sb_bechuanaland_corridor_state = { has_variable = sb_bechuanaland_crisis_direct_route_var } }
 						container:sb_bechuanaland_corridor_state.var:sb_bechuanaland_boer_actor_scope = {
@@ -4486,11 +4525,12 @@ sb_bechuanaland_queue_boer_swa_settlement_event = {
 		sb_bechuanaland_snapshot_boer_swa_settlement_actors = yes
 		sb_bechuanaland_restore_cap_prewar_subject_type = yes
 		sb_bechuanaland_sync_influence_bar = yes
+		c:GBR = { set_variable = { name = sb_bechuanaland_response_window_var months = 4 } }
 		container:sb_bechuanaland_corridor_state = {
 			set_variable = sb_bechuanaland_boer_swa_victory_var
 			# Outlive the three-month event so the monthly pulse cannot cancel or re-dispatch it,
 			# while still recovering if the recipient disappears.
-			set_variable = { name = sb_bechuanaland_boer_swa_settlement_pending_var months = 4 }
+			set_variable = sb_bechuanaland_boer_swa_settlement_pending_var
 			if = { limit = { has_variable = sb_bechuanaland_boer_swa_settlement_recipient_scope } remove_variable = sb_bechuanaland_boer_swa_settlement_recipient_scope }
 		}
 		if = {
@@ -5154,6 +5194,9 @@ sb_bechuanaland_maintain_crisis_support = {
 }
 
 sb_bechuanaland_cleanup_corridor_crisis = {
+	c:GBR ?= {
+		if = { limit = { has_variable = sb_bechuanaland_response_window_var } remove_variable = sb_bechuanaland_response_window_var }
+	}
 	sb_bechuanaland_rollback_unbound_launch_claims = yes
 	sb_bechuanaland_clear_exact_goal_target_scopes = yes
 	sb_bechuanaland_clear_launch_leases = yes
