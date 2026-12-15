@@ -77,6 +77,20 @@ je_sb_great_trek = {
 	}
 
 	immediate = {
+		# These republics open the Trek after their own founding law packages.
+		if = {
+			limit = {
+				OR = {
+					country_definition = cd:NAL
+					country_definition = cd:KLR
+					country_definition = cd:SGO
+					country_definition = cd:NRP
+					country_definition = cd:LJT
+					country_definition = cd:NRD
+				}
+			}
+			sb_apply_boer_pro_inboekstelsel_ideology = yes
+		}
 		# Grant migration pull modifier to ALL currently owned states.
 		# This attracts Boer pops from the Cape Colony, simulating the historical
 		# trekker influx. Uses is_decaying = no so it persists until JE completes.

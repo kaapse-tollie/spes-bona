@@ -44,7 +44,7 @@ class RebaseTests(unittest.TestCase):
         )
         self.assertEqual(3, inventory["schema_version"])
         self.assertEqual(49, len(inventory["same_path_files"]))
-        self.assertEqual(165, len(inventory["keyed_overrides"]))
+        self.assertEqual(167, len(inventory["keyed_overrides"]))
         self.assertEqual(18, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
         self.assertEqual(7, len(inventory["localization_replace_files"]))
@@ -96,7 +96,14 @@ class RebaseTests(unittest.TestCase):
             "TRN_thomas_francois_burgers",
             "battle_victory_score", "is_in_guerilla_war", "dp_increase_autonomy",
         }
+        v022_4_dec14_keyed = {
+            ("common/law_groups/zz_sb_slavery_law_group.txt", "REPLACE", "lawgroup_slavery"),
+            ("common/scripted_effects/zz_sb_slavery_ideology_effects.txt", "REPLACE", "switch_from_colonial_slavery_to_pro_slavery"),
+        }
         for entry in reviewed_entries:
+            if (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v022_4_dec14_keyed:
+                self.assertEqual("2026-12-14", entry["rebase_date"], entry)
+                continue
             if (
                 entry.get("path") in v022_3_dec13_paths
                 or (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v022_3_dec13_keyed

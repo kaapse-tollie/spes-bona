@@ -81,13 +81,12 @@ class FrontierSettlerIdeologyTests(unittest.TestCase):
             "law_oligarchy = strongly_disapprove",
             "law_autocracy = strongly_disapprove",
             "law_technocracy = strongly_disapprove",
-            "law_legacy_slavery = strongly_approve",
-            "law_slave_trade = neutral",
         ):
             self.assertIn(token, ideology)
         for token in (
             "law_anarchy",
             "law_sb_non_racialism",
+            "lawgroup_slavery",
             "law_discrete_inboekstelsel",
             "law_slavery_banned",
         ):

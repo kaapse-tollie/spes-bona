@@ -224,13 +224,16 @@ sb_boer_conventions.161 = {
 
 	option = {
 		name = sb_boer_conventions.161.b
-		custom_tooltip = sb_boer_conventions_frontier_order_warning_tt
 		remove_variable = sb_sand_river_convention_pending_var
 		set_variable = sb_sand_river_convention_resolved_var
 		if = {
-			limit = { NOT = { has_law = law_type:law_slave_trade } }
-			activate_law = law_type:law_discrete_inboekstelsel
-			sb_add_expanded_inboekstelsel_amendment = yes
+			limit = { NOT = { has_modifier = sb_boer_convention_slavery_moratorium } }
+			custom_tooltip = sb_boer_conventions_frontier_order_warning_tt
+			if = {
+				limit = { NOT = { has_law = law_type:law_slave_trade } }
+				activate_law = law_type:law_discrete_inboekstelsel
+				sb_add_expanded_inboekstelsel_amendment = yes
+			}
 		}
 		change_relations = {
 			country = c:GBR
@@ -626,6 +629,115 @@ sb_boer_conventions.162 = {
 	}
 }
 
+# Reconcile ORA's Landowners once after Vanilla global history has run.
+sb_boer_conventions.163 = {
+	type = country_event
+	hidden = yes
+	immediate = {
+		sb_apply_boer_pro_inboekstelsel_ideology = yes
+	}
+}
+
+# Mirrors Vanilla slavery_law_events.7 for ideology_sb_pro_inboekstelsel without duplicating a Vanilla event ID.
+sb_boer_conventions.164 = {
+	type = country_event
+	placement = root
+	title = sb_boer_conventions.164.t
+	desc = sb_boer_conventions.164.d
+	flavor = sb_boer_conventions.164.f
+
+	duration = 3
+
+	cooldown = { days = long_modifier_time }
+
+	event_image = {
+		video = "unspecific_politicians_arguing"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	trigger = {
+		has_law = law_type:law_slavery_banned
+		any_interest_group = {
+			has_ideology = ideology:ideology_sb_pro_inboekstelsel
+		}
+		NOT = {
+			any_interest_group = {
+				OR = {
+					has_ideology = ideology:ideology_pro_slavery
+					has_ideology = ideology:ideology_pro_slavery_colonial
+				}
+			}
+		}
+		NOT = { has_variable = slavery_recently_abolished }
+	}
+
+	cancellation_trigger = { NOT = { has_law = law_type:law_slavery_banned } }
+
+	immediate = {
+		random_interest_group = {
+			limit = {
+				has_ideology = ideology:ideology_sb_pro_inboekstelsel
+			}
+			save_scope_as = slaver_ig
+		}
+
+		random_law = {
+			limit = { type = law_type:law_slavery_banned }
+			save_scope_as = slavery_banned_scope
+		}
+	}
+
+	option = {
+		name = sb_boer_conventions.164.a
+		default_option = yes
+		if = {
+			limit = { has_law = law_type:law_slavery_banned }
+			scope:slaver_ig = {
+				add_modifier = {
+					name = modifier_slavery_forgotten
+					days = normal_modifier_time
+				}
+			}
+			add_modifier = {
+				name = modifier_slavery_whitewashing
+				days = long_modifier_time
+			}
+			every_interest_group = {
+				limit = {
+					has_ideology = ideology:ideology_sb_pro_inboekstelsel
+				}
+				remove_ideology = ideology_sb_pro_inboekstelsel
+			}
+		}
+	}
+
+	option = {
+		name = sb_boer_conventions.164.b
+		if = {
+			limit = { has_law = law_type:law_slavery_banned }
+			scope:slaver_ig = {
+				add_modifier = {
+					name = modifier_slavery_forgotten_bad
+					days = normal_modifier_time
+				}
+			}
+			add_radicals = {
+				value = small_radicals
+				strata = upper
+			}
+			every_interest_group = {
+				limit = {
+					has_ideology = ideology:ideology_sb_pro_inboekstelsel
+				}
+				remove_ideology = ideology_sb_pro_inboekstelsel
+			}
+		}
+	}
+}
+
 sb_boer_conventions.143 = {
 	type = country_event
 	placement = root
@@ -696,6 +808,10 @@ sb_boer_conventions.143 = {
 	option = {
 		name = sb_boer_conventions.143.b
 		custom_tooltip = sb_boer_conventions_zpb_frontier_spirit_warning_tt
+		if = {
+			limit = { has_modifier = sb_boer_convention_slavery_moratorium }
+			custom_tooltip = sb_boer_conventions_zpb_moratorium_tt
+		}
 		remove_variable = sb_zpb_lawlessness_pending_var
 		sb_open_trn_zpb_frontier_unity_path = yes
 		trigger_event = { id = sb_boer_conventions.145 days = 14 popup = yes }

@@ -242,7 +242,7 @@
       "path": "common/history/countries/ora - oranje.txt",
       "upstream_version": "1.15.3",
       "upstream_sha256": "a8b60ac0892ea9a92f4c58ebf2dbec5f3bc9ff979666e72491d8d1e1c7baadc7",
-      "mod_sha256": "89ce9d3bd213daa3070e99430a31ab9a6c3f58697c09266a9778104d0f06b522",
+      "mod_sha256": "71fafb4295f80fea14496c641a2b44e4084dda0508f67a759767991db56fa6cb",
       "comparison": "text-hash-pair",
       "scope": "country:ORA",
       "intent": "Replace the Vanilla ORA startup country history with the SB setup and its selective fifteen-technology frontier package, including Navigation for the Natalia harbour narrative. Launch-error follow-up: see 1_14_0_launch_debug_2026_09_05.md.",
@@ -3569,6 +3569,40 @@
         "key": "je_colonial_administration_button_zanj",
         "file_sha256": "f641f1d736fe15039bc92da6aa780dcd18a7b8149f5f0066062c33ddf732d06f",
         "object_sha256": "cdbd0fbec8c88393f009230d351227be3ee049574f1234254f35e4a2112333ed"
+      }
+    },
+    {
+      "mod_path": "common/law_groups/zz_sb_slavery_law_group.txt",
+      "directive": "REPLACE",
+      "key": "lawgroup_slavery",
+      "mod_object_sha256": "853e22bbb6125dc93d07f298b3d31bcc4c9e0e90a3c694ad8b34a160eddf03e5",
+      "scope": "Slavery law enactment for signatories to Sand River or Bloemfontein",
+      "intent": "Preserve the complete 1.15.3 law group and its forced-slavery-ban veto. Add a separate 20-year convention restriction without a prestige effect.",
+      "load_order": "Keyed replacement. The last effective REPLACE wins.",
+      "owner": "Spes Bona maintainers",
+      "rebase_date": "2026-12-14",
+      "upstream": {
+        "path": "common/law_groups/00_laws.txt",
+        "key": "lawgroup_slavery",
+        "file_sha256": "ec26fd1909a48b63bb1ebe49f8a7510cbd07c47a737949a4485e615391c1aea0",
+        "object_sha256": "dd2437824463a57dc576a8b7995202e3ee5cc5b0888b8dc5bc3363b1cee45ab7"
+      }
+    },
+    {
+      "mod_path": "common/scripted_effects/zz_sb_slavery_ideology_effects.txt",
+      "directive": "REPLACE",
+      "key": "switch_from_colonial_slavery_to_pro_slavery",
+      "mod_object_sha256": "ac1a31f81578ea095b10269917a57481137f98538a812488cb6e53467ac1a266",
+      "scope": "Landowners on law activation",
+      "intent": "Use the country helper on Inboekstelsel activation or for Landowners already carrying its removable ideology. Preserve Vanilla behaviour elsewhere.",
+      "load_order": "Keyed replacement. The last effective REPLACE wins.",
+      "owner": "Spes Bona maintainers",
+      "rebase_date": "2026-12-14",
+      "upstream": {
+        "path": "common/scripted_effects/00_victoria_ip4_scripted_effects.txt",
+        "key": "switch_from_colonial_slavery_to_pro_slavery",
+        "file_sha256": "4abf6d91ccd2afcfee785c28171ea45392f5e40b4cb76c9d3ca0e37c27a5fb74",
+        "object_sha256": "679d8fd913f431c4f95fa002cf91c47a77e69a9136283732956a73af25cd62bf"
       }
     }
   ],

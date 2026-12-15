@@ -27,7 +27,7 @@ On Depro's development machine, the canonical CMF path is `/Users/depro/Document
 The current lock covers:
 
 - `49` exact-path files;
-- `165` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
+- `167` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
 - `18` intentionally changed state-region blocks;
 - one registered additive `zz_` override;
 - all seven localization replace files plus key-level, multi-source pins for the 20 previously silent Vanilla key collisions;
@@ -290,3 +290,10 @@ The ZUL character-history override delegates Mpande's politician role to his tem
 ## SB 0.22.5 overrides from the 14 December 2026 playtest
 
 Portugal’s Angolan and Mozambican armies recruit in metropolitan Portugal through `common/history/military_formations/00_military_formations_europe.txt`. The `REPLACE:je_colonial_administration_button_zanj` override in `common/scripted_buttons/zz_sb_portuguese_east_africa.txt` requires only AI Portugal to own the Mozambique Company before establishing the Zanj administration.
+
+Two keyed overrides support the twenty-year slavery moratorium under the Bloemfontein and Sand River conventions and the removable Boer Landowner ideology (`ideology_sb_pro_inboekstelsel`).
+
+- `common/law_groups/zz_sb_slavery_law_group.txt` (`REPLACE:lawgroup_slavery`) preserves Vanilla 1.15.3 `lawgroup_slavery` verbatim while adding a `NOT = { has_modifier = sb_boer_convention_slavery_moratorium }` enactment gate without any prestige penalty.
+- `common/scripted_effects/zz_sb_slavery_ideology_effects.txt` (`REPLACE:switch_from_colonial_slavery_to_pro_slavery`) preserves Vanilla behaviour outside Inboekstelsel while keeping Boer Landowners on `ideology_sb_pro_inboekstelsel` when Inboekstelsel is active or already held. Post-abolition removal uses the additive yearly event `sb_boer_conventions.164` rather than shadowing `events/law_events/slavery_laws.txt`.
+
+The Orange Free State starts with `ideology_sb_pro_inboekstelsel` in `common/history/countries/ora - oranje.txt`. Event `sb_boer_conventions.163` checks the Landowners again on day one after global history runs.

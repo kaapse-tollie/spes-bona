@@ -315,6 +315,7 @@ class MediumLowRemediationTests(unittest.TestCase):
                 "sb_on_boer_restraint_yearly_repair",
                 "sb_on_natal_shepstone_yearly_pulse_country",
                 "sb_on_natal_indian_consolidation_yearly_pulse_country",
+                "sb_on_inboekstelsel_abolition_yearly_events",
             ),
             "on_state_owner_change": (
                 "sb_on_namibia_consolidation_state_owner_change",

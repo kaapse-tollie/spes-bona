@@ -1188,3 +1188,8 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_smallholder_agrarian_leader_desc` | Smallholder Agrarian character ideology description (independent family farms and taxation). |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_cape_liberal_leader` | Cape Liberal character ideology name. |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_cape_liberal_leader_desc` | Cape Liberal character ideology description (Cape constitutional liberalism and non-racial franchise). |
+| `localization/english/sb_boer_conventions_l_english.yml` | `sb_boer_convention_slavery_moratorium` | Twenty-year British convention slavery moratorium modifier name. |
+| `localization/english/sb_boer_conventions_l_english.yml` | `sb_boer_convention_slavery_moratorium_desc` | Twenty-year British convention slavery moratorium modifier description. |
+| `localization/english/sb_boer_conventions_l_english.yml` | `sb_boer_conventions_zpb_moratorium_tt` | Zoutpansberg frontier-unity moratorium warning tooltip. |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_pro_inboekstelsel` | Inboekstelsel Patronage ideology name. |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_pro_inboekstelsel_desc` | Landowner support for bound apprenticeship and opposition to abolition. |

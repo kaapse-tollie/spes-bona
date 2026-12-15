@@ -1155,28 +1155,31 @@ sb_martinus_sync_ora_laws_to_trn = {
 			limit = { has_law = law_type:law_slavery_banned }
 			c:ORA ?= { activate_law = law_type:law_slavery_banned }
 		}
-		if = {
-			limit = { has_law = law_type:law_debt_slavery }
-			c:ORA ?= { activate_law = law_type:law_debt_slavery }
-		}
-		if = {
-			limit = { sb_has_expanded_inboekstelsel_amendment = yes }
-			c:ORA ?= {
-				activate_law = law_type:law_discrete_inboekstelsel
-				sb_add_expanded_inboekstelsel_amendment = yes
+		else_if = {
+			limit = { c:ORA ?= { NOT = { has_modifier = sb_boer_convention_slavery_moratorium } } }
+			if = {
+				limit = { has_law = law_type:law_debt_slavery }
+				c:ORA ?= { activate_law = law_type:law_debt_slavery }
 			}
-		}
-		if = {
-			limit = { has_law = law_type:law_discrete_inboekstelsel }
-			c:ORA ?= { activate_law = law_type:law_discrete_inboekstelsel }
-		}
-		if = {
-			limit = { has_law = law_type:law_slave_trade }
-			c:ORA ?= { activate_law = law_type:law_slave_trade }
-		}
-		if = {
-			limit = { has_law = law_type:law_legacy_slavery }
-			c:ORA ?= { activate_law = law_type:law_discrete_inboekstelsel }
+			if = {
+				limit = { sb_has_expanded_inboekstelsel_amendment = yes }
+				c:ORA ?= {
+					activate_law = law_type:law_discrete_inboekstelsel
+					sb_add_expanded_inboekstelsel_amendment = yes
+				}
+			}
+			if = {
+				limit = { has_law = law_type:law_discrete_inboekstelsel }
+				c:ORA ?= { activate_law = law_type:law_discrete_inboekstelsel }
+			}
+			if = {
+				limit = { has_law = law_type:law_slave_trade }
+				c:ORA ?= { activate_law = law_type:law_slave_trade }
+			}
+			if = {
+				limit = { has_law = law_type:law_legacy_slavery }
+				c:ORA ?= { activate_law = law_type:law_discrete_inboekstelsel }
+			}
 		}
 		if = {
 			limit = { has_law = law_type:law_peasant_levies }

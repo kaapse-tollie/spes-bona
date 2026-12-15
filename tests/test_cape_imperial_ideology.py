@@ -251,12 +251,6 @@ class CapeImperialIdeologyTests(unittest.TestCase):
                     "law_internal_colonization": "disapprove",
                     "law_no_colonial_affairs": "strongly_disapprove",
                 },
-                "lawgroup_slavery": {
-                    "law_slave_trade": "neutral",
-                    "law_legacy_slavery": "approve",
-                    "law_debt_slavery": "strongly_disapprove",
-                    "law_slavery_banned": "disapprove",
-                },
             },
             "ideology_sb_cape_liberal": {
                 "lawgroup_governance_principles": {
@@ -280,6 +274,8 @@ class CapeImperialIdeologyTests(unittest.TestCase):
         }
         for ideology_name, expected_groups in ideologies.items():
             ideology = object_block("common/ideologies/sb_ideologies.txt", ideology_name)
+            if ideology_name == "ideology_sb_settler_separatist":
+                self.assertNotIn("lawgroup_slavery", ideology)
             for group_name, expected in expected_groups.items():
                 group = object_block_from_source(ideology, group_name)
                 self.assertEqual(

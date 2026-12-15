@@ -1,8 +1,8 @@
 {
   "version": 1,
   "inventory": {
-    "dispatch_count": 447,
-    "sha256": "869f6225845b6d7b8a789788cdb85134384a0656489477e3952029e44e6e1df0"
+    "dispatch_count": 448,
+    "sha256": "ea316ef22f153f4b78bc7a7ccac7065dce870531cc43397d88877b695d59a44b"
   },
   "routes": [
     {
@@ -513,6 +513,14 @@
         "colonial_administration_events.1"
       ],
       "rationale": "Unmodified Vanilla 1-day confirmation popup retained inside the keyed REPLACE:je_colonial_administration_button_zanj override (which adds only the AI Portugal Companhia de Mocambique gate)."
+    },
+    {
+      "name": "ora_landowners_after_global_history",
+      "classification": "mechanical-finalizer",
+      "event_ids": [
+        "sb_boer_conventions.163"
+      ],
+      "rationale": "Vanilla global history adds ordinary Pro-Slavery after country setup. Once on day one, recheck ORA\u2019s current law, convention restriction and Landowners before the idempotent ideology swap. No popup, stored foreign scope or repeat delivery."
     }
   ]
 }

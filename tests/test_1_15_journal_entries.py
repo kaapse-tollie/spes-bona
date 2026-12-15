@@ -22,7 +22,8 @@ CHIEFDOMS_AMENDMENTS = json.loads((ROOT/'Docs/compatibility/chiefdoms_journal_am
 
 # WP-B123 extends admission and monthly territory to LJT and NRD. Its only
 # terminal change permits the verified Transvaal protectorate to retain the JE.
-FRONTIER_TREK_RETAINED_FIELDS = "74871854694b011735786c01adb05878ea22d4bff6bd8063ca7774f4c3ea50bf"
+# The founding journal also aligns Landowners after the frontier law packages.
+FRONTIER_TREK_RETAINED_FIELDS = "cd32c1820e0d334c4dad95d02fc8a0fcbbc46272b3c605ffecf005dad1aa2a36"
 FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558fcc1c980b3601fbd44"
 # Sotho-Tswana nationhood also requires National Supremacy at completion.
 SOTHO_TSWANA_COMPLETE_TRIGGER = "10f443e9961b0a69ecda618fe29b3425da70e9c378d87b234824d58637665a8d"

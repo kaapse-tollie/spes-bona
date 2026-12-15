@@ -1,0 +1,31 @@
+﻿# Vanilla 1.15.3, common/scripted_effects/00_victoria_ip4_scripted_effects.txt.
+# Landowners scope. Re-enacting Inboekstelsel uses the same ideology as founding.
+REPLACE:switch_from_colonial_slavery_to_pro_slavery = {
+	save_temporary_scope_as = landowners_scope
+	if = {
+		limit = {
+			OR = {
+				has_ideology = ideology:ideology_sb_pro_inboekstelsel
+				owner = { has_law = law_type:law_discrete_inboekstelsel }
+			}
+		}
+		owner = { sb_apply_boer_pro_inboekstelsel_ideology = yes }
+	}
+	else = {
+		custom_tooltip = {
+			text = switch_from_colonial_slavery_to_pro_slavery_tt
+			if = {
+				limit = {
+					has_ideology = ideology:ideology_pro_slavery_colonial
+				}
+				remove_ideology = ideology_pro_slavery_colonial
+			}
+			if = {
+				limit = {
+					NOT = { has_ideology = ideology:ideology_pro_slavery }
+				}
+				add_ideology = ideology_pro_slavery
+			}
+		}
+	}
+}

@@ -1,0 +1,16 @@
+﻿# Vanilla 1.15.3, common/law_groups/00_laws.txt, plus the convention restriction.
+REPLACE:lawgroup_slavery = {
+	law_group_category = human_rights
+	enactment_approval_mult = 2.0
+	ideological_opinion_impact = 2.0
+	base_enactment_days = 150
+
+	change_allowed_trigger = {
+		NOT = {
+			has_modifier = forced_slavery_ban
+		}
+		NOT = {
+			has_modifier = sb_boer_convention_slavery_moratorium
+		}
+	}
+}

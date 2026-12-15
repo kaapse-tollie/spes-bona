@@ -117,7 +117,17 @@ sb_bg_restore_republic = {
 		variable = sb_bg_prewar_laws
 		save_temporary_scope_as = sb_bg_law_type
 		scope:sb_bg_republic = {
-			if = { limit = { NOT = { has_law = scope:sb_bg_law_type } } activate_law = scope:sb_bg_law_type }
+			if = {
+				limit = {
+					NOT = { has_law = scope:sb_bg_law_type }
+					OR = {
+						NOT = { has_modifier = sb_boer_convention_slavery_moratorium }
+						scope:sb_bg_law_type = law_type:law_slavery_banned
+						NOT = { scope:sb_bg_law_type = { is_same_law_group_as = law_type:law_slavery_banned } }
+					}
+				}
+				activate_law = scope:sb_bg_law_type
+			}
 		}
 	}
 	# Legacy snapshots used the amendment type itself as the record key.
@@ -167,6 +177,10 @@ sb_bg_restore_republic = {
 			every_active_law = {
 				limit = {
 					type = "scope:sb_bg_republic.variable_map(sb_bg_parent_laws|scope:sb_bg_record)"
+					OR = {
+						scope:sb_bg_republic = { NOT = { has_modifier = sb_boer_convention_slavery_moratorium } }
+						NOT = { type = { is_same_law_group_as = law_type:law_slavery_banned } }
+					}
 					NOT = { has_amendment = "scope:sb_bg_republic.variable_map(sb_bg_amendment_types|scope:sb_bg_record)" }
 				}
 				if = {

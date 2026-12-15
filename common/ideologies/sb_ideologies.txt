@@ -76,13 +76,6 @@ ideology_sb_settler_separatist = {
 		law_no_migration_controls = strongly_disapprove
 	}
 
-	lawgroup_slavery = {
-		law_slave_trade = neutral
-		law_legacy_slavery = approve # Inboekstelsel inherits this stance.
-		law_debt_slavery = strongly_disapprove
-		law_slavery_banned = disapprove
-	}
-
 	# Land: settler farmers and Boer republicans are strongly attached to freehold land.
 	lawgroup_land_reform = {
 		law_serfdom = strongly_disapprove
@@ -238,12 +231,6 @@ ideology_sb_settler_colonialist = {
 		law_autocracy = strongly_disapprove
 		law_technocracy = strongly_disapprove
 	}
-
-	lawgroup_slavery = {
-		law_legacy_slavery = strongly_approve
-		law_slave_trade = neutral
-	}
-
 }
 
 # Cape liberal faction ideologies.
@@ -446,13 +433,6 @@ ideology_sb_settler_colonialist_leader = {
 		law_migration_controls = strongly_approve
 		law_closed_borders = neutral
 		law_no_migration_controls = strongly_disapprove
-	}
-
-	lawgroup_slavery = {
-		law_slave_trade = neutral
-		law_legacy_slavery = approve
-		law_debt_slavery = strongly_disapprove
-		law_slavery_banned = disapprove
 	}
 
 	lawgroup_land_reform = {
@@ -812,6 +792,18 @@ ideology_sb_colonialist_leader = {
 
 # Custom boer (ORA/TRN/NAL/ZPB/...) ideologies
 
+ideology_sb_pro_inboekstelsel = {
+	icon = "gfx/interface/icons/ideology_icons/slaver.dds"
+
+	lawgroup_slavery = {
+		law_slave_trade = neutral
+		law_debt_slavery = disapprove
+		law_legacy_slavery = strongly_approve # Inboekstelsel inherits its parent's stance.
+		law_colonial_slavery = neutral
+		law_slavery_banned = strongly_disapprove
+	}
+}
+
 ideology_sb_volksraad_elitism = {
 	icon = "gfx/interface/icons/ideology_icons/republican_paternalistic.dds"
 
@@ -852,12 +844,6 @@ ideology_sb_volksraad_elitism = {
 		law_colonial_exploitation = approve
 		law_colonial_resettlement = approve
 		law_no_colonial_affairs = disapprove
-	}
-
-	lawgroup_slavery = {
-		law_slave_trade = approve
-		law_legacy_slavery = strongly_approve
-		law_slavery_banned = strongly_disapprove
 	}
 }
 
@@ -902,12 +888,6 @@ ideology_sb_volksraad_elitism_leader = {
 		law_colonial_exploitation = approve
 		law_colonial_resettlement = approve
 		law_no_colonial_affairs = disapprove
-	}
-
-	lawgroup_slavery = {
-		law_slave_trade = approve
-		law_legacy_slavery = strongly_approve
-		law_slavery_banned = strongly_disapprove
 	}
 
 	country_trigger = {
@@ -975,12 +955,6 @@ ideology_sb_boer_commando_republicanism = {
 		law_colonial_resettlement = approve
 		law_no_colonial_affairs = disapprove
 	}
-
-	lawgroup_slavery = {
-		law_slave_trade = neutral
-		law_legacy_slavery = approve
-		law_slavery_banned = disapprove
-	}
 }
 
 ideology_sb_afrikaner_bond_settler = {
@@ -1020,11 +994,5 @@ ideology_sb_ng_kerk = {
 		law_national_supremacy = approve
 		law_racial_segregation = neutral
 		law_multicultural = strongly_disapprove
-	}
-
-	lawgroup_slavery = {
-		law_slave_trade = neutral
-		law_legacy_slavery = approve
-		law_slavery_banned = disapprove
 	}
 }
