@@ -813,8 +813,15 @@ sb_boer_conventions.143 = {
 			custom_tooltip = sb_boer_conventions_zpb_moratorium_tt
 		}
 		remove_variable = sb_zpb_lawlessness_pending_var
-		sb_open_trn_zpb_frontier_unity_path = yes
-		trigger_event = { id = sb_boer_conventions.145 days = 14 popup = yes }
+		if = {
+			limit = {
+				is_subject = no
+				c:ZPB ?= { is_country_alive = yes is_subject = no }
+				NOT = { has_journal_entry = je_sb_zpb_unity }
+			}
+			sb_open_trn_zpb_frontier_unity_path = yes
+			trigger_event = { id = sb_boer_conventions.145 days = 14 popup = yes }
+		}
 		ai_chance = {
 			base = 20
 			modifier = {
@@ -903,24 +910,32 @@ sb_boer_conventions.146 = {
 
 	trigger = {
 		country_definition = cd:ZPB
+		is_subject = no
 		c:TRN ?= {
 			is_country_alive = yes
+			is_subject = no
 		}
 	}
 
 	option = {
 		name = sb_boer_conventions.146.a
 		default_option = yes
-		sb_ensure_live_boer_republic_compacts = yes
-		change_relations = {
-			country = c:TRN
-			value = 20
-		}
-		hidden_effect = {
-			c:TRN ?= {
-				change_relations = {
-					country = root
-					value = 20
+		if = {
+			limit = {
+				is_subject = no
+				c:TRN ?= { is_country_alive = yes is_subject = no }
+			}
+			sb_ensure_live_boer_republic_compacts = yes
+			change_relations = {
+				country = c:TRN
+				value = 20
+			}
+			hidden_effect = {
+				c:TRN ?= {
+					change_relations = {
+						country = root
+						value = 20
+					}
 				}
 			}
 		}

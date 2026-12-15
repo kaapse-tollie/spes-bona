@@ -446,10 +446,12 @@ sb_on_trek_monthly_pulse_country = {
 			if = {
 				limit = {
 					country_definition = cd:TRN
+					is_subject = no
 					NOT = { has_journal_entry = je_sb_transvaal_unity }
-				c:LYD ?= {
-					is_country_alive = yes
-				}
+					c:LYD ?= {
+						is_country_alive = yes
+						is_subject = no
+					}
 				}
 				add_journal_entry = { type = je_sb_transvaal_unity }
 			}

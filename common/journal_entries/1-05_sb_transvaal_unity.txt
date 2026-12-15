@@ -18,6 +18,7 @@ je_sb_transvaal_unity = {
 		is_subject = no
 		c:LYD ?= {
 			is_country_alive = yes
+			is_subject = no
 		}
 	}
 
@@ -63,6 +64,7 @@ je_sb_transvaal_unity = {
 				limit = {
 					c:LYD ?= {
 						is_country_alive = yes
+						is_subject = no
 					}
 				}
 				s:STATE_EAST_TRANSVAAL = {
@@ -135,6 +137,7 @@ je_sb_transvaal_unity = {
 				NOT = {
 					c:LYD ?= {
 						is_country_alive = yes
+						is_subject = no
 					}
 				}
 			}
@@ -280,6 +283,7 @@ je_sb_zpb_unity = {
 		has_variable = sb_zpb_unity_active_var
 		c:ZPB ?= {
 			is_country_alive = yes
+			is_subject = no
 		}
 	}
 
@@ -312,6 +316,7 @@ je_sb_zpb_unity = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			is_subject = no
 			government_legitimacy >= 50
 			ig:ig_intelligentsia ?= { is_in_government = no }
 			ig:ig_trade_unions ?= { is_in_government = no }
@@ -326,6 +331,7 @@ je_sb_zpb_unity = {
 			}
 			c:ZPB ?= {
 				is_country_alive = yes
+				is_subject = no
 				relations:root >= relations_threshold:amicable
 			}
 			root.gdp > {
@@ -343,6 +349,7 @@ je_sb_zpb_unity = {
 				limit = {
 					c:ZPB ?= {
 						is_country_alive = yes
+						is_subject = no
 					}
 				}
 				s:STATE_NORTHERN_TRANSVAAL = {
@@ -371,6 +378,7 @@ je_sb_zpb_unity = {
 				NOT = {
 					c:ZPB ?= {
 						is_country_alive = yes
+						is_subject = no
 					}
 				}
 			}
@@ -388,6 +396,7 @@ je_sb_zpb_unity = {
 		effect = {
 			if = {
 				limit = {
+					is_subject = no
 					government_legitimacy >= 50
 					ig:ig_intelligentsia ?= { is_in_government = no }
 					ig:ig_trade_unions ?= { is_in_government = no }
@@ -402,6 +411,7 @@ je_sb_zpb_unity = {
 					}
 					c:ZPB ?= {
 						is_country_alive = yes
+						is_subject = no
 						relations:root >= relations_threshold:amicable
 					}
 					root.gdp > {

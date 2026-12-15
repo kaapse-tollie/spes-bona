@@ -69,6 +69,18 @@ COASTAL_SURVEY_OUTCOMES = {
 # Guard container access in status_desc, keep settled participants through outcome delivery,
 # and present DLC-style amaKhosi + uSuthu (with conditional Boer Commitment) outcomes.
 ZULULAND_CHIEFDOMS_RETAINED_FIELDS = "54de32bfa653cddbd9af8fb0b66a5f6217845d819d4340cfa07a729ffa5d387e"
+# Both unity entries require independent partners and invalidate on subjugation.
+TRANSVAAL_UNITY_RETAINED_FIELDS = "b26ade93bb27c7898e088aae370dfbfe46d37542b35f4c492312a5910be02d50"
+TRANSVAAL_UNITY_OUTCOMES = {
+    ("complete", "effect_sha256"): "6fb06ff40967466bc829660de4fd88ab0fe10ca6845609924ca3b5223256cfb2",
+    ("invalid", "trigger_sha256"): "033f7280295047133f0555d6dabd7df7518ccefc1cef5ae2de5c26ec69cc290f",
+}
+ZPB_UNITY_RETAINED_FIELDS = "04aa425b781cfd5e96db5509a5ad1467b7887ef4a6b0c73c90476f9c5a376389"
+ZPB_UNITY_OUTCOMES = {
+    ("complete", "effect_sha256"): "1f23a5a67ce9a43b167fd92efdd0c7c9eb587c9a0ae95cf6e9390ebdab3b0ff1",
+    ("complete", "trigger_sha256"): "c1085c72207ebb8b35f053bd33a3307d6b5e6335407cf64ba8488a95ef9e48a1",
+    ("invalid", "trigger_sha256"): "4a26e7dace5d08e4ca11ce9a4d3068e415aec3cda755c09444557ba812cd5762",
+}
 # The original Cape monthly sequence with only the two Internal Security factors removed.
 CAPE_BALANCE_RETAINED_FIELDS = "b68d204c419a1ca5a68110d1fffd472715f255efe27cb32f616a807decb8b5a5"
 
@@ -135,6 +147,10 @@ class JournalMigrationTests(unittest.TestCase):
                     retained_fields = BECHUANALAND_CORRIDOR_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_zululand_chiefdoms':
                     retained_fields = ZULULAND_CHIEFDOMS_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_zpb_unity':
+                    retained_fields = ZPB_UNITY_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_transvaal_unity':
+                    retained_fields = TRANSVAAL_UNITY_RETAINED_FIELDS
                 self.assertEqual(retained_fields,
                                  digest([n for n in nodes if n[0] not in ('outcome', 'activation_description')]))
                 if record['key'] == 'je_sb_cape_politics':
@@ -194,6 +210,10 @@ class JournalMigrationTests(unittest.TestCase):
                                 value = SOTHO_TSWANA_COMPLETE_TRIGGER
                             elif record['key'] == 'je_sb_bechuanaland_corridor':
                                 value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
+                            elif record['key'] == 'je_sb_zpb_unity':
+                                value = ZPB_UNITY_OUTCOMES.get((expected['kind'], key), value)
+                            elif record['key'] == 'je_sb_transvaal_unity':
+                                value = TRANSVAAL_UNITY_OUTCOMES.get((expected['kind'], key), value)
                             if record['key'] == 'je_sb_bst_ora_frontier' and expected['kind'] == 'complete':
                                 if field == 'event_outcome_desc':
                                     self.assertNotIn(field, fields)  # Single-choice presentation, checked separately.

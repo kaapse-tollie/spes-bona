@@ -1165,6 +1165,8 @@ sb_queue_gbr_zpb_slavery_response = {
 sb_open_trn_zpb_frontier_unity_path = {
 	if = {
 		limit = {
+			is_subject = no
+			c:ZPB ?= { is_country_alive = yes is_subject = no }
 			NOT = { has_journal_entry = je_sb_zpb_unity }
 		}
 		if = {
