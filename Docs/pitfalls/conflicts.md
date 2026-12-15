@@ -36,6 +36,12 @@ and the recorded movement to identify the war; do not select the first war
 merely because one exists. Preserve the origin for later checks from either
 side.
 
+For foreign intervention, check the initial war goal's strategic region, the
+country's current Interest tier and the accepted sway or side record. An
+`involved` entry alone does not establish commitment. A neighbouring region
+can supply enough Involvement even after a border change removes local holdings.
+[Egypt and Gaza in 1839](../compatibility/east_africa_strategic_regions_2026_12_15.md)
+
 <a id="war-04"></a>
 
 ## WAR-04 — Country roles and faction identities can diverge

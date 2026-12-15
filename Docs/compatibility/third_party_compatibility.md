@@ -30,6 +30,8 @@ Mods editing those blocks need a compatibility patch. SB also ships the province
 
 The three intentional isolated passable Bechuanaland pockets are allowlisted by exact province membership. Any new disconnected pocket fails map validation.
 
+**Major strategic region change · 15 December 2026.** SB moves Lourenço Marques and Zambezia from `region_east_africa` to `region_southern_africa`. Merge both keys and the `gaza_impi` HQ in `07_military_formations_subsaharan_africa.txt` together. Keep Moçambique east. Recheck [early British subjugation of Gaza, Portuguese transfers and inherited regional effects](east_africa_strategic_regions_2026_12_15.md#british-intervention-watch) after any map override. Existing-save compatibility is unverified.
+
 ## Treaty And GUI Compatibility
 
 SB does not use a treaty-history `replace_path`. Its exact-path `00_historical_treaties.txt` shadows Vanilla and changes the Southern African startup rows; uniquely named treaty files remain additive. Another mod changing the same Vanilla filename requires a merged patch.

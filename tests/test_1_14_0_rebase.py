@@ -100,7 +100,17 @@ class RebaseTests(unittest.TestCase):
             ("common/law_groups/zz_sb_slavery_law_group.txt", "REPLACE", "lawgroup_slavery"),
             ("common/scripted_effects/zz_sb_slavery_ideology_effects.txt", "REPLACE", "switch_from_colonial_slavery_to_pro_slavery"),
         }
+        v022_5_dec15_keyed = {
+            ("common/strategic_regions/sb_african_strategic_regions.txt", "REPLACE", "region_east_africa"),
+            ("common/strategic_regions/sb_african_strategic_regions.txt", "REPLACE", "region_southern_africa"),
+        }
         for entry in reviewed_entries:
+            if (
+                entry.get("path") == "common/history/military_formations/07_military_formations_subsaharan_africa.txt"
+                or (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v022_5_dec15_keyed
+            ):
+                self.assertEqual("2026-12-15", entry["rebase_date"], entry)
+                continue
             if (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v022_4_dec14_keyed:
                 self.assertEqual("2026-12-14", entry["rebase_date"], entry)
                 continue

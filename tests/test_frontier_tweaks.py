@@ -549,33 +549,42 @@ class FrontierTweaksTests(unittest.TestCase):
             r"NOT = \{ has_journal_entry = je_sb_settle_drakensberg \}",
         )
 
-    def test_ovambo_fragment_and_lourenco_region_are_restored(self):
+    def test_ovambo_fragment_is_restored(self):
         pops = object_block(
             "common/history/pops/04_subsaharan_africa.txt", "s:STATE_SOUTH_ANGOLA"
         )
         states = object_block(
             "common/history/states/00_states.txt", "s:STATE_SOUTH_ANGOLA"
         )
-        southern = object_block(
-            "common/strategic_regions/sb_african_strategic_regions.txt",
-            "REPLACE:region_southern_africa",
-        )
-        eastern = object_block(
-            "common/strategic_regions/sb_african_strategic_regions.txt",
-            "REPLACE:region_east_africa",
-        )
         ovb = object_block_from_source(pops, "region_state:OVB")
         self.assertIn("culture = ovambo", ovb)
         self.assertIn("size = 28100", ovb)
         self.assertIn("add_homeland = cu:ovambo", states)
-        self.assertNotIn("STATE_LOURENCO_MARQUES", southern)
-        self.assertIn("STATE_LOURENCO_MARQUES", eastern)
+
+    def test_both_gaza_capitals_and_army_hq_are_in_southern_africa(self):
+        from tests.test_not_grouping import definition, field
+        from tests.test_zulu_institutions_laws import statements
+
+        path = "common/strategic_regions/sb_african_strategic_regions.txt"
+        southern = field(definition(path, "region_southern_africa", "REPLACE"), "states")
+        eastern = field(definition(path, "region_east_africa", "REPLACE"), "states")
+        for state, home, other in (
+            ("STATE_LOURENCO_MARQUES", southern, eastern),
+            ("STATE_ZAMBEZIA", southern, eastern),
+            ("STATE_MOCAMBIQUE", eastern, southern),
+        ):
+            with self.subTest(state=state):
+                entry = (state, "bare", state)
+                self.assertEqual(1, home.count(entry))
+                self.assertNotIn(entry, other)
+
         formations = text(
             "common/history/military_formations/07_military_formations_subsaharan_africa.txt"
         )
-        gaza = object_block_from_source(formations, "c:GZA ?")
-        self.assertIn("hq_region = sr:region_east_africa", gaza)
-        self.assertNotIn("hq_region = sr:region_southern_africa", gaza)
+        for country, region in (("GZA", "region_southern_africa"), ("AGC", "region_east_africa")):
+            block = object_block_from_source(formations, f"c:{country} ?")
+            army = field(statements(block), "create_military_formation")
+            self.assertEqual(f"sr:{region}", field(army, "hq_region"))
 
     def test_zoutpansberg_binds_only_the_exact_started_crackdown_play(self):
         path = "common/scripted_effects/sb_treaty_effects.txt"

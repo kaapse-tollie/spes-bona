@@ -18,6 +18,14 @@
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
 
+## Gaza and Southern Africa
+
+**Pending DP replay · GBR–GZA.** Start fresh in 1836 under Dynamic Historical with Player Challenge off. Seed 6 is the previous comparison. The October 1839 save already contains an East African play.
+
+1. Check that Gaza's army HQ, Lourenço Marques and Zambezia are in Southern Africa and Moçambique remains in East Africa. Follow both court choices in separate runs. The ZUL–GZA annexation play should open in Southern Africa in either case. Record Egypt's current Involvement, eligibility, any sway and eventual side separately.
+2. Watch for [early British subjugation of Gaza](east_africa_strategic_regions_2026_12_15.md#british-intervention-watch). Preserve a save before the first British move. Record the date, initiator, treaty or play, outcome and whether Britain already has Malaria Prevention. Flag any British subject relationship before the Zulu campaign.
+3. Check Portugal with only Moçambique in East Africa. One qualifying state cannot establish Zanj. Charter MZQ before and after acquiring the southern holdings. The charter should include holdings already owned. Record any later acquisitions left with Portugal by Zanj expansion.
+
 ## Levy recruitment
 
 Branch a fresh save before mobilisation under Amabutho and repeat under Chiefly Levy. Include protected incorporated subsistence employment and an unprotected control. At declaration and weeks **1, 4 and 12**, record reserve levels, ordered and raised battalions, manpower, soldier and officer hires, available workers, training and supply. The scripted rates are 0.30 and 0.60 respectively. Both laws allow recruitment from protected employment and cap conscription centres at 25. Chiefly Levy also carries `country_can_only_conscript_peasants_bool` (which in Vanilla restricts conscript battalions to non-mechanised infantry unit types — verify battalion eligibility separately from soldier and officer hiring). The archived 1.15.0 manpower figures provide a dated comparison for this exercise. [Historical levy baseline](evidence/1_15_2_implementation/levy_baseline.json)
