@@ -162,7 +162,10 @@ class GuerrillaParcelTests(unittest.TestCase):
         rt.run('sb_bg_create_parcels')
         self.assertEqual([('seed', 'x0A09B9')], rt.trace)
         self.assertEqual({'x0A09B9'}, {p for p, owner in rt.owners().items() if owner == 'BCM'})
+        district = rt.refs['c:BCM']['capital']
+        district['vars']['sb_bg_district_army'] = {'owner': rt.refs['c:BCM']}
         rt.run('sb_bg_return_parcels')
+        self.assertNotIn('sb_bg_district_army', district['vars'])
         self.assertEqual(before, rt.owners())
         self.assertEqual(('annex', 'BCM', 'ORA'), rt.trace[-1])
 
@@ -674,6 +677,56 @@ class GuerrillaEpisodeTests(unittest.TestCase):
         self.trn['modifiers'].clear()
         self.assertFalse(self.rt.condition(trigger, self.trn))
 
+    def test_commando_flag_uses_the_trekker_arms(self):
+        flags = parcel_definitions('common/flag_definitions/sb_flag_definitions.txt')
+        definition, = [v for k, _, v in flags['BCM'] if k == 'flag_definition']
+        fields = {k: v for k, _, v in definition}
+        self.assertEqual((fields['coa'], fields['subject_canton']), ('TRN_trek', 'TRN_trek'))
+        self.assertNotIn('trigger', fields)
+
+    def test_founding_laws_amendment_and_landowners_belong_to_bcm(self):
+        class FoundingRuntime(ConstitutionRuntime):
+            def ref(self, key, scope, prev=None):
+                if key.startswith(('law_type:', 'amendment_type:')):
+                    return key.split(':')[1]
+                if key == 'PREV.ig:ig_rural_folk':
+                    return prev['ig:ig_rural_folk']
+                return super().ref(key, scope, prev)
+
+            def effect(self, nodes, scope, prev=None):
+                for key, op, value in self.branches(nodes, scope, prev):
+                    if key == 'active_law:lawgroup_army_model':
+                        self.effect(value, scope['army'], scope)
+                    elif key == 'activate_law':
+                        group = 'army' if value == 'law_type:law_national_militia' else 'slavery'
+                        scope[group].update(type=self.ref(value, scope), amendments=[])
+                    elif key == 'add_amendment':
+                        scope['amendments'].append({k: self.ref(v, scope, prev) if k == 'sponsor' else v
+                                                    for k, _, v in value})
+                    elif key == 'add_ideology':
+                        scope['ideology'] = value
+                    else:
+                        super().effect([(key, op, value)], scope, prev)
+
+        rt = FoundingRuntime()
+        helper = 'sb_apply_boer_pro_inboekstelsel_ideology'
+        rt.effects = {**rt.effects, helper: block('common/scripted_effects/sb_treaty_effects.txt', helper)}
+        rt.run('sb_bg_create_parcels')
+        bcm = rt.refs['c:BCM']
+        army = dict(type='law_professional_army', amendments=[])
+        slavery = dict(type='law_slavery_banned', amendments=[])
+        bcm.update(army=army, slavery=slavery, active_laws=[army, slavery],
+                   **{'ig:ig_rural_folk': 'BCM farmers', 'ig:ig_landowners': {}})
+        rt.scopes['sb_bg_volunteering_country'] = rt.refs['c:ORA']
+        council = field(field(rt.effects['sb_bg_accept_council'], 'if'), 'c:GBR')
+        after_creation = council[council.index(('sb_bg_create_parcels', '=', 'yes')) + 1:]
+        for _ in range(2):
+            rt.effect(after_creation, rt.gbr)
+            self.assertEqual(army['type'], 'law_national_militia')
+            self.assertEqual(army['amendments'], [dict(type='amendment_sb_commando_corps', sponsor='BCM farmers')])
+            self.assertEqual(slavery['type'], 'law_discrete_inboekstelsel')
+            self.assertEqual(bcm['ig:ig_landowners']['ideology'], 'ideology_sb_pro_inboekstelsel')
+
     def test_each_exit_returns_human_before_last_land_and_never_switches_britain(self):
         from tools.check_override_inventory import find_object
         source = (PARCEL_ROOT/'common/scripted_effects/sb_boer_guerrilla_effects.txt').read_text(encoding='utf-8-sig')
@@ -853,6 +906,8 @@ class GreyDeprecationTests(unittest.TestCase):
 class GuerrillaCampaignActionTests(unittest.TestCase):
     """Click the scripted JE buttons against two owned splits and an unrelated war."""
 
+    entry = 'je_sb_bittereinder_resistance'
+
     def setUp(self):
         from tests import test_zulu_court_politics as court
         from unittest.mock import patch
@@ -865,39 +920,63 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
 
         class Runtime(court.CourtRuntime):
             def ref(runtime, key, scope, prev=None):
-                if key.startswith('c:'):
+                if key.startswith(('c:', 's:')):
                     tag, _, link = key.partition('.')
-                    country = runtime.countries.get(tag)
-                    return runtime.ref(link, country) if link and country else country
+                    target = runtime.refs.get(tag)
+                    return runtime.ref(link, target) if link and target else target
                 return super().ref(key, scope, prev)
 
             def condition(runtime, nodes, scope, prev=None):
-                iterators = {'any_scope_army': 'armies', 'any_combat_unit': 'units',
-                             'any_scope_general': 'generals', 'any_scope_front': 'fronts'}
+                iterators = {'any_combat_unit': 'units', 'any_scope_general': 'generals', 'any_scope_front': 'fronts'}
                 for key, op, value in nodes:
                     if key == 'save_temporary_scope_as':
                         runtime.scopes[value] = scope
                     elif key in iterators:
                         if not any(runtime.condition(value, item, scope) for item in scope[iterators[key]]):
                             return False
-                    elif key in ('is_mobilized', 'is_in_battle'):
+                    elif key in ('is_mobilized', 'is_in_battle', 'is_army'):
                         if scope[key] != (value == 'yes'):
                             return False
+                    elif key == 'is_diplomatic_play_type':
+                        if scope['play_type'] != value:
+                            return False
+                    elif key == 'has_technology_researched':
+                        return False
                     elif not super().condition([(key, op, value)], scope, prev):
                         return False
                 return True
 
             def effect(runtime, nodes, scope, prev=None):
                 for key, op, value in runtime.branches(nodes, scope, prev):
-                    if key in ('ordered_scope_state', 'ordered_scope_army'):
-                        iterable = 'states' if key == 'ordered_scope_state' else 'armies'
-                        super().effect([('ordered_in_list', '=', [('variable', '=', iterable)] + value)], scope, prev)
+                    if key in ('ordered_scope_state', 'ordered_military_formation'):
+                        items = 'states' if key == 'ordered_scope_state' else 'armies'
+                        super().effect([('ordered_in_list', '=', [('variable', '=', items)] + value)], scope, prev)
+                    elif key == 'random_scope_state':
+                        for state in scope['states']:
+                            if runtime.condition(fields(value)['limit'], state, scope):
+                                runtime.effect([n for n in value if n[0] != 'limit'], state, scope)
+                                break
+                    elif key == 'create_military_formation':
+                        # Native formations cannot own variables.
+                        army = dict(owner=scope, name=fields(value)['name'], is_army=True, is_mobilized=True,
+                                    units=[{}], generals=[{'is_in_battle': False}], organization=30)
+                        scope['armies'].append(army)
+                        runtime.scopes[fields(value)['save_scope_as']] = army
+                    elif key == 'sb_bg_assign_officer':
+                        runtime.commissions.append((fields(value)['TEMPLATE'], runtime.scopes['sb_bg_formation'],
+                                                    runtime.scopes['sb_bg_recruiting_state']))
+                    elif key.startswith('unit_type:'):
+                        runtime.effect(value, key, scope)
                     elif key == 'save_temporary_scope_as':
                         runtime.scopes[value] = scope
-                    elif key.startswith(('c:', 'je:')) or key == 'state_region':
+                    elif key.startswith(('c:', 'je:', 's:')) or key in ('region_state:BCM', 'capital'):
                         target = runtime.ref(key, scope, prev)
                         if target is not None:
                             runtime.effect(value, target, scope)
+                    elif key == 'add_war_goal':
+                        scope.setdefault('goals', []).append(value)
+                    elif key == 'save_scope_value_as':
+                        runtime.scopes[fields(value)['name']] = runtime.ref(fields(value)['value'], scope, prev)
                     elif key == 'set_bar_progress':
                         f = fields(value)
                         scope[f['name']] = runtime.ref(f['value'], scope, prev)
@@ -906,7 +985,7 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
                         scope['vars'][f['name']] = max(float(f['min']), min(float(f['max']), scope['vars'][f['name']]))
                     elif key in ('add_organization', 'add_devastation'):
                         scope['organization' if key == 'add_organization' else 'devastation'] += float(value)
-                    elif key in ('sb_bg_request_pacification', 'sb_bg_call_up_smuts'):
+                    elif key == 'sb_bg_request_pacification':
                         runtime.calls.append(key)
                     elif key == 'custom_tooltip':
                         runtime.named.append(scope)
@@ -917,9 +996,9 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
                         super().effect([(key, op, value)], scope, prev)
 
         self.runtime = runtime = Runtime([])
-        runtime.durations, runtime.named, runtime.calls = {}, [], []
+        runtime.durations, runtime.named, runtime.calls, runtime.commissions = {}, [], [], []
         self.buttons = data('scripted_buttons/sb_boer_guerrilla_buttons.txt')
-        self.journal = fields(data('journal_entries/1-17_sb_boer_guerrilla_war.txt')['je_sb_bittereinder_resistance'])
+        self.journal = fields(data('journal_entries/1-17_sb_boer_guerrilla_war.txt')[self.entry])
         self.phase_effects = data('scripted_effects/sb_boer_guerrilla_effects.txt')
         for pool, additions in ((court.EFFECTS, self.phase_effects),
                                 (court.TRIGGERS, data('scripted_triggers/sb_boer_guerrilla_triggers.txt'))):
@@ -927,21 +1006,111 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
             patched.start()
             self.addCleanup(patched.stop)
         self.field = fields
-        self.gbr, self.bcm = [dict(id=tag, alive=True, vars={}, journal_entries={'je_sb_bittereinder_resistance'},
-                                   **{'je:je_sb_bittereinder_resistance': {}}) for tag in ('GBR', 'BCM')]
-        runtime.countries = {'c:GBR': self.gbr, 'c:BCM': self.bcm}
-        self.gbr['vars'].update(sb_bg_resistance_var=50, sb_bg_active=1, sb_guerrilla_harshness_var=0)
+        self.gbr, self.bcm = [dict(id=tag, alive=True, vars={}, journal_entries=set()) for tag in ('GBR', 'BCM')]
+        runtime.refs = {'c:GBR': self.gbr, 'c:BCM': self.bcm}
+        self.gbr['vars'].update(sb_bg_active=1, sb_bg_commando_country=self.bcm, sb_bg_council_serial=1)
         self.gbr.update(gold_reserves=20000, **{'ig:ig_intelligentsia': {'vars': {}}})
         self.splits = [dict(id=name, owner=self.bcm, state_region={'id': name, 'vars': {}}, vars={}, devastation=0,
-                            state_population=pop, modifiers={'sb_bg_forage': 1, 'sb_bg_depot': 1})
+                            state_population=pop)
                        for name, pop in [('West', 1000), ('East', 500)]]
-        self.gbr['sb_bg_districts'] = [s['state_region'] for s in self.splits]
-        self.army = dict(owner=self.bcm, vars={'sb_bg_recruiting_region': self.splits[0]['state_region']},
-                         units=[{}], generals=[{'is_in_battle': False}], organization=30, is_mobilized=True)
-        self.bcm.update(states=self.splits, armies=[self.army])
+        self.bcm.update(armies=[], capital=self.splits[0])
+        self.bcm['capital']['land_hq'] = {}
         self.front = {'states': [self.splits[0]]}
-        runtime.global_vars.update(sb_bg_play_scope={'war': {'fronts': [self.front]}}, sb_bg_skirmish_var=1)
-        runtime.effect(self.phase_effects['sb_bg_start_campaign_expenses'], self.gbr)
+        self.play = dict(play_type='dp_sb_boer_guerrilla_war', initiator=self.bcm, target=self.gbr,
+                         war={'fronts': [self.front]})
+
+    def activate(self, country):
+        if all(self.runtime.condition(self.journal[k], country) for k in ('is_shown_when_inactive', 'possible')):
+            country['journal_entries'].add(self.entry)
+            self.runtime.scopes['journal_entry'] = country['je:' + self.entry] = {}
+            self.runtime.effect(self.journal['immediate'], country)
+
+    def launch(self, *districts):
+        districts = districts or ('STATE_TRANSVAAL', 'STATE_NATAL')
+        self.bcm['states'] = self.splits[:len(districts)]
+        self.gbr['sb_bg_districts'] = [s['state_region'] for s in self.bcm['states']]
+        for state, district in zip(self.bcm['states'], districts):
+            state['state_region']['region_state:BCM'] = state
+            self.runtime.refs['s:' + district] = state['state_region']
+        self.runtime.effect(self.phase_effects['sb_bg_muster'], self.gbr)
+        self.army = self.bcm['armies'][0]
+        self.gbr['vars']['sb_bg_launching'] = 1
+        self.runtime.effect(self.phase_effects['sb_bg_bind_play'], self.play)
+        for owner in (self.gbr, self.bcm):
+            self.activate(owner)
+
+    def test_inactive_entries_activate_on_binding_and_recover_the_live_score(self):
+        for owner in (self.gbr, self.bcm):
+            self.activate(owner)
+            self.assertFalse(owner['journal_entries'])
+        self.launch()
+        self.assert_resistance(50)
+        self.gbr['vars']['sb_bg_resistance_var'] = 40
+        for owner in (self.gbr, self.bcm):
+            owner['journal_entries'].clear()
+            del owner['je:' + self.entry]
+            self.activate(owner)
+        self.assert_resistance(40)
+        self.assertFalse(self.runtime.condition(self.journal['is_shown_when_inactive'], {'id': 'CAP'}))
+        self.play['target'] = self.bcm
+        self.assertFalse(self.runtime.condition(self.journal['possible'], self.gbr))
+        self.play['target'] = self.gbr
+        self.assertEqual(self.journal['can_deactivate'], 'yes')
+        self.gbr['vars']['sb_bg_peace_pending'] = 1
+        for owner in (self.gbr, self.bcm):
+            self.assertFalse(self.runtime.condition(self.journal['possible'], owner))
+
+    def test_vrystaat_commando_prevents_fallback_and_muster_is_once_only(self):
+        self.launch('STATE_VRYSTAAT')
+        self.runtime.effect(self.phase_effects['sb_bg_muster'], self.gbr)
+        self.assertEqual([a['name'] for a in self.bcm['armies']], ['sb_bg_free_state_commando'])
+        self.assertTrue(self.press('raid_depots', self.bcm))
+
+    def test_monthly_rebind_recovers_mustered_armies_without_reusing_or_raising_one(self):
+        self.launch('STATE_VRYSTAAT', 'STATE_EAST_TRANSVAAL')
+        west, east = self.splits
+        first, second = self.bcm['armies']
+        link = 'sb_bg_district_army'
+        for state, army in zip(self.splits, (first, second)):
+            state['vars'].pop(link)
+            state['vars']['sb_bg_recruiting_home'] = self.gbr
+            army['units'] = [{'building': {'state': state}}]
+        # The old Vrystaat save also has an unmobilised fallback from the same barracks.
+        fallback = dict(first, is_mobilized=False, organization=90)
+        self.bcm['armies'][:] = [fallback, second, first]
+        pulse, = [node for node in self.phase_effects['sb_bg_monthly'] if 'sb_bg_rebind_district_armies' in str(node)]
+        self.gbr['vars']['sb_bg_peace_pending'] = 1
+        self.runtime.effect([pulse], self.gbr)
+        self.assertNotIn(link, west['vars'])
+        del self.gbr['vars']['sb_bg_peace_pending']
+        self.runtime.effect([pulse], self.gbr)
+        self.assertIs(first, west['vars'][link])
+        self.assertIs(second, east['vars'][link])
+        # A mixed formation already assigned to the east cannot also fill the west.
+        del west['vars'][link]
+        second['units'] += first['units']
+        second['organization'] = 100
+        self.runtime.effect([pulse], self.gbr)
+        fallback.update(is_mobilized=True, organization=100)
+        self.runtime.effect([pulse], self.gbr)
+        self.assertIs(first, west['vars'][link])
+        self.assertIs(second, east['vars'][link])
+        self.assertEqual(3, len(self.bcm['armies']))
+        self.assertTrue(self.press('raid_depots', self.bcm))
+        self.assertTrue(self.press('disperse_commandos', self.bcm))
+        self.runtime.effect(self.phase_effects['sb_bg_call_up_smuts'], self.gbr)
+        self.assertIs(first, self.runtime.commissions[-1][1])
+        self.assertEqual('BCM_jan_smuts', self.runtime.commissions[-1][0])
+
+    def test_fallback_only_for_unnamed_district_and_stale_army_is_ineligible(self):
+        self.launch('STATE_NATAL')
+        self.assertEqual([a['name'] for a in self.bcm['armies']], ['sb_bg_district_commando'])
+        self.assertTrue(self.runtime.condition(self.field(self.buttons['sb_bg_raid_depots'])['possible'], self.bcm))
+        self.army['owner'] = self.gbr
+        self.assertFalse(self.press('raid_depots', self.bcm))
+        self.assertFalse(self.press('disperse_commandos', self.bcm))
+        self.runtime.effect(self.phase_effects['sb_bg_call_up_smuts'], self.gbr)
+        self.assertEqual(len(self.runtime.commissions), 1)
 
     def press(self, action, actor=None):
         actor = actor or self.gbr
@@ -957,6 +1126,7 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
             self.assertEqual(owner['je:je_sb_bittereinder_resistance']['sb_bg_resistance_bar'], value)
 
     def test_clearance_camps_and_blockhouses_keep_separate_district_receipts(self):
+        self.launch()
         west, east = self.splits
         self.assertEqual(self.gbr['modifiers']['sb_bg_campaign_expenses'], 600)
         self.assertTrue(self.press('scorched_earth'))
@@ -969,7 +1139,7 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
         self.assertTrue(self.press('camps'))
         self.assertIn('sb_bg_camp_hardship', east['modifiers'])
         self.assertFalse(self.press('camps'))
-        self.assertEqual(self.gbr['events'], ['sb_boer_guerrilla.003'])
+        self.assertEqual(self.gbr['events'], ['sb_boer_guerrilla.104', 'sb_boer_guerrilla.003'])
         self.assertEqual(self.gbr['vars']['sb_guerrilla_harshness_var'], 5)
         self.assertEqual(self.gbr['modifiers']['sb_bg_campaign_expenses'], 100)
         self.assertTrue(self.press('blockhouse_lines'))
@@ -981,6 +1151,7 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
         self.assertEqual([s['id'] for s in self.runtime.named], ['West', 'West', 'East', 'West'])
 
     def test_raid_checks_front_formation_and_cooldown_and_remounts_consume_forage(self):
+        self.launch()
         west, east = self.splits
         self.front['states'] = [east]
         self.assertFalse(self.press('raid_depots', self.bcm))
@@ -999,6 +1170,8 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
         self.assert_resistance(64)
 
     def test_dispersal_recovers_only_selected_formation_for_sixty_days(self):
+        self.launch('STATE_TRANSVAAL', 'STATE_EAST_TRANSVAAL')
+        self.assertEqual(len(self.bcm['armies']), 2)
         self.assertTrue(self.press('disperse_commandos', self.bcm))
         self.assertFalse(self.press('disperse_commandos', self.bcm))
         self.assertIs(self.bcm['vars']['sb_bg_recovering_army'], self.army)
@@ -1008,11 +1181,13 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
         self.runtime.effect(pulse, self.gbr)
         self.runtime.effect(pulse, self.bcm)
         self.assertEqual(self.army['organization'], 35)
+        self.assertEqual(self.bcm['armies'][1]['organization'], 30)
         self.bcm['vars'].pop('sb_bg_recovering_army')
         self.runtime.effect(pulse, self.bcm)
         self.assertEqual(self.army['organization'], 35)
 
     def test_resistance_limits_activate_breakout_or_request_pacification(self):
+        self.launch()
         self.gbr['vars']['sb_bg_resistance_var'] = 99
         self.assertTrue(self.press('raid_depots', self.bcm))
         self.assert_resistance(100)
@@ -1020,7 +1195,12 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
         self.assertNotIn('sb_bg_skirmish_warfare', self.bcm['modifiers'])
         self.assertIn('sb_bg_bittereinder_breakout', self.bcm['modifiers'])
         self.assertEqual(self.bcm['events'], ['sb_boer_guerrilla.002'])
-        self.assertEqual(self.runtime.calls, ['sb_bg_call_up_smuts'])
+        self.assertEqual(len(self.runtime.commissions), 2)
+        template, army, district = self.runtime.commissions[-1]
+        self.assertEqual(template, 'BCM_jan_smuts')
+        self.assertIs(army, self.army)
+        self.assertIs(district, self.splits[0])
+        self.assertTrue(self.runtime.condition(self.journal['possible'], self.bcm))
         self.assertFalse(self.press('camps'))
         self.runtime.global_vars['sb_bg_skirmish_var'] = 1
         self.gbr['vars']['sb_bg_resistance_var'] = 2
@@ -1029,6 +1209,7 @@ class GuerrillaCampaignActionTests(unittest.TestCase):
         self.assertEqual(self.runtime.calls[-1], 'sb_bg_request_pacification')
 
     def test_peace_callback_window_closes_buttons_and_resistance_changes(self):
+        self.launch()
         for receipt in ('sb_bg_committed', 'sb_bg_peace_pending'):
             with self.subTest(receipt=receipt):
                 self.gbr['vars'][receipt] = 1

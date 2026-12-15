@@ -2,11 +2,9 @@
 	group = je_group_historical_content
 	icon = "gfx/interface/icons/event_icons/event_military.dds"
 	activation_description = { always = yes }
-	is_shown_when_inactive = { always = no }
-	possible = {
-		OR = { country_definition = cd:GBR country_definition = cd:BCM }
-		c:GBR ?= { has_variable = sb_bg_active }
-	}
+	is_shown_when_inactive = { sb_bg_resistance_je_available = yes }
+	possible = { sb_bg_resistance_je_available = yes }
+	can_deactivate = yes
 	transferable = no
 	scripted_progress_bar = sb_bg_resistance_bar
 	scripted_button = sb_bg_scorched_earth
@@ -15,6 +13,12 @@
 	scripted_button = sb_bg_raid_depots
 	scripted_button = sb_bg_requisition_remounts
 	scripted_button = sb_bg_disperse_commandos
+
+	immediate = {
+		scope:journal_entry = {
+			set_bar_progress = { name = sb_bg_resistance_bar value = c:GBR.var:sb_bg_resistance_var }
+		}
+	}
 
 	status_desc = {
 		first_valid = {
@@ -36,11 +40,6 @@
 				var:sb_bg_recovering_army = { add_organization = 5 }
 			}
 		}
-	}
-	outcome = {
-		flags = { hidden }
-		conclusion_desc = je_standard_completion_conclusion_desc
-		trigger = { NOT = { c:GBR ?= { has_variable = sb_bg_active } } }
 	}
 	weight = 100
 }

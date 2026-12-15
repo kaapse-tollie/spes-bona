@@ -261,6 +261,30 @@ sb_bg_accept_council = {
 			sb_bg_create_parcels = yes
 			if = {
 				limit = { exists = c:BCM var:sb_bg_commando_country ?= c:BCM c:BCM = { is_country_alive = yes } NOT = { has_variable = sb_bg_return_attempts } }
+				# The ordinary republic setup would also raise a starting army.
+				c:BCM = {
+					if = {
+						limit = { NOT = { has_law = law_type:law_national_militia } }
+						activate_law = law_type:law_national_militia
+					}
+					active_law:lawgroup_army_model ?= {
+						if = {
+							limit = {
+								type = law_type:law_national_militia
+								NOT = { has_amendment = amendment_type:amendment_sb_commando_corps }
+							}
+							add_amendment = {
+								type = amendment_sb_commando_corps
+								sponsor = PREV.ig:ig_rural_folk
+							}
+						}
+					}
+					if = {
+						limit = { NOT = { has_law = law_type:law_discrete_inboekstelsel } }
+						activate_law = law_type:law_discrete_inboekstelsel
+					}
+					sb_apply_boer_pro_inboekstelsel_ideology = yes
+				}
 				if = {
 					limit = { scope:sb_bg_volunteering_country = { is_player = yes } }
 					set_variable = { name = sb_bg_player_home value = scope:sb_bg_volunteering_country }
@@ -342,9 +366,7 @@ sb_bg_bind_play = {
 			trigger_event = { id = sb_boer_guerrilla.104 months = 24 }
 			remove_variable = sb_bg_waiting_for_hq
 			sb_bg_start_campaign_expenses = yes
-			if = { limit = { NOT = { has_journal_entry = je_sb_bittereinder_resistance } } add_journal_entry = { type = je_sb_bittereinder_resistance } }
 		}
-		c:BCM = { add_journal_entry = { type = je_sb_bittereinder_resistance } }
 	}
 }
 
@@ -520,6 +542,15 @@ sb_bg_return_player = {
 }
 
 sb_bg_monthly = {
+	if = {
+		limit = {
+			sb_bg_campaign_open = yes
+			has_variable = sb_bg_mustered
+			c:BCM ?= { is_country_alive = yes }
+			var:sb_bg_commando_country ?= c:BCM
+		}
+		sb_bg_rebind_district_armies = yes
+	}
 	# Older campaigns kept all return receipts on Britain.
 	if = {
 		limit = {
@@ -784,7 +815,10 @@ sb_bg_settle_without_britain = {
 sb_bg_record_returnable_parcel = {
 	if = {
 		limit = { is_target_in_variable_list = { name = sb_bg_parcels target = p:$ID$ } p:$ID$.state ?= { has_variable = sb_bg_recruiting_home } }
-		p:$ID$.state = { remove_variable = sb_bg_recruiting_home }
+		p:$ID$.state = {
+			remove_variable = sb_bg_recruiting_home
+			if = { limit = { has_variable = sb_bg_district_army } remove_variable = sb_bg_district_army }
+		}
 	}
 	if = {
 		limit = {
@@ -1026,7 +1060,7 @@ sb_bg_raise_commando = {
 	}
 	if = {
 		limit = { exists = scope:sb_bg_formation }
-		scope:sb_bg_formation = { set_variable = { name = sb_bg_recruiting_region value = scope:sb_bg_recruiting_state.state_region } }
+		scope:sb_bg_recruiting_state = { set_variable = { name = sb_bg_district_army value = scope:sb_bg_formation } }
 		sb_bg_assign_officer = { TEMPLATE = $TEMPLATE$ ADULT = $ADULT$ DEATH = $DEATH$ REPLACEMENT = yes }
 	}
 }
@@ -1082,9 +1116,41 @@ sb_bg_muster = {
 				sb_bg_raise_commando = { NAME = sb_bg_free_state_commando TEMPLATE = BCM_christiaan_de_wet ADULT = 1870.10.7 DEATH = 1922.2.3 }
 			}
 			if = {
-				limit = { NOT = { any_military_formation = { has_variable = sb_bg_recruiting_region } } }
+				limit = { NOT = { any_scope_state = { sb_bg_has_district_army = yes } } }
 				capital = { save_temporary_scope_as = sb_bg_recruiting_state }
 				sb_bg_raise_commando = { NAME = sb_bg_district_commando TEMPLATE = BCM_koos_de_la_rey ADULT = 1863.10.22 DEATH = 1914.9.15 }
+			}
+		}
+	}
+}
+
+# Older musters stored no link on the recruiting split. A fallback commando
+# can share its barracks, so prefer a mobilised army and keep existing links.
+sb_bg_rebind_district_armies = {
+	every_in_list = {
+		variable = sb_bg_districts
+		limit = {
+			region_state:BCM ?= {
+				has_variable = sb_bg_recruiting_home
+				NOT = { has_variable = sb_bg_district_army }
+			}
+		}
+		region_state:BCM = { save_temporary_scope_as = sb_bg_unbound_district }
+		c:BCM = {
+			ordered_military_formation = {
+				limit = {
+					is_army = yes
+					any_combat_unit = { building.state ?= scope:sb_bg_unbound_district }
+					save_temporary_scope_as = sb_bg_candidate_army
+					NOT = { c:BCM = { any_scope_state = { var:sb_bg_district_army ?= scope:sb_bg_candidate_army } } }
+				}
+				order_by = {
+					value = organization
+					if = { limit = { is_mobilized = yes } add = 100 }
+				}
+				position = 0
+				check_range_bounds = no
+				scope:sb_bg_unbound_district = { set_variable = { name = sb_bg_district_army value = prev } }
 			}
 		}
 	}
@@ -1093,10 +1159,10 @@ sb_bg_muster = {
 # Called once, at the breakout. Smuts joins an existing district commando.
 sb_bg_call_up_smuts = {
 	var:sb_bg_commando_country ?= {
-		random_military_formation = {
-			limit = { is_army = yes exists = var:sb_bg_recruiting_region.region_state:BCM }
-			save_scope_as = sb_bg_formation
-			var:sb_bg_recruiting_region.region_state:BCM = { save_temporary_scope_as = sb_bg_recruiting_state }
+		random_scope_state = {
+			limit = { sb_bg_has_district_army = yes }
+			save_temporary_scope_as = sb_bg_recruiting_state
+			var:sb_bg_district_army = { save_scope_as = sb_bg_formation }
 			c:BCM = { sb_bg_assign_officer = { TEMPLATE = BCM_jan_smuts ADULT = 1886.5.24 DEATH = 1950.9.11 REPLACEMENT = no } }
 		}
 	}
@@ -1200,18 +1266,8 @@ sb_bg_do_requisition_remounts = {
 # Timed modifiers do not support formation scope. Keep the 60-day order on BCM
 # with the actual army as its value; the JE applies native formation recovery weekly.
 sb_bg_do_disperse_commandos = {
-	state_region = { save_temporary_scope_as = sb_bg_recovery_region }
 	c:BCM = {
-		ordered_scope_army = {
-			limit = {
-				var:sb_bg_recruiting_region ?= scope:sb_bg_recovery_region
-				any_combat_unit = { always = yes }
-			}
-			order_by = { value = 100 subtract = organization }
-			position = 0
-			check_range_bounds = no
-			c:BCM = { set_variable = { name = sb_bg_recovering_army value = prev days = 60 } }
-		}
+		set_variable = { name = sb_bg_recovering_army value = prev.var:sb_bg_district_army days = 60 }
 		set_variable = { name = sb_bg_disperse_cooldown days = 120 }
 	}
 }

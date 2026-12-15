@@ -109,6 +109,18 @@ sb_bg_campaign_open = {
 	NOR = { has_variable = sb_bg_committed has_variable = sb_bg_peace_pending has_variable = sb_bg_cleaning }
 }
 
+# The council sets sb_bg_active before BCM has a play or a resistance score.
+sb_bg_resistance_je_available = {
+	OR = { country_definition = cd:GBR country_definition = cd:BCM }
+	exists = c:BCM
+	c:GBR ?= {
+		sb_bg_campaign_open = yes
+		has_variable = sb_bg_bound
+		has_variable = sb_bg_resistance_var
+	}
+	global_var:sb_bg_play_scope ?= { sb_bg_is_our_play = yes }
+}
+
 sb_bg_has_non_anchor_returns = {
 	any_in_list = { variable = sb_bg_returnable_parcels NOT = { prev.var:sb_bg_anchor ?= this } }
 }
@@ -144,20 +156,23 @@ sb_bg_blockhouse_lines_available = {
 	}
 }
 
+# The recruiting split owns the reference. Formations cannot hold variables.
+sb_bg_has_district_army = {
+	var:sb_bg_district_army ?= { is_army = yes owner = c:BCM }
+}
+
 sb_bg_raid_depots_available = {
+	sb_bg_has_district_army = yes
+	c:BCM = { NOT = { has_variable = sb_bg_raid_cooldown } }
 	save_temporary_scope_as = sb_bg_raid_district
 	global_var:sb_bg_play_scope.war = {
 		any_scope_front = { any_scope_state = { this = scope:sb_bg_raid_district } }
 	}
-	c:BCM = {
-		NOT = { has_variable = sb_bg_raid_cooldown }
-		any_scope_army = {
-			var:sb_bg_recruiting_region ?= scope:sb_bg_raid_district.state_region
-			is_mobilized = yes
-			organization > 0
-			any_combat_unit = { always = yes }
-			any_scope_general = { is_in_battle = no }
-		}
+	var:sb_bg_district_army ?= {
+		is_mobilized = yes
+		organization > 0
+		any_combat_unit = { always = yes }
+		any_scope_general = { is_in_battle = no }
 	}
 }
 
@@ -173,12 +188,7 @@ sb_bg_requisition_remounts_available = {
 }
 
 sb_bg_disperse_commandos_available = {
-	state_region = { save_temporary_scope_as = sb_bg_disperse_region }
-	c:BCM = {
-		NOT = { has_variable = sb_bg_disperse_cooldown }
-		any_scope_army = {
-			var:sb_bg_recruiting_region ?= scope:sb_bg_disperse_region
-			any_combat_unit = { always = yes }
-		}
-	}
+	sb_bg_has_district_army = yes
+	c:BCM = { NOT = { has_variable = sb_bg_disperse_cooldown } }
+	var:sb_bg_district_army ?= { any_combat_unit = { always = yes } }
 }
