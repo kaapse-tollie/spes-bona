@@ -1,19 +1,19 @@
 ﻿# GDP gates for SB-authored countries; players retain normal construction rules.
-# Count completed and queued levels nationally before permitting the first sector.
+# 1.15.3 rechecks possible after queuing, when the first sector already counts.
+# Check the requested levels and the national total only when admitting an order.
 INJECT:building_construction_sector = {
-	possible = {
+	can_build_government = {
 		owner ?= {
 			OR = {
 				is_ai = no
+				gdp >= 1000000
 				AND = {
 					gdp >= 100000
-					OR = {
-						gdp >= 1000000
-						NOT = {
-							any_scope_building = {
-								is_building_type = building_construction_sector
-								level_after_queued_constructions > 0
-							}
+					scope:num_levels <= 1
+					NOT = {
+						any_scope_building = {
+							is_building_type = building_construction_sector
+							level_after_queued_constructions > 0
 						}
 					}
 				}

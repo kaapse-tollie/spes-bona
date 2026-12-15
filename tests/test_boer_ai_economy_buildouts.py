@@ -51,7 +51,8 @@ class BoerAIEconomyBuildoutTests(unittest.TestCase):
     def test_gdp_and_national_completed_or_queued_sector_boundaries(self):
         from tests.test_zulu_institutions_laws import statements
         guard = (ROOT / "common/buildings/sb_construction_sector_guard.txt").read_text(encoding="utf-8-sig")
-        nodes = statements(guard)[0][2]  # possible, evaluated in the proposed state
+        gates = statements(guard)
+
         def evaluate(nodes, obj):
             for key, op, val in nodes:
                 if key == "owner": result = evaluate(val, obj["owner"])
@@ -63,30 +64,43 @@ class BoerAIEconomyBuildoutTests(unittest.TestCase):
                 elif key == "country_definition": result = obj["tag"] == val.removeprefix("cd:")
                 elif key == "any_scope_building": result = any(evaluate(val, b) for b in obj["buildings"])
                 elif key == "is_building_type": result = obj["type"] == val
-                elif key in ("gdp", "level_after_queued_constructions"):
-                    result = obj[key] >= float(val) if op == ">=" else obj[key] > float(val)
+                elif key in ("gdp", "level_after_queued_constructions", "scope:num_levels"):
+                    left, right = obj[key], int(val)
+                    result = {">=": left >= right, ">": left > right, "<=": left <= right}[op]
                 else: raise AssertionError(key)
                 if not result: return False
             return True
-        def allowed(gdp, levels=0, queued=0, tag="ZUL", ai=True):
-            country = dict(tag=tag, ai=ai, gdp=gdp, buildings=[
-                dict(type="building_construction_sector", level_after_queued_constructions=levels+queued),
-                dict(type="building_logging_camp", level_after_queued_constructions=10),
-            ])
-            # Both locations query the owner's entire building/queue collection.
-            return evaluate(nodes, dict(owner=country))
+
+        def allowed(gdp, *sectors, tag="ZUL", ai=True, requested=1, recheck=False):
+            buildings = [dict(type="building_logging_camp", level_after_queued_constructions=10)]
+            for built, queued in sectors:  # One building per state, including level-zero queue entries.
+                buildings.append(dict(type="building_construction_sector", level_after_queued_constructions=built + queued))
+            country = dict(tag=tag, ai=ai, gdp=gdp, buildings=buildings)
+            # 1.15.3 checks possible again after insertion, but only runs the government gate on admission.
+            checks = {"possible"}
+            if not recheck:
+                checks.add("can_build_government")
+                country["scope:num_levels"] = requested
+            return all(evaluate(body, dict(owner=country)) for key, _, body in gates if key in checks)
+
         for gdp, first, second in ((99999,False,False),(100000,True,False),
                                    (999999,True,False),(1000000,True,True)):
             with self.subTest(gdp=gdp):
                 self.assertEqual(first, allowed(gdp))
-                self.assertEqual(second, allowed(gdp, levels=1))
-                self.assertEqual(second, allowed(gdp, queued=1))
-                self.assertEqual(second, allowed(gdp, levels=2, queued=1))
+                self.assertEqual(first, allowed(gdp, (0, 0)))
+                if first:
+                    self.assertTrue(allowed(gdp, (0, 1), recheck=True))
+                self.assertEqual(second, allowed(gdp, (1, 0)))
+                self.assertEqual(second, allowed(gdp, (0, 1)))
+                self.assertEqual(second, allowed(gdp, (0, 0), (1, 0)))
+                self.assertEqual(second, allowed(gdp, (0, 0), (0, 1)))
+                self.assertEqual(second, allowed(gdp, (2, 1)))
+                self.assertEqual(second, allowed(gdp, requested=2))
         for tag in ("ZUL", "SWZ", "GZA", "BST", "NAL", "NGN", "SAF", "SWA", "BCM"):
             self.assertFalse(allowed(99999, tag=tag))
-            self.assertTrue(allowed(1, tag=tag, ai=False))
+            self.assertTrue(allowed(1, (1, 0), tag=tag, ai=False, requested=2))
         for tag in ("GBR", "FRA", "POR", "JAP"):
-            self.assertTrue(allowed(1, levels=2, tag=tag))
+            self.assertTrue(allowed(1, (2, 0), tag=tag, requested=2))
 
     def test_oranje_schedule(self):
         block = effect_block("sb_boer_ai_economy_ora_yearly_pulse")
