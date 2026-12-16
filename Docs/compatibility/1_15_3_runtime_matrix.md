@@ -26,6 +26,8 @@
 2. Watch for [early British subjugation of Gaza](east_africa_strategic_regions_2026_12_15.md#british-intervention-watch). Preserve a save before the first British move. Record the date, initiator, treaty or play, outcome and whether Britain already has Malaria Prevention. Flag any British subject relationship before the Zulu campaign.
 3. Check Portugal with only Moçambique in East Africa. One qualifying state cannot establish Zanj. Charter MZQ before and after acquiring the southern holdings. The charter should include holdings already owned. Record any later acquisitions left with Portugal by Zanj expansion.
 
+For the [Lourenço Marques growth investigation](../research/lm_gaza_save_diagnostics_2026_12_15.md), use a fresh 1836 start for each comparison. Record the land split, employment, famine and population flows for both owners separately.
+
 ## Levy recruitment
 
 **Playtest SB 0.22.5.2** — Replay `blood-river-buildup-sb-22-5_1838_02_01.v3` with Dynamic Historical and both sides under AI control. Check the top lighting on the metallic red Amabutho icon and **Traditional training** on the Zululand conscription centre. The method contributes +100 training plus +20 per level and retains 99 soldiers per officer. The saved centre has 19 levels, giving +480 if all levels count.
