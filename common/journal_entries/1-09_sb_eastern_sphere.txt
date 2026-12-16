@@ -18,13 +18,9 @@ je_sb_consolidating_gaza = {
 		}
 	}
 
-	immediate = {
-		if = {
-			limit = { NOT = { has_variable = sb_gaza_consolidation_seeded_var } }
-			set_variable = sb_gaza_consolidation_seeded_var
-			sb_gaza_apply_startup_consolidation_effects = yes
-		}
-	}
+	scripted_button = sb_gaza_izinduna_settlement_lm_button
+	scripted_button = sb_gaza_izinduna_settlement_zambezia_button
+	scripted_button = sb_gaza_royal_hearings_button
 
 	status_desc = {
 		desc = je_sb_consolidating_gaza_status
@@ -38,17 +34,25 @@ je_sb_consolidating_gaza = {
 		trigger = {
 			hidden_trigger = {
 				NOT = { has_variable = sb_gaza_consolidation_grace_var }
+				is_subject = no
+				ruler ?= { has_template = GZA_soshangane }
+			}
+			custom_tooltip = {
+				text = je_sb_consolidating_gaza_seat_tt
+				has_variable = sb_gaza_stage_2_active_var
 			}
 			s:STATE_LOURENCO_MARQUES = {
 				any_scope_state = {
 					owner = root
 					turmoil < 0.25
+					obstinance <= 0
 				}
 			}
 			s:STATE_ZAMBEZIA = {
 				any_scope_state = {
 					owner = root
 					turmoil < 0.25
+					obstinance <= 0
 					is_incorporated = yes
 				}
 			}
@@ -75,9 +79,9 @@ je_sb_consolidating_gaza = {
 			custom_tooltip = {
 				text = je_sb_consolidating_gaza_fail_soshangane_tt
 				hidden_trigger = {
-					ruler = {
-						NOT = { has_template = GZA_soshangane }
-					}
+					is_subject = no
+					sb_gaza_has_target_holdings = yes
+					NOT = { ruler ?= { has_template = GZA_soshangane } }
 				}
 			}
 		}
@@ -121,7 +125,7 @@ je_sb_consolidating_gaza = {
 
 	on_monthly_pulse = {
 		effect = {
-			sb_gaza_monthly_random_event = yes
+			sb_gaza_monthly_consolidation_pulse = yes
 		}
 	}
 

@@ -1,205 +1,457 @@
 ﻿# Spes Bona - Eastern Sphere helpers
 
 sb_gaza_apply_startup_consolidation_effects = {
-	s:STATE_LOURENCO_MARQUES = {
-		every_scope_state = {
-			limit = { owner = root }
-			add_modifier = {
-				name = recently_conquered_state
-				months = 60
-				is_decaying = yes
+	every_scope_state = {
+		limit = {
+			OR = {
+				state_region = s:STATE_LOURENCO_MARQUES
+				state_region = s:STATE_ZAMBEZIA
 			}
-				add_radicals_in_state = {
-					value = 0.35
-					culture = cu:tsonga
+		}
+		if = {
+			limit = { NOT = { has_modifier = recently_conquered_state } }
+			set_variable = { name = sb_gaza_conquest_owned_var months = 60 }
+			add_modifier = { name = recently_conquered_state months = 60 is_decaying = yes }
+		}
+		if = {
+			limit = { state_region = s:STATE_LOURENCO_MARQUES }
+			if = {
+				limit = { has_cultural_community = cu:tsonga }
+				add_acceptance = { target = cu:tsonga value = -50 }
+			}
+			if = {
+				limit = { has_cultural_community = cu:shona }
+				add_acceptance = { target = cu:shona value = -50 }
+			}
+		}
+		else = {
+			if = {
+				limit = { has_cultural_community = cu:shona }
+				add_acceptance = { target = cu:shona value = -50 }
+			}
+			if = {
+				limit = { has_cultural_community = cu:sena }
+				add_acceptance = { target = cu:sena value = -50 }
+			}
+		}
+		sb_gaza_add_local_radicals = { VALUE = 0.30 }
+	}
+	if = {
+		limit = { NOT = { any_political_movement = { sb_gaza_is_tsonga_movement = yes } } }
+		create_political_movement = { type = movement_cultural_minority culture = cu:tsonga }
+	}
+	every_political_movement = {
+		limit = {
+			sb_gaza_is_tsonga_movement = yes
+			NOT = { has_modifier = initial_movement_enthusiasm }
+		}
+		add_movement_enthusiasm_modifier = yes
+		set_variable = sb_gaza_enthusiasm_owned_var
+	}
+}
+
+# State scope. Include migrants, but never the Nguni language family.
+sb_gaza_add_local_radicals = {
+	every_scope_culture = {
+		limit = { NOT = { has_discrimination_trait = language_nguni } }
+		prev = { add_radicals_in_state = { culture = prev value = $VALUE$ } }
+	}
+}
+
+sb_gaza_add_radicals = {
+	every_scope_state = {
+		limit = {
+			OR = {
+				state_region = s:STATE_LOURENCO_MARQUES
+				state_region = s:STATE_ZAMBEZIA
+			}
+		}
+		sb_gaza_add_local_radicals = { VALUE = $VALUE$ }
+	}
+}
+
+sb_gaza_add_5_radicals = {
+	sb_gaza_add_radicals = { VALUE = 0.05 }
+}
+
+sb_gaza_add_local_loyalists = {
+	every_scope_culture = {
+		limit = { NOT = { has_discrimination_trait = language_nguni } }
+		prev = { add_loyalists_in_state = { culture = prev value = $VALUE$ } }
+	}
+}
+
+sb_gaza_add_loyalists = {
+	every_scope_state = {
+		limit = {
+			OR = {
+				state_region = s:STATE_LOURENCO_MARQUES
+				state_region = s:STATE_ZAMBEZIA
+			}
+		}
+		sb_gaza_add_local_loyalists = { VALUE = $VALUE$ }
+	}
+}
+
+sb_gaza_apply_opening_incorporation_lock = {
+	if = {
+		limit = {
+			NOR = {
+				has_variable = sb_gaza_stage_2_active_var
+				has_variable = sb_gaza_seat_north_var
+				has_variable = sb_gaza_seat_south_var
+			}
+		}
+		every_scope_state = {
+			limit = {
+				state_region = s:STATE_ZAMBEZIA
+				is_incorporated = no
+				NOT = { has_modifier = sb_gaza_stage_1_incorporation_lock }
+			}
+			add_modifier = { name = sb_gaza_stage_1_incorporation_lock months = -1 }
+		}
+	}
+}
+
+# A restored journal honours the compact and seat without repeating the conquest.
+sb_gaza_start_consolidation = {
+	set_variable = sb_gaza_intro_sequence_completed_var
+	set_variable = { name = sb_gaza_je_months_var value = 2 }
+	set_variable = { name = sb_gaza_next_leakage_month_var value = 4 }
+	set_variable = { name = sb_gaza_consolidation_grace_var months = 1 }
+	if = {
+		limit = { NOT = { has_variable = sb_gaza_consolidation_seeded_var } }
+		set_variable = sb_gaza_consolidation_seeded_var
+		sb_gaza_apply_startup_consolidation_effects = yes
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = sb_gaza_compact_direct_var
+				has_variable = sb_gaza_compact_tributary_var
+			}
+		}
+		if = {
+			limit = { has_variable = sb_gaza_compact_direct_var }
+			sb_gaza_apply_compact = { MODIFIER = sb_gaza_direct_administration }
+		}
+		else = { sb_gaza_apply_compact = { MODIFIER = sb_gaza_tributary_courts } }
+		set_variable = { name = sb_gaza_next_leakage_month_var value = 28 }
+	}
+	if = {
+		limit = {
+			OR = {
+				has_variable = sb_gaza_seat_north_var
+				has_variable = sb_gaza_seat_south_var
+			}
+		}
+		set_variable = sb_gaza_030_fired_var
+		set_variable = sb_gaza_040_fired_var
+		sb_gaza_begin_stage_2 = yes
+		if = {
+			limit = { has_variable = sb_gaza_seat_south_var }
+			sb_gaza_apply_southern_seat = yes
+		}
+	}
+	else = {
+		if = {
+			limit = { has_variable = sb_gaza_regiments_settled_var }
+			set_variable = sb_gaza_030_fired_var
+		}
+		if = {
+			limit = { has_variable = sb_gaza_frontier_settled_var }
+			set_variable = sb_gaza_040_fired_var
+		}
+		sb_gaza_apply_opening_incorporation_lock = yes
+	}
+	add_journal_entry = { type = je_sb_consolidating_gaza }
+}
+
+sb_gaza_apply_compact = {
+	set_variable = sb_gaza_020_fired_var
+	set_variable = { name = sb_gaza_compact_elapsed_months_var value = 0 }
+	add_modifier = { name = $MODIFIER$ months = -1 }
+}
+
+sb_gaza_begin_stage_2 = {
+	set_variable = sb_gaza_010_fired_var
+	set_variable = sb_gaza_stage_2_active_var
+	every_scope_state = {
+		limit = { state_region = s:STATE_ZAMBEZIA has_modifier = sb_gaza_stage_1_incorporation_lock }
+		remove_modifier = sb_gaza_stage_1_incorporation_lock
+	}
+}
+
+sb_gaza_apply_southern_seat = {
+	every_scope_state = {
+		limit = { state_region = s:STATE_ZAMBEZIA is_incorporated = no }
+		add_modifier = { name = sb_gaza_southern_seat_incorporation months = -1 }
+	}
+}
+
+# A valid sink already has an eligible adjacent donor. Re-enter each state
+# after every conversion, as moving the entire cohort consumes the Pop.
+sb_gaza_execute_clandestine_transfer = {
+	ordered_neighbouring_state = {
+		limit = { sb_gaza_valid_captive_sink = yes }
+		order_by = sb_gaza_captive_sink_priority
+		position = 0
+		save_scope_as = sb_gaza_sink
+		state_region = { save_scope_as = sb_gaza_sink_region }
+		ordered_neighbouring_state = {
+			limit = { sb_gaza_has_captive_donor = yes }
+			order_by = {
+				value = 0
+				if = { limit = { state_region = s:STATE_LOURENCO_MARQUES } add = 1 }
+			}
+			position = 0
+			save_scope_as = sb_gaza_donor
+			state_region = { save_scope_as = sb_gaza_donor_region }
+		}
+	}
+	scope:sb_gaza_donor = {
+		ordered_scope_pop = {
+			limit = { sb_gaza_eligible_captive_pop = yes }
+			order_by = total_size
+			position = 0
+			culture = { save_temporary_scope_as = sb_gaza_original_culture }
+			change_pop_culture = { target = cu:sb_raid_transfer value = 1 }
+		}
+		random_scope_pop = {
+			limit = { culture = cu:sb_raid_transfer }
+			move_partial_pop = { state = scope:sb_gaza_sink population = 1000 }
+		}
+		every_scope_pop = {
+			limit = { culture = cu:sb_raid_transfer }
+			change_pop_culture = { target = scope:sb_gaza_original_culture value = 1 }
+		}
+	}
+	scope:sb_gaza_sink = {
+		every_scope_pop = {
+			limit = { culture = cu:sb_raid_transfer }
+			change_poptype = pop_type:slaves
+		}
+		set_local_variable = { name = sb_gaza_arrived_slaves value = 0 }
+		every_scope_pop = {
+			limit = { culture = cu:sb_raid_transfer is_pop_type = slaves }
+			change_local_variable = { name = sb_gaza_arrived_slaves add = total_size }
+		}
+		if = {
+			limit = { local_var:sb_gaza_arrived_slaves >= 900 }
+			root = { save_scope_as = sb_gaza_confirmed_arrival }
+		}
+		every_scope_pop = {
+			limit = { culture = cu:sb_raid_transfer }
+			change_pop_culture = { target = scope:sb_gaza_original_culture value = 1 }
+		}
+	}
+	if = {
+		limit = { exists = scope:sb_gaza_confirmed_arrival }
+		scope:sb_gaza_donor = { sb_gaza_add_local_radicals = { VALUE = 0.005 } }
+		if = {
+			limit = { has_variable = sb_gaza_compact_tributary_var }
+			every_political_movement = {
+				limit = { sb_gaza_is_tsonga_movement = yes }
+				if = {
+					limit = { has_modifier = sb_gaza_clandestine_grievance }
+					remove_modifier = sb_gaza_clandestine_grievance
 				}
-			add_radicals_in_state = {
-				value = 0.35
-				culture = cu:shona
-			}
-		}
-	}
-	s:STATE_ZAMBEZIA = {
-		every_scope_state = {
-			limit = { owner = root }
-			add_modifier = {
-				name = recently_conquered_state
-				months = 60
-				is_decaying = yes
-			}
-			add_radicals_in_state = {
-				value = 0.35
-				culture = cu:sena
-			}
-			add_radicals_in_state = {
-				value = 0.35
-				culture = cu:shona
-			}
-			add_radicals_in_state = {
-				value = 0.35
-				culture = cu:tonga
+				add_modifier = { name = sb_gaza_clandestine_grievance months = 24 }
 			}
 		}
 	}
 }
 
-sb_gaza_lourenco_marques_add_10_non_nguni_radicals = {
-	s:STATE_LOURENCO_MARQUES = {
+sb_gaza_monthly_consolidation_pulse = {
+	if = {
+		limit = { sb_gaza_consolidation_live = yes }
+		change_variable = { name = sb_gaza_je_months_var add = 1 }
+		if = {
+			limit = { has_variable = sb_gaza_compact_elapsed_months_var }
+			change_variable = { name = sb_gaza_compact_elapsed_months_var add = 1 }
+		}
 		every_scope_state = {
-			limit = { owner = root }
-				add_radicals_in_state = { value = 0.10 culture = cu:tsonga }
-			add_radicals_in_state = { value = 0.10 culture = cu:shona }
+			limit = {
+				state_region = s:STATE_ZAMBEZIA
+				is_incorporated = yes
+				has_modifier = sb_gaza_southern_seat_incorporation
+			}
+			remove_modifier = sb_gaza_southern_seat_incorporation
+		}
+		if = {
+			limit = { NOT = { has_variable = sb_gaza_event_cooldown_var } }
+			sb_gaza_dispatch_episode = yes
 		}
 	}
 }
 
-sb_gaza_zambezia_add_10_non_nguni_radicals = {
-	s:STATE_ZAMBEZIA = {
-		every_scope_state = {
-			limit = { owner = root }
-			add_radicals_in_state = { value = 0.10 culture = cu:sena }
-			add_radicals_in_state = { value = 0.10 culture = cu:shona }
-			add_radicals_in_state = { value = 0.10 culture = cu:tonga }
+# Only one three-month popup at a time. An unanswered dispatch expires
+# after four months. A missed transfer never shifts the alternate-year cycle.
+sb_gaza_dispatch_episode = {
+	if = {
+		limit = {
+			var:sb_gaza_je_months_var >= var:sb_gaza_next_leakage_month_var
+			NOT = { has_variable = sb_gaza_compact_direct_var }
+		}
+		change_variable = { name = sb_gaza_next_leakage_month_var add = 24 }
+		if = {
+			limit = { sb_gaza_can_lose_captives = yes }
+			set_variable = { name = sb_gaza_event_cooldown_var value = 50 months = 4 }
+			trigger_event = { id = sb_gaza.050 days = 1 popup = yes }
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_variable = sb_gaza_event_cooldown_var }
+			NOT = { has_variable = sb_gaza_010_fired_var }
+		}
+		if = {
+			limit = {
+				var:sb_gaza_je_months_var >= 6
+				NOT = { has_variable = sb_gaza_020_fired_var }
+			}
+			set_variable = { name = sb_gaza_event_cooldown_var value = 20 months = 4 }
+			trigger_event = { id = sb_gaza.020 days = 1 popup = yes }
+		}
+		else_if = {
+			limit = {
+				var:sb_gaza_je_months_var >= 12
+				has_variable = sb_gaza_020_fired_var
+				NOT = { has_variable = sb_gaza_030_fired_var }
+			}
+			set_variable = { name = sb_gaza_event_cooldown_var value = 30 months = 4 }
+			trigger_event = { id = sb_gaza.030 days = 1 popup = yes }
+		}
+		else_if = {
+			limit = {
+				var:sb_gaza_je_months_var >= 18
+				has_variable = sb_gaza_030_fired_var
+				NOT = { has_variable = sb_gaza_040_fired_var }
+			}
+			if = {
+				limit = { sb_gaza_por_has_frontier_presence = yes }
+				set_variable = { name = sb_gaza_event_cooldown_var value = 40 months = 4 }
+				trigger_event = { id = sb_gaza.040 days = 1 popup = yes }
+			}
+			else = {
+				set_variable = sb_gaza_040_fired_var
+				set_variable = sb_gaza_frontier_settled_var
+			}
+		}
+		else_if = {
+			limit = {
+				has_variable = sb_gaza_020_fired_var
+				has_variable = sb_gaza_030_fired_var
+				has_variable = sb_gaza_040_fired_var
+				has_variable = sb_gaza_compact_elapsed_months_var
+				OR = {
+					AND = {
+						has_variable = sb_gaza_compact_direct_var
+						var:sb_gaza_compact_elapsed_months_var >= 18
+					}
+					AND = {
+						has_variable = sb_gaza_compact_tributary_var
+						var:sb_gaza_compact_elapsed_months_var >= 36
+					}
+				}
+			}
+			set_variable = { name = sb_gaza_event_cooldown_var value = 10 months = 4 }
+			trigger_event = { id = sb_gaza.010 days = 1 popup = yes }
 		}
 	}
 }
 
-sb_gaza_lourenco_marques_add_50_non_nguni_radicals = {
-	s:STATE_LOURENCO_MARQUES = {
-		every_scope_state = {
-			limit = { owner = root }
-				add_radicals_in_state = { value = 0.50 culture = cu:tsonga }
-			add_radicals_in_state = { value = 0.50 culture = cu:shona }
+# Inspect both regions even after a transfer of ownership. Never remove a
+# shared Vanilla modifier without a receipt on the original object.
+sb_gaza_clear_state_modifiers = {
+	every_scope_state = {
+		if = {
+			limit = { has_variable = sb_gaza_conquest_owned_var }
+			if = { limit = { has_modifier = recently_conquered_state } remove_modifier = recently_conquered_state }
+			remove_variable = sb_gaza_conquest_owned_var
 		}
-	}
-}
-
-sb_gaza_zambezia_add_50_non_nguni_radicals = {
-	s:STATE_ZAMBEZIA = {
-		every_scope_state = {
-			limit = { owner = root }
-			add_radicals_in_state = { value = 0.50 culture = cu:sena }
-			add_radicals_in_state = { value = 0.50 culture = cu:shona }
-			add_radicals_in_state = { value = 0.50 culture = cu:tonga }
+		if = {
+			limit = { has_modifier = sb_gaza_stage_1_incorporation_lock }
+			remove_modifier = sb_gaza_stage_1_incorporation_lock
 		}
-	}
-}
-
-sb_gaza_lourenco_marques_add_5_non_nguni_loyalists = {
-	s:STATE_LOURENCO_MARQUES = {
-		every_scope_state = {
-			limit = { owner = root }
-				add_loyalists_in_state = { value = 0.05 culture = cu:tsonga }
-			add_loyalists_in_state = { value = 0.05 culture = cu:shona }
+		if = {
+			limit = { has_modifier = sb_gaza_southern_seat_incorporation }
+			remove_modifier = sb_gaza_southern_seat_incorporation
 		}
-	}
-}
-
-sb_gaza_zambezia_add_10_non_nguni_loyalists = {
-	s:STATE_ZAMBEZIA = {
-		every_scope_state = {
-			limit = { owner = root }
-			add_loyalists_in_state = { value = 0.1 culture = cu:sena }
-			add_loyalists_in_state = { value = 0.1 culture = cu:shona }
-				add_loyalists_in_state = { value = 0.1 culture = cu:tsonga }
-		}
-	}
-}
-
-sb_gaza_lourenco_marques_add_10_non_nguni_loyalists = {
-	s:STATE_LOURENCO_MARQUES = {
-		every_scope_state = {
-			limit = { owner = root }
-			add_loyalists_in_state = { value = 0.1 culture = cu:tonga }
-			add_loyalists_in_state = { value = 0.1 culture = cu:shona }
-		}
-	}
-}
-
-sb_gaza_zambezia_add_5_non_nguni_loyalists = {
-	s:STATE_ZAMBEZIA = {
-		every_scope_state = {
-			limit = { owner = root }
-			add_loyalists_in_state = { value = 0.1 culture = cu:sena }
-			add_loyalists_in_state = { value = 0.1 culture = cu:shona }
-			add_loyalists_in_state = { value = 0.1 culture = cu:tonga }
+		if = {
+			limit = { has_modifier = sb_gaza_izinduna_settlement_state }
+			remove_modifier = sb_gaza_izinduna_settlement_state
 		}
 	}
 }
 
 sb_gaza_clear_runtime = {
+	s:STATE_LOURENCO_MARQUES = { sb_gaza_clear_state_modifiers = yes }
+	s:STATE_ZAMBEZIA = { sb_gaza_clear_state_modifiers = yes }
+	every_political_movement = {
+		limit = { sb_gaza_is_tsonga_movement = yes }
+		if = {
+			limit = { has_variable = sb_gaza_enthusiasm_owned_var }
+			if = { limit = { has_modifier = initial_movement_enthusiasm } remove_modifier = initial_movement_enthusiasm }
+			remove_variable = sb_gaza_enthusiasm_owned_var
+		}
+		if = {
+			limit = { has_modifier = sb_gaza_northern_seat_grievance }
+			remove_modifier = sb_gaza_northern_seat_grievance
+		}
+		if = {
+			limit = { has_modifier = sb_gaza_clandestine_grievance }
+			remove_modifier = sb_gaza_clandestine_grievance
+		}
+		if = {
+			limit = { has_modifier = sb_gaza_royal_hearings_movement }
+			remove_modifier = sb_gaza_royal_hearings_movement
+		}
+	}
+	if = {
+		limit = { has_modifier = sb_gaza_direct_administration }
+		remove_modifier = sb_gaza_direct_administration
+	}
+	if = {
+		limit = { has_modifier = sb_gaza_tributary_courts }
+		remove_modifier = sb_gaza_tributary_courts
+	}
+	if = {
+		limit = { has_modifier = sb_gaza_izinduna_settlement_lm_cost }
+		remove_modifier = sb_gaza_izinduna_settlement_lm_cost
+	}
+	if = {
+		limit = { has_modifier = sb_gaza_izinduna_settlement_zambezia_cost }
+		remove_modifier = sb_gaza_izinduna_settlement_zambezia_cost
+	}
+	if = {
+		limit = { has_modifier = sb_gaza_royal_hearings_cost }
+		remove_modifier = sb_gaza_royal_hearings_cost
+	}
+
 	remove_variable = sb_gaza_intro_scheduled_var
+	remove_variable = sb_gaza_intro_sequence_completed_var
 	remove_variable = sb_gaza_event_cooldown_var
 	remove_variable = sb_gaza_010_fired_var
 	remove_variable = sb_gaza_020_fired_var
 	remove_variable = sb_gaza_030_fired_var
 	remove_variable = sb_gaza_040_fired_var
 	remove_variable = sb_gaza_consolidation_grace_var
-}
-
-sb_gaza_monthly_random_event = {
-	if = {
-		limit = {
-			has_journal_entry = je_sb_consolidating_gaza
-			NOT = { has_variable = sb_gaza_event_cooldown_var }
-		}
-		random_list = {
-			8 = {
-				trigger = { NOT = { has_variable = sb_gaza_010_fired_var } }
-				set_variable = { name = sb_gaza_event_cooldown_var months = 1 }
-				trigger_event = { id = sb_gaza.010 days = 7 popup = yes }
-			}
-			5 = {
-				trigger = { NOT = { has_variable = sb_gaza_020_fired_var } }
-				set_variable = { name = sb_gaza_event_cooldown_var months = 1 }
-				trigger_event = { id = sb_gaza.020 days = 7 popup = yes }
-			}
-			5 = {
-				trigger = { NOT = { has_variable = sb_gaza_030_fired_var } }
-				set_variable = { name = sb_gaza_event_cooldown_var months = 1 }
-				trigger_event = { id = sb_gaza.030 days = 7 popup = yes }
-			}
-			5 = {
-				trigger = {
-					NOT = { has_variable = sb_gaza_040_fired_var }
-					c:POR ?= {
-						OR = {
-							any_scope_state = { state_region = s:STATE_LOURENCO_MARQUES owner = c:POR }
-							any_scope_state = { state_region = s:STATE_ZAMBEZIA owner = c:POR }
-						}
-					}
-				}
-				set_variable = { name = sb_gaza_event_cooldown_var months = 1 }
-				trigger_event = { id = sb_gaza.040 days = 7 popup = yes }
-			}
-			77 = { } #
-		}
-	}
-}
-
-sb_gaza_ai_incorporate_zambezia = {
-	if = {
-		limit = {
-			is_ai = yes
-			has_journal_entry = je_sb_consolidating_gaza
-		}
-		s:STATE_ZAMBEZIA = {
-			every_scope_state = {
-				limit = {
-					owner = root
-					is_incorporated = no
-				}
-				set_state_type = incorporated
-			}
-		}
-	}
+	remove_variable = sb_gaza_je_months_var
+	remove_variable = sb_gaza_compact_elapsed_months_var
+	remove_variable = sb_gaza_next_leakage_month_var
+	remove_variable = sb_gaza_stage_2_active_var
 }
 
 sb_gaza_completion_effect = {
+	set_variable = sb_gaza_consolidated_var
+	sb_gaza_clear_runtime = yes
 	trigger_event = { id = sb_gaza.090 days = 1 popup = yes }
 }
 
 sb_gaza_failure_effect = {
+	set_variable = sb_gaza_consolidation_failed_var
+	sb_gaza_clear_runtime = yes
 	trigger_event = { id = sb_gaza.095 days = 1 popup = yes }
 }
 
@@ -1531,37 +1783,38 @@ sb_eastern_sphere_monthly_housekeeping = {
 		limit = { country_definition = cd:GBR }
 		sb_imperial_confederation_monthly_housekeeping = yes
 	}
-	if = {
-		limit = {
-			OR = {
-				country_definition = cd:GZA
-				AND = {
-					country_definition = cd:NGN
-					has_variable = sb_ngu_inherited_gza_content_var
+	# A conqueror may never receive this pulse. Check each partition's current owner.
+	s:STATE_ZAMBEZIA = {
+		every_scope_state = {
+			limit = {
+				has_modifier = sb_gaza_stage_1_incorporation_lock
+				owner = {
+					NOR = {
+						has_journal_entry = je_sb_consolidating_gaza
+						sb_gaza_can_open_consolidation = yes
+						AND = {
+							game_date < 1836.2.1
+							sb_gaza_consolidation_eligible = yes
+							NOT = { has_variable = sb_gaza_stage_2_active_var }
+						}
+					}
 				}
 			}
-			is_subject = no
-			NOT = { has_variable = sb_gaza_consolidated_var }
-			NOT = { has_variable = sb_gaza_consolidation_failed_var }
-			NOT = { has_journal_entry = je_sb_consolidating_gaza }
-			NOT = { has_variable = sb_gaza_intro_scheduled_var }
-			sb_gaza_has_target_holdings = yes
+			remove_modifier = sb_gaza_stage_1_incorporation_lock
 		}
-		set_variable = { name = sb_gaza_intro_scheduled_var months = 2 }
-		trigger_event = { id = sb_gaza.001 days = 1 popup = yes }
 	}
 	if = {
 		limit = {
+			sb_gaza_can_open_consolidation = yes
+			# The two-month history marker still exists at the February pulse.
 			OR = {
-				country_definition = cd:GZA
-				AND = {
-					country_definition = cd:NGN
-					has_variable = sb_ngu_inherited_gza_content_var
-				}
+				game_date < 1836.3.1
+				NOT = { has_variable = sb_gaza_intro_scheduled_var }
 			}
-			is_subject = no
 		}
-		sb_gaza_ai_incorporate_zambezia = yes
+		set_variable = { name = sb_gaza_intro_scheduled_var months = 2 }
+		sb_gaza_apply_opening_incorporation_lock = yes
+		trigger_event = { id = sb_gaza.001 days = 1 popup = yes }
 	}
 	if = {
 		limit = {

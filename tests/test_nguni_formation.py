@@ -432,9 +432,14 @@ class BirthTests(unittest.TestCase):
                 FlagRuntime.dispatch(rt, FORMED, 'on_country_formed', handler, actor)
                 self.assertNotIn(FIRED, actor['vars'])
                 self.assertNotIn('events', actor)
-        for tag, ongoing in product(FOUNDERS, (True, False)):
+        for tag, ongoing, north in product(FOUNDERS, (True, False), (True, False)):
             rt = NguniRuntime(tag)
             actor = rt.founder
+            if north:
+                region = rt.refs['s:STATE_ZAMBEZIA']
+                state = dict(owner=actor, state_region=region, vars={})
+                actor['states'].append(state)
+                region['states'].append(state)
             rt.effect(REWARD, actor)
             actor['id'] = 'NGN'
             actor['vars']['sb_prerogative_var'] = 43
@@ -447,10 +452,10 @@ class BirthTests(unittest.TestCase):
             self.assertEqual(['NGN'] if tag == 'ZUL' else [], rt.calls)
             self.assertEqual(43, actor['vars']['sb_prerogative_var'])
             self.assertIn('je_sb_adopt_firearms', actor['journal_entries'])
-            expected = ['sb_gaza.001', BIRTH] if tag == 'GZA' and not ongoing else [BIRTH]
+            expected = ['sb_gaza.001', BIRTH] if tag == 'GZA' and north and not ongoing else [BIRTH]
             self.assertEqual(expected, actor['events'])
             for name in REGIONS:
-                self.assertEqual([] if name == 'ZAMBEZIA' else ['NGN'], rt.refs['s:STATE_' + name]['claims'])
+                self.assertEqual([] if name == 'ZAMBEZIA' and not north else ['NGN'], rt.refs['s:STATE_' + name]['claims'])
 
     def test_zambezia_claim_requires_land_or_integrated_msk(self):
         for case in ('land', 'puppet', 'tributary', 'foreign', 'dead'):

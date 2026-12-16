@@ -1,8 +1,8 @@
 {
   "version": 1,
   "inventory": {
-    "dispatch_count": 448,
-    "sha256": "ea316ef22f153f4b78bc7a7ccac7065dce870531cc43397d88877b695d59a44b"
+    "dispatch_count": 452,
+    "sha256": "ef4508a75427e8efeb4be5dafd0f97da4c7fff4818aaf1e00fe3c81a967d8435"
   },
   "routes": [
     {
@@ -327,6 +327,41 @@
       "rationale": "A one-day engine boundary lets BSA finish country creation before BSAC is created and configured synchronously with its headquarters, charter territory, asset, and executive."
     },
     {
+      "name": "gaza_consolidation",
+      "classification": "interactive",
+      "event_ids": [
+        "sb_gaza.001",
+        "sb_gaza.010",
+        "sb_gaza.020",
+        "sb_gaza.030",
+        "sb_gaza.040",
+        "sb_gaza.050",
+        "sb_gaza.090",
+        "sb_gaza.095"
+      ],
+      "rationale": "The introduction opens one journal. The monthly dispatcher reserves each historical choice or transfer report separately. The two terminal choices follow synchronous outcomes.",
+      "lease_marker": "sb_gaza_intro_scheduled_var covers opening and recovery. sb_gaza_event_cooldown_var identifies a single episode for four months. The two terminal events require their respective outcome receipts.",
+      "destination_revalidation": "The opening requires the founder, independence and both holdings from February 1836. Episodes check the active country, founder, holdings and reservation at delivery. Frontier choices recheck Portugal on answer. The transfer checks abolition, compact and adjacent endpoints before execution.",
+      "cancellation_handling": "The monthly fallback handles the early lobby attempt. Stale choices cannot commit. Missing Portuguese presence skips the frontier, missed transfers consume their opportunity, and an unanswered reservation expires.",
+      "idempotent_outcome": "Conquest is seeded once. Answers consume the numbered reservation. The next leakage month advances before dispatch and .050 transfers only on opening. Completion or failure is recorded before the reward popup.",
+      "centralized_cleanup": "sb_gaza_clear_runtime clears episode state and removes temporary burdens on all three exits. The compact, seat, purchases and independent succession survive."
+    },
+    {
+      "name": "gaza_founder_succession",
+      "classification": "interactive",
+      "event_ids": [
+        "sb_gaza_succession.100",
+        "sb_gaza_succession.101",
+        "sb_gaza_succession.102"
+      ],
+      "rationale": "The founder faces succession after 22 years. One day after accession the living contenders qualify for a challenge in three years and a settlement one year after the response.",
+      "lease_marker": "sb_gaza_soshangane_scope and personal sb_gaza_soshangane_immortal_owned_var, followed by sb_gaza_incumbent_scope, sb_gaza_rival_scope and sb_gaza_rival_momentum_var.",
+      "destination_revalidation": "Verify Gaza origin, monarchy and the same living ruler at dispatch, delivery and answer. The challenge and settlement require the same living rival and the correct momentum phase. Foreign involvement is optional and checked again on answer.",
+      "cancellation_handling": "Ruler selection, death and loss of monarchy release owned protection and invalidate stale claims. A delayed personal release covers a lost founder dispatch. Temporary claimant references and momentum also have bounded lifetimes.",
+      "idempotent_outcome": "The designation precedes founder death. sb_gaza_100_resolved_var blocks a second accession, momentum prevents a second challenge, and settlement consumes both contenders before a ruler change.",
+      "centralized_cleanup": "sb_gaza_succession_cleanup and sb_gaza_release_founder remove only succession state and protection owned by this chain."
+    },
+    {
       "name": "self_contained_story_dispatches",
       "classification": "narrative",
       "event_ids": [
@@ -353,13 +388,6 @@
         "sb_cape.203",
         "sb_cape.204",
         "sb_cape.205",
-        "sb_gaza.001",
-        "sb_gaza.010",
-        "sb_gaza.020",
-        "sb_gaza.030",
-        "sb_gaza.040",
-        "sb_gaza.090",
-        "sb_gaza.095",
         "sb_great_trek.001",
         "sb_great_trek.002",
         "sb_great_trek.003",

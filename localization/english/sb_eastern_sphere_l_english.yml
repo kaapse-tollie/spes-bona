@@ -23,30 +23,45 @@
  sb_anglo_zulu.020.a:0 "The kingdom has endured."
 
 # ### TO REVIEW ###
- je_sb_consolidating_gaza_lobby:0 "Soshangane's Gaza kingdom commands the lower Limpopo, Delagoa approaches, and routes north towards Zambezia, but conquest has not yet become settled rule. Bring the conquered districts to order and incorporate Zambezia before the founder leaves power."
+ je_sb_consolidating_gaza_lobby:0 "Soshangane's Gaza kingdom commands the lower Limpopo, Delagoa approaches, and routes north towards Zambezia, yet conquest has not yet become settled government. Establish an administrative compact, decide the royal seat, eliminate Obstinance, and incorporate Zambezia before the founder leaves power."
  je_sb_consolidating_gaza:0 "Consolidating Gaza"
- je_sb_consolidating_gaza_reason:0 "Soshangane's Gaza kingdom was not a compact homeland, but a military order built by Nguni regiments over Tsonga, Tonga, Shona, Sena, and neighbouring Mozambican communities. Its authority reaches from the Delagoa approaches towards [GetStateRegion('STATE_ZAMBEZIA').GetName], yet many chiefs still read Gaza rule as conquest rather than obligation.\n\nWhile Soshangane remains ruler, settle the Gaza-held districts of [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName], and incorporate [GetStateRegion('STATE_ZAMBEZIA').GetName] into the kingdom's regular administration. If the founder departs first, succession will turn local autonomy into open resistance."
- je_sb_consolidating_gaza_status:0 "Reduce [concept_turmoil] below #v 25%#! in Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName], and fully incorporate Gaza-held [GetStateRegion('STATE_ZAMBEZIA').GetName]."
- je_sb_consolidating_gaza_complete_lourenco_turmoil_tt:0 "Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] has [concept_turmoil] below #v 25%#!."
- je_sb_consolidating_gaza_complete_zambezia_turmoil_tt:0 "Gaza-held [GetStateRegion('STATE_ZAMBEZIA').GetName] has [concept_turmoil] below #v 25%#!."
- je_sb_consolidating_gaza_complete_zambezia_incorporated_tt:0 "Gaza-held [GetStateRegion('STATE_ZAMBEZIA').GetName] is fully incorporated."
-
- # TO REVIEW (non-event/JE keys)
- event_effects_sb_gaza.090_tt:0 "$event_effect_choose_one$ #indent_newline:3 \n• Govern through the tributary chiefs: #p 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_loyalist]\n• Bind the kingdom through the regiments: gain the permanent #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_consolidated_recruitment_tt $sb_gaza_consolidated_recruitment$#! modifier, while #n 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in both states become more [concept_radical]#!"
-
- event_effects_sb_gaza.095_tt:0 "#n 50%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_radical]."
+ je_sb_consolidating_gaza_reason:0 "Soshangane's Gaza kingdom is a military order built by Nguni regiments over Tsonga, Shona, and Sena communities between the Limpopo and the Zambezi. Across both districts, subject chiefs still read royal messengers as tribute-raiders rather than settled law, while clandestine raids carry captives across the northern frontier.\n\nSettle how the court governs and where the royal kraal stands, then—while Soshangane still reigns—bring [concept_turmoil] below #v 25%#!, eliminate [concept_obstinance] in Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName], and fully incorporate [GetStateRegion('STATE_ZAMBEZIA').GetName]. If the founder departs first, succession will open in unrest."
+ je_sb_consolidating_gaza_status:0 "Settle the royal seat, reduce [concept_turmoil] below #v 25%#! with zero [concept_obstinance] in Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName], and fully incorporate Gaza-held [GetStateRegion('STATE_ZAMBEZIA').GetName]."
+ je_sb_consolidating_gaza_seat_tt:0 "The royal seat has been settled and Stage 2 of consolidation has begun."
  je_sb_consolidating_gaza_fail_soshangane_tt:0 "Soshangane is no longer the ruler of [ROOT.GetCountry.GetName]."
  je_sb_consolidating_gaza_invalid_subject_tt:0 "[ROOT.GetCountry.GetName] is no longer independent."
- je_sb_consolidating_gaza_invalid_holdings_tt:0 "[ROOT.GetCountry.GetName] no longer holds land in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] or [GetStateRegion('STATE_ZAMBEZIA').GetName]."
- sb_gaza_collectors:0 "Royal Collectors"
+ je_sb_consolidating_gaza_invalid_holdings_tt:0 "[ROOT.GetCountry.GetName] no longer holds land in both [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName]."
+
+ # TO REVIEW (non-event/JE keys)
+ event_effects_sb_gaza.090_tt:0 "$event_effect_choose_one$ #indent_newline:3 \n• Govern through the tributary chiefs: #p 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_loyalist]\n• Bind the kingdom through the regiments: gain the permanent #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_consolidated_recruitment_tt $sb_gaza_consolidated_recruitment$#! modifier, while #n 5%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in both states become more [concept_radical]#!"
+ event_effects_sb_gaza.095_tt:0 "#n 5%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_radical]."
+ sb_gaza_izinduna_settlement_lm_button:0 "Settle Izinduna in Lourenço Marques"
+ sb_gaza_izinduna_settlement_lm_button_desc:0 "Endow royal izinduna households across Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] for #v 60 months#! at #n £200#! per week, moderating lower-strata [concept_sol] expectations and sharpening how improving or falling livelihoods move loyalty."
+ sb_gaza_izinduna_settlement_zambezia_button:0 "Settle Izinduna in Zambezia"
+ sb_gaza_izinduna_settlement_zambezia_button_desc:0 "Endow royal izinduna households across Gaza-held [GetStateRegion('STATE_ZAMBEZIA').GetName] for #v 60 months#! at #n £200#! per week, moderating lower-strata [concept_sol] expectations and sharpening how improving or falling livelihoods move loyalty."
+ sb_gaza_royal_hearings_button:0 "Convene Royal Hearings"
+ sb_gaza_royal_hearings_button_desc:0 "Summon Tsonga elders to a royal hearing when their movement's [concept_activism] reaches #v 40%#!. Disburses #v 25%#! of [concept_gold_reserves] capacity and commits royal [concept_authority] and conscription levies for #v 36 months#! to lower movement [concept_activism]."
+ sb_gaza_compact_required_tt:0 "The administrative compact for Gaza has been settled."
+ sb_gaza_settlement_unused_tt:0 "An izinduna settlement has not yet been established in this holding."
+ sb_gaza_tributary_leakage_tt:0 "While Gaza permits slavery and consolidation continues, autonomous chiefs will continue driving #n 1,000#! non-Nguni captives across the frontier every alternate year where an eligible border market exists, raising local non-Nguni [Concept('concept_radical', '$concept_radicals|q$')] by #n 0.5%#! and Tsonga movement [concept_activism] by #n +3%#! for #v 24 months#! without enriching Gaza."
+ sb_gaza_frontier_withdrawn_tt:0 "Portugal no longer holds territory on the frontier; neither the caravan raid nor diplomatic consequences take effect."
+ sb_gaza_stage_1_incorporation_lock:0 "Unsettled Northern Tributaries"
+ sb_gaza_direct_administration:0 "Direct Royal Administration"
+ sb_gaza_tributary_courts:0 "Tributary Courts"
+ sb_gaza_northern_seat_grievance:0 "Absent Royal Kraal"
+ sb_gaza_southern_seat_incorporation:0 "Distant Northern Administration"
+ sb_gaza_clandestine_grievance:0 "Clandestine Frontier Raids"
+ sb_gaza_izinduna_settlement_state:0 "Izinduna Settlements"
+ sb_gaza_izinduna_settlement_lm_cost:0 "Southern Izinduna Stipends"
+ sb_gaza_izinduna_settlement_zambezia_cost:0 "Northern Izinduna Stipends"
+ sb_gaza_royal_hearings_cost:0 "Royal Hearings Burden"
+ sb_gaza_royal_hearings_movement:0 "Royal Hearings Concessions"
+
  sb_gaza_open_regiments:0 "Opened Regiments"
- sb_gaza_narrow_regiments:0 "Narrow Regimental Core"
  sb_gaza_consolidated_recruitment:0 "Consolidated Gaza Recruitment"
 
  # TO REVIEW (non-event/JE keys)
  sb_gaza_consolidated_recruitment_tt:0 "[GetStaticModifier('sb_gaza_consolidated_recruitment').GetName|v]\n[GetStaticModifier('sb_gaza_consolidated_recruitment').GetDesc]"
-
- sb_gaza_local_order:0 "Local Accommodation"
  # ### REVIEWED ###
  sb_gaza.001.t:0 "The Kingdom of the Limpopo"
  sb_gaza.001.d:0 "Soshangane kaZikode Nxumalo rules a kingdom made by migration, war, and tribute. Gaza's Nguni military households command the lower Limpopo and the road toward Delagoa, while northern tributaries link the court to Zambezia and the caravan routes beyond."
@@ -60,14 +75,14 @@
  sb_gaza.010.b:0 "March the kraal to Musapa."
  # ### TO REVIEW ###
  sb_gaza.020.t:0 "The Collector's Hand"
- sb_gaza.020.d:0 "Gaza's hold over the conquered districts rests on the memory of its regiments. The court must now decide how to make that authority felt in peacetime: dispatch royal collectors to draw tribute directly from Tsonga, Tonga, Shona, and Sena lands, or govern through the chiefs already in place and risk making Gaza look like an army that has gone home."
+ sb_gaza.020.d:0 "Gaza's hold over the conquered districts still rests on the memory of its regiments. The court must choose whether to station royal collectors across Tsonga, Shona, and Sena lands—straining the kingdom's [concept_bureaucracy] and [concept_authority] to bring clandestine frontier raids to a halt—or govern through tributary chiefs at a diplomatic cost while local headmen remain free to traffic captives across the border."
  sb_gaza.020.f:0 "The royal envoy sat beneath the shade tree outside the kraal while his armed followers drove the disputed cattle through the gate, counting each beast aloud before the village elders. The headman brought beer and spoke of loyalty to Soshangane, yet his eyes followed the retreating herd until the dust settled on the road."
- sb_gaza.020.a:0 "Dispatch the collectors."
- sb_gaza.020.b:0 "Rule through the chiefs."
+ sb_gaza.020.a:0 "Dispatch royal collectors."
+ sb_gaza.020.b:0 "Govern through tributary chiefs."
  # ### REVIEWED ###
  sb_gaza.030.t:0 "Opening the Regiments"
- sb_gaza.030.d:0 "Gaza's regiments were made by war and migration, not by the subject peoples who now live inside the kingdom's reach. Whether to change that, opening the ranks to Tonga, Shona and Sena men and trading a tight Nguni core for a wider army, is a choice the court must now make."
- sb_gaza.030.f:0 "\"The induna counted the men assembled on the parade ground and then counted them again. Almost half were Tonga. He did not say anything.\nThe king had asked for more men, and more men had come.\""
+ sb_gaza.030.d:0 "Gaza's regiments were made by war and migration, not by the subject peoples who now live inside the kingdom's reach. Whether to change that, opening the ranks to Tsonga, Shona and Sena men and trading a tight Nguni core for a wider army, is a choice the court must now make."
+ sb_gaza.030.f:0 "\"The induna counted the men assembled on the parade ground and then counted them again. Almost half were Tsonga. He did not say anything.\nThe king had asked for more men, and more men had come.\""
  sb_gaza.030.a:0 "Open the regiments."
  sb_gaza.030.b:0 "Keep the regimental core narrow."
  # ### TO REVIEW ###
@@ -76,6 +91,12 @@
  sb_gaza.040.f:0 "At the river ford, porters waited beneath a faded Portuguese pass while the caravan leader counted his trade bales and checked the priming of his escorts' muskets. Across the reeds, Gaza outriders watched the crossing in silence—close enough to take the powder casks and coin chests before nightfall, or to let the column pass in peace to the coast."
  sb_gaza.040.a:0 "Raid the trade routes."
  sb_gaza.040.b:0 "Keep the routes open."
+ # ### TO REVIEW ###
+ sb_gaza.050.t:0 "Captives on the Frontier Track"
+ sb_gaza.050.d:0 "Under cover of local tributary rule, armed parties have seized roughly #n 1,000#! subject people in [SCOPE.sStateRegion('sb_gaza_donor_region').GetName] and driven them across the border into [SCOPE.sStateRegion('sb_gaza_sink_region').GetName] for sale. The royal kraal sees neither cattle nor coin from the traffic, while resentment deepens among the non-Nguni districts left behind."
+ sb_gaza.050.d.disrupted:0 "Under cover of local tributary rule, armed parties attempted to drive captives from [SCOPE.sStateRegion('sb_gaza_donor_region').GetName] across the border towards [SCOPE.sStateRegion('sb_gaza_sink_region').GetName], though the raid broke apart before a full coffle reached the frontier market. Even an interrupted raid leaves the subject districts wary of how little protection the royal kraal affords them."
+ sb_gaza.050.f:0 "By the time royal runners reached the crossing, only trampled maize stalks and broken carrying-poles remained beside the ford. A village headman stood at the gate with both hands turned outward: he knew the raiders' dialect and the path they took north-west, yet swore no messenger of Soshangane had stood close enough to bar the road."
+ sb_gaza.050.a:0 "The districts remember every raid."
  # ### REVIEWED ###
  sb_gaza.090.t:0 "The Tributaries Bound"
  sb_gaza.090.d:0 "The work of consolidation is finished, all now bow to Soshangane's name. The court now has room to decide what the kingdom becomes, whether to govern through the tributary chiefs already in place, or to bind the kingdom more tightly to the central kraal."

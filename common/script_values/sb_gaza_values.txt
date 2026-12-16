@@ -1,0 +1,19 @@
+﻿sb_gaza_royal_hearings_price = {
+	value = gold_reserves_limit
+	multiply = 0.25
+}
+
+sb_gaza_royal_hearings_payment = {
+	value = sb_gaza_royal_hearings_price
+	multiply = -1
+}
+
+# State scope. Keep both MNC preferences subordinate to actual adjacency.
+sb_gaza_captive_sink_priority = {
+	value = 0
+	if = {
+		limit = { owner = { country_definition = cd:MNC } }
+		if = { limit = { state_region = s:STATE_ZAMBEZI } add = 2 }
+		else_if = { limit = { state_region = s:STATE_ZAMBEZIA } add = 1 }
+	}
+}

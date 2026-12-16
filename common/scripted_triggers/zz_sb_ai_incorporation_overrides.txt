@@ -1,5 +1,5 @@
 ﻿# Preserve the complete Vanilla 1.14.5 incorporation gates while giving the AI
-# exact regional priorities selected for Natal, the Cape, and Oranje. The helper
+# exact regional priorities selected for Natal, the Cape, Oranje and Gaza. The helper
 # is state-scoped; root is the country evaluating incorporation.
 
 sb_regional_ai_should_incorporate = {
@@ -23,6 +23,15 @@ sb_regional_ai_should_incorporate = {
 		AND = {
 			root = { country_definition = cd:ORA }
 			state_region = s:STATE_DRAKENSBERG
+		}
+		AND = {
+			state_region = s:STATE_ZAMBEZIA
+			NOT = { has_modifier = sb_gaza_stage_1_incorporation_lock }
+			root = {
+				sb_gaza_is_gaza_origin = yes
+				has_journal_entry = je_sb_consolidating_gaza
+				has_variable = sb_gaza_seat_south_var
+			}
 		}
 	}
 }

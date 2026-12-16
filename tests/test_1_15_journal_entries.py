@@ -36,6 +36,12 @@ COASTAL_SURVEY_RETAINED_FIELDS = "48f6539b44dc070b6a794e4d289fb526bc91b3b46fdebb
 # Playtest polish: hide internal variable guards in je_sb_delagoa_route_to_sea preview,
 # and hide terminal participant-removal cleanup in je_sb_imperial_confederation_scheme.
 DELAGOA_RETAINED_FIELDS = "76d2e45ec270226fb26663fa11816fcff7a0a8820da1f01333859afc464445c4"
+# Gaza adds three buttons and a monthly pulse. Only the completion and failure gates change.
+GAZA_RETAINED_FIELDS = "6c4345fbb171373d67fb09e94a626c0af0ac2ec9e12cc92d9f25e068f4e96358"
+GAZA_OUTCOMES = {
+    ("complete", "trigger_sha256"): "98a6fe231e16baf62f50dba46f3486c0bee709a659393b25b5f69b8c8b02453d",
+    ("fail", "trigger_sha256"): "a26013848ef9b5156b56a144e068b6f5282ac8eac9be16cc84ac680cb5236728",
+}
 # WP-B5 replaces the annual expansion button and the seventeen-region test
 # with named constituent decisions and requires a verified early settlement.
 CONFEDERAL_RETAINED_FIELDS = "8b60062d362a2a0bf9f319589fbd5d0f462b6373151acc41633f04f099d41fea"
@@ -147,6 +153,8 @@ class JournalMigrationTests(unittest.TestCase):
                     retained_fields = CONFEDERAL_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_delagoa_route_to_sea':
                     retained_fields = DELAGOA_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_consolidating_gaza':
+                    retained_fields = GAZA_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_great_trek':
                     retained_fields = FRONTIER_TREK_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_bechuanaland_corridor':
@@ -202,6 +210,8 @@ class JournalMigrationTests(unittest.TestCase):
                                 value = RETIRED_CONSOLIDATION_COMPLETE_EFFECT
                             elif record['key'] == 'je_sb_imperial_confederation_scheme':
                                 value = IMPERIAL_CONFEDERATION_OUTCOMES.get((expected['kind'], key), value)
+                            elif record['key'] == 'je_sb_consolidating_gaza':
+                                value = GAZA_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_confederate_southern_africa' and field == 'trigger':
                                 value = CONFEDERAL_ROSTER_TRIGGER
                             elif record['key'] == 'je_sb_confederate_southern_africa' and field == 'effect':

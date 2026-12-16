@@ -1,0 +1,72 @@
+﻿on_ruler_selected = { on_actions = { sb_gaza_on_ruler_selected } }
+on_character_death = { on_actions = { sb_gaza_on_character_death } }
+on_law_activated = { on_actions = { sb_gaza_on_law_activated } }
+
+# Root is the incoming ruler. A living deposed founder can leave his former country.
+sb_gaza_on_ruler_selected = {
+	effect = {
+		scope:previous ?= {
+			if = {
+				limit = { has_variable = sb_gaza_soshangane_immortal_owned_var NOT = { this = root } }
+				sb_gaza_release_founder = yes
+			}
+		}
+		owner ?= {
+			if = {
+				limit = {
+					OR = {
+						AND = { has_variable = sb_gaza_soshangane_scope NOT = { var:sb_gaza_soshangane_scope ?= root } }
+						AND = { has_variable = sb_gaza_incumbent_scope NOT = { var:sb_gaza_incumbent_scope ?= root } }
+					}
+				}
+				sb_gaza_succession_cleanup = yes
+			}
+		}
+	}
+}
+
+sb_gaza_on_character_death = {
+	trigger = { OR = { has_template = GZA_soshangane has_template = GZA_mawewe has_template = GZA_mzila } }
+	effect = {
+		sb_gaza_release_founder = yes
+		owner ?= {
+			if = {
+				limit = {
+					OR = {
+						var:sb_gaza_soshangane_scope ?= root
+						var:sb_gaza_incumbent_scope ?= root
+						var:sb_gaza_rival_scope ?= root
+					}
+				}
+				sb_gaza_succession_cleanup = yes
+			}
+		}
+	}
+}
+
+sb_gaza_on_law_activated = {
+	trigger = {
+		owner ?= {
+			OR = { has_variable = sb_gaza_soshangane_scope has_variable = sb_gaza_incumbent_scope }
+			country_has_monarchy_law = no
+		}
+	}
+	effect = { owner = { sb_gaza_succession_cleanup = yes } }
+}
+
+# One last release on the character if the country or its delayed popup disappeared.
+sb_gaza_expire_founder_protection = {
+	trigger = { has_variable = sb_gaza_soshangane_immortal_owned_var }
+	effect = { sb_gaza_release_founder = yes }
+}
+
+# Give native succession a tick before testing .101's trigger at dispatch.
+sb_gaza_confirm_accession = {
+	effect = {
+		if = {
+			limit = { sb_gaza_contest_live = yes }
+			trigger_event = { id = sb_gaza_succession.101 years = 3 popup = yes }
+		}
+		else = { sb_gaza_succession_cleanup = yes }
+	}
+}

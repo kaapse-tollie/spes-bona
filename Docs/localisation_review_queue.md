@@ -834,7 +834,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_l_english.yml` | `event_effects_sb_transvaal_unity_tt` | Transvaal Reunification outcome preview updated with formatted country links and hoverable modifier tooltip. |
 | `localization/english/sb_l_english.yml` | `event_effects_sb_boer_prestige.001_tt` | Orange Free State Grand Principality standing outcome preview tooltip for Settling the Drakensberg and Labour at the Diamond Fields. |
 | `localization/english/sb_l_english.yml` | `sb_boer_grand_principality_status_tt` | Grand Principality static-modifier hover tooltip. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidating Gaza outcome preview updated with hoverable modifier tooltip. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidating Gaza outcome preview updated with hoverable modifier tooltip (16 December 2026: military-option radicals 10% → 5%). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidated_recruitment_tt` | Consolidated Gaza Recruitment static-modifier hover tooltip. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_delagoa.020_tt` | Delagoa Route to the Sea outcome preview updated with formatted country adjective and hoverable modifier tooltips. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_delagoa_import_advantage_tt` | Delagoa Import Route static-modifier hover tooltip. |
@@ -1217,3 +1217,33 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_bst_l_english.yml` | `pm_sb_customary_muster_conscription` | Traditional training production method for Amabutho and Chiefly Levy conscription centres. |
 | `localization/english/sb_l_english.yml` | `sb_blood_river_zulu_limited_support` | Zulu War Readiness modifier name for the favourable Blood River roll. |
 | `localization/english/sb_l_english.yml` | `sb_blood_river_zulu_limited_support_desc` | Muster of the amabutho in Natal. |
+
+## Gaza Consolidation and Succession — 16 December 2026
+
+New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.020`, `sb_gaza.050`, `sb_gaza_succession.100`, `sb_gaza_succession.101`, `sb_gaza_succession.102`) are tagged `# ### TO REVIEW ###` in their respective localisation files. Existing `# ### REVIEWED ###` blocks (`sb_gaza.001`, `.010`, `.090`) remain untouched; `sb_gaza.030` retains its `# ### REVIEWED ###` marker with DP's authorised `"Tonga"` → `"Tsonga"` update.
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.095_tt` | Updated failure non-Nguni radicalism preview from 50% to 5%. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_button` | Gaza Consolidation scripted button establishing Izinduna Settlements in Lourenço Marques. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_button_desc` | Description of 60-month £200/wk Izinduna Settlements in Lourenço Marques. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_zambezia_button` | Gaza Consolidation scripted button establishing Izinduna Settlements in Zambezia. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_zambezia_button_desc` | Description of 60-month £200/wk Izinduna Settlements in Zambezia. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_button` | Renewable 36-month Gaza Consolidation scripted button convening Royal Hearings. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_button_desc` | Description of Royal Hearings (40% Tsonga Activism gate, 25% reserve-capacity cost, 36-month burden and relief). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_compact_required_tt` | Requirement tooltip verifying the Gaza administrative compact has been answered. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_settlement_unused_tt` | Requirement tooltip verifying the holding's one-time Izinduna settlement has not yet been used. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_leakage_tt` | Tributary Compact warning detailing alternate-year 1,000-captive leakage, +0.5% local radicals, and +3% 24-month Tsonga Activism. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_frontier_withdrawn_tt` | Fallback tooltip when Portugal no longer holds frontier territory upon answering `sb_gaza.040`. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_stage_1_incorporation_lock` | Stage 1 Zambezia incorporation prohibition modifier name. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_direct_administration` | Direct Administration compact modifier name (+100 Bureaucracy cost, −300 Authority). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_courts` | Tributary Courts compact modifier name (−200 Influence). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_northern_seat_grievance` | Move North 24-month Tsonga movement Activism modifier name (+8%). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_southern_seat_incorporation` | Keep South Zambezia incorporation-speed modifier name (−50%). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_clandestine_grievance` | Alternate-year clandestine-raid 24-month Tsonga Activism modifier name (+3%). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_state` | Holding-level Izinduna Settlements modifier name (+10% SoL change loyalty/radicalism mult, −0.5 lower-strata expected SoL). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_cost` | Lourenço Marques Izinduna stipends weekly-expense modifier name (£200/wk). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_zambezia_cost` | Zambezia Izinduna stipends weekly-expense modifier name (£200/wk). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_cost` | Royal Hearings 36-month country burden modifier name (+100 Authority cost, −10% conscription). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_movement` | Royal Hearings 36-month Tsonga movement relief modifier name (−10% Activism). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_throne_settled` | 1862 Gaza succession settlement 24-month modifier name (+5 Prestige, +5 base Legitimacy). |

@@ -132,9 +132,12 @@ sb_nguni_apply_formation_inheritance = {
 		sb_institutions_reconcile = yes
 	}
 
+	# Formation keeps the same country, its journal, compact, seat and queued
+	# succession. Only recover a missing opening, never restart an active stage.
 	if = {
 		limit = {
 			has_variable = sb_ngu_inherited_gza_content_var
+			is_subject = no
 			NOT = { has_variable = sb_gaza_consolidated_var }
 			NOT = { has_variable = sb_gaza_consolidation_failed_var }
 			NOT = { has_journal_entry = je_sb_consolidating_gaza }

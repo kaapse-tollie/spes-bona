@@ -1,0 +1,265 @@
+﻿namespace = sb_gaza_succession
+
+sb_gaza_succession.100 = {
+	type = country_event
+	placement = root
+	title = sb_gaza_succession.100.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					NOR = {
+						scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes }
+						scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes }
+					}
+				}
+				desc = sb_gaza_succession.100.d.native
+			}
+			triggered_desc = {
+				trigger = {
+					OR = {
+						AND = {
+							scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes }
+							NOT = { scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes } }
+						}
+						AND = {
+							scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes }
+							NOT = { scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes } }
+						}
+					}
+				}
+				desc = sb_gaza_succession.100.d.sole
+			}
+			triggered_desc = {
+				trigger = {
+					has_variable = sb_gaza_compact_direct_var
+					has_variable = sb_gaza_seat_north_var
+					capital = { state_region = s:STATE_ZAMBEZIA }
+				}
+				desc = sb_gaza_succession.100.d.direct_north
+			}
+			triggered_desc = {
+				trigger = {
+					has_variable = sb_gaza_compact_direct_var
+					has_variable = sb_gaza_seat_south_var
+					capital = { state_region = s:STATE_LOURENCO_MARQUES }
+				}
+				desc = sb_gaza_succession.100.d.direct_south
+			}
+			triggered_desc = {
+				trigger = {
+					has_variable = sb_gaza_compact_tributary_var
+					has_variable = sb_gaza_seat_north_var
+					capital = { state_region = s:STATE_ZAMBEZIA }
+				}
+				desc = sb_gaza_succession.100.d.tributary_north
+			}
+			triggered_desc = {
+				trigger = {
+					has_variable = sb_gaza_compact_tributary_var
+					has_variable = sb_gaza_seat_south_var
+					capital = { state_region = s:STATE_LOURENCO_MARQUES }
+				}
+				desc = sb_gaza_succession.100.d.tributary_south
+			}
+			desc = sb_gaza_succession.100.d
+		}
+	}
+	flavor = sb_gaza_succession.100.f
+	gui_window = event_window_1char_tabloid
+	left_icon = scope:sb_gaza_founder
+	icon = "gfx/interface/icons/event_icons/event_skull.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = { sb_gaza_founder_succession_live = yes }
+	cancellation_trigger = { sb_gaza_founder_succession_live = no }
+
+	immediate = {
+		ruler = { save_scope_as = sb_gaza_founder }
+		sb_gaza_find_prince = { TEMPLATE = GZA_mawewe PRINCE = sb_gaza_mawewe }
+		sb_gaza_find_prince = { TEMPLATE = GZA_mzila PRINCE = sb_gaza_mzila }
+	}
+
+	option = {
+		name = {
+			trigger = { scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes } }
+			text = sb_gaza_succession.100.a
+		}
+		name = {
+			trigger = {
+				NOT = { scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes } }
+				scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes }
+			}
+			text = sb_gaza_succession.100.b
+		}
+		name = {
+			trigger = {
+				NOR = {
+					scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes }
+					scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes }
+				}
+			}
+			text = sb_gaza_succession.100.native
+		}
+		default_option = yes
+		if = {
+			limit = { scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes } }
+			custom_tooltip = sb_gaza_succession.100.a.tt
+			hidden_effect = { sb_gaza_designate_prince = { PRINCE = sb_gaza_mawewe RIVAL = sb_gaza_mzila } }
+		}
+		else_if = {
+			limit = { scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes } }
+			custom_tooltip = sb_gaza_succession.100.b.tt
+			hidden_effect = { sb_gaza_designate_prince = { PRINCE = sb_gaza_mzila RIVAL = sb_gaza_mawewe } }
+		}
+		else_if = {
+			limit = { sb_gaza_founder_succession_live = yes }
+			sb_gaza_founder_death = yes
+		}
+		ai_chance = {
+			base = 65
+			modifier = { trigger = { has_variable = sb_gaza_compact_direct_var } add = 10 }
+			modifier = { trigger = { has_variable = sb_gaza_compact_tributary_var } add = -10 }
+			modifier = { trigger = { has_variable = sb_gaza_seat_north_var } add = 5 }
+			modifier = { trigger = { has_variable = sb_gaza_seat_south_var } add = -10 }
+		}
+	}
+
+	option = {
+		name = sb_gaza_succession.100.b
+		trigger = {
+			scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes }
+			scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes }
+		}
+		if = {
+			limit = { scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes } }
+			custom_tooltip = sb_gaza_succession.100.b.tt
+			hidden_effect = { sb_gaza_designate_prince = { PRINCE = sb_gaza_mzila RIVAL = sb_gaza_mawewe } }
+		}
+		ai_chance = {
+			base = 35
+			modifier = { trigger = { has_variable = sb_gaza_compact_direct_var } add = -10 }
+			modifier = { trigger = { has_variable = sb_gaza_compact_tributary_var } add = 10 }
+			modifier = { trigger = { has_variable = sb_gaza_seat_north_var } add = -5 }
+			modifier = { trigger = { has_variable = sb_gaza_seat_south_var } add = 10 }
+		}
+	}
+
+	# Release outstanding protection if designation failed.
+	after = {
+		if = {
+			limit = { has_variable = sb_gaza_soshangane_scope }
+			sb_gaza_succession_cleanup = yes
+		}
+	}
+}
+
+sb_gaza_succession.101 = {
+	type = country_event
+	placement = root
+	title = sb_gaza_succession.101.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:sb_gaza_backer ?= { country_definition = cd:POR } }
+				desc = sb_gaza_succession.101.d.por
+			}
+			triggered_desc = {
+				trigger = { scope:sb_gaza_backer ?= { country_definition = cd:SWZ } }
+				desc = sb_gaza_succession.101.d.swz
+			}
+			desc = sb_gaza_succession.101.d
+		}
+	}
+	flavor = sb_gaza_succession.101.f
+	gui_window = event_window_1char_tabloid
+	left_icon = scope:sb_gaza_rival
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = { sb_gaza_contest_live = yes NOT = { has_variable = sb_gaza_rival_momentum_var } }
+	cancellation_trigger = { OR = { sb_gaza_contest_live = no has_variable = sb_gaza_rival_momentum_var } }
+
+	immediate = {
+		var:sb_gaza_incumbent_scope = { save_scope_as = sb_gaza_incumbent }
+		var:sb_gaza_rival_scope = { save_scope_as = sb_gaza_rival }
+		if = {
+			limit = { sb_gaza_muzila_has_backing = yes }
+			c:POR = { save_scope_as = sb_gaza_backer }
+		}
+		else_if = {
+			limit = { scope:sb_gaza_rival = { has_template = GZA_mawewe } c:SWZ ?= { is_country_alive = yes } }
+			c:SWZ = { save_scope_as = sb_gaza_backer }
+		}
+	}
+
+	option = {
+		name = sb_gaza_succession.101.a
+		default_option = yes
+		custom_tooltip = sb_gaza_succession.101.a.tt
+		sb_gaza_answer_challenge = { PAYMENT = -10000 RELATIONS = -15 MOMENTUM = 0 }
+		ai_chance = { base = 45 modifier = { trigger = { ruler = { has_template = GZA_mzila } } add = 20 } }
+	}
+
+	option = {
+		name = sb_gaza_succession.101.b
+		custom_tooltip = sb_gaza_succession.101.b.tt
+		sb_gaza_answer_challenge = { PAYMENT = -1000 RELATIONS = 15 MOMENTUM = 1 }
+		ai_chance = { base = 55 modifier = { trigger = { ruler = { has_template = GZA_mzila } } add = -20 } }
+	}
+}
+
+sb_gaza_succession.102 = {
+	type = country_event
+	placement = root
+	title = sb_gaza_succession.102.t
+	desc = sb_gaza_succession.102.d
+	flavor = sb_gaza_succession.102.f
+	gui_window = event_window_2char
+	left_icon = scope:sb_gaza_incumbent
+	right_icon = scope:sb_gaza_rival
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	on_opened_soundeffect = "event:/SFX/Events/misc/2Characters"
+	duration = 3
+
+	trigger = { sb_gaza_contest_live = yes has_variable = sb_gaza_rival_momentum_var }
+	cancellation_trigger = { OR = { sb_gaza_contest_live = no NOT = { has_variable = sb_gaza_rival_momentum_var } } }
+
+	immediate = {
+		var:sb_gaza_incumbent_scope = { save_scope_as = sb_gaza_incumbent }
+		var:sb_gaza_rival_scope = { save_scope_as = sb_gaza_rival }
+	}
+
+	option = {
+		name = sb_gaza_succession.102.a
+		default_option = yes
+		if = {
+			limit = { sb_gaza_contest_live = yes has_variable = sb_gaza_rival_momentum_var }
+			if = { limit = { var:sb_gaza_rival_momentum_var = 1 } sb_gaza_add_5_radicals = yes }
+			hidden_effect = { sb_gaza_succession_cleanup = yes }
+			add_modifier = { name = sb_gaza_throne_settled months = 24 }
+		}
+		ai_chance = {
+			base = 65
+			modifier = { trigger = { var:sb_gaza_rival_momentum_var ?= 1 } add = -35 }
+		}
+	}
+
+	option = {
+		name = sb_gaza_succession.102.b
+		if = {
+			limit = { sb_gaza_contest_live = yes has_variable = sb_gaza_rival_momentum_var }
+			if = { limit = { var:sb_gaza_rival_momentum_var = 0 } sb_gaza_add_5_radicals = yes }
+			hidden_effect = { sb_gaza_succession_cleanup = yes }
+			scope:sb_gaza_rival = { set_character_as_ruler = yes }
+			add_modifier = { name = sb_gaza_throne_settled months = 24 }
+		}
+		ai_chance = {
+			base = 35
+			modifier = { trigger = { var:sb_gaza_rival_momentum_var ?= 1 } add = 35 }
+		}
+	}
+}

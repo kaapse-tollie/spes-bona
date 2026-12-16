@@ -1,0 +1,114 @@
+﻿sb_gaza_izinduna_settlement_lm_button = {
+	name = sb_gaza_izinduna_settlement_lm_button
+	desc = sb_gaza_izinduna_settlement_lm_button_desc
+
+	visible = { has_journal_entry = je_sb_consolidating_gaza }
+	possible = {
+		custom_tooltip = {
+			text = sb_gaza_compact_required_tt
+			has_variable = sb_gaza_020_fired_var
+		}
+		has_state_in_state_region = STATE_LOURENCO_MARQUES
+		custom_tooltip = {
+			text = sb_gaza_settlement_unused_tt
+			NOT = { has_variable = sb_gaza_izinduna_lm_used_var }
+		}
+	}
+
+	effect = {
+		set_variable = sb_gaza_izinduna_lm_used_var
+		every_scope_state = {
+			limit = { state_region = s:STATE_LOURENCO_MARQUES }
+			add_modifier = { name = sb_gaza_izinduna_settlement_state months = 60 }
+		}
+		add_modifier = { name = sb_gaza_izinduna_settlement_lm_cost months = 60 }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				any_scope_state = {
+					state_region = s:STATE_LOURENCO_MARQUES
+					OR = { turmoil >= 0.25 obstinance > 0 }
+				}
+			}
+			add = 50
+		}
+	}
+}
+
+sb_gaza_izinduna_settlement_zambezia_button = {
+	name = sb_gaza_izinduna_settlement_zambezia_button
+	desc = sb_gaza_izinduna_settlement_zambezia_button_desc
+
+	visible = { has_journal_entry = je_sb_consolidating_gaza }
+	possible = {
+		custom_tooltip = {
+			text = sb_gaza_compact_required_tt
+			has_variable = sb_gaza_020_fired_var
+		}
+		has_state_in_state_region = STATE_ZAMBEZIA
+		custom_tooltip = {
+			text = sb_gaza_settlement_unused_tt
+			NOT = { has_variable = sb_gaza_izinduna_zambezia_used_var }
+		}
+	}
+
+	effect = {
+		set_variable = sb_gaza_izinduna_zambezia_used_var
+		every_scope_state = {
+			limit = { state_region = s:STATE_ZAMBEZIA }
+			add_modifier = { name = sb_gaza_izinduna_settlement_state months = 60 }
+		}
+		add_modifier = { name = sb_gaza_izinduna_settlement_zambezia_cost months = 60 }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				any_scope_state = {
+					state_region = s:STATE_ZAMBEZIA
+					OR = { turmoil >= 0.25 obstinance > 0 }
+				}
+			}
+			add = 50
+		}
+	}
+}
+
+sb_gaza_royal_hearings_button = {
+	name = sb_gaza_royal_hearings_button
+	desc = sb_gaza_royal_hearings_button_desc
+
+	visible = { has_journal_entry = je_sb_consolidating_gaza }
+	possible = {
+		custom_tooltip = {
+			text = sb_gaza_compact_required_tt
+			has_variable = sb_gaza_020_fired_var
+		}
+		any_political_movement = {
+			sb_gaza_is_tsonga_movement = yes
+			political_movement_radicalism >= 0.40
+		}
+		NOT = { has_modifier = sb_gaza_royal_hearings_cost }
+	}
+
+	effect = {
+		add_treasury = sb_gaza_royal_hearings_payment
+		add_modifier = { name = sb_gaza_royal_hearings_cost months = 36 }
+		every_political_movement = {
+			limit = { sb_gaza_is_tsonga_movement = yes }
+			add_modifier = { name = sb_gaza_royal_hearings_movement months = 36 }
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = { gold_reserves >= sb_gaza_royal_hearings_price }
+			add = 50
+		}
+	}
+}

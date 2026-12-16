@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from itertools import product
 from pathlib import Path
 import re
 import unittest
@@ -52,8 +53,10 @@ def parsed_priorities(helper: str) -> set[tuple[str, str]]:
 def evaluate(nodes, state, root, triggers, defines):
     """Evaluate only the incorporation trigger vocabulary, rejecting unknown gates."""
     def check(key, op, value):
-        if key in ("AND", "OR"):
+        if key in ("AND", "OR", "NOT"):
             results = [evaluate([n], state, root, triggers, defines) for n in value]
+            if key == "NOT":
+                return not any(results)
             return all(results) if key == "AND" else any(results)
         if key == "root":
             return evaluate(value, root, root, triggers, defines)
@@ -63,6 +66,9 @@ def evaluate(nodes, state, root, triggers, defines):
         if key == "country_definition": return value == "cd:" + state["tag"]
         if key == "state_region": return value == "s:" + state["state_region"]
         if key == "is_ai": return state["is_ai"] == (value == "yes")
+        if key == "has_modifier": return value in state.get("modifiers", ())
+        if key == "has_variable": return value in state.get("variables", ())
+        if key == "has_journal_entry": return value in state.get("journals", ())
         if key == "is_incorporated": return state["incorporated"] == (value == "yes")
         if key == "is_homeland_of_country_cultures": return state["homeland"]
         if key == "region": return state["region"] == root["capital_region"]
@@ -89,6 +95,8 @@ class NativeIncorporationBoundariesTests(unittest.TestCase):
         source = text(TRIGGER_PATH)
         self.triggers = {key: parse(object_block(source, key, "REPLACE")) for key in REPLACEMENTS}
         self.triggers["sb_regional_ai_should_incorporate"] = parse(object_block(source, "sb_regional_ai_should_incorporate"))
+        origin = "sb_gaza_is_gaza_origin"
+        self.triggers[origin] = parse(object_block(text("common/scripted_triggers/sb_eastern_sphere_triggers.txt"), origin))
         defines = (GAME_ROOT / "common/defines/00_ai.txt").read_text(encoding="utf-8-sig")
         self.defines = {
             "define:NAI|" + key: float(re.search(rf"\b{key}\s*=\s*(\d+(?:\.\d+)?)", defines)[1])
@@ -153,6 +161,24 @@ class NativeIncorporationBoundariesTests(unittest.TestCase):
             for key in REPLACEMENTS:
                 self.assertFalse(self.result(key, owner=tag, state_region="STATE_CAPE_COLONY"))
 
+    def test_southern_seat_priority_requires_live_gaza_origin_and_unlocked_owned_zambezia(self):
+        # Keep the ordinary population, culture, years and geography gates closed.
+        for tag, flags in product(("GZA", "NGN", "ZUL"), product((False, True), repeat=7)):
+            inherited, ai, owned, north, journal, south, locked = flags
+            variables = {"sb_gaza_seat_south_var" if south else "sb_gaza_seat_north_var"}
+            if inherited:
+                variables.add("sb_ngu_inherited_gza_content_var")
+            self.root.update(tag=tag, is_ai=ai, variables=variables,
+                             journals={"je_sb_consolidating_gaza"} if journal else set())
+            self.state.update(population=1, owner=tag if owned else "POR",
+                              state_region="STATE_ZAMBEZIA" if north else "STATE_LOURENCO_MARQUES",
+                              modifiers={"sb_gaza_stage_1_incorporation_lock"} if locked else set())
+            origin = tag == "GZA" or (tag == "NGN" and inherited)
+            expected = origin and ai and owned and north and journal and south and not locked
+            for key in REPLACEMENTS:
+                with self.subTest(key=key, tag=tag, flags=flags):
+                    self.assertEqual(expected, self.result(key))
+
 
 class RegionalAIIncorporationTests(unittest.TestCase):
     @classmethod
@@ -186,11 +212,11 @@ class RegionalAIIncorporationTests(unittest.TestCase):
                     parse(object_block(self.source, key, "REPLACE")),
                 )
 
-    def test_helper_is_ai_owned_and_has_exact_four_positive_mappings(self):
+    def test_helper_has_four_unconditional_mappings_and_one_conditional_priority(self):
         self.assertEqual(EXPECTED_PRIORITIES, self.priorities)
         self.assertEqual(1, len(re.findall(r"^\s*owner\s*=\s*root$", self.helper, re.MULTILINE)))
         self.assertEqual(1, len(re.findall(r"^\s*is_ai\s*=\s*yes$", self.helper, re.MULTILINE)))
-        self.assertEqual(4, self.helper.count("AND = {"))
+        self.assertEqual(5, self.helper.count("AND = {"))
         self.assertNotIn("is_ai = no", self.helper)
 
     def test_named_priorities_ignore_country_type_population_and_geography(self):

@@ -1,0 +1,131 @@
+﻿# Country scope. Protection follows the original ruler.
+sb_gaza_schedule_founder_succession = {
+	if = {
+		limit = {
+			country_has_monarchy_law = yes
+			ruler ?= { has_template = GZA_soshangane is_character_alive = yes }
+			NOT = { has_variable = sb_gaza_soshangane_scope }
+			NOT = { has_variable = sb_gaza_100_resolved_var }
+		}
+		# 22 years plus four months covers the answer window even if delivery fails.
+		set_variable = { name = sb_gaza_soshangane_scope value = ruler days = 8150 }
+		ruler = {
+			if = {
+				limit = { is_immortal = no }
+				set_character_immortal = yes
+				set_variable = sb_gaza_soshangane_immortal_owned_var
+				trigger_event = { on_action = sb_gaza_expire_founder_protection days = 8150 }
+			}
+		}
+		trigger_event = { id = sb_gaza_succession.100 years = 22 popup = yes }
+	}
+}
+
+# Character scope. Never revoke another story's grant.
+sb_gaza_release_founder = {
+	if = {
+		limit = { has_variable = sb_gaza_soshangane_immortal_owned_var }
+		set_character_immortal = no
+		remove_variable = sb_gaza_soshangane_immortal_owned_var
+	}
+}
+
+sb_gaza_succession_cleanup = {
+	var:sb_gaza_soshangane_scope ?= { sb_gaza_release_founder = yes }
+	remove_variable = sb_gaza_soshangane_scope
+	remove_variable = sb_gaza_incumbent_scope
+	remove_variable = sb_gaza_rival_scope
+	remove_variable = sb_gaza_rival_momentum_var
+}
+
+# Mzila normally exists from history. Never recreate a dead or absent prince.
+sb_gaza_find_prince = {
+	random_scope_character = {
+		limit = {
+			has_template = $TEMPLATE$
+			is_character_alive = yes
+			is_in_void = no
+			is_in_exile_pool = no
+		}
+		save_scope_as = $PRINCE$
+	}
+	if = {
+		limit = { NOT = { exists = scope:$PRINCE$ } NOT = { is_template_used = $TEMPLATE$ } }
+		create_character = {
+			template = $TEMPLATE$
+			heir = no
+			save_scope_as = $PRINCE$
+			on_created = { add_character_role = politician }
+		}
+	}
+}
+
+sb_gaza_designate_prince = {
+	if = {
+		limit = {
+			sb_gaza_founder_succession_live = yes
+			scope:$PRINCE$ ?= { owner = root is_character_alive = yes is_in_void = no is_in_exile_pool = no }
+		}
+		if = {
+			limit = {
+				scope:$RIVAL$ ?= { owner = root is_character_alive = yes is_in_void = no is_in_exile_pool = no }
+			}
+			# Retain a role for the displaced heir. Neither contender is immortal.
+			scope:$RIVAL$ = {
+				if = { limit = { NOT = { has_role_of_type = politician } } add_character_role = politician }
+			}
+			set_variable = { name = sb_gaza_rival_scope value = scope:$RIVAL$ years = 5 }
+		}
+		if = {
+			limit = { scope:$PRINCE$ = { is_heir_of_own_country = no } }
+			set_heir = scope:$PRINCE$
+		}
+		if = {
+			limit = { heir ?= scope:$PRINCE$ }
+			set_variable = { name = sb_gaza_incumbent_scope value = scope:$PRINCE$ years = 5 }
+			sb_gaza_founder_death = yes
+			if = {
+				limit = { has_variable = sb_gaza_rival_scope }
+				trigger_event = { on_action = sb_gaza_confirm_accession days = 1 }
+			}
+			else = { sb_gaza_succession_cleanup = yes }
+		}
+	}
+}
+
+# Consume the founder reservation before native death and ruler callbacks.
+sb_gaza_founder_death = {
+	set_variable = sb_gaza_100_resolved_var
+	remove_variable = sb_gaza_soshangane_scope
+	scope:sb_gaza_founder = {
+		sb_gaza_release_founder = yes
+		kill_character = yes
+	}
+}
+
+sb_gaza_answer_challenge = {
+	if = {
+		limit = {
+			sb_gaza_contest_live = yes
+			NOT = { has_variable = sb_gaza_rival_momentum_var }
+		}
+		hidden_effect = { set_variable = { name = sb_gaza_rival_momentum_var value = $MOMENTUM$ years = 2 } }
+		add_treasury = $PAYMENT$
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						sb_gaza_muzila_has_backing = yes
+						scope:sb_gaza_backer ?= { country_definition = cd:POR is_country_alive = yes }
+					}
+					AND = {
+						scope:sb_gaza_rival ?= { has_template = GZA_mawewe }
+						scope:sb_gaza_backer ?= { country_definition = cd:SWZ is_country_alive = yes }
+					}
+				}
+			}
+			change_relations = { country = scope:sb_gaza_backer value = $RELATIONS$ }
+		}
+		hidden_effect = { trigger_event = { id = sb_gaza_succession.102 years = 1 popup = yes } }
+	}
+}

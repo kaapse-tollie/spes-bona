@@ -13,32 +13,21 @@ sb_gaza.001 = {
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 	duration = 3
 
-	trigger = {
-		OR = {
-			country_definition = cd:GZA
-			AND = {
-				country_definition = cd:NGN
-				has_variable = sb_ngu_inherited_gza_content_var
-			}
-		}
-		is_subject = no
-		NOT = { has_variable = sb_gaza_consolidated_var }
-		NOT = { has_variable = sb_gaza_consolidation_failed_var }
-		NOT = { has_journal_entry = je_sb_consolidating_gaza }
-		sb_gaza_has_target_holdings = yes
+	trigger = { sb_gaza_can_open_consolidation = yes }
+	cancellation_trigger = { sb_gaza_can_open_consolidation = no }
+
+	immediate = {
+		set_variable = { name = sb_gaza_intro_scheduled_var months = 4 }
 	}
 
 	option = {
 		name = sb_gaza.001.a
 		default_option = yes
-		set_variable = sb_gaza_intro_sequence_completed_var
 		if = {
-			limit = { NOT = { has_variable = sb_gaza_consolidation_seeded_var } }
-			set_variable = sb_gaza_consolidation_seeded_var
-			sb_gaza_apply_startup_consolidation_effects = yes
+			limit = { sb_gaza_can_open_consolidation = yes }
+			remove_variable = sb_gaza_intro_scheduled_var
+			sb_gaza_start_consolidation = yes
 		}
-		set_variable = { name = sb_gaza_consolidation_grace_var months = 1 }
-		add_journal_entry = { type = je_sb_consolidating_gaza }
 		ai_chance = { base = 1 }
 	}
 }
@@ -57,47 +46,49 @@ sb_gaza.010 = {
 	duration = 3
 
 	trigger = {
-		has_journal_entry = je_sb_consolidating_gaza
+		sb_gaza_episode_live = { EPISODE = 10 }
 		NOT = { has_variable = sb_gaza_010_fired_var }
 	}
+	cancellation_trigger = { sb_gaza_consolidation_live = no }
 
-	# Stay south
 	option = {
 		name = sb_gaza.010.a
-		set_variable = sb_gaza_010_fired_var
 		default_option = yes
-		s:STATE_LOURENCO_MARQUES = {
-			every_scope_state = {
-				limit = { owner = root }
-					add_loyalists_in_state = { value = 0.05 culture = cu:shangaan }
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 10 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_seat_south_var
+			sb_gaza_begin_stage_2 = yes
+			if = {
+				limit = { NOT = { capital = { state_region = s:STATE_LOURENCO_MARQUES } } }
+				set_capital = STATE_LOURENCO_MARQUES
 			}
-		}
-		s:STATE_ZAMBEZIA = {
-			every_scope_state = {
-				limit = { owner = root }
-					add_radicals_in_state = { value = 0.05 culture = cu:shangaan }
-			}
+			sb_gaza_apply_southern_seat = yes
 		}
 		ai_chance = { base = 70 }
 	}
 
-	# Move north
 	option = {
 		name = sb_gaza.010.b
-		set_variable = sb_gaza_010_fired_var
-		s:STATE_ZAMBEZIA = {
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 10 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_seat_north_var
+			sb_gaza_begin_stage_2 = yes
+			if = {
+				limit = { capital = { state_region = s:STATE_ZAMBEZIA } }
+				capital = { set_state_type = incorporated }
+			}
+			else = { set_capital = STATE_ZAMBEZIA }
 			every_scope_state = {
-				limit = { owner = root }
-					add_loyalists_in_state = { value = 0.05 culture = cu:shangaan }
+				limit = { state_region = s:STATE_LOURENCO_MARQUES }
+				sb_gaza_add_local_radicals = { VALUE = 0.09 }
+			}
+			every_political_movement = {
+				limit = { sb_gaza_is_tsonga_movement = yes }
+				add_modifier = { name = sb_gaza_northern_seat_grievance months = 24 }
 			}
 		}
-		s:STATE_LOURENCO_MARQUES = {
-			every_scope_state = {
-				limit = { owner = root }
-					add_radicals_in_state = { value = 0.05 culture = cu:shangaan }
-			}
-		}
-		set_capital = STATE_ZAMBEZIA
 		ai_chance = { base = 30 }
 	}
 }
@@ -116,25 +107,32 @@ sb_gaza.020 = {
 	duration = 3
 
 	trigger = {
-		has_journal_entry = je_sb_consolidating_gaza
+		sb_gaza_episode_live = { EPISODE = 20 }
 		NOT = { has_variable = sb_gaza_020_fired_var }
 	}
+	cancellation_trigger = { sb_gaza_consolidation_live = no }
 
 	option = {
 		name = sb_gaza.020.a
 		default_option = yes
-		set_variable = sb_gaza_020_fired_var
-		add_modifier = { name = sb_gaza_collectors months = 60 }
-		sb_gaza_lourenco_marques_add_10_non_nguni_radicals = yes
-		sb_gaza_zambezia_add_10_non_nguni_radicals = yes
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 20 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_compact_direct_var
+			sb_gaza_apply_compact = { MODIFIER = sb_gaza_direct_administration }
+		}
 		ai_chance = { base = 50 }
 	}
 
 	option = {
 		name = sb_gaza.020.b
-		set_variable = sb_gaza_020_fired_var
-		sb_gaza_lourenco_marques_add_5_non_nguni_loyalists = yes
-		sb_gaza_zambezia_add_5_non_nguni_loyalists = yes
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 20 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_compact_tributary_var
+			sb_gaza_apply_compact = { MODIFIER = sb_gaza_tributary_courts }
+			custom_tooltip = sb_gaza_tributary_leakage_tt
+		}
 		ai_chance = { base = 50 }
 	}
 }
@@ -153,25 +151,34 @@ sb_gaza.030 = {
 	duration = 3
 
 	trigger = {
-		has_journal_entry = je_sb_consolidating_gaza
+		sb_gaza_episode_live = { EPISODE = 30 }
 		NOT = { has_variable = sb_gaza_030_fired_var }
 	}
+	cancellation_trigger = { sb_gaza_consolidation_live = no }
 
 	option = {
 		name = sb_gaza.030.a
 		default_option = yes
-		set_variable = sb_gaza_030_fired_var
-		add_modifier = { name = sb_gaza_open_regiments months = 60 }
-		sb_gaza_lourenco_marques_add_10_non_nguni_radicals = yes
-		sb_gaza_zambezia_add_10_non_nguni_radicals = yes
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 30 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_030_fired_var
+			set_variable = sb_gaza_regiments_settled_var
+			add_modifier = { name = sb_gaza_open_regiments months = 60 }
+			sb_gaza_add_radicals = { VALUE = 0.03 }
+		}
 		ai_chance = { base = 50 }
 	}
 
 	option = {
 		name = sb_gaza.030.b
-		set_variable = sb_gaza_030_fired_var
-		sb_gaza_lourenco_marques_add_5_non_nguni_loyalists = yes
-		sb_gaza_zambezia_add_5_non_nguni_loyalists = yes
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 30 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_030_fired_var
+			set_variable = sb_gaza_regiments_settled_var
+			sb_gaza_add_loyalists = { VALUE = 0.05 }
+		}
 		ai_chance = { base = 50 }
 	}
 }
@@ -190,45 +197,104 @@ sb_gaza.040 = {
 	duration = 3
 
 	trigger = {
-		has_journal_entry = je_sb_consolidating_gaza
+		sb_gaza_episode_live = { EPISODE = 40 }
 		NOT = { has_variable = sb_gaza_040_fired_var }
-		c:POR ?= {
-			is_country_alive = yes
-		}
+		sb_gaza_por_has_frontier_presence = yes
 	}
+	cancellation_trigger = { sb_gaza_consolidation_live = no }
 
-	# Raid
 	option = {
 		name = sb_gaza.040.a
 		default_option = yes
-		set_variable = sb_gaza_040_fired_var
-		hidden_effect = {
-			sb_boost_firearms_progress_10 = yes
-		}
-		custom_tooltip = sb_desc_firearms_gain_10
-		add_treasury = 2000
-		change_relations = { country = c:POR value = -25 }
-		s:STATE_LOURENCO_MARQUES = {
-			every_scope_state = {
-				limit = { owner = c:POR }
-				add_devastation = 10
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 40 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_040_fired_var
+			set_variable = sb_gaza_frontier_settled_var
+			if = {
+				limit = { sb_gaza_por_has_frontier_presence = yes }
+				if = {
+					limit = {
+						has_journal_entry = je_sb_adopt_firearms
+						NOT = { has_variable = sb_firearms_modernized_var }
+					}
+					hidden_effect = { sb_boost_firearms_progress_10 = yes }
+					custom_tooltip = sb_desc_firearms_gain_10
+				}
+				add_treasury = 2000
+				change_relations = { country = c:POR value = -25 }
+				c:POR = {
+					every_scope_state = {
+						limit = {
+							OR = {
+								state_region = s:STATE_LOURENCO_MARQUES
+								state_region = s:STATE_ZAMBEZIA
+							}
+						}
+						add_devastation = 5
+					}
+				}
 			}
-		}
-		s:STATE_ZAMBEZIA = {
-			every_scope_state = {
-				limit = { owner = c:POR }
-				add_devastation = 10
-			}
+			else = { custom_tooltip = sb_gaza_frontier_withdrawn_tt }
 		}
 		ai_chance = { base = 40 }
 	}
 
-	# Don't raid
 	option = {
 		name = sb_gaza.040.b
-		set_variable = sb_gaza_040_fired_var
-		change_relations = { country = c:POR value = 25 }
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 40 } }
+			remove_variable = sb_gaza_event_cooldown_var
+			set_variable = sb_gaza_040_fired_var
+			set_variable = sb_gaza_frontier_settled_var
+			if = {
+				limit = { sb_gaza_por_has_frontier_presence = yes }
+				change_relations = { country = c:POR value = 25 }
+			}
+			else = { custom_tooltip = sb_gaza_frontier_withdrawn_tt }
+		}
 		ai_chance = { base = 60 }
+	}
+}
+
+sb_gaza.050 = {
+	type = country_event
+	placement = root
+
+	title = sb_gaza.050.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:sb_gaza_confirmed_arrival }
+				desc = sb_gaza.050.d
+			}
+			desc = sb_gaza.050.d.disrupted
+		}
+	}
+	flavor = sb_gaza.050.f
+
+	event_image = { video = "gfx/event_pictures/africa_public_protest.bk2" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_default.dds"
+	duration = 3
+
+	trigger = {
+		sb_gaza_episode_live = { EPISODE = 50 }
+		sb_gaza_can_lose_captives = yes
+	}
+	cancellation_trigger = { sb_gaza_consolidation_live = no }
+
+	# This is a report of a completed transfer, not an offer to move people.
+	immediate = { sb_gaza_execute_clandestine_transfer = yes }
+
+	option = {
+		name = sb_gaza.050.a
+		default_option = yes
+		if = {
+			limit = { sb_gaza_episode_live = { EPISODE = 50 } }
+			remove_variable = sb_gaza_event_cooldown_var
+		}
+		ai_chance = { base = 1 }
 	}
 }
 
@@ -245,26 +311,19 @@ sb_gaza.090 = {
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 	duration = 3
 
+	trigger = { has_variable = sb_gaza_consolidated_var }
+
 	option = {
 		name = sb_gaza.090.a
 		default_option = yes
-		set_variable = sb_gaza_consolidated_var
-		sb_gaza_zambezia_add_10_non_nguni_loyalists = yes
-		sb_gaza_lourenco_marques_add_10_non_nguni_loyalists = yes
-		sb_gaza_clear_runtime = yes
+		sb_gaza_add_loyalists = { VALUE = 0.10 }
 		ai_chance = { base = 60 }
 	}
 
 	option = {
 		name = sb_gaza.090.b
-		set_variable = sb_gaza_consolidated_var
-		add_modifier = {
-			name = sb_gaza_consolidated_recruitment
-			months = -1
-		}
-		sb_gaza_lourenco_marques_add_10_non_nguni_radicals = yes
-		sb_gaza_zambezia_add_10_non_nguni_radicals = yes
-		sb_gaza_clear_runtime = yes
+		add_modifier = { name = sb_gaza_consolidated_recruitment months = -1 }
+		sb_gaza_add_5_radicals = yes
 		ai_chance = { base = 40 }
 	}
 }
@@ -282,12 +341,11 @@ sb_gaza.095 = {
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 	duration = 3
 
+	trigger = { has_variable = sb_gaza_consolidation_failed_var }
+
 	option = {
 		name = sb_gaza.095.a
 		default_option = yes
-		set_variable = sb_gaza_consolidation_failed_var
-		sb_gaza_lourenco_marques_add_50_non_nguni_radicals = yes
-		sb_gaza_zambezia_add_50_non_nguni_radicals = yes
-		sb_gaza_clear_runtime = yes
+		sb_gaza_add_5_radicals = yes
 	}
 }
