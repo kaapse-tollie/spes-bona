@@ -106,8 +106,13 @@ class CompatibilityTests(unittest.TestCase):
     @unittest.skipIf(GAME is None, "Victoria 3 game root unavailable")
     def test_state_history_preserves_every_regional_block_and_inherits_the_native_changes(self):
         sb, native = history_blocks(ROOT), history_blocks(GAME)
-        preserved = COVERAGE["state_history"]["preserved_sb_history_block_sha256"]
-        self.assertEqual((682, 676, 18), (len(sb), len(native), len(preserved)))
+        # A1 changes only the homelands of three previously native blocks.
+        preserved = COVERAGE["state_history"]["preserved_sb_history_block_sha256"] | {
+            "STATE_MOCAMBIQUE": "45374d30c950b4748537d129eec993b814043234ff858c3de1d2c6eb3706aeaf",
+            "STATE_ZAMBEZIA": "4403dac4fcc61b0cbe65d6c850546ae8de92f237c2161ed623a864912300fe16",
+            "STATE_ZAMBIA": "72d198328a940a1f3c1876970a28af300bfa68e3fcb6ba3674bdf0d74df5bdee",
+        }
+        self.assertEqual((682, 676, 21), (len(sb), len(native), len(preserved)))
         self.assertEqual(set(preserved), {k for k in sb.keys() | native.keys() if sb.get(k) != native.get(k)})
         for key, digest in preserved.items():
             self.assertEqual(digest, hashlib.sha256(sb[key].encode()).hexdigest(), key)

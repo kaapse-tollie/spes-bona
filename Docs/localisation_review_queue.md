@@ -1218,12 +1218,17 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_l_english.yml` | `sb_blood_river_zulu_limited_support` | Zulu War Readiness modifier name for the favourable Blood River roll. |
 | `localization/english/sb_l_english.yml` | `sb_blood_river_zulu_limited_support_desc` | Muster of the amabutho in Natal. |
 
-## Gaza Consolidation and Succession — 16 December 2026
+## Mozambique, Zambia & Gaza Consolidation / Succession — 16 December 2026
 
 New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.020`, `sb_gaza.050`, `sb_gaza_succession.100`, `sb_gaza_succession.101`, `sb_gaza_succession.102`) are tagged `# ### TO REVIEW ###` in their respective localisation files. Existing `# ### REVIEWED ###` blocks (`sb_gaza.001`, `.010`, `.090`) remain untouched; `sb_gaza.030` retains its `# ### REVIEWED ###` marker with DP's authorised `"Tonga"` → `"Tsonga"` update.
 
 | File | Key | Notes |
 |---|---|---|
+| `localization/english/sb_cultures_l_english.yml` | `cuwabo` | New Eastern Bantu (Makua-language) culture for the Quelimane / Lower Zambezi coast. |
+| `localization/english/sb_cultures_l_english.yml` | `Bala` | Cuwabo ruling-lineage noble family name (Maganja da Costa / Lower Zambezi). |
+| `localization/english/sb_cultures_l_english.yml` | `Voabil` | Cuwabo ruling-lineage noble family name (Macuse / Lower Zambezi). |
+| `localization/english/sb_cultures_l_english.yml` | `Coroa` | Cuwabo family name (Lower Zambezi). |
+| `localization/english/sb_cultures_l_english.yml` | `Tadeliua` | Cuwabo family name (Lower Zambezi). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.095_tt` | Updated failure non-Nguni radicalism preview from 50% to 5%. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_button` | Gaza Consolidation scripted button establishing Izinduna Settlements in Lourenço Marques. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_button_desc` | Description of 60-month £200/wk Izinduna Settlements in Lourenço Marques. |

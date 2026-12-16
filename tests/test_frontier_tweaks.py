@@ -737,7 +737,7 @@ class FrontierTweaksTests(unittest.TestCase):
 
         states = text("common/history/states/00_states.txt")
         zambezia = object_block_from_source(states, "s:STATE_ZAMBEZIA")
-        self.assertNotIn("add_homeland = cu:ngoni", zambezia)
+        self.assertIn("add_homeland = cu:ngoni", zambezia)
         self.assertNotIn("add_homeland = cu:nguni", zambezia)
 
     def test_commandant_general_law_uses_opt_in_interest_group_commands(self):

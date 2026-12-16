@@ -39,6 +39,6 @@ tables are indexed in the external
   actually gives Cape-owned Walvis Bay an arable level.
 - A fresh campaign is required for validation because state-region data is static.
 
-Configured-horizon totals are **383 arable, 65 wood, 149 coal, 33 fishing, 46 iron,
+Configured-horizon totals are **386 arable, 65 wood, 149 coal, 33 fishing, 46 iron,
 20 lead, 1 sulfur, 17 whaling, 92 gold potential, 115 diamonds, 32 rubber, and 6 oil
 potential**.

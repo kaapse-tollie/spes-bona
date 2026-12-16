@@ -66,7 +66,7 @@ are tracked separately in the [open audit register](audit_issues_open.md).
 | Drakensberg | Arable | 4 [2–6] | **8** | Conservative playtesting exception above the evidence band: add two levels after the six-level trial produced immediate starvation and poor growth. |
 | Drakensberg | Coal | 0 [0–1] | **1** | Retain the prior one-level gameplay token. |
 | Drakensberg | Diamonds | 5 [5–12] | **6** | Explicit balance exception above the previously approved lower-bound rule; remains gated by pneumatic tools. |
-| Lourenço Marques | Arable | 24 [16–33] | **32** | Near-upper allocation for the broad south-of-Pungwe footprint. |
+| Lourenço Marques | Arable | 24 [16–33] | **35** | Scenario A1 clearing level with +10% growth buffer for Gaza and Lourenço Marques (updated 16 December 2026). |
 | Lourenço Marques | Wood | 9 [7–14] | **10** | Small within-range forestry uplift. |
 | Zambezi | Arable | 62 [42–86] | **60** | Minor balance rounding. |
 | Zambezi | Rubber | 17 [14–20] | **16** | Match the Vanilla state allowance while retaining plausible plantation potential. |
@@ -109,11 +109,11 @@ research-proposal values.
 
 ## Configured-horizon totals
 
-Vanilla counts each unsplit parent state once. Old SB includes its scripted additions.
+Vanilla counts each unsplit parent state once. Old SB includes its scripted additions. The table below tracks the original 17-state Southern African resource-audit subtotal (updated to **386** arable following the 16 December 2026 Lourenço Marques Scenario A1 cap increase from `32` to `35`).
 
 | Resource | Old SB | Unique-parent Vanilla | Research proposal | Live design | Δ vs old SB | Δ vs Vanilla |
 |---|---:|---:|---:|---:|---:|---:|
-| Arable | 383 | 540 | 379 | **383** | 0 | −157 |
+| Arable | 383 | 540 | 379 | **386** | +3 | −154 |
 | Wood | 51 | 73 | 57 | **65** | +14 | −8 |
 | Coal | 128 | 496 | 146 | **149** | +21 | −347 |
 | Fishing | 32 | 44 | 32 | **33** | +1 | −11 |
@@ -125,6 +125,17 @@ Vanilla counts each unsplit parent state once. Old SB includes its scripted addi
 | Diamonds | 20 | 0 | 114 | **115** | +95 | +115 |
 | Rubber | 33 | 32 | 33 | **32** | −1 | 0 |
 | Oil potential | 0 | 0 | 6 | **6** | +6 | +6 |
+
+### Separate Mozambique and Zambia Scenario A1 arable and prime-land adjustments (16 December 2026)
+
+Outside the 17-state audit subtotal above, the 16 December 2026 Mozambique/Zambia demographic rework also updates four neighbouring Sub-Saharan state regions in `map_data/state_regions/04_subsaharan_africa.txt`:
+
+| State | Arable cap (old → live) | Prime-land allocation |
+|---|---:|---|
+| Zambezia (`STATE_ZAMBEZIA`) | `70` → **55** | 6 primes (`POR2_MNC_to_GZA`: replaces `x2AB129`, `x30D099` with POR `x667225`, `xD7451D` and `x42453B` with GZA `x598E16`, retaining `x357FEE`, `x6EDE1E`, `xF0ABE1`) |
+| Moçambique (`STATE_MOCAMBIQUE`) | `80` → **86** | +2 primes (`x02EB92`, `x694CF9`) |
+| Zambia (`STATE_ZAMBIA`) | `60` → **30** | +2 primes (`x55D19D`, `x6FBDD5`) |
+| Kazembe (`STATE_KAZEMBE`) | `60` → **32** | +2 primes (`xD2E030`, `x99BE2B`) |
 
 ## Implementation contract
 

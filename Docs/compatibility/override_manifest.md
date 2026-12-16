@@ -7,7 +7,7 @@ SB requires Community Mod Framework `1.68.2`, commit `2e66db0ebf0074f7561cde28da
 The canonical machine-readable inventory is `Docs/compatibility/override_inventory.json`. It records every exact-path collision and keyed override with ownership, intended delta, load-order semantics, review date, and pinned source hashes. The complete OB1 semantic decisions are recorded in `Docs/compatibility/1_14_0_open_beta_1_rebase.md`. Schema version 3 also locks otherwise silent key/source collisions and non-shadowed upstream caller contracts.
 
 Since 1.15.2, Vanilla scopes both Paralegal event AI checks through the optional state owner.
-SB now inherits the event. The inventory contains 49 exact-path files.
+SB now inherits the event. The inventory contains 50 exact-path files (including the 16 December 2026 Kazembe population-history correction).
 
 Run the complete local gate from the repository root:
 
@@ -26,9 +26,9 @@ On Depro's development machine, the canonical CMF path is `/Users/depro/Document
 
 The current lock covers:
 
-- `49` exact-path files;
+- `50` exact-path files;
 - `167` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
-- `18` intentionally changed state-region blocks;
+- `21` intentionally changed state-region blocks;
 - one registered additive `zz_` override;
 - all seven localization replace files plus key-level, multi-source pins for the 20 previously silent Vanilla key collisions;
 - two non-shadowed current AI caller/scoring contracts (`ai_strategy_default` and `state_transfer`); and
@@ -38,7 +38,7 @@ The exact-path set includes Southern African history, the Highveld event baselin
 
 ## Current 1.15.3 port
 
-The inventory verifies the 552 changed or added core files, 14 Vanilla contracts for the two CMF trigger patches and the installed CMF tree. The state-history shadow carries the two Kho homelands and the South Australia province transfer. All five army-law overrides use the native flat political-strength modifiers and the firearms reform gate. CMF 1.68.2 supplies the eleven party files and the six-point outliner spacing. [Implementation and digest comparison](1_15_3_implementation.md) · [DP replay](1_15_3_runtime_matrix.md)
+The inventory verifies the 552 changed or added core files, 14 Vanilla contracts for the two CMF trigger patches and the installed CMF tree. The state-history shadow carries the two Kho homelands, the South Australia province transfer, and the 16 December 2026 Mozambique/Zambia homeland rework (`STATE_ZAMBEZIA` adds `cuwabo`, `chewa`, and `ngoni` while removing `lacustrine_bantu`; `STATE_MOCAMBIQUE` replaces `lacustrine_bantu` with `swahili`; `STATE_ZAMBIA` adds `tonga`). `common/history/population/kzm - kazembe.txt` is added as the 50th exact-path shadow (Vanilla SHA-256 `9f5a700fb916bb7ccf81b64b4e5fbc990c5ca0c89f8bbc453623452450a18397`, SB SHA-256 `80e016f9fe2e31091f067872cd56e3bec03081e2bf3070870a49a3fb3bdd7308`), correcting Vanilla's misdirected `c:MSK` block to `c:KZM` so Kazembe receives low starting wealth and baseline literacy while Maseko retains its own history. `common/history/pops/04_subsaharan_africa.txt` applies Scenario A1 across Lourenço Marques, Zambezia, Moçambique, Zambia, and Kazembe (`4,211,000` residents, including `50,000` static regional `ngoni` across MSK `30,000`, MNC `5,000`, MRV Moçambique `2,000`, BMB Zambia `3,000`, BMB Kazembe `4,000`, and MRV Kazembe `6,000`, plus all `24,000` opening enslaved Pops preserved by owner) and shifts 30,000 Shona inside `STATE_ZAMBEZI` (`MSH 525k / MTP 185k / MNC 165k`). `zz_sb_ai_incorporation_overrides.txt` extends `sb_regional_ai_should_incorporate` with a conditional fifth branch for AI Gaza (or Gaza-founded NGN) incorporating `STATE_ZAMBEZIA` after choosing the southern royal seat during `je_sb_consolidating_gaza`. All five army-law overrides use the native flat political-strength modifiers and the firearms reform gate. CMF 1.68.2 supplies the eleven party files and the six-point outliner spacing. [Implementation and digest comparison](1_15_3_implementation.md) · [DP replay](1_15_3_runtime_matrix.md)
 
 ## Historical 1.15.2 port
 
@@ -136,11 +136,11 @@ All three AI incorporation replacements wrap the complete current 1.14.5 bodies.
 
 The Colonial Racialism amendment is a keyed OB1 rebase. Its only SB delta permits Rural Folk carrying Settler Colonialist to sponsor the amendment; Vanilla's approval gate and existing Armed Forces and Industrialist sponsors remain unchanged.
 
-`common/cultures/sb_culture_overrides.txt` reclaims `REPLACE:nguni` for the unified Nguni culture. Its name pools draw from Zulu, Swazi, Xhosa, Ndebele, Shangaan and Ngoni. The Maseko and Jere definition moves intact to `ngoni` in `common/cultures/sb_southern_african_cultures.txt`. `REPLACE:MSK` in `common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt` changes only Maseko’s primary culture to `ngoni`. No Zambezia homeland is added. Vanilla supplies the Nguni label.
+`common/cultures/sb_culture_overrides.txt` reclaims `REPLACE:nguni` for the unified Nguni culture. Its name pools draw from Zulu, Swazi, Xhosa, Ndebele, Shangaan and Ngoni. The Maseko and Jere definition moves intact to `ngoni` in `common/cultures/sb_southern_african_cultures.txt`. `REPLACE:MSK` in `common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt` changes only Maseko’s primary culture to `ngoni`. From 16 December 2026, `STATE_ZAMBEZIA` carries an `ngoni` homeland alongside `sena`, `shona`, `cuwabo`, and `chewa`. Vanilla supplies the Nguni label.
 
 `REPLACE:sotho` and `REPLACE:tswana` in `common/cultures/sb_culture_overrides.txt` change only the language to `language_sotho_tswana`, shared with Pedi and the new `sotho_tswana` culture. STA keeps its three founding cultures for native annexation before *Birth of a New Nation* transitions to sole `sotho_tswana`. NGN includes both Nguni and Ngoni alongside Zulu, Xhosa, Swazi, Ndebele and Shangaan before its *Birth of a New Nation* event transitions to sole `nguni`.
 
-Eight new exact-path country histories change only Debt Slavery to Legacy Slavery (`hro - herero.txt`, `lzo - barotse.txt`, `msh - mashona.txt`, `nam - nama.txt`, `ovb - ovambo.txt`, `pdi - pedi.txt`, `san - san.txt`, and `vnd - venda.txt`), preserving all other Vanilla 1.15.3 history fields. Existing exact-path histories for GZA, MTB, TSW and XHO now start with Legacy Slavery (Gaza’s clandestine captive leakage runs through `je_sb_consolidating_gaza` and `sb_gaza.050`); NGI, TSO and ORL use SB-only histories and also start with Legacy Slavery. `common/history/pops/04_subsaharan_africa.txt` seeds 50,000 Ngoni and 40,000 Chewa in MSK and frees CAP’s 500 Cape Creoles in the Eastern Cape and LZO’s 4,000 Lunda and 3,000 Chewa in Zambia without altering state population totals.
+Eight new exact-path country histories change only Debt Slavery to Legacy Slavery (`hro - herero.txt`, `lzo - barotse.txt`, `msh - mashona.txt`, `nam - nama.txt`, `ovb - ovambo.txt`, `pdi - pedi.txt`, `san - san.txt`, and `vnd - venda.txt`), preserving all other Vanilla 1.15.3 history fields. Existing exact-path histories for GZA, MTB, TSW and XHO start with Legacy Slavery (from 16 December 2026, Gaza's clandestine captive leakage runs through `je_sb_consolidating_gaza` and `sb_gaza.050`); NGI, TSO and ORL use SB-only histories and also start with Legacy Slavery. `common/history/pops/04_subsaharan_africa.txt` frees CAP's 500 Cape Creoles in the Eastern Cape and keeps LZO slave-free in Zambia; from 16 December 2026 it applies Scenario A1 across Lourenço Marques, Zambezia, Moçambique, Zambia, and Kazembe (`4,211,000` residents, including `30,000` Ngoni in MSK within `50,000` static regional Ngoni) and shifts 30,000 Shona inside `STATE_ZAMBEZI`.
 
 The `pink_map` decision is pinned to its OB1 object. Its DLC, independence, Portuguese Colonialism, and one-use gates remain unchanged; SB adds only colonial/company-subject colonization eligibility and routing through the durable Bechuanaland terminal outcome. The Vanilla Pink Map JE, presentation, modifiers, and favour transaction remain authoritative.
 
@@ -181,7 +181,7 @@ OB1's hiring, wage, construction, state-value, ship-selling, and multiplayer-bac
 
 ## State And Naming Policy
 
-The changed state regions are `STATE_BECHUANALAND`, `STATE_BOTSWANA`, `STATE_CAPE_COLONY`, `STATE_DRAKENSBERG`, `STATE_EASTERN_CAPE`, `STATE_EAST_TRANSVAAL`, `STATE_GRIQUALAND_WEST`, `STATE_HEREROLAND`, `STATE_LOURENCO_MARQUES`, `STATE_NAMAQUALAND`, `STATE_NATAL`, `STATE_NORTHERN_CAPE`, `STATE_NORTHERN_TRANSVAAL`, `STATE_TRANSVAAL`, `STATE_VRYSTAAT`, `STATE_ZAMBEZI`, `STATE_ZAMBEZIA`, and `STATE_ZULULAND`.
+The changed state regions are `STATE_BECHUANALAND`, `STATE_BOTSWANA`, `STATE_CAPE_COLONY`, `STATE_DRAKENSBERG`, `STATE_EASTERN_CAPE`, `STATE_EAST_TRANSVAAL`, `STATE_GRIQUALAND_WEST`, `STATE_HEREROLAND`, `STATE_KAZEMBE`, `STATE_LOURENCO_MARQUES`, `STATE_MOCAMBIQUE`, `STATE_NAMAQUALAND`, `STATE_NATAL`, `STATE_NORTHERN_CAPE`, `STATE_NORTHERN_TRANSVAAL`, `STATE_TRANSVAAL`, `STATE_VRYSTAAT`, `STATE_ZAMBEZI`, `STATE_ZAMBEZIA`, `STATE_ZAMBIA`, and `STATE_ZULULAND`.
 
 `STATE_NATAL` is ID `1213`, split from the former combined Zululand block. Its hub locators are separately keyed from reduced `STATE_ZULULAND`; the province raster, terrain, and Southern African locator positions remain unchanged in OB1. The existing Natal port and wood anchors stay reindexed from `25703` and `25704` to `121303` and `121304`, changing only their logical state ownership.
 

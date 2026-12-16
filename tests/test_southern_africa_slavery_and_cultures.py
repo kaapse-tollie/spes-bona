@@ -126,7 +126,8 @@ class SouthernAfricanCultures(unittest.TestCase):
         self.assertEqual(names(find_object(COUNTRIES, "STA"), "cultures"), ["sotho", "pedi", "tswana"])
         self.assertCountEqual(
             [(region, pop["culture"], int(pop["size"])) for region, pop in seeded_pops("MSK")],
-            [("s:STATE_ZAMBEZIA", "ngoni", 50000), ("s:STATE_ZAMBEZIA", "chewa", 40000)],
+            [("s:STATE_ZAMBEZIA", "ngoni", 30000), ("s:STATE_ZAMBEZIA", "chewa", 65967),
+             ("s:STATE_ZAMBEZIA", "sena", 21033)],
         )
 
 
@@ -156,8 +157,8 @@ class SouthernAfricanHistory(unittest.TestCase):
                 self.assertNotEqual(pop.get("pop_type"), "slaves", (tag, region, pop))
                 totals[tag, region, pop["culture"]] += int(pop["size"])
         self.assertEqual(totals["CAP", "s:STATE_EASTERN_CAPE", "cape_creole"], 7000)
-        self.assertEqual(totals["LZO", "s:STATE_ZAMBIA", "lunda"], 32092)
-        self.assertEqual(totals["LZO", "s:STATE_ZAMBIA", "chewa"], 12264)
+        self.assertEqual(totals["LZO", "s:STATE_ZAMBIA", "lunda"], 109480)
+        self.assertEqual(totals["LZO", "s:STATE_ZAMBIA", "chewa"], 23800)
 
     def test_retreat_moves_sixty_per_cent_of_mtb_ndebele_from_oranje_event(self):
         key = "sb_move_mzilikazi_ndebele_to_zimbabwe"

@@ -88,9 +88,17 @@ class CurrentMapRebaseTests(unittest.TestCase):
     def test_native_state_regions_and_copper_are_restored(self):
         authored = set(self.world[STATES]["preserved_SB_blocks"])
         self.assertEqual(set(self.native_states) | authored, set(self.states))
+        # Reverse just the A1 arable and prime-land changes before comparing the native blocks.
+        a1 = {"STATE_KAZEMBE": (32, 60), "STATE_MOCAMBIQUE": (86, 80), "STATE_ZAMBIA": (30, 60)}
         for name, native in self.native_states.items():
-            if name not in authored:
-                self.assertEqual(native, self.states[name], name)
+            if name in authored:
+                continue
+            actual = self.states[name]
+            if name in a1:
+                cap, prior = a1[name]
+                actual = re.sub(r'(?m)^    prime_land = \{ "x[0-9A-F]{6}" "x[0-9A-F]{6}" \}\n', '', actual, count=1)
+                actual = actual.replace(f"arable_land = {cap}", f"arable_land = {prior}")
+            self.assertEqual(native, actual, name)
         for name, amount in {"STATE_NAMAQUALAND": 9, "STATE_ZAMBIA": 21, "STATE_KATANGA": 35}.items():
             self.assertEqual(amount, scalar(self.states[name], "building_copper_mine"))
             self.assertEqual(scalar(self.native_states[name], "building_copper_mine"), amount)

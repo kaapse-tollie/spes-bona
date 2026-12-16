@@ -83,7 +83,7 @@ comparison, not a claim that every level is available in 1836.
   Vanilla parent once for every SB child would inflate the comparator.
 - “Old SB” includes scripted additions, not just values visible in the state file.
 
-The implemented configured horizon is **383 arable, 65 wood, 149 coal, 33 fishing,
+The implemented configured horizon is **386 arable, 65 wood, 149 coal, 33 fishing,
 46 iron, 20 lead, 1 sulfur, 17 whaling, 92 gold potential, 115 diamonds, 32 rubber,
 and 6 oil potential**. State-by-state selections and comparison totals are in the
 override record. Drakensberg 8 and Namaqualand 5 are explicitly provisional

@@ -43,9 +43,9 @@ class RebaseTests(unittest.TestCase):
             "8621285068416742654", inventory["target_core_depot_manifest"]
         )
         self.assertEqual(3, inventory["schema_version"])
-        self.assertEqual(49, len(inventory["same_path_files"]))
+        self.assertEqual(50, len(inventory["same_path_files"]))
         self.assertEqual(167, len(inventory["keyed_overrides"]))
-        self.assertEqual(18, len(inventory["state_region_blocks"]))
+        self.assertEqual(21, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
         self.assertEqual(7, len(inventory["localization_replace_files"]))
         self.assertEqual(20, len(inventory["localization_key_collisions"]))
@@ -78,7 +78,6 @@ class RebaseTests(unittest.TestCase):
             "common/history/countries/tsw - botswana.txt",
             "common/history/countries/vnd - venda.txt",
             "common/history/countries/xho - xhosa.txt",
-            "common/history/pops/04_subsaharan_africa.txt",
             "events/misc_unifications.txt",
         }
         v022_3_dec13_keyed = {
@@ -88,7 +87,6 @@ class RebaseTests(unittest.TestCase):
             ("common/cultures/sb_culture_overrides.txt", "REPLACE", "tswana"),
         }
         v022_rebases = {
-            "common/history/states/00_states.txt",
             "events/iberia_events/struggle_for_the_highveld_events.txt",
             "da_stake_colonial_claim", "je_abolish_monarchy", "law_frontier_colonization",
             "ORA_francis_william_reitz", "ORA_johannes_brand", "TRN_frans_lion_cachet",
@@ -104,7 +102,16 @@ class RebaseTests(unittest.TestCase):
             ("common/strategic_regions/sb_african_strategic_regions.txt", "REPLACE", "region_east_africa"),
             ("common/strategic_regions/sb_african_strategic_regions.txt", "REPLACE", "region_southern_africa"),
         }
+        a1_paths = {
+            "common/history/pops/04_subsaharan_africa.txt",
+            "common/history/population/kzm - kazembe.txt",
+            "common/history/states/00_states.txt",
+            "map_data/state_regions/04_subsaharan_africa.txt",
+        }
         for entry in reviewed_entries:
+            if entry.get("path") in a1_paths:
+                self.assertEqual("2026-12-16", entry["rebase_date"], entry)
+                continue
             if (
                 entry.get("path") == "common/history/military_formations/07_military_formations_subsaharan_africa.txt"
                 or (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v022_5_dec15_keyed
