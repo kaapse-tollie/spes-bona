@@ -9,6 +9,15 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class CourtHouseholds(unittest.TestCase):
+    def test_prerogative_movement_row_only_appears_for_the_chiefdoms_contest_country(self):
+        court = (ROOT/'gui/sb_prerogative_progress_bars.gui').read_text(encoding='utf-8-sig')
+        row = next(block.split('}', 1)[0] for block in court.split('textbox = {')
+                   if 'sb_court_movements_readout' in block)
+        self.assertIn("GetScriptedGui('sb_chiefs_roster_country').IsShown(GuiScope.SetRoot(JournalEntry.GetCountry.MakeScope).End)", row)
+        self.assertIn('sb_court_movements_breakdown', row)
+        guards = (ROOT/'common/scripted_guis/sb_court_roster.txt').read_text(encoding='utf-8-sig')
+        self.assertIn('sb_chiefs_contest_country = yes', find_object(guards, 'sb_chiefs_roster_country'))
+
     def test_country_scoped_rosters_wait_for_each_actual_owner(self):
         court = (ROOT/'gui/sb_prerogative_progress_bars.gui').read_text(encoding='utf-8-sig')
         self.assertIn('visible = "[JournalEntry.GetCountry.IsValid]"', court.split('textbox = {', 1)[0])
