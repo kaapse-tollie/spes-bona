@@ -307,30 +307,8 @@ sb_frontier_ai_wars.040 = {
 	type = country_event
 	hidden = yes
 
-	trigger = {
-		country_definition = cd:ZUL
-		is_ai = yes
-		is_country_alive = yes
-		is_at_war = no
-		is_active_in_diplomatic_play = no
-		aggressive_diplomatic_plays_permitted = yes
-		sb_frontier_ai_scripting_enabled = yes
-		sb_frontier_ai_behavior_strict_historical = no
-		has_variable = sb_zulu_blood_river_victory_var
-		has_variable = sb_institutions_active_var
-				var:sb_prerogative_var >= 50
-		ruler = {
-			has_template = ZUL_dingane
-		}
-		c:GZA ?= {
-			is_country_alive = yes
-			is_ai = yes
-			is_subject = no
-			is_at_war = no
-			is_active_in_diplomatic_play = no
-			aggressive_diplomatic_plays_permitted = yes
-		}
-	}
+	trigger = { sb_zulu_gaza_followup_can_launch = yes }
+
 	immediate = {
 		if = {
 			limit = {
@@ -355,6 +333,15 @@ sb_frontier_ai_wars.040 = {
 			}
 		}
 	}
+}
+
+# Consume the scheduled decision even if the original ruler or target has changed.
+sb_frontier_ai_wars.041 = {
+	type = country_event
+	hidden = yes
+
+	trigger = { has_variable = sb_zulu_gaza_followup_waiting_var }
+	immediate = { sb_zulu_roll_gaza_followup = yes }
 }
 
 sb_frontier_ai_wars.900 = {

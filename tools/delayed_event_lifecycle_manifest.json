@@ -1,8 +1,8 @@
 {
   "version": 1,
   "inventory": {
-    "dispatch_count": 452,
-    "sha256": "ef4508a75427e8efeb4be5dafd0f97da4c7fff4818aaf1e00fe3c81a967d8435"
+    "dispatch_count": 460,
+    "sha256": "3bcc74f6b90a437fe5da01889a574896a5c8a9e2be47beef1f8e6e8912a16921"
   },
   "routes": [
     {
@@ -204,6 +204,19 @@
       "cancellation_handling": "If subjecthood ends or slavery is already banned before delivery, the event trigger cancels the notice without side effects.",
       "idempotent_outcome": "Activating Slavery Banned makes the route ineligible for any later duplicate subject callback.",
       "centralized_cleanup": "The law transition itself clears eligibility; this route creates no auxiliary variables or scopes."
+    },
+    {
+      "name": "zulu_gaza_followup_draw",
+      "classification": "pending-state",
+      "event_ids": [
+        "sb_frontier_ai_wars.041"
+      ],
+      "rationale": "A Swazi victory selects one of nine quarters. Only the eight delayed draws use this event.",
+      "lease_marker": "sb_zulu_gaza_followup_waiting_var",
+      "destination_revalidation": "Check the reservation on delivery and recheck Dingane, Blood River, Dynamic Historical and both AI countries before rolling.",
+      "cancellation_handling": "An ineligible recipient or a lost Gaza target consumes the reservation without authorising an invasion.",
+      "idempotent_outcome": "The Swazi victory is processed once. The draw consumes its reservation before setting sb_zulu_gaza_followup_resolved_var and rolling 80 to 20.",
+      "centralized_cleanup": "sb_zulu_roll_gaza_followup clears the reservation. Only a favourable draw enters the monthly launch checks."
     },
     {
       "name": "scripted_frontier_wars",

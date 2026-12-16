@@ -11,6 +11,9 @@ SUCCESSION = definitions('common/scripted_effects/sb_zulu_dynasty_succession_eff
 EVENT_SOURCE = (Path(__file__).resolve().parents[1]/'events/sb_swazi_frontier_events.txt').read_text(encoding='utf-8-sig')
 EVENTS = {key:statements(find_object(EVENT_SOURCE,key)) for key in ('sb_swazi_frontier.097','sb_swazi_frontier.098')}
 ROOT = Path(__file__).resolve().parents[1]
+FRONTIER=(ROOT/'events/sb_frontier_ai_wars_events.txt').read_text(encoding='utf-8-sig')
+GAZA_ROLL=fields(statements(find_object(FRONTIER,'sb_frontier_ai_wars.041')))
+GAZA_LAUNCH=fields(statements(find_object(FRONTIER,'sb_frontier_ai_wars.040')))
 
 class SwaziRuntime(OutcomeRuntime):
     def effect(self,nodes,scope,prev=None):
@@ -28,14 +31,22 @@ class SwaziRuntime(OutcomeRuntime):
                 self.effect(body,scope,prev)
             elif key=='s:STATE_EAST_TRANSVAAL':
                 self.country.setdefault('claims',[]).append(key)
+            elif key=='trigger_event' and fields(value)['id']=='sb_frontier_ai_wars.041':
+                assert self.condition(GAZA_ROLL['trigger'],scope), 'Gaza roll rejected at dispatch'
+                scope.setdefault('gaza_delays',[]).append(int(fields(value)['months']))
             elif key=='custom_tooltip':
                 scope.setdefault('tooltips',[]).append(value)
             else: super().effect([node],scope,prev)
     def condition(self,nodes,scope,prev=None):
-        for node in nodes:
-            if node[0]=='sb_is_zulu_dynasty_country':
-                if scope['id'] not in ('ZUL','NGN'):return False
-        return super().condition([n for n in nodes if n[0]!='sb_is_zulu_dynasty_country'],scope,prev)
+        flags=('is_subject','is_at_war','is_active_in_diplomatic_play','aggressive_diplomatic_plays_permitted')
+        for key,_,value in nodes:
+            if key=='sb_is_zulu_dynasty_country' and scope['id'] not in ('ZUL','NGN'):return False
+            if key in flags and scope.get(key,False)!=(value=='yes'):return False
+        return super().condition([n for n in nodes if n[0] not in flags and n[0]!='sb_is_zulu_dynasty_country'],scope,prev)
+    def deliver_gaza_roll(self):
+        self.scopes={'root':self.country}
+        if self.condition(GAZA_ROLL['trigger'],self.country):
+            self.effect(GAZA_ROLL['immediate'],self.country)
     def queue(self,result):
         event='sb_swazi_frontier.'+('097' if result==1 else '098')
         self.effect(statements('effect = { sb_zulu_queue_swazi_campaign_outcome = { RESULT = '+str(result)+' } }'),self.country)
@@ -52,6 +63,90 @@ class SwaziRuntime(OutcomeRuntime):
         self.effect([n for n in option if n[0] not in ('name','default_option','ai_chance')],self.country)
 
 class SwaziOutcomes(unittest.TestCase):
+    def swazi_victory_with_gaza_roll(self,months,roll):
+        rt=SwaziRuntime()
+        rt.country.update(is_ai=True,is_player=False,rules={'sb_frontier_ai_behavior_dynamic_historical'})
+        rt.country['vars']['sb_zulu_blood_river_victory_var']=1
+        rt.countries['c:GZA']=dict(id='GZA',alive=True,is_ai=True,vars={})
+        event=rt.queue(1)
+        self.assertTrue(rt.open_outcome(event))
+        # Pick the midpoint of the quarter's slot, then the invasion decision.
+        rt.rolls=[(months//3+0.5)/9,roll]
+        rt.answer_outcome(event)
+        rt.answer_outcome(event)
+        self.assertEqual([months] if months else [],rt.country.get('gaza_delays',[]))
+        return rt
+
+    def test_gaza_roll_is_once_at_a_uniform_quarter_after_swazi_victory(self):
+        for months in range(0,25,3):
+            for roll in (0.7999,0.8):
+                with self.subTest(months=months,roll=roll):
+                    rt=self.swazi_victory_with_gaza_roll(months,roll)
+                    z=rt.country
+                    weights=rt.choices[0]
+                    self.assertGreater(weights[0],0)
+                    self.assertEqual([weights[0]]*9,weights)
+                    if months:
+                        self.assertIn('sb_zulu_gaza_followup_waiting_var',z['vars'])
+                        self.assertNotIn('sb_zulu_gaza_followup_pending_var',z['vars'])
+                        self.assertEqual([roll],rt.rolls)
+                        rt.deliver_gaza_roll()
+                        rt.deliver_gaza_roll()
+                    self.assertEqual([weights,[80,20]],rt.choices)
+                    self.assertNotIn('sb_zulu_gaza_followup_waiting_var',z['vars'])
+                    self.assertIn('sb_zulu_gaza_followup_resolved_var',z['vars'])
+                    # The 50 Prerogative threshold governs launch, not the roll.
+                    self.assertLess(z['vars']['sb_prerogative_var'],50)
+                    self.assertEqual(roll<0.8,'sb_zulu_gaza_followup_pending_var' in z['vars'])
+
+    def test_gaza_roll_rechecks_political_eligibility_at_delivery(self):
+        for case in ('subject','annexed','player_gaza','player_zulu','retag','successor','strict','off','no_victory'):
+            with self.subTest(case=case):
+                rt=self.swazi_victory_with_gaza_roll(12,0)
+                z=rt.country
+                gaza=rt.countries['c:GZA']
+                if case=='subject':gaza['is_subject']=True
+                elif case=='annexed':gaza['alive']=False
+                elif case=='player_gaza':gaza['is_ai']=False
+                elif case=='player_zulu':z.update(is_ai=False,is_player=True)
+                elif case=='retag':z['id']='NGN'
+                elif case=='successor':z['ruler']=z['members'][1]
+                elif case=='no_victory':del z['vars']['sb_zulu_blood_river_victory_var']
+                else:z['rules']={'sb_frontier_ai_behavior_'+('off' if case=='off' else 'strict_historical')}
+                rt.deliver_gaza_roll()
+                self.assertEqual(1,len(rt.choices))
+                self.assertNotIn('sb_zulu_gaza_followup_waiting_var',z['vars'])
+                self.assertNotIn('sb_zulu_gaza_followup_pending_var',z['vars'])
+
+    def test_gaza_launch_needs_a_pending_roll_peace_and_fifty_prerogative(self):
+        source=(ROOT/'common/on_actions/sb_boer_story_on_action_handlers.txt').read_text(encoding='utf-8-sig')
+        pulse=fields(statements(find_object(source,'sb_on_trek_monthly_pulse_country')))['effect']
+        i=next(i for i,(k,_,v) in enumerate(pulse) if k=='if' and
+               fields(fields(v).get('trigger_event',[])).get('id')=='sb_frontier_ai_wars.040')
+        launch=pulse[i:i+2]  # Monthly dispatch and its cancellation branch.
+        rt=self.swazi_victory_with_gaza_roll(3,0)
+        z=rt.country
+        gaza=rt.countries['c:GZA']
+        for country in (z,gaza):country['aggressive_diplomatic_plays_permitted']=True
+        z['vars']['sb_prerogative_var']=50
+        self.assertFalse(rt.condition(GAZA_LAUNCH['trigger'],z))
+        rt.effect(launch,z)
+        rt.deliver_gaza_roll()
+        for p,war in ((49,None),(50,z),(50,gaza),(50,None)):
+            z['vars']['sb_prerogative_var']=p
+            z['is_at_war']=war is z
+            gaza['is_at_war']=war is gaza
+            ready=p==50 and war is None
+            self.assertEqual(ready,rt.condition(GAZA_LAUNCH['trigger'],z))
+            rt.effect(launch,z)
+            self.assertEqual(int(ready),z['events'].count('sb_frontier_ai_wars.040'))
+            self.assertIn('sb_zulu_gaza_followup_pending_var',z['vars'])
+        self.assertEqual('7',fields(fields(pulse[i][2])['trigger_event'])['days'])
+        gaza['is_subject']=True
+        self.assertFalse(rt.condition(GAZA_LAUNCH['trigger'],z))
+        rt.effect(launch,z)
+        self.assertNotIn('sb_zulu_gaza_followup_pending_var',z['vars'])
+
     def test_both_outcomes_wait_for_the_event_and_cannot_be_applied_twice(self):
         for result,label,count in ((1,'victory',2),(2,'defeat',1)):
             with self.subTest(result=result):

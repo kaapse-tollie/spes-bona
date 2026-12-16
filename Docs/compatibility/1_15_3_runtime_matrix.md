@@ -26,6 +26,8 @@
 2. Watch for [early British subjugation of Gaza](east_africa_strategic_regions_2026_12_15.md#british-intervention-watch). Preserve a save before the first British move. Record the date, initiator, treaty or play, outcome and whether Britain already has Malaria Prevention. Flag any British subject relationship before the Zulu campaign.
 3. Check Portugal with only Moçambique in East Africa. One qualifying state cannot establish Zanj. Charter MZQ before and after acquiring the southern holdings. The charter should include holdings already owned. Record any later acquisitions left with Portugal by Zanj expansion.
 
+**Playtest SB 0.22.5.6 · Pending DP replay.** For the timing check, load `zul-str-swz-sb-22-6_1839_01_01.v3` after a restart. The Swazi campaign is active and the Blood River victory is recorded. Keep ZUL and independent GZA under AI control in Dynamic Historical. On a Swazi victory, check for one immediate decision or one queued `sb_frontier_ai_wars.041` at 3, 6, 9, 12, 15, 18, 21 or 24 months. Save and reload during a delay. A change of ruler or Gaza becoming a subject before the draw should end the attempt. A favourable draw (80%) should wait for peace, at least 50 Prerogative and the other launch conditions. The next eligible monthly pulse schedules the play seven days later. The other 20% ends the attempt. A save that already resolved the draw gets no second chance.
+
 For the [Lourenço Marques growth investigation](../research/lm_gaza_save_diagnostics_2026_12_15.md), use a fresh 1836 start for each comparison. Record the land split, employment, famine and population flows for both owners separately.
 
 ## Levy recruitment

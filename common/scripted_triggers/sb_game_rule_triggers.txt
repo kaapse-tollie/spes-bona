@@ -14,6 +14,33 @@ sb_frontier_ai_scripting_enabled = {
 	NOT = { has_game_rule = sb_frontier_ai_behavior_off }
 }
 
+# Zulu country scope. Check political eligibility at victory and again at the draw.
+sb_zulu_gaza_followup_eligible = {
+	country_definition = cd:ZUL
+	is_country_alive = yes
+	is_ai = yes
+	sb_frontier_ai_behavior_dynamic_historical = yes
+	has_variable = sb_zulu_blood_river_victory_var
+	ruler ?= { has_template = ZUL_dingane }
+	c:GZA ?= { is_country_alive = yes is_ai = yes is_subject = no }
+}
+
+# A favourable draw can wait for peace and sufficient Prerogative.
+sb_zulu_gaza_followup_can_launch = {
+	has_variable = sb_zulu_gaza_followup_pending_var
+	sb_zulu_gaza_followup_eligible = yes
+	has_variable = sb_institutions_active_var
+	var:sb_prerogative_var >= 50
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	aggressive_diplomatic_plays_permitted = yes
+	c:GZA ?= {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		aggressive_diplomatic_plays_permitted = yes
+	}
+}
+
 sb_frontier_player_challenge_enabled = {
 	has_game_rule = sb_frontier_player_challenge_enabled
 }

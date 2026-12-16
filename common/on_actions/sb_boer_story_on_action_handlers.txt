@@ -85,49 +85,13 @@ sb_on_trek_monthly_pulse_country = {
 		}
 
 		if = {
-			limit = {
-				country_definition = cd:ZUL
-				is_ai = yes
-				sb_frontier_ai_scripting_enabled = yes
-				sb_frontier_ai_behavior_strict_historical = no
-				has_variable = sb_zulu_gaza_followup_pending_var
-				has_variable = sb_zulu_blood_river_victory_var
-				has_variable = sb_institutions_active_var
-				var:sb_prerogative_var >= 50
-				ruler = {
-					has_template = ZUL_dingane
-				}
-				is_country_alive = yes
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				aggressive_diplomatic_plays_permitted = yes
-				c:GZA ?= {
-					is_country_alive = yes
-					is_ai = yes
-					is_subject = no
-					is_at_war = no
-					is_active_in_diplomatic_play = no
-					aggressive_diplomatic_plays_permitted = yes
-				}
-			}
+			limit = { sb_zulu_gaza_followup_can_launch = yes }
 			trigger_event = { id = sb_frontier_ai_wars.040 days = 7 }
 		}
 		else_if = {
 			limit = {
-				country_definition = cd:ZUL
 				has_variable = sb_zulu_gaza_followup_pending_var
-				OR = {
-					sb_frontier_ai_scripting_enabled = no
-					sb_frontier_ai_behavior_strict_historical = yes
-					is_ai = no
-					NOT = { has_variable = sb_zulu_blood_river_victory_var }
-					ruler = {
-						NOT = { has_template = ZUL_dingane }
-					}
-					NOT = { c:GZA ?= { is_country_alive = yes } }
-					c:GZA ?= { is_subject = yes }
-					c:GZA ?= { is_ai = no }
-				}
+				sb_zulu_gaza_followup_eligible = no
 			}
 			remove_variable = sb_zulu_gaza_followup_pending_var
 		}

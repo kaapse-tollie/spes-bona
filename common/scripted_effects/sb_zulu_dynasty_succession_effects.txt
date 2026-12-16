@@ -110,26 +110,38 @@ sb_zulu_apply_swazi_campaign_victory = {
 	s:STATE_EAST_TRANSVAAL = {
 		add_claim = c:ZUL
 	}
-	# Preserve the pre-rebase post-Swazi policy: one AI-only dynamic-history
-	# 50/50 Gaza follow-up decision after an actual Swazi campaign victory.
+	# Pick the quarter now. The invasion decision is made only when it arrives.
 	if = {
 		limit = {
-			country_definition = cd:ZUL
-			is_ai = yes
-			sb_frontier_ai_scripting_enabled = yes
-			sb_frontier_ai_behavior_strict_historical = no
-			has_variable = sb_zulu_blood_river_victory_var
-			ruler = { has_template = ZUL_dingane }
-			c:GZA ?= { is_country_alive = yes is_ai = yes is_subject = no }
+			sb_zulu_gaza_followup_eligible = yes
 			NOT = { has_variable = sb_zulu_gaza_followup_resolved_var }
 		}
-		set_variable = sb_zulu_gaza_followup_resolved_var
+		set_variable = sb_zulu_gaza_followup_waiting_var
 		random_list = {
-			50 = { set_variable = sb_zulu_gaza_followup_pending_var }
-			50 = { }
+			1 = { sb_zulu_roll_gaza_followup = yes }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 3 } }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 6 } }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 9 } }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 12 } }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 15 } }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 18 } }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 21 } }
+			1 = { trigger_event = { id = sb_frontier_ai_wars.041 months = 24 } }
 		}
 	}
  }
+}
+
+sb_zulu_roll_gaza_followup = {
+	remove_variable = sb_zulu_gaza_followup_waiting_var
+	if = {
+		limit = { sb_zulu_gaza_followup_eligible = yes }
+		set_variable = sb_zulu_gaza_followup_resolved_var
+		random_list = {
+			80 = { set_variable = sb_zulu_gaza_followup_pending_var }
+			20 = { }
+		}
+	}
 }
 
 sb_zulu_apply_dingane_swazi_popularity_loss = {
