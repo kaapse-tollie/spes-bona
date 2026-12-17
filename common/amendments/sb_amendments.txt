@@ -437,3 +437,33 @@ amendment_sb_natal_indian_civic_rights = {
 
 	amendment_activism_multiplier = 0.8
 }
+
+amendment_sb_bullhorn_tactics = {
+	parent = law_peasant_levies
+
+	allowed_laws = {
+		law_sb_amabutho_system
+	}
+
+	modifier = {
+		unit_army_offense_mult = 0.05
+	}
+
+	possible = {
+		sb_gaza_is_gaza_origin = yes
+		has_variable = sb_gaza_bullhorn_unlocked_var
+		has_law = law_type:law_sb_amabutho_system
+	}
+
+	would_sponsor = {
+		is_interest_group_type = ig_armed_forces
+	}
+
+	ai_will_revoke = { always = no }
+
+	can_repeal = {
+		legitimacy >= legitimacy_to_repeal_amendment
+	}
+
+	amendment_activism_multiplier = 0.8
+}

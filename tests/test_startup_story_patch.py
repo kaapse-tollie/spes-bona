@@ -49,6 +49,7 @@ class StartupStoryPatchTests(unittest.TestCase):
             ),
             "common/history/countries/gza - gaza.txt": (
                 "je_sb_adopt_firearms",
+                "je_sb_consolidating_gaza",
             ),
         }
         for path, journals in expected.items():
@@ -89,7 +90,6 @@ class StartupStoryPatchTests(unittest.TestCase):
             "c:ZUL": "sb_zulu_dynasty.001",
             "c:ORA": "sb_great_trek.003",
             "c:BST": "sb_bst_frontier.001",
-            "c:GZA": "sb_gaza.001",
         }
         for country, event_id in schedules.items():
             pattern = (
@@ -97,6 +97,15 @@ class StartupStoryPatchTests(unittest.TestCase):
                 rf"trigger_event = \{{ id = {event_id} days = 1 popup = yes \}}\s*\}}"
             )
             self.assertRegex(after_lobby, pattern)
+
+        self.assertRegex(
+            after_lobby,
+            r"c:GZA \?= \{\s*"
+            r"sb_gaza_seed_day_zero_consolidation = yes\s*"
+            r"sb_gaza_schedule_founder_succession = yes\s*"
+            r"set_variable = \{ name = sb_gaza_intro_scheduled_var months = 2 \}\s*"
+            r"trigger_event = \{ id = sb_gaza\.001 days = 1 popup = yes \}\s*\}",
+        )
 
         for rel, event_id in {
             "common/history/countries/zul - zulu.txt": "sb_zulu_dynasty.001",

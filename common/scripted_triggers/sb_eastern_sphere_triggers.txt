@@ -31,7 +31,6 @@ sb_gaza_consolidation_eligible = {
 }
 
 sb_gaza_can_open_consolidation = {
-	game_date >= 1836.2.1
 	sb_gaza_consolidation_eligible = yes
 	NOT = { has_journal_entry = je_sb_consolidating_gaza }
 }
@@ -39,6 +38,11 @@ sb_gaza_can_open_consolidation = {
 sb_gaza_consolidation_live = {
 	sb_gaza_consolidation_eligible = yes
 	has_journal_entry = je_sb_consolidating_gaza
+}
+
+sb_gaza_can_fire_intro = {
+	sb_gaza_consolidation_live = yes
+	NOT = { has_variable = sb_gaza_001_fired_var }
 }
 
 # The reservation identifies the episode as well as preventing overlap.
@@ -62,6 +66,22 @@ sb_gaza_por_has_frontier_presence = {
 sb_gaza_is_tsonga_movement = {
 	is_political_movement_type = movement_cultural_minority
 	culture = cu:tsonga
+}
+
+sb_gaza_is_shona_movement = {
+	is_political_movement_type = movement_cultural_minority
+	culture = cu:shona
+}
+
+sb_gaza_is_subject_minority_movement = {
+	is_political_movement_type = movement_cultural_minority
+	OR = {
+		culture = cu:tsonga
+		culture = cu:shona
+		culture = cu:sena
+		culture = cu:cuwabo
+		culture = cu:chewa
+	}
 }
 
 # State scope. Only the two conquered holdings supply captives.

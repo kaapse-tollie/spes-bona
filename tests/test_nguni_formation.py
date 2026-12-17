@@ -22,6 +22,10 @@ NGN = block('common/country_formation/sb_formable_countries.txt', 'NGN')
 FORM = field(NGN, 'possible')
 TRIGGERS = definitions('common/scripted_triggers/sb_nguni_triggers.txt')
 EFFECTS = definitions('common/scripted_effects/sb_nguni_effects.txt')
+TRIGGERS.update({k: v for k, v in definitions('common/scripted_triggers/sb_eastern_sphere_triggers.txt').items()
+                 if k.startswith('sb_gaza_')})
+EFFECTS.update({k: v for k, v in definitions('common/scripted_effects/sb_eastern_sphere_effects.txt').items()
+                if k.startswith('sb_gaza_')})
 BIRTH, REACTION = 'sb_formation.020', 'sb_formation.030'
 EVENTS = {key: block('events/sb_formation_events.txt', key) for key in (BIRTH, REACTION)}
 COMPLETED = 'sb_nguni_nation_completed_var'
@@ -40,10 +44,8 @@ class NguniRuntime(FormationRuntime):
         super().__init__()
         self.triggers.update(TRIGGERS)
         self.fervor['cu:zulu'] = 25
-        self.triggers['sb_gaza_has_target_holdings'] = block(
-            'common/scripted_triggers/sb_eastern_sphere_triggers.txt', 'sb_gaza_has_target_holdings')
         self.founder = self.scopes['root'] = self.country_for(
-            founder, alive=True, is_country_type=recognition, technologies={'nationalism'}, laws={SUPREMACY})
+            founder, alive=True, is_country_type=recognition, technologies={'nationalism'}, laws={SUPREMACY}, movements=[])
         for name in REGIONS:
             region = self.refs['s:STATE_' + name] = {'states': [], 'claims': []}
             if name in CORE:
@@ -85,6 +87,10 @@ class NguniRuntime(FormationRuntime):
             key, _, value = node
             if key in EFFECTS:
                 self.effect(EFFECTS[key], scope, prev)
+            elif key == 'every_scope_state':
+                for state in scope['states']:
+                    if self.condition(field(value, 'limit'), state, scope):
+                        self.effect([n for n in value if n[0] != 'limit'], state, scope)
             elif key == 'add_claim':
                 scope['claims'].append(self.ref(value.lower() if value == 'ROOT' else value, scope)['id'])
             elif key == 'trigger_event' and field(value, 'id') == REACTION:
@@ -437,12 +443,19 @@ class BirthTests(unittest.TestCase):
             actor = rt.founder
             if north:
                 region = rt.refs['s:STATE_ZAMBEZIA']
-                state = dict(owner=actor, state_region=region, vars={})
+                state = dict(owner=actor, state_region=region, vars={}, is_incorporated=False)
                 actor['states'].append(state)
                 region['states'].append(state)
             rt.effect(REWARD, actor)
             actor['id'] = 'NGN'
             actor['vars']['sb_prerogative_var'] = 43
+            movement = dict(type='movement_cultural_minority', culture='cu:shona', modifiers={})
+            actor['movements'].append(movement)
+            if tag == 'GZA':
+                actor['ruler'] = {'template': 'GZA_soshangane'}
+                actor['vars']['sb_gaza_consolidation_seeded_var'] = 1
+                if ongoing:
+                    actor['vars']['sb_gaza_je_months_var'] = 17
             if ongoing:
                 actor['journal_entries'] = {'je_sb_adopt_firearms', 'je_sb_zulu_kingdom' if tag == 'ZUL'
                                             else 'je_sb_consolidating_gaza'}
@@ -452,8 +465,16 @@ class BirthTests(unittest.TestCase):
             self.assertEqual(['NGN'] if tag == 'ZUL' else [], rt.calls)
             self.assertEqual(43, actor['vars']['sb_prerogative_var'])
             self.assertIn('je_sb_adopt_firearms', actor['journal_entries'])
-            expected = ['sb_gaza.001', BIRTH] if tag == 'GZA' and north and not ongoing else [BIRTH]
-            self.assertEqual(expected, actor['events'])
+            recover = tag == 'GZA' and north and not ongoing
+            self.assertEqual(['sb_gaza.001', BIRTH] if recover else [BIRTH], actor['events'])
+            self.assertEqual(recover or (ongoing and tag != 'ZUL'), 'je_sb_consolidating_gaza' in actor['journal_entries'])
+            self.assertEqual(tag == 'GZA' and (ongoing or recover), 'sb_gaza_consolidation_activism' in movement['modifiers'])
+            if recover:
+                self.assertEqual(2, actor['vars']['sb_gaza_je_months_var'])
+                self.assertIn('sb_gaza_stage_1_incorporation_lock', state['modifiers'])
+                self.assertIn('sb_gaza_nguni_dominated_regiments', actor['modifiers'])
+            elif ongoing and tag == 'GZA':
+                self.assertEqual(17, actor['vars']['sb_gaza_je_months_var'])
             for name in REGIONS:
                 self.assertEqual([] if name == 'ZAMBEZIA' and not north else ['NGN'], rt.refs['s:STATE_' + name]['claims'])
 

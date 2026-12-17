@@ -1,5 +1,5 @@
 ﻿# Gaza Empire (GZA) — vanilla override
-# Adds the Spes Bona firearms JE. Gaza's captive-export rework is deferred.
+# Both opening journals must be active before time advances.
 COUNTRIES = {
 	c:GZA ?= {
 		effect_starting_technology_tier_6_tech = yes
@@ -16,8 +16,11 @@ COUNTRIES = {
 			add_ruling_interest_group = yes
 		}
 
-			add_journal_entry = { type = je_sb_adopt_firearms }
-			set_variable = { name = sb_gaza_intro_scheduled_var months = 2 }
-			# Intro popup scheduled by sb_on_game_started_after_lobby; see ZUL note.
-		}
+		add_journal_entry = { type = je_sb_adopt_firearms }
+		add_journal_entry = { type = je_sb_consolidating_gaza }
+		add_modifier = { name = sb_gaza_nguni_dominated_regiments months = -1 }
+		set_variable = { name = sb_gaza_je_months_var value = 0 }
+		set_variable = { name = sb_gaza_next_leakage_month_var value = 4 }
+		set_variable = { name = sb_gaza_consolidation_grace_var months = 1 }
 	}
+}

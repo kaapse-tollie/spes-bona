@@ -13,8 +13,8 @@ sb_gaza.001 = {
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 	duration = 3
 
-	trigger = { sb_gaza_can_open_consolidation = yes }
-	cancellation_trigger = { sb_gaza_can_open_consolidation = no }
+	trigger = { sb_gaza_can_fire_intro = yes }
+	cancellation_trigger = { sb_gaza_can_fire_intro = no }
 
 	immediate = {
 		set_variable = { name = sb_gaza_intro_scheduled_var months = 4 }
@@ -24,9 +24,11 @@ sb_gaza.001 = {
 		name = sb_gaza.001.a
 		default_option = yes
 		if = {
-			limit = { sb_gaza_can_open_consolidation = yes }
+			limit = { sb_gaza_can_fire_intro = yes }
 			remove_variable = sb_gaza_intro_scheduled_var
-			sb_gaza_start_consolidation = yes
+			set_variable = sb_gaza_001_fired_var
+			sb_gaza_seed_day_zero_consolidation = yes
+			sb_gaza_sync_consolidation_activism = yes
 		}
 		ai_chance = { base = 1 }
 	}
@@ -164,8 +166,12 @@ sb_gaza.030 = {
 			remove_variable = sb_gaza_event_cooldown_var
 			set_variable = sb_gaza_030_fired_var
 			set_variable = sb_gaza_regiments_settled_var
-			add_modifier = { name = sb_gaza_open_regiments months = 60 }
-			sb_gaza_add_radicals = { VALUE = 0.03 }
+			if = {
+				limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
+				remove_modifier = sb_gaza_nguni_dominated_regiments
+			}
+			set_variable = sb_gaza_regiments_opened_var
+			sb_gaza_add_radicals = { VALUE = 0.05 }
 		}
 		ai_chance = { base = 50 }
 	}
@@ -177,6 +183,10 @@ sb_gaza.030 = {
 			remove_variable = sb_gaza_event_cooldown_var
 			set_variable = sb_gaza_030_fired_var
 			set_variable = sb_gaza_regiments_settled_var
+			if = {
+				limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
+				custom_tooltip = sb_gaza_030_keep_regiments_tt
+			}
 			sb_gaza_add_loyalists = { VALUE = 0.05 }
 		}
 		ai_chance = { base = 50 }
@@ -262,15 +272,7 @@ sb_gaza.050 = {
 	placement = root
 
 	title = sb_gaza.050.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { exists = scope:sb_gaza_confirmed_arrival }
-				desc = sb_gaza.050.d
-			}
-			desc = sb_gaza.050.d.disrupted
-		}
-	}
+	desc = sb_gaza.050.d
 	flavor = sb_gaza.050.f
 
 	event_image = { video = "gfx/event_pictures/africa_public_protest.bk2" }
@@ -282,17 +284,31 @@ sb_gaza.050 = {
 		sb_gaza_episode_live = { EPISODE = 50 }
 		sb_gaza_can_lose_captives = yes
 	}
-	cancellation_trigger = { sb_gaza_consolidation_live = no }
+	cancellation_trigger = {
+		OR = {
+			sb_gaza_consolidation_live = no
+			sb_gaza_can_lose_captives = no
+		}
+	}
 
-	# This is a report of a completed transfer, not an offer to move people.
-	immediate = { sb_gaza_execute_clandestine_transfer = yes }
+	immediate = { sb_gaza_prepare_clandestine_raid = yes }
 
 	option = {
 		name = sb_gaza.050.a
 		default_option = yes
 		if = {
-			limit = { sb_gaza_episode_live = { EPISODE = 50 } }
+			limit = {
+				sb_gaza_episode_live = { EPISODE = 50 }
+				sb_gaza_can_lose_captives = yes
+			}
 			remove_variable = sb_gaza_event_cooldown_var
+			custom_tooltip = sb_gaza_050_raid_transfer_tt
+			custom_tooltip = sb_gaza_050_raid_radicals_tt
+			if = {
+				limit = { has_variable = sb_gaza_compact_tributary_var }
+				custom_tooltip = sb_gaza_050_raid_grievance_tt
+			}
+			hidden_effect = { sb_gaza_execute_clandestine_transfer = yes }
 		}
 		ai_chance = { base = 1 }
 	}
@@ -316,14 +332,41 @@ sb_gaza.090 = {
 	option = {
 		name = sb_gaza.090.a
 		default_option = yes
-		sb_gaza_add_loyalists = { VALUE = 0.10 }
+		sb_gaza_add_loyalists = { VALUE = 0.20 }
+		if = {
+			limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
+			remove_modifier = sb_gaza_nguni_dominated_regiments
+		}
 		ai_chance = { base = 60 }
 	}
 
 	option = {
 		name = sb_gaza.090.b
-		add_modifier = { name = sb_gaza_consolidated_recruitment months = -1 }
-		sb_gaza_add_5_radicals = yes
+		if = {
+			limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
+			remove_modifier = sb_gaza_nguni_dominated_regiments
+		}
+		add_modifier = { name = sb_gaza_nguni_assimilation_drive years = 10 }
+		sb_gaza_add_radicals = { VALUE = 0.10 }
+		set_variable = sb_gaza_bullhorn_unlocked_var
+		if = {
+			limit = {
+				has_law = law_type:law_sb_amabutho_system
+				active_law:lawgroup_army_model ?= {
+					NOT = { has_amendment = amendment_type:amendment_sb_bullhorn_tactics }
+				}
+			}
+			active_law:lawgroup_army_model ?= {
+				add_amendment = {
+					type = amendment_sb_bullhorn_tactics
+					sponsor = root.ig:ig_armed_forces
+				}
+			}
+		}
+		else_if = {
+			limit = { NOT = { has_law = law_type:law_sb_amabutho_system } }
+			custom_tooltip = sb_gaza_090_bullhorn_requires_amabutho_tt
+		}
 		ai_chance = { base = 40 }
 	}
 }

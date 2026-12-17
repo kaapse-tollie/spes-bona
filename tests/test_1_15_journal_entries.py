@@ -36,11 +36,12 @@ COASTAL_SURVEY_RETAINED_FIELDS = "48f6539b44dc070b6a794e4d289fb526bc91b3b46fdebb
 # Playtest polish: hide internal variable guards in je_sb_delagoa_route_to_sea preview,
 # and hide terminal participant-removal cleanup in je_sb_imperial_confederation_scheme.
 DELAGOA_RETAINED_FIELDS = "76d2e45ec270226fb26663fa11816fcff7a0a8820da1f01333859afc464445c4"
-# Gaza adds three buttons and a monthly pulse. Only the completion and failure gates change.
+# Gaza starts before the intro, so pending acknowledgement no longer invalidates it.
 GAZA_RETAINED_FIELDS = "6c4345fbb171373d67fb09e94a626c0af0ac2ec9e12cc92d9f25e068f4e96358"
 GAZA_OUTCOMES = {
     ("complete", "trigger_sha256"): "98a6fe231e16baf62f50dba46f3486c0bee709a659393b25b5f69b8c8b02453d",
     ("fail", "trigger_sha256"): "a26013848ef9b5156b56a144e068b6f5282ac8eac9be16cc84ac680cb5236728",
+    ("invalid", "trigger_sha256"): "e2699cf69f10e5e9a34978ab1b5cb5ac3ace23a96ff2f1ff83db9a44f9cf39d3",
 }
 # WP-B5 replaces the annual expansion button and the seventeen-region test
 # with named constituent decisions and requires a verified early settlement.
@@ -481,6 +482,8 @@ class JournalPresentationTests(unittest.TestCase):
                 if not GAME and key == 'event_effects_1848.2_tt' and key not in self.sb:
                     continue
                 text = self.expand(key)
+                if key == 'event_effects_sb_gaza.090_tt':
+                    self.assertIn(prefix + 'sb_gaza_nguni_assimilation_drive_tt $sb_gaza_nguni_assimilation_drive$#!', text)
                 self.assertNotRegex(text, r'\[ROOT\.GetCountry\.Get(?:NameNoFormatting|AdjectiveNoFormatting|NameNoFlag)\b')
                 bare = wrapper.sub(check_tooltip, text)
                 self.assertNotIn(prefix, bare)

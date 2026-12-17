@@ -89,7 +89,11 @@ sb_gaza_royal_hearings_button = {
 			has_variable = sb_gaza_020_fired_var
 		}
 		any_political_movement = {
-			sb_gaza_is_tsonga_movement = yes
+			# Preview also visits movements with no culture.
+			hidden_trigger = {
+				exists = culture
+				sb_gaza_is_subject_minority_movement = yes
+			}
 			political_movement_radicalism >= 0.40
 		}
 		NOT = { has_modifier = sb_gaza_royal_hearings_cost }
@@ -99,7 +103,7 @@ sb_gaza_royal_hearings_button = {
 		add_treasury = sb_gaza_royal_hearings_payment
 		add_modifier = { name = sb_gaza_royal_hearings_cost months = 36 }
 		every_political_movement = {
-			limit = { sb_gaza_is_tsonga_movement = yes }
+			limit = { sb_gaza_is_subject_minority_movement = yes }
 			add_modifier = { name = sb_gaza_royal_hearings_movement months = 36 }
 		}
 	}

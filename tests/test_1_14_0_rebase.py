@@ -103,9 +103,13 @@ class RebaseTests(unittest.TestCase):
             ("common/strategic_regions/sb_african_strategic_regions.txt", "REPLACE", "region_southern_africa"),
         }
         v023_dec17_paths = {
+            "common/history/countries/gza - gaza.txt",
             "common/history/pops/04_subsaharan_africa.txt",
             "common/history/states/00_states.txt",
             "localization/english/replace/sb_effects_l_english.yml",
+        }
+        v023_dec17_keyed = {
+            ("common/decrees/zz_sb_institutions_social_mobility.txt", "REPLACE", "decree_promote_social_mobility"),
         }
         v023_dec17_collisions = {
             ("localization/english/replace/sb_effects_l_english.yml", "ADD_TREASURY_EFFECT_FIRST_POSITIVE"),
@@ -119,6 +123,7 @@ class RebaseTests(unittest.TestCase):
         for entry in reviewed_entries:
             if (
                 entry.get("path") in v023_dec17_paths
+                or (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v023_dec17_keyed
                 or (entry.get("mod_file"), entry.get("key")) in v023_dec17_collisions
             ):
                 self.assertEqual("2026-12-17", entry["rebase_date"], entry)

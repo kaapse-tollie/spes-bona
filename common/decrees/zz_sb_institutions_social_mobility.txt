@@ -1,4 +1,4 @@
-﻿# Keep native decree eligibility and block Social Mobility during SB institutions.
+﻿# Keep native eligibility and block Social Mobility during SB institutions or Gaza consolidation.
 REPLACE:decree_promote_social_mobility = {
 	texture = "gfx/interface/icons/decree/decree_promote_social_mobility.dds"
 	country_trigger = {
@@ -13,6 +13,10 @@ REPLACE:decree_promote_social_mobility = {
 		custom_tooltip = {
 			text = sb_institutions_social_mobility_available_tt
 			owner ?= { NOT = { has_variable = sb_institutions_active_var } }
+		}
+		custom_tooltip = {
+			text = sb_gaza_social_mobility_available_tt
+			owner ?= { NOT = { has_journal_entry = je_sb_consolidating_gaza } }
 		}
 		NOT = { has_decree = decree_promote_social_mobility_tsarpoints }
 		NOT = {

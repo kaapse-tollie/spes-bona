@@ -135,17 +135,15 @@ sb_nguni_apply_formation_inheritance = {
 	# Formation keeps the same country, its journal, compact, seat and queued
 	# succession. Only recover a missing opening, never restart an active stage.
 	if = {
+		limit = { sb_gaza_can_open_consolidation = yes }
+		sb_gaza_start_consolidation = yes
+	}
+	else_if = {
 		limit = {
 			has_variable = sb_ngu_inherited_gza_content_var
-			is_subject = no
-			NOT = { has_variable = sb_gaza_consolidated_var }
-			NOT = { has_variable = sb_gaza_consolidation_failed_var }
-			NOT = { has_journal_entry = je_sb_consolidating_gaza }
-			NOT = { has_variable = sb_gaza_intro_scheduled_var }
-			sb_gaza_has_target_holdings = yes
+			has_journal_entry = je_sb_consolidating_gaza
 		}
-		set_variable = { name = sb_gaza_intro_scheduled_var months = 2 }
-		trigger_event = { id = sb_gaza.001 days = 1 popup = yes }
+		sb_gaza_sync_consolidation_activism = yes
 	}
 
 	if = {

@@ -347,6 +347,7 @@ sb_on_game_started = {
 			}
 		}
 
+		c:GZA ?= { sb_gaza_seed_day_zero_consolidation = yes }
 	}
 }
 
@@ -363,10 +364,11 @@ sb_on_game_started_after_lobby = {
 			trigger_event = { id = sb_bst_frontier.001 days = 1 popup = yes }
 		}
 		c:GZA ?= {
+			sb_gaza_seed_day_zero_consolidation = yes
+			sb_gaza_schedule_founder_succession = yes
+			set_variable = { name = sb_gaza_intro_scheduled_var months = 2 }
 			trigger_event = { id = sb_gaza.001 days = 1 popup = yes }
 		}
-		c:GZA ?= { sb_gaza_apply_opening_incorporation_lock = yes }
-		c:GZA ?= { sb_gaza_schedule_founder_succession = yes }
 		c:ORA ?= {
 			trigger_event = { id = sb_great_trek.003 days = 1 popup = yes }
 		}
