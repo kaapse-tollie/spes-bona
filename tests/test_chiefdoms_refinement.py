@@ -88,6 +88,7 @@ class Contest:
             elif k=='has_game_rule': b=v==getattr(self, 'mode', 'sb_frontier_ai_behavior_off')
             elif k=='any_scope_pop': b=any(self.condition(v,pop,ctx) for pop in ctx.get('pops',[]))
             elif k=='is_pop_type': b=ctx.get('pop_type')==v
+            elif k=='is_homeland': b=v in ctx.get('homelands', [])
             elif k=='is_subject': b=(ctx.get('overlord') is not None)==(v=='yes')
             elif k=='is_direct_subject_of': b=ctx.get('overlord') is self.ref(v,ctx,prev)
             elif k=='is_subject_of':
@@ -160,6 +161,7 @@ class Contest:
                         if k=='random_scope_state': break
             elif k=='add_modifier':ctx.setdefault('modifiers',set()).add(dict((a,c) for a,_,c in v)['name'])
             elif k=='remove_modifier':ctx['modifiers'].remove(v)
+            elif k=='add_homeland':ctx.setdefault('homelands', []).append(v)
             elif k=='ordered_scope_pop':
                 args={a:c for a,_,c in v}
                 pops=sorted((p for p in ctx['pops'] if self.condition(args['limit'],p,ctx)),

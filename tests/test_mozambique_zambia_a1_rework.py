@@ -14,15 +14,15 @@ from tools.check_override_inventory import localization_keys
 from tools.validate import parse_state_blocks
 
 
-# Scenario A1 from s1d_north_zambia/population.csv, including free and enslaved people.
+# Scenario A1 including free and enslaved people and the Zambezia Ngoni redistribution.
 A1 = {
     ('LOURENCO_MARQUES', 'POR'): {'portuguese': 40, 'tsonga': 11960},
     ('LOURENCO_MARQUES', 'GZA'): {'shangaan': 8000, 'tsonga': 492656, 'shona': 72344},
-    ('ZAMBEZIA', 'POR'): {'portuguese': 500, 'sena': 303542, 'cuwabo': 176764, 'chewa': 12721,
+    ('ZAMBEZIA', 'POR'): {'portuguese': 500, 'sena': 302542, 'ngoni': 1000, 'cuwabo': 176764, 'chewa': 12721,
                           'shona': 7192, 'lomwe': 6630, 'tonga': 2651},
-    ('ZAMBEZIA', 'MSK'): {'chewa': 65967, 'sena': 21033, 'ngoni': 30000},
+    ('ZAMBEZIA', 'MSK'): {'chewa': 65967, 'sena': 24033, 'ngoni': 27000},
     ('ZAMBEZIA', 'MNC'): {'ngoni': 5000, 'shona': 53521, 'sena': 28479},
-    ('ZAMBEZIA', 'GZA'): {'shona': 68814, 'sena': 22186},
+    ('ZAMBEZIA', 'GZA'): {'shona': 68814, 'sena': 20186, 'ngoni': 2000},
     ('ZAMBEZIA', 'MTP'): {'shona': 16500, 'tonga': 6000, 'sena': 7500},
     ('MOCAMBIQUE', 'POR'): {'makua': 77220, 'lomwe': 25740, 'swahili': 15444, 'sena': 6435,
                             'cuwabo': 3861, 'portuguese': 300},
@@ -75,13 +75,14 @@ class PopulationLedgerTests(unittest.TestCase):
         self.assertEqual({'MSH': 470000, 'MTP': 175000, 'MNC': 165000}, shona)
         self.assertEqual(875000, sum(owners.values()))
 
-    def test_all_static_ngoni_are_in_the_six_partitions(self):
+    def test_all_static_ngoni_are_in_the_eight_partitions(self):
         ngoni = Counter()
         for region, tag, culture, size, _ in populations():
             if culture == 'ngoni':
                 ngoni[region, tag] += size
         self.assertEqual({
-            ('ZAMBEZIA', 'MSK'): 30000, ('ZAMBEZIA', 'MNC'): 5000, ('MOCAMBIQUE', 'MRV'): 2000,
+            ('ZAMBEZIA', 'MSK'): 27000, ('ZAMBEZIA', 'MNC'): 5000, ('MOCAMBIQUE', 'MRV'): 2000,
+            ('ZAMBEZIA', 'GZA'): 2000, ('ZAMBEZIA', 'POR'): 1000,
             ('ZAMBIA', 'BMB'): 3000, ('KAZEMBE', 'BMB'): 4000, ('KAZEMBE', 'MRV'): 6000,
         }, ngoni)
         self.assertEqual(50000, sum(ngoni.values()))

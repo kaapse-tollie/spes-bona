@@ -126,8 +126,8 @@ class SouthernAfricanCultures(unittest.TestCase):
         self.assertEqual(names(find_object(COUNTRIES, "STA"), "cultures"), ["sotho", "pedi", "tswana"])
         self.assertCountEqual(
             [(region, pop["culture"], int(pop["size"])) for region, pop in seeded_pops("MSK")],
-            [("s:STATE_ZAMBEZIA", "ngoni", 30000), ("s:STATE_ZAMBEZIA", "chewa", 65967),
-             ("s:STATE_ZAMBEZIA", "sena", 21033)],
+            [("s:STATE_ZAMBEZIA", "ngoni", 27000), ("s:STATE_ZAMBEZIA", "chewa", 65967),
+             ("s:STATE_ZAMBEZIA", "sena", 24033)],
         )
 
 
@@ -160,6 +160,35 @@ class SouthernAfricanHistory(unittest.TestCase):
         self.assertEqual(totals["LZO", "s:STATE_ZAMBIA", "lunda"], 109480)
         self.assertEqual(totals["LZO", "s:STATE_ZAMBIA", "chewa"], 23800)
 
+    def test_transvaal_redistribution_preserves_each_partition_and_enslaved_cohort(self):
+        for region, owner, expected in (
+            ("EAST_TRANSVAAL", "MTB", [("ndebele", 6000), ("pedi", 10000), ("swazi", 2000)]),
+            ("EAST_TRANSVAAL", "SWZ", [("swazi", 45500), ("zulu", 2000), ("tsonga", 2500)]),
+            ("NORTHERN_TRANSVAAL", "MTB", [("pedi", 37500), ("ndebele", 2000), ("tswana", 5000), ("venda", 1750)]),
+            ("NORTHERN_TRANSVAAL", "VND", [("venda", 33100), ("ndebele", 1000), ("tsonga", 600)]),
+        ):
+            with self.subTest(region=region, owner=owner):
+                pops = [p for state, p in seeded_pops(owner) if state == "s:STATE_" + region]
+                self.assertCountEqual(expected, [(p["culture"], int(p["size"])) for p in pops])
+                self.assertEqual(["tsonga"] if owner == "SWZ" else [],
+                                 [p["culture"] for p in pops if p.get("pop_type") == "slaves"])
+
+    def test_ndebele_homeland_requires_an_mtb_destination_in_zambezi(self):
+        states = read(ROOT / "common/history/states/00_states.txt")
+        initial = [v for k, _, v in statements(child(states, "s:STATE_ZAMBEZI")) if k == "add_homeland"]
+        self.assertEqual(["cu:shona", "cu:tonga"], initial)
+        effect = find_object(read(ROOT / "common/scripted_effects/sb_trek_migration.txt"),
+                             "sb_move_mzilikazi_ndebele_to_zimbabwe")
+        region = {"homelands": initial.copy(), "region_state:MSH": {"pops": []}}
+        mtb = {"s:STATE_ZAMBEZI": region, "states": []}
+        Contest().effect(statements(effect), mtb)
+        self.assertEqual(initial, region["homelands"])
+        region["region_state:MTB"] = {"pops": []}
+        mtb["states"].append(region["region_state:MTB"])
+        for _ in range(2):
+            Contest().effect(statements(effect), mtb)
+            self.assertEqual(initial + ["cu:ndebele"], region["homelands"])
+
     def test_retreat_moves_sixty_per_cent_of_mtb_ndebele_from_oranje_event(self):
         key = "sb_move_mzilikazi_ndebele_to_zimbabwe"
         effect = find_object(read(ROOT / "common/scripted_effects/sb_trek_migration.txt"), key)
@@ -180,6 +209,7 @@ class SouthernAfricanHistory(unittest.TestCase):
         with patch.dict(EFFECTS, {key: statements(effect)}):
             Contest().effect([call], oranje)
         self.assertEqual(destination["arrivals"], 600)
+        self.assertEqual(["cu:ndebele"], mtb["s:STATE_ZAMBEZI"]["homelands"])
         self.assertEqual(ndebele["total_size"], 400)
         self.assertEqual(tswana["total_size"], 300)
         self.assertEqual(resident["total_size"], 200)

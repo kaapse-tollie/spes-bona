@@ -102,6 +102,10 @@ class RebaseTests(unittest.TestCase):
             ("common/strategic_regions/sb_african_strategic_regions.txt", "REPLACE", "region_east_africa"),
             ("common/strategic_regions/sb_african_strategic_regions.txt", "REPLACE", "region_southern_africa"),
         }
+        v023_dec17_paths = {
+            "common/history/pops/04_subsaharan_africa.txt",
+            "common/history/states/00_states.txt",
+        }
         a1_paths = {
             "common/history/pops/04_subsaharan_africa.txt",
             "common/history/population/kzm - kazembe.txt",
@@ -109,6 +113,9 @@ class RebaseTests(unittest.TestCase):
             "map_data/state_regions/04_subsaharan_africa.txt",
         }
         for entry in reviewed_entries:
+            if entry.get("path") in v023_dec17_paths:
+                self.assertEqual("2026-12-17", entry["rebase_date"], entry)
+                continue
             if entry.get("path") in a1_paths:
                 self.assertEqual("2026-12-16", entry["rebase_date"], entry)
                 continue

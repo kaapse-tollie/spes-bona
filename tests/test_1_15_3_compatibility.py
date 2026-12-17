@@ -106,16 +106,20 @@ class CompatibilityTests(unittest.TestCase):
     @unittest.skipIf(GAME is None, "Victoria 3 game root unavailable")
     def test_state_history_preserves_every_regional_block_and_inherits_the_native_changes(self):
         sb, native = history_blocks(ROOT), history_blocks(GAME)
-        # A1 changes only the homelands of three previously native blocks.
+        # A1 homelands and the Ndebele homeland deferred until Mzilikazi's retreat.
         preserved = COVERAGE["state_history"]["preserved_sb_history_block_sha256"] | {
             "STATE_MOCAMBIQUE": "45374d30c950b4748537d129eec993b814043234ff858c3de1d2c6eb3706aeaf",
-            "STATE_ZAMBEZIA": "4403dac4fcc61b0cbe65d6c850546ae8de92f237c2161ed623a864912300fe16",
+            "STATE_ZAMBEZI": "567acbdc4b1b3c72d9d3450e88ffcc6d773738f85086cf16cd5130b87e6cd590",
+            "STATE_ZAMBEZIA": "08616a0f7e9899b81e2c04c8f1af256a161d211183a2b8bf3ff3804e8dc4e66d",
             "STATE_ZAMBIA": "72d198328a940a1f3c1876970a28af300bfa68e3fcb6ba3674bdf0d74df5bdee",
         }
         self.assertEqual((682, 676, 21), (len(sb), len(native), len(preserved)))
         self.assertEqual(set(preserved), {k for k in sb.keys() | native.keys() if sb.get(k) != native.get(k)})
         for key, digest in preserved.items():
             self.assertEqual(digest, hashlib.sha256(sb[key].encode()).hexdigest(), key)
+        for state, cultures in (("STATE_ZAMBEZI", "shona tonga"), ("STATE_ZAMBEZIA", "chewa cuwabo ngoni sena shona")):
+            self.assertEqual(["cu:" + c for c in cultures.split()],
+                             [v for k, _, v in statements(sb[state]) if k == "add_homeland"], state)
         for state in ("STATE_KASHMIR", "STATE_PASHTUNISTAN"):
             self.assertEqual(1, statements(sb[state]).count(("add_homeland", "=", "cu:kho")), state)
         owners = []

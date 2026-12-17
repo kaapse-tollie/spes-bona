@@ -21,6 +21,12 @@ sb_move_mzilikazi_ndebele_to_zimbabwe = {
 	}
 	if = {
 		limit = { exists = scope:mzilikazi_zimbabwe_target }
+		s:STATE_ZAMBEZI = {
+			if = {
+				limit = { NOT = { is_homeland = cu:ndebele } }
+				add_homeland = cu:ndebele
+			}
+		}
 		every_scope_state = {
 			limit = {
 				NOT = { this = scope:mzilikazi_zimbabwe_target }

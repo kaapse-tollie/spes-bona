@@ -378,9 +378,13 @@ class NatalZululandStateSplitTests(unittest.TestCase):
                 scoped_block_from_source(natal_pops, "region_state:CAP"),
             ),
         )
+        zululand = scoped_block_from_source(zulu_pops, "region_state:ZUL")
+        cohorts = [{k: v for k, _, v in fields} for key, _, fields in statements(zululand) if key == "create_pop"]
         self.assertEqual(
-            ["266000", "2000"], re.findall(r"\bsize\s*=\s*(\d+)", zulu_pops)
+            [("zulu", None, 258000), ("tsonga", None, 8000), ("tsonga", "slaves", 2000)],
+            [(p["culture"], p.get("pop_type"), int(p["size"])) for p in cohorts],
         )
+        self.assertEqual(268000, sum(int(p["size"]) for p in cohorts))
         self.assertEqual(
             270000,
             sum(
