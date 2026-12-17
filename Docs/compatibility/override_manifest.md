@@ -30,7 +30,7 @@ The current lock covers:
 - `167` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
 - `21` intentionally changed state-region blocks;
 - one registered additive `zz_` override;
-- all seven localization replace files plus key-level, multi-source pins for the 20 previously silent Vanilla key collisions;
+- eight localisation replace files and key-level pins for 21 Vanilla key collisions;
 - two non-shadowed current AI caller/scoring contracts (`ai_strategy_default` and `state_transfer`); and
 - no approved `replace_path` directives.
 

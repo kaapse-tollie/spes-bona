@@ -47,8 +47,8 @@ class RebaseTests(unittest.TestCase):
         self.assertEqual(167, len(inventory["keyed_overrides"]))
         self.assertEqual(21, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
-        self.assertEqual(7, len(inventory["localization_replace_files"]))
-        self.assertEqual(20, len(inventory["localization_key_collisions"]))
+        self.assertEqual(8, len(inventory["localization_replace_files"]))
+        self.assertEqual(21, len(inventory["localization_key_collisions"]))
         reviewed_entries = (
             inventory["same_path_files"]
             + inventory["keyed_overrides"]
@@ -105,6 +105,10 @@ class RebaseTests(unittest.TestCase):
         v023_dec17_paths = {
             "common/history/pops/04_subsaharan_africa.txt",
             "common/history/states/00_states.txt",
+            "localization/english/replace/sb_effects_l_english.yml",
+        }
+        v023_dec17_collisions = {
+            ("localization/english/replace/sb_effects_l_english.yml", "ADD_TREASURY_EFFECT_FIRST_POSITIVE"),
         }
         a1_paths = {
             "common/history/pops/04_subsaharan_africa.txt",
@@ -113,7 +117,10 @@ class RebaseTests(unittest.TestCase):
             "map_data/state_regions/04_subsaharan_africa.txt",
         }
         for entry in reviewed_entries:
-            if entry.get("path") in v023_dec17_paths:
+            if (
+                entry.get("path") in v023_dec17_paths
+                or (entry.get("mod_file"), entry.get("key")) in v023_dec17_collisions
+            ):
                 self.assertEqual("2026-12-17", entry["rebase_date"], entry)
                 continue
             if entry.get("path") in a1_paths:

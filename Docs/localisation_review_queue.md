@@ -1252,3 +1252,9 @@ New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.0
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_cost` | Royal Hearings 36-month country burden modifier name (+100 Authority cost, −10% conscription). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_movement` | Royal Hearings 36-month Tsonga movement relief modifier name (−10% Activism). |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_throne_settled` | 1862 Gaza succession settlement 24-month modifier name (+5 Prestige, +5 base Legitimacy). |
+
+## Treasury gain tooltip — 17 December 2026
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/replace/sb_effects_l_english.yml` | `ADD_TREASURY_EFFECT_FIRST_POSITIVE` | Vanilla treasury-gain tooltip override removing the stray article `a`. |
