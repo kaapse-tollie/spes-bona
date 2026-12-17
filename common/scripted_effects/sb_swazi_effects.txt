@@ -213,7 +213,10 @@ sb_swazi_count_cession_pop = {
 sb_swazi_return_cession_pop = {
 	religion = { save_temporary_scope_as = sb_swazi_cession_faith }
 	if = {
-		limit = { culture = { is_key_in_variable_map = { name = sb_swazi_seller_loss target = scope:sb_swazi_cession_faith } } }
+		limit = {
+			NOT = { culture = cu:zulu }
+			culture = { is_key_in_variable_map = { name = sb_swazi_seller_loss target = scope:sb_swazi_cession_faith } }
+		}
 		set_local_variable = {
 			name = sb_swazi_unmatched
 			value = {
@@ -347,6 +350,13 @@ sb_swazi_settle_boer_frontier = {
 					every_scope_pop = { sb_swazi_count_cession_pop = { MAP = sb_swazi_buyer_gain OPERATION = add } }
 					set_local_variable = { name = sb_swazi_remainder value = 0 }
 					every_scope_pop = { sb_swazi_return_cession_pop = yes }
+					save_temporary_scope_as = sb_swazi_buyer_state
+				}
+				region_state:SWZ = {
+					every_scope_pop = {
+						limit = { culture = cu:zulu }
+						move_partial_pop = { state = scope:sb_swazi_buyer_state population_ratio = 1 }
+					}
 				}
 			}
 			every_in_list = {

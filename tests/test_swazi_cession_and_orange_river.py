@@ -58,6 +58,8 @@ class BorderRuntime(RefugeeRuntime):
             return self.countries[self.districts[key.split('.')[0][2:]]]
         if key.startswith('region_state:'):
             return self.fragments.get(key.split(':')[1])
+        if key.startswith('cu:'):
+            return self.cultures.get(key[3:])
         if key.startswith('s:STATE_'):
             return self.regions[key[8:]]
         if key.startswith('local_var:'):
@@ -147,12 +149,17 @@ class BorderRuntime(RefugeeRuntime):
                 if self.loses_last_province and 'SWZ' not in self.districts.values():
                     self.fragments.pop('SWZ', None)
             elif key == 'move_partial_pop':
-                count = self.ref(args['population'], scope, prev)
+                destination = self.ref(args['state'], scope, prev)
+                if 'population_ratio' in args:
+                    assert destination is self.fragments['TRN'] and args['population_ratio'] == '1'
+                    count = scope['total_size']
+                else:
+                    assert destination is self.fragments['SWZ']
+                    count = self.ref(args['population'], scope, prev)
                 assert self.hidden and 0 < count <= scope['total_size'] and int(count) == count
-                assert self.ref(args['state'], scope, prev) is self.fragments['SWZ']
                 self.moves.append((scope['id'], int(count)))
                 scope['total_size'] -= count
-                self.pop('SWZ', scope['culture']['id'], scope['religion']['id'], count)
+                self.pop(destination['id'], scope['culture']['id'], scope['religion']['id'], count)
             elif key == 'add_state_trait':
                 scope['traits'].append(value)
             elif key in ('remove_claim', 'change_relations', 'create_bidirectional_truce', 'custom_description',
@@ -194,6 +201,30 @@ class SwaziFoodSecurityTests(unittest.TestCase):
             self.assertEqual(sum(p['total_size'] for p in replay.fragments['SWZ']['pops']), 8000)
             self.assertEqual(replay.people[buyer['id']]['total_size'], 140681)
             self.assertTrue(all(not culture.get('maps') for culture in replay.cultures.values()))
+
+    def test_zulu_cession_moves_every_remnant_and_never_returns_merged_arrivals(self):
+        world = BorderRuntime()
+        zulu = world.pop('SWZ', 'zulu', 'animist', 1500)
+        other = world.pop('SWZ', 'zulu', 'protestant', 500)
+        resident = world.pop('TRN', 'zulu', 'animist', 3000)
+        # An odd Zulu transfer must not contribute to the half-return remainder.
+        world.lots[DISTRICTS[0]].append((zulu, resident, 701))
+        returns = []
+        for culture, transferred, returned in (('swazi', 801, 400), ('tsonga', 601, 301)):
+            seller = world.pop('SWZ', culture, 'animist', 1000)
+            buyer = world.pop('TRN', culture, 'animist', 4000)
+            world.lots[DISTRICTS[1]].append((seller, buyer, transferred))
+            returns.append((buyer['id'], returned))
+
+        world.accept()
+        self.assertEqual(returns + [(zulu['id'], 799), (other['id'], 500)], world.moves)
+        self.assertEqual(3701, resident['total_size'])
+        self.assertEqual([4401, 4300], [world.people[i]['total_size'] for i, _ in returns])
+        for culture, retained, received in (('zulu', 0, 5000), ('swazi', 599, 4401), ('tsonga', 700, 4300)):
+            for tag, expected in (('SWZ', retained), ('TRN', received)):
+                self.assertEqual(expected, sum(p['total_size'] for p in world.fragments[tag]['pops']
+                                               if p['culture']['id'] == culture), (tag, culture))
+        self.assertTrue(all(not culture.get('maps') for culture in world.cultures.values()))
 
     def test_odd_heads_across_cultures_and_faiths_and_third_party(self):
         world = BorderRuntime()
