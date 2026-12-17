@@ -33,6 +33,11 @@ sb_natal_story_begin_guns_bargain_generation = {
 		set_variable = { name = sb_natal_guns_bargain_delivery_queued_var days = 20 }
 		c:ORA = {
 			set_variable = { name = sb_natal_guns_bargain_generation_scope value = scope:sb_natal_guns_bargain_receipt_scope }
+			if = {
+				limit = { has_variable = sb_natal_guns_bargain_generation_scope }
+				remove_variable = sb_natal_diplomacy_started_var
+				set_variable = sb_natal_diplomacy_started_var
+			}
 			trigger_event = { id = sb_natal_crisis.098 days = 31 }
 		}
 		# `.025.b` owns the single `.026` dispatch. These are only watchdogs.
@@ -110,6 +115,8 @@ sb_natal_story_begin_refusal_generation = {
 				save_scope_as = sb_natal_refusal_receipt_scope
 			}
 			set_variable = { name = sb_natal_refusal_generation_scope value = scope:sb_natal_refusal_receipt_scope }
+			remove_variable = sb_natal_diplomacy_started_var
+			set_variable = sb_natal_diplomacy_started_var
 			set_variable = { name = sb_natal_refusal_delivery_queued_var days = 30 }
 			c:ZUL = {
 				set_variable = { name = sb_natal_refusal_generation_scope value = scope:sb_natal_refusal_receipt_scope }

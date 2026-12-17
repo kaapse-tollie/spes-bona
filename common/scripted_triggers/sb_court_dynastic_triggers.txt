@@ -27,7 +27,34 @@ sb_court_dynastic_rebels_stronger = {
   }
  }
 }
+sb_zulu_blood_river_chain_active = {
+ country_definition = cd:ZUL
+ NOT = { has_variable = sb_zulu_blood_river_resolved_var }
+ OR = {
+  any_diplomatic_play = { is_diplomatic_play_type = dp_sb_natal_crisis }
+  has_variable = sb_natal_refusal_generation_scope
+  has_variable = sb_natal_guns_bargain_generation_scope
+  has_variable = sb_natal_guns_bargain_war_var
+  has_variable = sb_natal_story_launch_pending_var
+  has_variable = sb_natal_story_play_scope
+  has_variable = sb_natal_war_active_var
+  # War cleanup precedes the final Zulu choice, including the ORA victory handoff.
+  has_variable = sb_natal_terminal_outcome_scope
+  c:ORA ?= {
+   is_country_alive = yes
+   OR = {
+    has_variable = sb_natal_war_active_var
+    has_variable = sb_natal_story_play_scope
+    AND = {
+     has_variable = sb_natal_diplomacy_started_var
+     NOT = { has_variable = sb_natal_path_resolved_var }
+    }
+   }
+  }
+ }
+}
 sb_court_dynastic_conflict_free = {
+ NOT = { sb_zulu_blood_river_chain_active = yes }
  NOT = { sb_chiefs_contest_country = yes }
  OR = { NOT = { has_variable = coup_event_active } has_variable = sb_court_dynastic_owns_coup_lock_var }
  NOT = { has_journal_entry = je_ip4_coup }

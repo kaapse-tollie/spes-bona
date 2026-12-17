@@ -8,8 +8,10 @@ from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
+from tests.test_court_playtest_1830 import RefusalRuntime
 from tests.test_zulu_court_politics import character, EFFECTS, VALUES, TRIGGERS, definitions
 from tests.test_zulu_court_rework import ReworkRuntime
+from tests.test_zulu_frontier_followup import block, field
 from tests.test_zulu_institutions_laws import statements, child
 from tools.check_override_inventory import extract_top_level_blocks, find_object
 
@@ -54,6 +56,8 @@ class ClaimantRuntime(ReworkRuntime):
     def condition(self,nodes,scope,prev=None):
         for key,op,value in nodes:
             if key == 'any_civil_war': result=any(self.condition(value,w,scope) for w in scope.get('wars',[]))
+            elif key == 'any_diplomatic_play': result=any(self.condition(value,p,scope) for p in scope.get('plays',[]))
+            elif key == 'is_diplomatic_play_type': result=scope['type'] == value
             elif key == 'any_political_movement': result=any(self.condition(value,m,scope) for m in scope.get('movements',[]))
             elif key == 'is_civil_war_type': result=scope.get('type') == value
             elif key == 'is_player': result=scope.get('player',False) == (value=='yes')
@@ -239,6 +243,76 @@ def split(rt,native_rebel_characters=(),native_ruler=None,native_heir=None,inher
     rt.scopes['target']=rebels
     rt.run('sb_court_track_dynastic_war')
     return war,rebels
+
+
+class BloodRiverReservationTests(unittest.TestCase):
+    reservation = 'sb_natal_diplomacy_started_var'
+    events = 'events/sb_natal_crisis_events.txt'
+
+    def test_dispatch_covers_delivery_and_open_embassy_renews_reservation(self):
+        pulse = block('common/on_actions/sb_boer_story_on_action_handlers.txt', 'sb_on_trek_monthly_pulse_country')
+        dispatch, = [v for k, _, v in field(pulse, 'effect') if k == 'if' and
+                     any(n == 'trigger_event' and field(event, 'id') == 'sb_natal_crisis.010' for n, _, event in v)]
+        delivery = field(dispatch, 'trigger_event')
+        self.assertEqual('35', field(delivery, 'days'))
+        self.assertLess(dispatch.index(('set_variable', '=', [('name', '=', self.reservation), ('days', '=', '36')])),
+                        dispatch.index(('trigger_event', '=', delivery)))
+        embassy = block(self.events, 'sb_natal_crisis.010')
+        self.assertIn(('set_variable', '=', [('name', '=', self.reservation), ('months', '=', '12')]),
+                      field(embassy, 'immediate'))
+
+    def test_generation_takes_over_reservation_or_releases_the_court(self):
+        class EmbassyRuntime(RefusalRuntime):
+            def condition(self, nodes, scope, prev=None):
+                for key, op, value in nodes:
+                    if key == 'is_subject':
+                        if (scope['id'] == subject) != (value == 'yes'):
+                            return False
+                    elif not super().condition([(key, op, value)], scope, prev):
+                        return False
+                return True
+
+            def effect(self, nodes, scope, prev=None):
+                for node in self.branches(nodes, scope, prev):
+                    if node[0] in ('remove_variable', 'set_variable') and node[2] == reservation:
+                        writes.append((scope['id'], node[0]))
+                    super().effect([node], scope, prev)
+
+        reservation = self.reservation
+        free = TRIGGERS['sb_court_dynastic_conflict_free']
+        helpers = definitions('common/scripted_effects/sb_story_war_effects.txt')
+        for number, route in (('020', 'refusal'), ('025', 'guns_bargain')):
+            name = 'sb_natal_crisis.' + number
+            event = block(self.events, name)
+            choice, = [v for k, _, v in event if k == 'option' and field(v, 'name') == name + '.b']
+            for subject in (None, 'ORA', 'ZUL'):
+                with self.subTest(route=route, subject=subject), patch.dict(EFFECTS, helpers):
+                    rt = EmbassyRuntime()
+                    writes = []
+                    rt.zul['c:ORA'] = rt.ora
+                    rt.ora['vars'][reservation] = 1
+                    judge = ClaimantRuntime([])
+                    self.assertFalse(judge.condition(free, rt.zul))
+                    if route == 'refusal':
+                        rt.effect([n for n in field(event, 'immediate') if n[0] == 'c:ORA'], rt.zul)
+                        rt.effect([n for n in choice if n[0] == 'scope:boer_republic'], rt.zul)
+                    else:
+                        rt.scopes['root'] = rt.ora
+                        rt.effect(field(event, 'immediate'), rt.ora)
+                        rt.effect([n for n in choice if n[0] not in ('name', 'ai_chance')], rt.ora)
+                    generation = f'sb_natal_{route}_generation_scope'
+                    if subject is None:
+                        self.assertEqual([('ORA', 'remove_variable'), ('ORA', 'set_variable')], writes)
+                        self.assertIn(reservation, rt.ora['vars'])
+                        self.assertIs(rt.ora['vars'][generation], rt.zul['vars'][generation])
+                        self.assertFalse(judge.condition(free, rt.zul))
+                    else:
+                        self.assertFalse(rt.containers)
+                        self.assertFalse(rt.scheduled)
+                        for actor in (rt.ora, rt.zul):
+                            for key in (reservation, generation, 'sb_natal_guns_bargain_war_var', 'sb_natal_path_resolved_var'):
+                                self.assertNotIn(key, actor['vars'])
+                        self.assertTrue(judge.condition(free, rt.zul))
 
 
 class ClaimantBehaviour(unittest.TestCase):
@@ -573,6 +647,87 @@ class ClaimantBehaviour(unittest.TestCase):
         for value,want in ((0,False),(25,False),(29.999,False),(30,True)):
             prince['vars']['sb_court_pledged_share_var']=value
             self.assertEqual(want,rt.condition(TRIGGERS['sb_court_major_candidate'],prince))
+
+    def test_blood_river_blocks_new_challenges_until_the_zulu_choice(self):
+        active = TRIGGERS['sb_zulu_blood_river_chain_active']
+        free = TRIGGERS['sb_court_dynastic_conflict_free']
+        for owner, phase in (
+            ('ORA', 'sb_natal_diplomacy_started_var'),
+            ('ZUL', 'sb_natal_refusal_generation_scope'),
+            ('ZUL', 'sb_natal_guns_bargain_generation_scope'),
+            ('ZUL', 'sb_natal_guns_bargain_war_var'),
+            ('ZUL', 'sb_natal_story_launch_pending_var'),
+            ('ZUL', 'dp_sb_natal_crisis'),
+            ('ZUL', 'sb_natal_story_play_scope'),
+            ('ORA', 'sb_natal_story_play_scope'),
+            ('ZUL', 'sb_natal_war_active_var'),
+            ('ORA', 'sb_natal_war_active_var'),
+            ('ZUL', 'sb_natal_terminal_outcome_scope'),
+        ):
+            with self.subTest(owner=owner, phase=phase):
+                rt, _, prince, *_ = court(200, 100)
+                zul = rt.country
+                ora = zul['c:ORA'] = {'id': 'ORA', 'alive': True, 'vars': {}}
+                if phase == 'dp_sb_natal_crisis':
+                    zul['plays'] = [{'type': phase}]
+                else:
+                    (ora if owner == 'ORA' else zul)['vars'][phase] = 1
+                self.assertTrue(rt.condition(active, zul))
+                self.assertFalse(rt.condition(active, dict(zul, id='SWZ')))
+                self.assertFalse(rt.condition(free, zul))
+                rt.run('sb_court_check_claimant_challenge')
+                self.assertNotIn('sb_court_dynastic_crisis_var', zul['vars'])
+                zul['vars']['sb_zulu_blood_river_resolved_var'] = 1
+                self.assertFalse(rt.condition(active, zul))
+                self.assertTrue(rt.condition(free, zul))
+                rt.run('sb_court_check_claimant_challenge')
+                self.assertIs(prince, zul['vars']['sb_court_dynastic_rival_scope'])
+
+    def test_peaceful_retief_exit_releases_the_court_even_during_an_unrelated_play(self):
+        rt, _, prince, *_ = court(200, 100)
+        zul = rt.country
+        zul['plays'] = [{'type': 'dp_conquer_state'}]
+        ora = zul['c:ORA'] = {'id': 'ORA', 'alive': True, 'vars': {'sb_natal_diplomacy_started_var': 1}}
+        free = TRIGGERS['sb_court_dynastic_conflict_free']
+        self.assertFalse(rt.condition(free, zul))
+        with patch.dict(ora, alive=False):
+            self.assertTrue(rt.condition(free, zul))
+        with patch.dict(ora['vars'], sb_natal_path_resolved_var=1):
+            self.assertTrue(rt.condition(free, zul))
+        source = (ROOT / 'events/sb_natal_crisis_events.txt').read_text(encoding='utf-8-sig')
+        embassy = statements(find_object(source, 'sb_natal_crisis.010'))
+        leave, = [v for k, _, v in embassy if k == 'option' and ('name', '=', 'sb_natal_crisis.010.b') in v]
+        rt.effect([n for n in leave if n[0] in ('set_variable', 'remove_variable')], ora)
+        self.assertNotIn('sb_zulu_blood_river_resolved_var', zul['vars'])
+        self.assertTrue(rt.condition(free, zul))
+        rt.run('sb_court_check_claimant_challenge')
+        self.assertIs(prince, zul['vars']['sb_court_dynastic_rival_scope'])
+
+    def test_blood_river_cancels_only_pre_war_dynastic_crises(self):
+        for stage in ('reserved', 'mobilising', 'at war'):
+            with self.subTest(stage=stage):
+                rt, king, prince, *_ = court()
+                reserve(rt, king, prince)
+                if stage != 'reserved':
+                    answer(rt)
+                if stage == 'at war':
+                    war, rebels = split(rt)
+                flags = rt.country['vars']
+                self.assertTrue(rt.condition(TRIGGERS['sb_court_dynastic_pair_valid'], rt.country))
+                flags['sb_natal_war_active_var'] = 1
+                before = flags.copy()
+                rt.run('sb_court_progress_dynastic_crisis')
+                self.assertIn('sb_natal_war_active_var', flags)
+                if stage == 'at war':
+                    self.assertEqual(before, flags)
+                    self.assertIs(war, flags['sb_court_dynastic_war_scope'])
+                    self.assertIs(rt.country, rebels['civil_war_origin_country'])
+                    self.assertEqual(1, war['progress'])
+                else:
+                    for key in ('sb_court_dynastic_crisis_var', 'sb_court_dynastic_movement_scope',
+                                'sb_court_dynastic_nominee_scope', 'sb_court_dynastic_rival_scope', 'coup_event_active'):
+                        self.assertNotIn(key, flags)
+                    self.assertFalse(rt.country['wars'])
 
     def test_ai_choice_uses_greater_frozen_backing_and_incumbent_tie_break(self):
         event=statements(find_object((ROOT/'events/sb_court_succession_events.txt').read_text(encoding='utf-8-sig'),'sb_court_succession.004'))

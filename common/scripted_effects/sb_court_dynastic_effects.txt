@@ -275,7 +275,15 @@ sb_court_progress_dynastic_crisis = {
  save_scope_as = sb_court_country
  if = {
   limit = { has_variable = sb_court_dynastic_crisis_var NOT = { has_variable = sb_court_dynastic_war_scope } }
-  if = { limit = { NOT = { sb_court_dynastic_pair_valid = yes } } sb_court_cancel_dynastic_crisis = yes }
+  if = {
+   limit = {
+    OR = {
+     NOT = { sb_court_dynastic_pair_valid = yes }
+     sb_zulu_blood_river_chain_active = yes
+    }
+   }
+   sb_court_cancel_dynastic_crisis = yes
+  }
   else_if = {
    limit = { has_variable = sb_court_dynastic_test_pending_var exists = var:sb_court_dynastic_movement_scope }
    sb_court_reconcile_claimant_sponsor = yes

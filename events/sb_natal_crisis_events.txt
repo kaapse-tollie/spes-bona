@@ -39,6 +39,7 @@ sb_natal_crisis.010 = {
 	}
 
 	immediate = {
+		set_variable = { name = sb_natal_diplomacy_started_var months = 12 }
 		c:ZUL ?= {
 			save_scope_as = zulu_kingdom
 		}
@@ -308,6 +309,10 @@ sb_natal_crisis.020 = {
 					limit = { has_variable = sb_natal_refusal_generation_scope }
 					trigger_event = { id = sb_natal_crisis.050 days = 21 }
 				}
+				else_if = {
+					limit = { has_variable = sb_natal_diplomacy_started_var }
+					remove_variable = sb_natal_diplomacy_started_var
+				}
 			}
 		}
 
@@ -407,6 +412,14 @@ sb_natal_crisis.025 = {
 			if = {
 				limit = { has_variable = sb_natal_guns_bargain_generation_scope }
 				trigger_event = { id = sb_natal_crisis.026 days = 7 }
+			}
+		}
+		if = {
+			limit = { NOT = { has_variable = sb_natal_guns_bargain_generation_scope } }
+			if = { limit = { has_variable = sb_natal_diplomacy_started_var } remove_variable = sb_natal_diplomacy_started_var }
+			if = { limit = { has_variable = sb_natal_guns_bargain_war_var } remove_variable = sb_natal_guns_bargain_war_var }
+			scope:zulu_kingdom ?= {
+				if = { limit = { has_variable = sb_natal_guns_bargain_war_var } remove_variable = sb_natal_guns_bargain_war_var }
 			}
 		}
 		ai_chance = {
