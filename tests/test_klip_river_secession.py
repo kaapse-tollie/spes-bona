@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from tests import test_klip_punitive_protectorate as settlement
 from tests.test_blood_river_launch import LaunchContext, field
-from tests.test_klip_river_colonial_delivery import EFFECTS, TRIGGERS
+from tests.test_klip_river_colonial_delivery import EFFECTS, RESISTANCE, TRIGGERS
 from tests.test_natal_zululand_gameplay_contract import (
     named_option, object_block, shortest_named_block_containing,
 )
@@ -49,6 +49,8 @@ class Secession(LaunchContext):
         self.plays = []
         self.truces = set()
         self.events = []
+        self.ai = set()
+        self.strategies = []
 
     def reference(self, name, actor):
         if '.var:' in name:
@@ -88,7 +90,11 @@ class Secession(LaunchContext):
             elif key == 'is_country_type':
                 result = value == 'unrecognized'
             elif key == 'is_ai':
-                result = value == 'no'
+                result = (actor in self.ai) == (value == 'yes')
+            elif key == 'exists' and value == 's:STATE_NATAL.region_state:NAL':
+                result = 'NAL' in self.owners.values()
+            elif key == 'has_claim':
+                result = actor == self.sponsor and value == 's:STATE_NATAL'
             else:
                 result = super().evaluate([(key, op, value)], actor)
             if not result:
@@ -124,6 +130,10 @@ class Secession(LaunchContext):
                 self.scopes[value] = actor
             elif key == 's:STATE_NATAL.region_state:NAL':
                 self.apply(value, 'Natal state')
+            elif key == 'p:xBBCA32.state':
+                self.apply(value, 'Sponsor state')
+            elif key == 'set_strategy':
+                self.strategies.append((actor, value))
             elif key == 'trigger_event':
                 event_id = field(value, 'id')
                 if self.can_receive(event_id, actor):
@@ -152,6 +162,9 @@ class Secession(LaunchContext):
                 success = statements(shortest_named_block_containing(creation, 'if', 'effect_starting_politics_conservative'))
                 county_setup = next(i for i, entry in enumerate(success) if entry[0] == 'c:KLR')
                 self.apply(success[county_setup + 1:], actor)
+            elif key in ('sb_shelter_punitive_andries', PREFIX + 'select_punitive_refugee_receiver',
+                         PREFIX + 'roll_punitive_zulu_boost'):
+                assert actor == 'NAL' and self.root['type'] == 'dp_sb_klip_river_punitive_expedition'
             elif key not in ('sb_court_klip_broker', PREFIX + 'roll_coalition_boost'):
                 self.apply(script(EFFECTS, key), actor)
 
@@ -184,6 +197,28 @@ class Secession(LaunchContext):
 
 
 class KlipRiverSecessionTests(unittest.TestCase):
+    def test_play_start_sets_resistance_only_on_the_ai_sponsor_on_either_side(self):
+        configure = script(EFFECTS, PREFIX + 'configure_started_play')
+        for route, leader in (('secession', 'NAL'), ('secession', 'GBR'), ('punitive', 'NAL')):
+            for ai in (True, False):
+                world = Secession('GZA')
+                world.ai = {world.sponsor} if ai else {'NAL', 'GBR'}
+                world.variables['NAL'][PREFIX + route + '_delivery_pending_var'] = True
+                if route == 'secession':
+                    play = world.opening(leader)
+                else:
+                    world.owners['xBBCA32'] = world.sponsor
+                    world.variables['NAL'][PREFIX + 'punitive_launch_lease_var'] = True
+                    world.scopes.update(initiator='NAL', target=world.sponsor)
+                    play = world.root = dict(type='dp_sb_klip_river_punitive_expedition', **world.scopes,
+                                             initiator_allies=set(), goals=[], primary_goals=set())
+                    world.plays.append(play)
+                world.apply(configure, play)
+                self.assertIn(PREFIX + route + '_active_var', world.variables[world.sponsor])
+                self.assertEqual([(world.sponsor, RESISTANCE)] if ai else [], world.strategies, (route, leader, ai))
+                world.apply(configure, play)
+                self.assertEqual(int(ai), len(world.strategies))
+
     def test_play_binds_the_actual_sponsor_through_late_british_handoff(self):
         configure = field(script(EFFECTS, PREFIX + 'configure_started_play'), 'if')
         for tag in SPONSORS:

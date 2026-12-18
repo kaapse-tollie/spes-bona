@@ -3,10 +3,12 @@
 Evaluate the actual preflight/invalidation expressions for this limited fixture.
 This does not emulate play creation or tooltip execution in the engine.
 """
+from itertools import product
 import re
 import unittest
 
 from tests.test_natal_zululand_gameplay_contract import object_block, nested_blocks
+from tests.test_v022b_pillars_1_to_3 import direct, nested
 from tests.test_v022b_union_and_federation import SettlementRuntime
 from tests.test_zulu_court_politics import definitions
 from tests.test_zulu_frontier_followup import block, field
@@ -44,6 +46,7 @@ EVENTS = {n: block('events/sb_klip_river_county_events.txt', f'sb_klip_river_cou
           for n in (1, 10, 20, 30, 90)}
 FLIGHT = 'sb_klip_river_prepare_standard_boer_flight'
 CLEANUP = 'sb_klip_river_cleanup_orphaned_runtime'
+RESISTANCE = 'ai_strategy_sb_klip_river_secession_resistance'
 
 
 class Commission(SettlementRuntime):
@@ -53,6 +56,7 @@ class Commission(SettlementRuntime):
         self.natal = self.scopes['root'] = self.country_for('NAL', alive=True, overlord=self.country_for('GBR'))
         self.natal['vars'].update(sb_natalia_british_colony_resolved_var=1, sb_klip_river_county_pending_var=1)
         self.sponsor = self.country_for(tag, alive=True, is_country_type='unrecognized', is_ai=True)
+        self.enemy = self.natal
         self.county = self.country_for('KLR', alive=True)
         self.owners = {SITE: self.sponsor, 'p:xDE0EDE.state.owner': self.natal,
                        'p:x552449.state.owner': self.natal, 'p:x279045.state.owner': self.natal}
@@ -76,7 +80,9 @@ class Commission(SettlementRuntime):
             elif key == 'sb_institutions_profile_country':
                 passed = value == 'yes'  # Even a retagged court cannot bypass the ZUL gate.
             elif key == 'is_diplomatic_play_enemy_of':
-                passed = self.ref(value, scope) is self.natal
+                passed = self.enemy is not None and self.ref(value, scope) is self.enemy
+            elif key == 'is_war':
+                passed = scope[key] == (value == 'yes')
             else:
                 passed = super().condition([(key, op, value)], scope, prev)
             if not passed:
@@ -127,6 +133,9 @@ class KlipRiverColonialDeliveryTests(unittest.TestCase):
                 with self.subTest(tag=tag, gate=gate):
                     rt = Commission(tag)
                     self.assertEqual(tag in SPONSORS, rt.condition(GATES[gate], rt.natal))
+                    rt.natal['vars']['sb_klip_river_direct_colony_excluded_var'] = 1
+                    self.assertFalse(rt.condition(GATES[gate], rt.natal))
+                    del rt.natal['vars']['sb_klip_river_direct_colony_excluded_var']
                     rt.sponsor['alive'] = False
                     self.assertFalse(rt.condition(GATES[gate], rt.natal))
                     rt.sponsor.update(alive=True, overlord=rt.natal)
@@ -203,7 +212,7 @@ class KlipRiverColonialDeliveryTests(unittest.TestCase):
 
     def test_both_plays_and_resistance_strategy_accept_exactly_the_four_sponsors(self):
         plays = definitions('common/diplomatic_plays/sb_diplomatic_plays.txt')
-        ai = block('common/ai_strategies/sb_ai_strategies.txt', 'ai_strategy_sb_klip_river_secession_resistance')
+        ai = block('common/ai_strategies/sb_ai_strategies.txt', RESISTANCE)
         for tag in SPONSORS + EXCLUDED:
             rt = Commission(tag)
             for route, initiator, target, suffix in (('secession', rt.sponsor, rt.natal, ''),
@@ -215,6 +224,41 @@ class KlipRiverColonialDeliveryTests(unittest.TestCase):
                     party['vars'][f'sb_klip_river_{route}_active_var'] = 1
                 self.assertEqual(tag in SPONSORS, rt.condition(possible, initiator), (tag, route))
             self.assertEqual(tag in SPONSORS, rt.condition(field(ai, 'possible'), rt.sponsor))
+
+    def test_resistance_requires_an_ai_sponsor_an_active_route_and_a_play_enemy(self):
+        ai = block('common/ai_strategies/sb_ai_strategies.txt', RESISTANCE)
+        self.assertEqual([[('value', '=', '10000')]], direct(ai, 'diplomatic_play_boldness'))
+        for route, enemy, automated in product(('secession', 'punitive', None), ('NAL', 'GBR', 'ORA', None),
+                                               (True, False)):
+            rt = Commission('SWZ')
+            rt.country_for('ORA', alive=True)
+            rt.enemy = rt.refs['c:' + enemy] if enemy else None
+            rt.sponsor['is_ai'] = automated
+            if route:
+                rt.sponsor['vars'][f'sb_klip_river_{route}_active_var'] = 1
+            self.assertEqual(automated and route is not None and enemy in ('NAL', 'GBR'),
+                             rt.condition(field(ai, 'possible'), rt.sponsor), (route, enemy, automated))
+
+    def test_weekly_escalation_only_for_the_ai_nguni_belligerent_at_or_above_25(self):
+        plays = definitions('common/diplomatic_plays/sb_diplomatic_plays.txt')
+        for route, side in (('secession', 'initiator'), ('punitive_expedition', 'target')):
+            play = plays['dp_sb_klip_river_' + route]
+            pulse, = direct(play, 'on_weekly_pulse')
+            self.assertEqual(['yes'], list(nested(play, 'set_war')))
+            self.assertEqual(['yes'], list(nested(pulse, 'sb_is_klip_river_nguni_owner')))
+            for tag, automated, opponent_ai, at_war, escalation in product(
+                    (*SPONSORS, 'ORA'), (False, True), (False, True), (False, True), (0, 24.99, 25, 80)):
+                rt = Commission(tag)
+                rt.sponsor['is_ai'] = automated
+                rt.natal['is_ai'] = opponent_ai
+                current = rt.scopes['root'] = dict(initiator=rt.natal, target=rt.natal, is_war=at_war,
+                                                  escalation=escalation)
+                current[side] = rt.sponsor
+                expected = automated and tag in SPONSORS and not at_war and escalation >= 25
+                self.assertEqual([('set_war', '=', 'yes')] if expected else [], list(rt.branches(pulse, current)),
+                                 (route, tag, automated, opponent_ai, at_war, escalation))
+                rt.sponsor['overlord'] = rt.natal
+                self.assertEqual([], list(rt.branches(pulse, current)))
 
     def test_prewar_cancellation_does_not_fabricate_a_war_result(self):
         cancel = object_block(EFFECTS, 'sb_klip_river_cancel_punitive_delivery')

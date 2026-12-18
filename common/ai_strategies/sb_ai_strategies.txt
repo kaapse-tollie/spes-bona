@@ -206,15 +206,14 @@ ai_strategy_sb_natalia_resistance = {
 	}
 }
 
-# The Nguni sponsor has committed to the Klip River rebellion and must carry the
-# secession play through rather than abandoning KLR during escalation.
+# Keep the Nguni belligerent committed on either route, even if Britain leads the defence.
 ai_strategy_sb_klip_river_secession_resistance = {
 	icon = "gfx/interface/icons/ai_strategy_icons/protect_region.dds"
 
 	type = diplomatic
 
 	diplomatic_play_boldness = {
-		value = 1000
+		value = 10000
 	}
 
 	possible = {
@@ -225,9 +224,20 @@ ai_strategy_sb_klip_river_secession_resistance = {
 			country_definition = cd:GZA
 			country_definition = cd:NGN
 		}
-		has_variable = sb_klip_river_secession_active_var
-		exists = c:NAL
-		is_diplomatic_play_enemy_of = c:NAL
+		OR = {
+			has_variable = sb_klip_river_secession_active_var
+			has_variable = sb_klip_river_punitive_active_var
+		}
+		OR = {
+			AND = {
+				exists = c:NAL
+				is_diplomatic_play_enemy_of = c:NAL
+			}
+			AND = {
+				exists = c:GBR
+				is_diplomatic_play_enemy_of = c:GBR
+			}
+		}
 	}
 
 	weight = {

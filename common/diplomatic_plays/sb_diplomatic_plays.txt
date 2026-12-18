@@ -679,7 +679,19 @@ dp_sb_klip_river_secession = {
 		}
 	}
 
-	on_weekly_pulse = {}
+	on_weekly_pulse = {
+		if = {
+			limit = {
+				is_war = no
+				escalation >= 25
+				initiator ?= {
+					is_ai = yes
+					sb_is_klip_river_nguni_owner = yes
+				}
+			}
+			set_war = yes
+		}
+	}
 	on_war_begins = {}
 	on_war_end = {}
 }
@@ -711,7 +723,19 @@ dp_sb_klip_river_punitive_expedition = {
 		}
 	}
 
-	on_weekly_pulse = {}
+	on_weekly_pulse = {
+		if = {
+			limit = {
+				is_war = no
+				escalation >= 25
+				target ?= {
+					is_ai = yes
+					sb_is_klip_river_nguni_owner = yes
+				}
+			}
+			set_war = yes
+		}
+	}
 	on_war_begins = {}
 	on_war_end = {}
 }

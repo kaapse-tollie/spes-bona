@@ -4,6 +4,7 @@ import re
 import unittest
 
 from tests.je_outcomes import outcome_field, outcome_nodes
+from tests.test_1_15_journal_entries import digest
 
 from tests.test_zulu_frontier_followup import FrontierRuntime, block
 from tools import validate
@@ -1430,6 +1431,9 @@ class NatalInterwarTests(unittest.TestCase):
 
     def test_zululand_settlement_has_all_three_terminal_choices(self):
         event = object_block("events/sb_natal_interwar_events.txt", "sb_natal_interwar.030")
+        # Klip River escalation leaves the entire 0.23.3 settlement event unchanged.
+        self.assertEqual("b1dd20e8d735cbe0b039ec0ed71f9e779fd52adbbaea4d26abe2956e333048b0",
+                         digest(block("events/sb_natal_interwar_events.txt", "sb_natal_interwar.030")))
         effects = text("common/scripted_effects/sb_zululand_settlement_effects.txt")
         trigger = object_block(
             "common/scripted_triggers/sb_zululand_settlement_triggers.txt",
