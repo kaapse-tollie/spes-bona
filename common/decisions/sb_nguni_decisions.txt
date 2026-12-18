@@ -1,0 +1,152 @@
+﻿# Spes Bona - Nguni decisions
+
+sb_nguni_uplift_ngi = {
+	is_shown = {
+		sb_can_use_nguni_uplift_decisions = yes
+		c:NGI ?= {
+			is_country_alive = yes
+			is_subject = no
+			is_country_type = decentralized
+		}
+	}
+
+	possible = {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		c:NGI ?= {
+			is_at_war = no
+			is_active_in_diplomatic_play = no
+		}
+		custom_tooltip = {
+			text = sb_uplift_land_border_tt
+			c:NGI ?= { sb_has_land_connection_to_root = yes }
+		}
+	}
+
+	when_taken = {
+		custom_tooltip = sb_nguni_uplift_ngi_effect_tt
+		hidden_effect = {
+			c:NGI ?= { sb_nguni_centralize_client = yes }
+		}
+	}
+
+	ai_chance = {
+		value = 100
+	}
+}
+
+sb_nguni_uplift_xho = {
+	is_shown = {
+		sb_can_use_nguni_uplift_decisions = yes
+		c:XHO ?= {
+			is_country_alive = yes
+			is_subject = no
+			is_country_type = decentralized
+		}
+	}
+
+	possible = {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		c:XHO ?= {
+			is_at_war = no
+			is_active_in_diplomatic_play = no
+		}
+		custom_tooltip = {
+			text = sb_uplift_land_border_tt
+			c:XHO ?= { sb_has_land_connection_to_root = yes }
+		}
+		custom_tooltip = {
+			text = sb_nguni_uplift_xho_frontier_clear_tt
+			sb_nguni_xho_uplift_frontier_clear = yes
+		}
+	}
+
+	when_taken = {
+		custom_tooltip = sb_nguni_uplift_xho_effect_tt
+		hidden_effect = {
+			c:XHO ?= { sb_nguni_centralize_xhosa_client = yes }
+		}
+	}
+
+	ai_chance = {
+		value = 100
+	}
+}
+
+sb_nguni_uplift_mtb = {
+	is_shown = {
+		sb_can_use_nguni_uplift_decisions = yes
+		c:MTB ?= {
+			is_country_alive = yes
+			is_subject = no
+			is_country_type = decentralized
+		}
+	}
+
+	possible = {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		c:MTB ?= {
+			is_at_war = no
+			is_active_in_diplomatic_play = no
+		}
+		custom_tooltip = {
+			text = sb_uplift_land_border_tt
+			c:MTB ?= { sb_has_land_connection_to_root = yes }
+		}
+		custom_tooltip = {
+			text = sb_nguni_uplift_mtb_settled_tt
+			c:MTB ?= {
+				has_variable = sb_ndebele_opening_play_fired
+				has_state_in_state_region = STATE_ZAMBEZI
+			}
+		}
+	}
+
+	when_taken = {
+		custom_tooltip = sb_nguni_uplift_mtb_effect_tt
+		hidden_effect = {
+			c:MTB ?= { sb_nguni_centralize_client = yes }
+		}
+	}
+
+	ai_chance = {
+		value = 100
+	}
+}
+
+sb_nguni_uplift_msk = {
+	is_shown = {
+		sb_can_use_nguni_uplift_decisions = yes
+		c:MSK ?= {
+			is_country_alive = yes
+			is_subject = no
+			is_country_type = decentralized
+		}
+	}
+
+	possible = {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		c:MSK ?= {
+			is_at_war = no
+			is_active_in_diplomatic_play = no
+		}
+		custom_tooltip = {
+			text = sb_uplift_land_border_tt
+			c:MSK ?= { sb_has_land_connection_to_root = yes }
+		}
+	}
+
+	when_taken = {
+		custom_tooltip = sb_nguni_uplift_msk_effect_tt
+		hidden_effect = {
+			c:MSK ?= { sb_nguni_centralize_client = yes }
+		}
+	}
+
+	ai_chance = {
+		value = 100
+	}
+}

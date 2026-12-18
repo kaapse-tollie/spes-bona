@@ -4,7 +4,7 @@ import unittest
 
 from tests.je_outcomes import outcome_nodes
 from tests.test_sotho_tswana_formation import (
-    ANNEXABLE, LEVEL_TWO, OTHER_LEVEL_ONE, PACT, SUPREMACY, FormationRuntime, SynthesisRuntime,
+    ANNEXABLE, LEVEL_TWO, OTHER_LEVEL_ONE, PACT, SUPREMACY, UPLIFTS, FormationRuntime, SynthesisRuntime,
 )
 from tests.test_v022a_culture_split import totals
 from tests.test_v022a_flags import FORMED, FlagRuntime
@@ -56,6 +56,7 @@ class NguniRuntime(FormationRuntime):
     def neighbour(self, tag, other=None, **fields):
         actor = self.country_for(tag, alive=True, is_country_type='decentralized', **fields)
         other = other or self.founder
+        actor['states'].append(dict(owner=actor, land=other, vars={}))
         for a, b in ((actor, other), (other, actor)):
             a.setdefault('neighbours', []).append({'owner': b})
         return actor
@@ -136,8 +137,8 @@ class JournalAndFormationTests(unittest.TestCase):
             self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), rt.founder))
 
     def test_founder_receipt_law_and_native_gates(self):
-        self.assertEqual(['sb_nguni_centralize_clients_tt'], direct(REWARD, 'custom_tooltip'))
-        self.assertEqual(['yes'], direct(field(REWARD, 'hidden_effect'), 'sb_nguni_centralize_clients'))
+        self.assertEqual(['sb_nguni_unlock_uplift_decisions_tt'], direct(REWARD, 'custom_tooltip'))
+        self.assertNotIn('centralize', repr(REWARD))
         self.assertCountEqual(['STATE_' + name for name in REGIONS], [k for k, _, _ in field(NGN, 'states')])
         self.assertEqual('0.11', field(NGN, 'required_states_fraction'))
         self.assertEqual('yes', field(field(NGN, 'ai_will_do'), 'always'))
@@ -261,9 +262,10 @@ class ClientTests(unittest.TestCase):
         if GAME:
             defines = (GAME / 'common/defines/00_defines.txt').read_text(encoding='utf-8-sig')
             self.assertRegex(defines, r'(?m)^\s*INITIAL_LIBERTY_DESIRE\s*=\s*50\b')
-        for name in ('sb_nguni_centralize_clients', 'sb_nguni_centralize_client'):
-            for effect in ('add_liberty_desire', 'change_relations', 'change_subject_type'):
-                self.assertFalse(list(nested(EFFECTS[name], effect)))
+        for nodes in [EFFECTS['sb_nguni_centralize_client'], EFFECTS['sb_nguni_centralize_xhosa_client'],
+                      *(UPLIFTS[tag] for tag in CLIENTS)]:
+            for effect in ('add_liberty_desire', 'change_relations', 'change_subject_type', 'add_treasury'):
+                self.assertFalse(list(nested(nodes, effect)))
         for recognition, score in product(PACT, (0, 38, -41)):
             rt = NguniRuntime('GZA', recognition)
             for tag in CLIENTS:
@@ -274,6 +276,9 @@ class ClientTests(unittest.TestCase):
                 rt.relations[frozenset(('GZA', tag))] = score
             before = rt.relations.copy()
             rt.effect(REWARD, rt.founder)
+            self.assertEqual([], rt.pacts)
+            for tag in CLIENTS:
+                self.assertEqual('taken', rt.uplift(tag))
             self.assertCountEqual([('GZA', tag, PACT[recognition]) for tag in CLIENTS], rt.pacts)
             self.assertEqual(before, rt.relations)
             for tag in CLIENTS:
@@ -296,6 +301,7 @@ class ClientTests(unittest.TestCase):
                 actor.update(overlord=rt.founder, is_subject_type='subject_type_' + case)
             before = dict(actor)
             rt.effect(REWARD, rt.founder)
+            self.assertEqual('hidden', rt.uplift(tag))
             rt.effect(EFFECTS['sb_nguni_centralize_client'], actor)
             self.assertEqual(before, actor, (tag, case))
             self.assertEqual(([], [], {}), (rt.pacts, rt.changes, rt.relations))
@@ -310,7 +316,10 @@ class ClientTests(unittest.TestCase):
             xho = rt.neighbour('XHO', ngi, reject_pact=True)
             xho['is_country_type'] = kind
             rt.effect(REWARD, rt.founder)
-            self.assertEqual(['NGI', 'XHO'], [tag for _, tag, _ in rt.pacts])
+            self.assertEqual('taken', rt.uplift('NGI'))
+            self.assertEqual('taken' if kind == 'decentralized' else 'hidden', rt.uplift('XHO'))
+            expected = ['NGI', 'XHO'] if kind == 'decentralized' else ['NGI']
+            self.assertEqual(expected, [tag for _, tag, _ in rt.pacts])
             self.assertEqual('unrecognized', ngi['is_country_type'])
             self.assertEqual(kind, xho['is_country_type'])
             self.assertNotIn('sb_xho_nguni_client_var', xho['vars'])
@@ -318,30 +327,66 @@ class ClientTests(unittest.TestCase):
             self.assertNotIn('queue', cap)
             self.assertNotIn(OVERLORD, cap['vars'])
 
-    def test_xhosa_needs_direct_adjacency_or_both_links_through_living_ngi(self):
-        for bridge in ('direct', 'NGI', 'foreign NGI', 'dead NGI', 'other subject', 'gap', 'remote NGI'):
-            rt = NguniRuntime()
-            cap = rt.country_for('CAP', alive=False)
-            if bridge == 'direct':
-                other = rt.founder
-            elif bridge == 'other subject':
-                other = rt.neighbour('SWZ', overlord=rt.founder)
-            else:
-                other = rt.neighbour('NGI', cap if bridge == 'remote NGI' else rt.founder)
-                if bridge == 'foreign NGI':
-                    other['overlord'] = cap
-                if bridge == 'dead NGI':
-                    other['alive'] = False
-                if bridge == 'gap':
-                    other = cap
-            xho = rt.neighbour('XHO', other)
+    def test_decisions_survive_formation_and_never_reclaim_a_breakaway(self):
+        for founder, tag in product((*FOUNDERS, 'NGN'), CLIENTS):
+            rt = NguniRuntime('GZA' if founder == 'NGN' else founder)
+            actor = rt.neighbour(tag)
+            if tag == 'MTB':
+                actor['vars']['sb_ndebele_opening_play_fired'] = 1
+                rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': actor})
+            self.assertEqual('hidden', rt.uplift(tag))
             rt.effect(REWARD, rt.founder)
-            eligible = bridge in ('direct', 'NGI', 'foreign NGI')
+            self.assertEqual([], rt.pacts)
+            rt.founder['id'] = founder
+            for party, busy in product((actor, rt.founder), ('is_at_war', 'is_active_in_diplomatic_play')):
+                party[busy] = True
+                self.assertEqual('blocked', rt.uplift(tag))
+                party[busy] = False
+            self.assertEqual('taken', rt.uplift(tag), (founder, tag))
+            self.assertEqual([(founder, tag, 'tributary')], rt.pacts)
+            self.assertEqual('hidden', rt.uplift(tag))
+            del actor['overlord']
+            self.assertEqual('hidden', rt.uplift(tag))
+
+    def test_xhosa_land_border_requires_root_or_its_live_subject_tree(self):
+        for bridge in ('direct', 'subject', 'indirect', 'neutral NGI', 'foreign NGI', 'dead NGI', 'sea only'):
+            rt = NguniRuntime()
+            cap = rt.country_for('CAP', alive=True)
+            ngi = rt.neighbour('NGI')
+            if bridge in ('subject', 'dead NGI'):
+                ngi.update(overlord=rt.founder, alive=bridge != 'dead NGI')
+            elif bridge == 'indirect':
+                ngi['overlord'] = rt.neighbour('SWZ', overlord=rt.founder)
+            elif bridge == 'foreign NGI':
+                ngi['overlord'] = cap
+            xho = rt.neighbour('XHO', rt.founder if bridge in ('direct', 'sea only') else ngi)
+            if bridge == 'sea only':
+                xho['states'][0].update(land=None, sea=rt.founder)
+            rt.effect(REWARD, rt.founder)
+            eligible = bridge in ('direct', 'subject', 'indirect')
+            self.assertEqual('taken' if eligible else 'blocked', rt.uplift('XHO'), bridge)
             self.assertEqual(eligible, xho.get('overlord') is rt.founder, bridge)
             self.assertEqual(eligible, 'sb_xho_nguni_client_var' in xho['vars'])
             self.assertEqual(['XHO'] if eligible else [], rt.refs['s:STATE_EASTERN_CAPE']['claims'])
-            self.assertEqual(bridge in ('NGI', 'gap'), 'NGI' in [t for _, t, _ in rt.pacts])
-            self.assertNotIn('queue', cap)
+            self.assertEqual(eligible, 'queue' in cap)
+
+    def test_xhosa_waits_for_cape_schedule_delivery_and_active_play(self):
+        for owner, markers in (
+            ('CAP', ('griqualand_east_pending', *(f'xhosa_frontier_war_{n}_scheduled' for n in (7, 8, 9)))),
+            ('XHO', ('xhosa_delivery_pending', 'xhosa_delivery_target_scope', 'xhosa_delivery_generation',
+                     'xhosa_story_launch_lease', 'xhosa_story_play_scope', 'xhosa_story_target_scope',
+                     'xhosa_story_generation')),
+        ):
+            for marker in markers:
+                rt = NguniRuntime()
+                rt.country_for('CAP', alive=True)
+                rt.neighbour('XHO')
+                rt.effect(REWARD, rt.founder)
+                flags = rt.refs['c:' + owner]['vars']
+                flags['sb_' + marker + ('' if marker.endswith('_scope') else '_var')] = 1
+                self.assertEqual('blocked', rt.uplift('XHO'), marker)
+                flags.clear()
+                self.assertEqual('taken', rt.uplift('XHO'))
 
     def test_northern_routes_and_post_trek_matabele(self):
         for tag, route in product(('MTB', 'MSK'), ('direct', 'shared', 'subject', 'distant')):
@@ -358,7 +403,9 @@ class ClientTests(unittest.TestCase):
                 actor['vars']['sb_ndebele_opening_play_fired'] = 1
                 rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': actor})
             rt.effect(REWARD, rt.founder)
-            self.assertEqual(route != 'distant', actor.get('overlord') is rt.founder, (tag, route))
+            allowed = route in ('direct', 'subject')
+            self.assertEqual('taken' if allowed else 'blocked', rt.uplift(tag))
+            self.assertEqual(allowed, actor.get('overlord') is rt.founder, (tag, route))
         for reason in ('before', 'no retreat', 'is_at_war', 'is_active_in_diplomatic_play'):
             rt = NguniRuntime()
             mtb = rt.neighbour('MTB')
@@ -369,17 +416,21 @@ class ClientTests(unittest.TestCase):
             if reason.startswith('is_'):
                 mtb[reason] = True
             rt.effect(REWARD, rt.founder)
+            self.assertEqual('blocked', rt.uplift('MTB'))
             self.assertEqual([], rt.pacts, reason)
 
-    def test_new_northern_client_does_not_open_a_third_border(self):
+    def test_new_client_extends_the_border_only_after_its_own_decision(self):
         for near, far in (('MTB', 'MSK'), ('MSK', 'MTB')):
             rt = NguniRuntime()
-            rt.neighbour(far, rt.neighbour(near, rt.neighbour('POR')))
+            rt.neighbour(far, rt.neighbour(near))
             mtb = rt.refs['c:MTB']
             mtb['vars']['sb_ndebele_opening_play_fired'] = 1
             rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': mtb})
             rt.effect(REWARD, rt.founder)
+            self.assertEqual('blocked', rt.uplift(far))
+            self.assertEqual('taken', rt.uplift(near))
             self.assertEqual([('ZUL', near, 'tributary')], rt.pacts)
+            self.assertEqual('taken', rt.uplift(far))
 
     def test_cape_reaction_checks_dispatch_delivery_and_held_option_without_resolving_politics(self):
         event = EVENTS[REACTION]
@@ -394,6 +445,9 @@ class ClientTests(unittest.TestCase):
             cap = rt.country_for('CAP', alive=True, journal_entries={'je_sb_cape_politics'})
             rt.neighbour('XHO', rt.neighbour('NGI'))
             rt.effect(REWARD, rt.founder)
+            self.assertNotIn('queue', cap)
+            for tag in ('NGI', 'XHO'):
+                self.assertEqual('taken', rt.uplift(tag))
             queued, = cap['queue']
             self.assertEqual(('1', 'yes'), (field(queued, 'days'), field(queued, 'popup')))
             self.assertIs(cap['vars'][OVERLORD], rt.founder)

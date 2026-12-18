@@ -26,6 +26,7 @@ CHIEFDOMS_AMENDMENTS = json.loads((ROOT/'Docs/compatibility/chiefdoms_journal_am
 FRONTIER_TREK_RETAINED_FIELDS = "cd32c1820e0d334c4dad95d02fc8a0fcbbc46272b3c605ffecf005dad1aa2a36"
 FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558fcc1c980b3601fbd44"
 # Sotho-Tswana nationhood also requires National Supremacy at completion.
+SOTHO_TSWANA_COMPLETE_EFFECT = "63e70a372911bcccd03643565d7af2cac296c2931868425722d83bc507520520"
 SOTHO_TSWANA_COMPLETE_TRIGGER = "10f443e9961b0a69ecda618fe29b3425da70e9c378d87b234824d58637665a8d"
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
@@ -225,6 +226,9 @@ class JournalMigrationTests(unittest.TestCase):
                             elif (record['key'] == 'je_sb_sotho_tswana_nation'
                                   and (expected['kind'], key) == ('complete', 'trigger_sha256')):
                                 value = SOTHO_TSWANA_COMPLETE_TRIGGER
+                            elif (record['key'] == 'je_sb_sotho_tswana_nation'
+                                  and (expected['kind'], key) == ('complete', 'effect_sha256')):
+                                value = SOTHO_TSWANA_COMPLETE_EFFECT
                             elif record['key'] == 'je_sb_bechuanaland_corridor':
                                 value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_zpb_unity':

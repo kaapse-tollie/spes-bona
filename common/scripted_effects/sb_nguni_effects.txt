@@ -1,6 +1,6 @@
 ﻿# Spes Bona - Nguni formation helpers
 
-# Client scope, with the founding kingdom as the journal root. Leave existing
+# Client scope, with the founding kingdom or NGN as the decision root. Leave existing
 # pacts alone and let Vanilla initialise new pacts at 50 Liberty Desire.
 sb_nguni_centralize_client = {
 	if = {
@@ -30,65 +30,17 @@ sb_nguni_centralize_client = {
 	}
 }
 
-sb_nguni_centralize_clients = {
-	# Check both northern routes before new subjects can extend either route.
-	c:MTB ?= {
+sb_nguni_centralize_xhosa_client = {
+	sb_nguni_centralize_client = yes
+	if = {
+		limit = { is_direct_subject_of = root }
+		s:STATE_EASTERN_CAPE = { add_claim = c:XHO }
+		set_variable = sb_xho_nguni_client_var
 		if = {
-			limit = {
-				is_country_alive = yes
-				is_subject = no
-				has_variable = sb_ndebele_opening_play_fired
-				has_state_in_state_region = STATE_ZAMBEZI
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				sb_nguni_within_two_borders = yes
-			}
-			save_temporary_scope_as = sb_nguni_mtb_client
-		}
-	}
-	c:MSK ?= {
-		if = {
-			limit = {
-				is_country_alive = yes
-				is_subject = no
-				sb_nguni_within_two_borders = yes
-			}
-			sb_nguni_centralize_client = yes
-		}
-	}
-	scope:sb_nguni_mtb_client ?= { sb_nguni_centralize_client = yes }
-
-	c:NGI ?= {
-		if = {
-			limit = { is_country_alive = yes is_subject = no is_adjacent_to_country = root }
-			sb_nguni_centralize_client = yes
-		}
-	}
-	c:XHO ?= {
-		if = {
-			limit = {
-				is_country_alive = yes
-				is_subject = no
-				OR = {
-					is_adjacent_to_country = root
-					AND = {
-						c:NGI ?= { is_country_alive = yes is_adjacent_to_country = root }
-						is_adjacent_to_country = c:NGI
-					}
-				}
-			}
-			sb_nguni_centralize_client = yes
-			if = {
-				limit = { is_direct_subject_of = root }
-				s:STATE_EASTERN_CAPE = { add_claim = c:XHO }
-				set_variable = sb_xho_nguni_client_var
-				if = {
-					limit = { c:CAP ?= { is_country_alive = yes } }
-					c:CAP = {
-						set_variable = { name = sb_cap_xho_client_overlord_scope value = root months = 4 }
-						trigger_event = { id = sb_formation.030 days = 1 popup = yes }
-					}
-				}
+			limit = { c:CAP ?= { is_country_alive = yes } }
+			c:CAP = {
+				set_variable = { name = sb_cap_xho_client_overlord_scope value = root months = 4 }
+				trigger_event = { id = sb_formation.030 days = 1 popup = yes }
 			}
 		}
 	}

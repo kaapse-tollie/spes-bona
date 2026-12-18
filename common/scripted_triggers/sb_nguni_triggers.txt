@@ -175,16 +175,53 @@ sb_nguni_settlements_clear = {
 	}
 }
 
-# MTB and MSK may also border a direct subject or share a neighbour with the founder.
-sb_nguni_within_two_borders = {
-	OR = {
-		is_adjacent_to_country = root
-		any_neighbouring_state = {
-			owner = {
-				OR = {
-					is_direct_subject_of = root
-					is_adjacent_to_country = root
+# Target country scope. The decision root is the founding kingdom, NGN or STA.
+sb_has_land_connection_to_root = {
+	any_scope_state = {
+		save_temporary_scope_as = sb_uplift_target_state
+		root = {
+			OR = {
+				is_land_adjacent_to_state = scope:sb_uplift_target_state
+				any_subject_or_below = {
+					is_land_adjacent_to_state = scope:sb_uplift_target_state
 				}
+			}
+		}
+	}
+}
+
+sb_can_use_nguni_uplift_decisions = {
+	is_subject = no
+	has_variable = sb_nguni_nation_completed_var
+	OR = {
+		country_definition = cd:ZUL
+		country_definition = cd:SWZ
+		country_definition = cd:GZA
+		country_definition = cd:NGN
+	}
+}
+
+# The Cape schedules the wars. XHO holds the delivery and the ensuing play.
+sb_nguni_xho_uplift_frontier_clear = {
+	NOR = {
+		c:CAP ?= {
+			is_country_alive = yes
+			OR = {
+				has_variable = sb_griqualand_east_pending_var
+				has_variable = sb_xhosa_frontier_war_7_scheduled_var
+				has_variable = sb_xhosa_frontier_war_8_scheduled_var
+				has_variable = sb_xhosa_frontier_war_9_scheduled_var
+			}
+		}
+		c:XHO ?= {
+			OR = {
+				has_variable = sb_xhosa_delivery_pending_var
+				has_variable = sb_xhosa_delivery_target_scope
+				has_variable = sb_xhosa_delivery_generation_var
+				has_variable = sb_xhosa_story_launch_lease_var
+				has_variable = sb_xhosa_story_play_scope
+				has_variable = sb_xhosa_story_target_scope
+				has_variable = sb_xhosa_story_generation_var
 			}
 		}
 	}

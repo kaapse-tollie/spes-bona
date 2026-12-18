@@ -14,6 +14,11 @@ from tests.test_zulu_institutions_laws import GAME, ROOT, statements
 
 EFFECTS = definitions('common/scripted_effects/sb_bst_effects.txt')
 TRIGGERS = definitions('common/scripted_triggers/sb_bst_triggers.txt')
+UPLIFTS = {key.removeprefix(prefix).upper(): nodes for source, prefix in (('bst', 'sb_sta_uplift_'), ('nguni', 'sb_nguni_uplift_'))
+           for key, nodes in definitions(f'common/decisions/sb_{source}_decisions.txt').items()
+           if key.startswith(prefix)}
+TRIGGERS['sb_has_land_connection_to_root'] = block(
+    'common/scripted_triggers/sb_nguni_triggers.txt', 'sb_has_land_connection_to_root')
 STA = block('common/country_formation/sb_formable_countries.txt', 'STA')
 POSSIBLE = field(STA, 'possible')
 JOURNAL = block('common/journal_entries/1-07_sb_bst_frontier.txt', 'je_sb_sotho_tswana_nation')
@@ -58,8 +63,27 @@ class FormationRuntime(SettlementRuntime):
 
     def client(self, tag, kind='decentralized', rank='unrecognized_power', **fields):
         # Rank is evaluated after a decentralised client becomes unrecognised.
-        return self.country_for(tag, alive=True, is_country_type=kind, country_rank=rank,
-                                primary_cultures={CLIENTS[tag]}, **fields)
+        client = self.country_for(tag, alive=True, is_country_type=kind, country_rank=rank,
+                                  primary_cultures={CLIENTS[tag]}, **fields)
+        client['states'].append({'owner': client, 'land': self.scopes['root'], 'vars': {}})
+        return client
+
+    def uplift(self, tag):
+        decision = UPLIFTS[tag]
+        root = self.scopes['root']
+        self.scopes = {'root': root}
+        if not self.condition(field(decision, 'is_shown'), root):
+            return 'hidden'
+        if not self.condition(field(decision, 'possible'), root):
+            return 'blocked'
+        self.effect(field(decision, 'when_taken'), root)
+        return 'taken'
+
+    def subjects(self, country):
+        for name, actor in self.refs.items():
+            if name.startswith('c:') and actor.get('alive') and actor.get('overlord') is country:
+                yield actor
+                yield from self.subjects(actor)
 
     def ref(self, key, scope, prev=None):
         if key == 'root':
@@ -75,7 +99,14 @@ class FormationRuntime(SettlementRuntime):
     def condition(self, nodes, scope, prev=None):
         for node in nodes:
             key, _, value = node
-            if key == 'country_has_primary_culture':
+            if key == 'save_temporary_scope_as':
+                self.scopes[value] = scope
+                continue
+            elif key == 'is_land_adjacent_to_state':
+                passed = self.ref(value, scope)['land'] is scope
+            elif key == 'any_subject_or_below':
+                passed = any(self.condition(value, subject, scope) for subject in self.subjects(scope))
+            elif key == 'country_has_primary_culture':
                 passed = value in scope.get('primary_cultures', ())
             elif key == 'has_technology_researched':
                 passed = value in scope['technologies']
@@ -119,16 +150,68 @@ class FormationRuntime(SettlementRuntime):
 
 
 class NationalismTests(unittest.TestCase):
-    def test_completion_effect_hides_mutation_dependent_uplift_behind_custom_tooltip(self):
-        clients_effect = EFFECTS['sb_bst_centralize_sotho_tswana_clients']
-        self.assertEqual(['sb_bst_centralize_sotho_tswana_clients_tt'],
-                         direct(clients_effect, 'custom_tooltip'))
-        hidden_blocks = direct(clients_effect, 'hidden_effect')
-        self.assertEqual(1, len(hidden_blocks))
-        self.assertEqual([], direct(clients_effect, 'c:TSW'))
-        self.assertEqual([], direct(clients_effect, 'c:PDI'))
-        self.assertEqual(1, len(direct(hidden_blocks[0], 'c:TSW')))
-        self.assertEqual(1, len(direct(hidden_blocks[0], 'c:PDI')))
+    def test_completion_only_unlocks_free_individual_decisions(self):
+        self.assertEqual([('set_variable', '=', COMPLETED),
+                          ('custom_tooltip', '=', 'sb_bst_unlock_uplift_decisions_tt')], COMPLETION)
+        self.assertEqual({'TSW', 'PDI', 'NGI', 'XHO', 'MSK', 'MTB'}, set(UPLIFTS))
+        for tag, decision in UPLIFTS.items():
+            self.assertCountEqual(['is_shown', 'possible', 'when_taken', 'ai_chance'], [k for k, _, _ in decision])
+            action = field(decision, 'when_taken')
+            self.assertEqual(['custom_tooltip', 'hidden_effect'], [k for k, _, _ in action])
+            target, = field(action, 'hidden_effect')
+            self.assertEqual(('c:' + tag, '?='), target[:2])
+            self.assertEqual(1, len(target[2]))
+            self.assertEqual('100', field(field(decision, 'ai_chance'), 'value'))
+
+    def test_borders_breakaways_and_formation_persistence(self):
+        for actor, tag, route in product(('BST', 'STA'), CLIENTS, ('land', 'sea', 'subject', 'indirect', 'foreign')):
+            rt = FormationRuntime()
+            bst = rt.bst('unrecognized')
+            target = rt.client(tag)
+            self.assertEqual('hidden', rt.uplift(tag))
+            rt.effect(COMPLETION, bst)
+            self.assertEqual([], rt.pacts)
+            bst['id'] = actor
+            via = rt.country_for('VIA', alive=True)
+            if route == 'subject':
+                via['overlord'] = bst
+            elif route == 'indirect':
+                via['overlord'] = rt.country_for('MID', alive=True, overlord=bst)
+            if route != 'land':
+                target['states'][0].update(land=via, sea=bst)
+            eligible = route in ('land', 'subject', 'indirect')
+            self.assertEqual('taken' if eligible else 'blocked', rt.uplift(tag), (actor, tag, route))
+            self.assertEqual([(actor, tag, 'tributary')] if eligible else [], rt.pacts)
+            if eligible:
+                self.assertEqual('hidden', rt.uplift(tag))
+                del target['overlord']
+                self.assertEqual('hidden', rt.uplift(tag))
+
+    def test_corridor_reservations_defer_only_tsw(self):
+        for actor, key in (
+            ('container', 'sb_bechuanaland_corridor_state'), ('global', 'sb_bechuanaland_corridor_open_global_var'),
+            ('CAP', 'total_launch_lease'), ('CAP', 'warren_boer_victory_event_pending'),
+            ('GBR', 'warren_direct_launch_lease'), ('GBR', 'warren_proxy_launch_lease'),
+            ('SWA', 'proxy_launch_lease'), ('lord', 'direct_launch_lease'),
+        ):
+            rt = FormationRuntime()
+            bst = rt.bst('unrecognized')
+            for tag in CLIENTS:
+                rt.client(tag)
+            rt.effect(COMPLETION, bst)
+            if actor in ('container', 'global'):
+                flags = rt.containers if actor == 'container' else rt.global_vars
+            else:
+                country = rt.country_for(actor, alive=True)
+                if actor == 'lord':
+                    rt.country_for('SWA', alive=True, overlord=country)
+                flags = country['vars']
+                key = 'sb_bechuanaland_' + key + '_var'
+            flags[key] = 1
+            self.assertEqual('blocked', rt.uplift('TSW'), key)
+            self.assertEqual('taken', rt.uplift('PDI'))
+            flags.clear()
+            self.assertEqual('taken', rt.uplift('TSW'))
 
     def test_completion_and_uplift_do_not_require_regional_power_rank(self):
         trigger = field(OUTCOME, 'trigger')
@@ -142,6 +225,9 @@ class NationalismTests(unittest.TestCase):
             clients = [rt.client(tag) for tag in CLIENTS]
             self.assertTrue(rt.condition(trigger, bst), rank)
             rt.effect(COMPLETION, bst)
+            self.assertEqual([], rt.pacts)
+            for tag in CLIENTS:
+                self.assertEqual('taken', rt.uplift(tag))
             self.assertEqual([('BST', tag, PACT[recognition]) for tag in CLIENTS], rt.pacts, rank)
             self.assertEqual({}, rt.relations, rank)
             for client in clients:
@@ -149,15 +235,17 @@ class NationalismTests(unittest.TestCase):
                 self.assertEqual(50, client['liberty_desire'])
 
     def test_new_pacts_use_vanilla_liberty_desire_and_bst_recognition(self):
-        for name in ('sb_bst_centralize_sotho_tswana_clients', 'sb_bst_centralize_sotho_tswana_client'):
-            self.assertEqual([], list(nested(EFFECTS[name], 'add_liberty_desire')), name)
-            self.assertEqual([], list(nested(EFFECTS[name], 'change_relations')), name)
+        for nodes in [EFFECTS['sb_bst_centralize_sotho_tswana_client'], *(UPLIFTS[t] for t in CLIENTS)]:
+            for key in ('add_liberty_desire', 'change_relations', 'add_treasury'):
+                self.assertEqual([], list(nested(nodes, key)))
         for recognition, pact in PACT.items():
             rt = FormationRuntime()
             bst = rt.bst(recognition)
             clients = [rt.client(tag) for tag in CLIENTS]
             rt.effect(COMPLETION, bst)
             self.assertIn(COMPLETED, bst['vars'])
+            for tag in CLIENTS:
+                self.assertEqual('taken', rt.uplift(tag))
             self.assertEqual([('BST', tag, pact) for tag in CLIENTS], rt.pacts)
             self.assertEqual({}, rt.relations)
             self.assertEqual([], rt.changes)
@@ -176,6 +264,8 @@ class NationalismTests(unittest.TestCase):
                 rt.relations[frozenset(('BST', tag))] = score
             before = rt.relations.copy()
             rt.effect(COMPLETION, bst)
+            for tag in CLIENTS:
+                self.assertEqual('hidden' if existing else 'taken', rt.uplift(tag))
             self.assertEqual(before, rt.relations, (recognition, existing, score))
 
     def test_failed_pact_rolls_back_only_the_affected_client(self):
@@ -184,6 +274,8 @@ class NationalismTests(unittest.TestCase):
         tsw = rt.client('TSW', reject_pact=True)
         pdi = rt.client('PDI')
         rt.effect(COMPLETION, bst)
+        for tag in CLIENTS:
+            self.assertEqual('taken', rt.uplift(tag))
         self.assertEqual([('BST', tag, 'tributary') for tag in CLIENTS], rt.pacts)
         self.assertEqual('decentralized', tsw['is_country_type'])
         self.assertEqual('unrecognized', pdi['is_country_type'])
@@ -198,6 +290,9 @@ class NationalismTests(unittest.TestCase):
                                         country_rank='insignificant_power', primary_cultures={'cu:zulu'},
                                         is_subject_type='subject_type_' + old, liberty_desire=73)
                 rt.effect(COMPLETION, bst)
+                self.assertEqual('hidden', rt.uplift(tag))
+                self.assertEqual([], rt.changes)
+                rt.effect(EFFECTS['sb_bst_centralize_sotho_tswana_client'], client)
                 new = PACT[recognition] if old in LEVEL_TWO else old
                 self.assertEqual([], rt.pacts)
                 self.assertEqual([] if old == new else [(tag, 'subject_type_' + new)], rt.changes)
@@ -216,6 +311,7 @@ class NationalismTests(unittest.TestCase):
                     lord['overlord'] = bst
                 client.update(overlord=lord, is_subject_type='subject_type_dominion')
             rt.effect(COMPLETION, bst)
+            self.assertEqual('hidden', rt.uplift(tag))
             self.assertEqual(([], [], {}), (rt.pacts, rt.changes, rt.relations), (recognition, tag, case))
 
 
@@ -341,6 +437,9 @@ class FormationTests(unittest.TestCase):
         tsw, pdi = [self.rt.client(tag) for tag in CLIENTS]
         self.rt.refs['s:STATE_TRANSVAAL']['states'].append({'owner': tsw})
         self.rt.effect(COMPLETION, self.bst)
+        self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+        for tag in CLIENTS:
+            self.assertEqual('taken', self.rt.uplift(tag))
         self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
         self.bst['is_country_type'] = 'recognized'
         tsw['is_subject_type'] = 'subject_type_puppet'

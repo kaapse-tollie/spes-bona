@@ -1156,7 +1156,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_controls_transvaal_tt` | Sotho-Tswana formation core-region tooltip (Transvaal / Gauteng direct or level-1 subject control). |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_tsw_integrated_tt` | Sotho-Tswana formation strict Tswana level-1 integration tooltip. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_pdi_integrated_tt` | Sotho-Tswana formation strict Pedi level-1 integration tooltip. |
-| `localization/english/sb_bst_l_english.yml` | `sb_bst_centralize_sotho_tswana_clients_tt` | Nationalism JE completion preview tooltip hiding mutation-dependent uplift/rollback mechanics (UI-01/UI-02). |
+| `localization/english/sb_bst_l_english.yml` | `sb_bst_unlock_uplift_decisions_tt` | Nationalism JE completion tooltip unlocking post-JE Tswana/Pedi land-border uplift decisions (replaces retired `sb_bst_centralize_sotho_tswana_clients_tt`). |
 | `localization/english/sb_cultures_l_english.yml` | `sotho_tswana` | Unified Sotho-Tswana culture name (replaces constituent primaries in Ntswanatsatsi). |
 | `localization/english/sb_cultures_l_english.yml` | `ngoni` | Maseko and Jere Ngoni culture name (replaces retired `localization/english/replace/sb_culture_overrides_l_english.yml` `nguni` override; Vanilla supplies `Nguni`). |
 | `localization/english/sb_bst_l_english.yml` | `dyn_c_sb_ntswanatsatsi` | Default dynamic country name for STA (Ntswanatsatsi). |
@@ -1167,7 +1167,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_desc` | Ntswanatsatsi 10-year +20% assimilation modifier description. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_synthesis_tt` | Hidden cultural synthesis summary for `sb_formation.010`. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_rivals_resolved_tt` | KwaNguni rival eastern courts resolution tooltip. |
-| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_centralize_clients_tt` | KwaNguni JE completion client-centralisation preview tooltip. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_unlock_uplift_decisions_tt` | KwaNguni JE completion tooltip unlocking post-JE Nguni land-border uplift decisions (replaces retired `sb_nguni_centralize_clients_tt`). |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_nation_completed_tt` | KwaNguni native formation JE completion prerequisite tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_subjects_integrated_tt` | KwaNguni direct Nguni client level-1 integration tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation` | KwaNguni 10-year +20% assimilation modifier name. |
@@ -1286,9 +1286,31 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (single-or-
 
 ## Patch 0.23.3 — 18 December 2026
 
-New/updated `# ### TO REVIEW ###` event and journal namespaces: `sb_natal_interwar.039`.
+New/updated `# ### TO REVIEW ###` event and journal namespaces: `sb_natal_interwar.039`, `je_sb_nguni_nation`, `je_sb_sotho_tswana_nation`.
 
 | File | Key | Notes |
 |---|---|---|
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison` | Narrowly scoped Portuguese AI political strategy preserving African garrisons during fiscal strain or conflict. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison_desc` | Description of `ai_strategy_sb_portuguese_african_garrison`. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_uplift_land_border_tt` | Shared strict province land-border (root or subject) tooltip for all 6 brethren uplift decisions. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_xho_frontier_clear_tt` | Xhosa uplift story-safety tooltip (no pending Griqualand East or Cape–Xhosa frontier war delivery). |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_mtb_settled_tt` | Matabele uplift prerequisite tooltip (settled in Zambezi after opening trek). |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_ngi` | Post-JE Nguni uplift decision title for Nguni Chiefdoms. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_ngi_desc` | Post-JE Nguni uplift decision description for Nguni Chiefdoms. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_ngi_effect_tt` | Post-JE Nguni uplift decision effect summary for Nguni Chiefdoms. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_xho` | Post-JE Nguni uplift decision title for Xhosa. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_xho_desc` | Post-JE Nguni uplift decision description for Xhosa. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_xho_effect_tt` | Post-JE Nguni uplift decision effect summary for Xhosa (including Eastern Cape claim & Cape reaction). |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_mtb` | Post-JE Nguni uplift decision title for Matabele. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_mtb_desc` | Post-JE Nguni uplift decision description for Matabele. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_mtb_effect_tt` | Post-JE Nguni uplift decision effect summary for Matabele. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_msk` | Post-JE Nguni uplift decision title for Maseko Ngoni. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_msk_desc` | Post-JE Nguni uplift decision description for Maseko Ngoni. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_msk_effect_tt` | Post-JE Nguni uplift decision effect summary for Maseko Ngoni. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_tsw_corridor_clear_tt` | Tswana uplift story-safety tooltip (no active Bechuanaland Corridor transaction). |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_tsw` | Post-JE Sotho-Tswana uplift decision title for Tswana. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_tsw_desc` | Post-JE Sotho-Tswana uplift decision description for Tswana. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_tsw_effect_tt` | Post-JE Sotho-Tswana uplift decision effect summary for Tswana. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_pdi` | Post-JE Sotho-Tswana uplift decision title for Pedi. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_pdi_desc` | Post-JE Sotho-Tswana uplift decision description for Pedi. |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_pdi_effect_tt` | Post-JE Sotho-Tswana uplift decision effect summary for Pedi. |

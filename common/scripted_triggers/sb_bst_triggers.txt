@@ -273,6 +273,45 @@ sb_sta_pdi_integrated = {
 	}
 }
 
+sb_can_use_sta_uplift_decisions = {
+	is_subject = no
+	has_variable = sb_sotho_tswana_nation_completed_var
+	OR = {
+		country_definition = cd:BST
+		country_definition = cd:STA
+	}
+}
+
+# The container holds crisis choices and settlements. Launch leases belong
+# to the initiators, and the Cape can still have a Warren outcome to answer.
+sb_sta_tsw_uplift_corridor_clear = {
+	NOT = { container_exists = sb_bechuanaland_corridor_state }
+	NOT = { has_global_variable = sb_bechuanaland_corridor_open_global_var }
+	NOR = {
+		c:CAP ?= {
+			is_country_alive = yes
+			OR = {
+				has_variable = sb_bechuanaland_total_launch_lease_var
+				has_variable = sb_bechuanaland_warren_boer_victory_event_pending_var
+			}
+		}
+		c:GBR ?= {
+			is_country_alive = yes
+			OR = {
+				has_variable = sb_bechuanaland_warren_direct_launch_lease_var
+				has_variable = sb_bechuanaland_warren_proxy_launch_lease_var
+			}
+		}
+		c:SWA ?= {
+			is_country_alive = yes
+			OR = {
+				has_variable = sb_bechuanaland_proxy_launch_lease_var
+				overlord ?= { has_variable = sb_bechuanaland_direct_launch_lease_var }
+			}
+		}
+	}
+}
+
 sb_bst_eligible_raid_donor = {
 	total_size >= 100
 	sb_is_dutch_settler = no

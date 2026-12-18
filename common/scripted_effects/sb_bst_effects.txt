@@ -265,15 +265,7 @@ sb_bst_return_to_gbr_as_puppet = {
 	}
 }
 
-sb_bst_centralize_sotho_tswana_clients = {
-	custom_tooltip = sb_bst_centralize_sotho_tswana_clients_tt
-	hidden_effect = {
-		c:TSW ?= { sb_bst_centralize_sotho_tswana_client = yes }
-		c:PDI ?= { sb_bst_centralize_sotho_tswana_client = yes }
-	}
-}
-
-# Client scope, with BST as the journal root. New pacts retain Vanilla's 50 Liberty Desire.
+# Client scope, with BST or STA as the decision root. New pacts retain Vanilla's 50 Liberty Desire.
 sb_bst_centralize_sotho_tswana_client = {
 	if = {
 		limit = { is_country_alive = yes }
