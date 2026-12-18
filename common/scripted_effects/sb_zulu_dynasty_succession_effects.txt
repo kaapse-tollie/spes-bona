@@ -107,8 +107,21 @@ sb_zulu_apply_swazi_campaign_victory = {
   limit = { NOT = { has_variable = sb_court_swazi_result_var } }
   sb_court_campaign_result = { CAMPAIGN = swazi OUTCOME = victory WON = yes DEFEAT_PREROGATIVE = -30 }
 
-	s:STATE_EAST_TRANSVAAL = {
-		add_claim = c:ZUL
+	if = {
+		limit = { NOT = { c:SWZ ?= { is_country_alive = yes } } }
+		set_global_variable = sb_swz_east_transvaal_claim_inherited_global_var
+	}
+	sb_sync_swz_east_transvaal_claim_state = yes
+	if = {
+		limit = {
+			NOR = {
+				has_global_variable = sb_swz_east_transvaal_claim_ceded_global_var
+				c:SWZ ?= { has_variable = sb_swazi_boer_land_sold_var }
+			}
+		}
+		s:STATE_EAST_TRANSVAAL = {
+			add_claim = c:ZUL
+		}
 	}
 	# Pick the quarter now. The invasion decision is made only when it arrives.
 	if = {

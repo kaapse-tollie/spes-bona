@@ -14,6 +14,8 @@ from tools.validate import ROOT
 STORY = {key: statements(re.sub(r'\btags\s*=\s*\{[^}]*\}', '', body))
          for key, body in extract_top_level_blocks(
              (ROOT/'common/scripted_effects/sb_story_war_effects.txt').read_text(encoding='utf-8-sig')).items()}
+SWAZI_SYNC = 'sb_sync_swz_east_transvaal_claim_state'
+STORY[SWAZI_SYNC] = definitions('common/scripted_effects/sb_swazi_effects.txt')[SWAZI_SYNC]
 DYNASTY = definitions('common/scripted_effects/sb_zulu_dynasty_effects.txt')
 FIREARMS = definitions('common/scripted_effects/sb_firearms_effects.txt')
 NATALIA = definitions('common/scripted_effects/sb_natalia_effects.txt')

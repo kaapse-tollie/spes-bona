@@ -31,6 +31,7 @@ sb_on_eastern_sphere_monthly_pulse_country = {
 		}
 	}
 	effect = {
+		sb_sync_swz_east_transvaal_claim_state = yes
 		sb_eastern_sphere_monthly_housekeeping = yes
 		sb_zululand_postwar_monthly_housekeeping = yes
 	}
@@ -173,6 +174,37 @@ sb_on_chiefs_volunteer_state_owner_change = {
 			if = { limit = { NOT = { has_modifier = sb_zululand_boer_volunteer_mortality } } add_modifier = { name = sb_zululand_boer_volunteer_mortality } }
 		}
 		else_if = { limit = { has_modifier = sb_zululand_boer_volunteer_mortality } remove_modifier = sb_zululand_boer_volunteer_mortality }
+	}
+}
+
+# Resolve once even if the annexing country cannot inherit the claim.
+sb_on_swz_east_transvaal_claim_inheritance = {
+	trigger = {
+		state_region = s:STATE_EAST_TRANSVAAL
+		has_global_variable = sb_swz_east_transvaal_claim_tracked_global_var
+		NOT = { has_global_variable = sb_swz_east_transvaal_claim_inherited_global_var }
+		NOT = { c:NGN ?= { has_variable = sb_ngu_inherited_swz_content_var } }
+		NOT = { c:SWZ ?= { is_country_alive = yes } }
+	}
+	effect = {
+		set_global_variable = sb_swz_east_transvaal_claim_inherited_global_var
+		if = {
+			limit = {
+				NOT = { has_global_variable = sb_swz_east_transvaal_claim_ceded_global_var }
+				owner ?= {
+					is_country_alive = yes
+					OR = {
+						country_definition = cd:GZA
+						country_definition = cd:ZUL
+						country_definition = cd:NGN
+					}
+					NOT = { has_claim = s:STATE_EAST_TRANSVAAL }
+				}
+			}
+			owner = {
+				s:STATE_EAST_TRANSVAAL = { add_claim = prev }
+			}
+		}
 	}
 }
 

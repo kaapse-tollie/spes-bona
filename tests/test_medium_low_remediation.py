@@ -324,6 +324,7 @@ class MediumLowRemediationTests(unittest.TestCase):
                 "sb_on_port_natal_state_owner_change",
                 "sb_on_zululand_incorporation_state_owner_change",
                 "sb_on_chiefs_volunteer_state_owner_change",
+                "sb_on_swz_east_transvaal_claim_inheritance",
             ),
             "on_state_incorporation": ("sb_on_zululand_state_incorporation",),
             "on_acquired_technology": ("sb_on_spes_bona_acquired_technology",),

@@ -16,6 +16,11 @@ GAZA_ROLL=fields(statements(find_object(FRONTIER,'sb_frontier_ai_wars.041')))
 GAZA_LAUNCH=fields(statements(find_object(FRONTIER,'sb_frontier_ai_wars.040')))
 
 class SwaziRuntime(OutcomeRuntime):
+    def ref(self, key, scope, prev=None):
+        if key.startswith('p:') and key.endswith('.state.owner'):
+            return self.countries[self.owners[key[2:].split('.')[0]]]
+        return super().ref(key, scope, prev)
+
     def effect(self,nodes,scope,prev=None):
         for node in self.branches(nodes,scope,prev):
             key,_,value=node
@@ -30,6 +35,7 @@ class SwaziRuntime(OutcomeRuntime):
                     body=subst(body)
                 self.effect(body,scope,prev)
             elif key=='s:STATE_EAST_TRANSVAAL':
+                assert value == [('add_claim', '=', 'c:ZUL')]
                 self.country.setdefault('claims',[]).append(key)
             elif key=='trigger_event' and fields(value)['id']=='sb_frontier_ai_wars.041':
                 assert self.condition(GAZA_ROLL['trigger'],scope), 'Gaza roll rejected at dispatch'
@@ -63,6 +69,54 @@ class SwaziRuntime(OutcomeRuntime):
         self.effect([n for n in option if n[0] not in ('name','default_option','ai_chance')],self.country)
 
 class SwaziOutcomes(unittest.TestCase):
+    def test_queued_victory_checks_the_complete_legacy_sale_after_swz_disappears(self):
+        districts = ('x73CDE8', 'x25A652', 'x50A011', 'x452304')
+        for exception in (None, 'tracked', 'unresolved', 'missing_trn', *districts):
+            with self.subTest(exception=exception):
+                rt = SwaziRuntime()
+                if exception != 'missing_trn':
+                    rt.countries['c:TRN'] = dict(id='TRN', alive=True, vars={})
+                rt.owners = {d: 'c:ORA' if d == exception else 'c:TRN' for d in districts}
+                if exception != 'unresolved':
+                    rt.globals.add('sb_swazi_boer_border_resolved_global_var')
+                if exception == 'tracked':
+                    rt.globals.add('sb_swz_east_transvaal_claim_tracked_global_var')
+                event = rt.queue(1)
+                self.assertTrue(rt.open_outcome(event))
+                rt.answer_outcome(event)
+                self.assertEqual(exception is None, 'sb_swz_east_transvaal_claim_ceded_global_var' in rt.globals)
+                self.assertEqual(exception is not None, 'claims' in rt.country)
+
+    def test_only_a_victory_with_no_living_swz_consumes_claim_inheritance(self):
+        receipt = 'sb_swz_east_transvaal_claim_inherited_global_var'
+        for result in (1, 2):
+            for alive in (True, False, None):
+                rt = SwaziRuntime()
+                rt.countries['c:SWZ'] = dict(id='SWZ', alive=True, vars={})
+                event = rt.queue(result)
+                self.assertTrue(rt.open_outcome(event))
+                self.assertNotIn(receipt, rt.globals)
+                if alive is None:
+                    del rt.countries['c:SWZ']
+                else:
+                    rt.countries['c:SWZ']['alive'] = alive
+                rt.answer_outcome(event)
+                self.assertEqual(result == 1 and not alive, receipt in rt.globals, (result, alive))
+                self.assertEqual(result == 1, 'claims' in rt.country)
+
+    def test_victory_respects_both_legacy_sale_and_permanent_cession(self):
+        for sold, ceded in ((True, False), (False, True), (True, True)):
+            rt = SwaziRuntime()
+            if sold:
+                rt.countries['c:SWZ'] = dict(id='SWZ', alive=True, vars={'sb_swazi_boer_land_sold_var': 1})
+            if ceded:
+                rt.globals.add('sb_swz_east_transvaal_claim_ceded_global_var')
+            event = rt.queue(1)
+            self.assertTrue(rt.open_outcome(event))
+            rt.answer_outcome(event)
+            self.assertNotIn('claims', rt.country)
+            self.assertEqual(not sold, 'sb_swz_east_transvaal_claim_inherited_global_var' in rt.globals)
+
     def swazi_victory_with_gaza_roll(self,months,roll):
         rt=SwaziRuntime()
         rt.country.update(is_ai=True,is_player=False,rules={'sb_frontier_ai_behavior_dynamic_historical'})
@@ -234,7 +288,8 @@ class SwaziOutcomes(unittest.TestCase):
         timer_source=find_object(source,'sb_on_spes_bona_wargoal_enforced_by_timer')
         timer=fields(statements(timer_source))['effect']
         self.assertEqual('enforced_by_timer',fields(timer)['save_temporary_scope_as'])
-        self.assertEqual({'save_temporary_scope_as','if','scope:actor','sb_bechuanaland_track_crisis_wargoal_enforcement'},set(fields(timer)))
+        self.assertEqual({'save_temporary_scope_as','if','scope:actor','sb_bechuanaland_track_crisis_wargoal_enforcement',
+                          'sb_sync_swz_east_transvaal_claim_state'},set(fields(timer)))
         self.assertIn(('scope:actor','?=',[('sb_klip_river_handle_wargoal_enforced','=','yes')]),timer)
         self.assertNotIn('sb_zulu_swazi_',timer_source)
 

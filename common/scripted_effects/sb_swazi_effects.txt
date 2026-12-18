@@ -7,6 +7,55 @@
 #   4. only after that, and only if Natal is British, SWZ can choose whether to
 #      seek British shelter or stand apart
 
+# Preserve old sales before annexation removes SWZ. Formation is never an annexation.
+sb_sync_swz_east_transvaal_claim_state = {
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_swz_east_transvaal_claim_tracked_global_var }
+			c:SWZ ?= { is_country_alive = yes }
+		}
+		set_global_variable = sb_swz_east_transvaal_claim_tracked_global_var
+	}
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_swz_east_transvaal_claim_ceded_global_var }
+			c:SWZ ?= {
+				is_country_alive = yes
+				OR = {
+					has_variable = sb_swazi_boer_land_sold_var
+					AND = {
+						has_global_variable = sb_swazi_boer_border_resolved_global_var
+						NOT = { has_claim = s:STATE_EAST_TRANSVAAL }
+					}
+				}
+			}
+		}
+		set_global_variable = sb_swz_east_transvaal_claim_ceded_global_var
+	}
+	# An old save may retain only the border resolution and the four ceded districts.
+	else_if = {
+		limit = {
+			NOT = { has_global_variable = sb_swz_east_transvaal_claim_ceded_global_var }
+			NOT = { has_global_variable = sb_swz_east_transvaal_claim_tracked_global_var }
+			NOT = { c:SWZ ?= { is_country_alive = yes } }
+			has_global_variable = sb_swazi_boer_border_resolved_global_var
+			exists = c:TRN
+			p:x73CDE8.state.owner ?= c:TRN
+			p:x25A652.state.owner ?= c:TRN
+			p:x50A011.state.owner ?= c:TRN
+			p:x452304.state.owner ?= c:TRN
+		}
+		set_global_variable = sb_swz_east_transvaal_claim_ceded_global_var
+	}
+	if = {
+		limit = {
+			NOT = { has_global_variable = sb_swz_east_transvaal_claim_inherited_global_var }
+			c:NGN ?= { has_variable = sb_ngu_inherited_swz_content_var }
+		}
+		set_global_variable = sb_swz_east_transvaal_claim_inherited_global_var
+	}
+}
+
 sb_swazi_raise_defensive_muster = {
 	if = {
 		limit = {
@@ -366,6 +415,7 @@ sb_swazi_settle_boer_frontier = {
 			}
 		}
 		remove_claim = c:SWZ
+		hidden_effect = { set_global_variable = sb_swz_east_transvaal_claim_ceded_global_var }
 	}
 
 	change_relations = {
