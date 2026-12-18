@@ -96,7 +96,10 @@ sb_zululand_can_unload_refugees = {
 	country_definition = cd:NAL
 	sb_zululand_contest_interventions_available = yes
 	NOT = { has_variable = sb_zululand_refugees_unloaded_var }
-	NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+	NOR = {
+		has_variable = sb_natal_shepstone_repeal_locked_var
+		has_global_variable = sb_natal_shepstone_repeal_locked_global_var
+	}
 	sb_natal_has_shepstone_system = yes
 	s:STATE_NATAL.region_state:NAL ?= { any_scope_pop = { culture = cu:zulu is_pop_type = peasants total_size > 0 } }
 	global_var:sb_zululand_live_zul_scope ?= {

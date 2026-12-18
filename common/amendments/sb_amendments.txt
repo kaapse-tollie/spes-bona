@@ -328,7 +328,10 @@ amendment_sb_shepstone_system = {
 	can_repeal = {
 		custom_tooltip = {
 			text = sb_natal_shepstone_repeal_lock_tt
-			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+			NOR = {
+				has_variable = sb_natal_shepstone_repeal_locked_var
+				has_global_variable = sb_natal_shepstone_repeal_locked_global_var
+			}
 		}
 		custom_tooltip = {
 			text = sb_natal_shepstone_crown_colony_lock_tt

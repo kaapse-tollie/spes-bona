@@ -130,14 +130,28 @@ sb_on_cape_monthly_pulse_country = {
 		if = {
 			limit = {
 				country_definition = cd:CAP
+				NOT = { has_global_variable = sb_george_grey_cast_global_var }
+				OR = {
+					has_variable = sb_george_grey_cast_var
+					any_scope_character = { has_template = CAP_george_grey }
+				}
+			}
+			set_global_variable = sb_george_grey_cast_global_var
+		}
+		if = {
+			limit = {
+				country_definition = cd:CAP
 				game_date >= 1854.1.1
+				game_date < 1862.1.1
 				NOT = { has_variable = sb_george_grey_cast_var }
+				NOT = { has_global_variable = sb_george_grey_cast_global_var }
 				NOT = { any_scope_character = { has_template = CAP_george_grey } }
 			}
 			create_character = {
 				template = CAP_george_grey
 			}
 			set_variable = sb_george_grey_cast_var
+			set_global_variable = sb_george_grey_cast_global_var
 		}
 
 			if = {

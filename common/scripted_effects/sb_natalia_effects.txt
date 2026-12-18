@@ -340,13 +340,39 @@ sb_restore_natalia_after_boer_corridor_victory = {
 
 sb_create_british_natal_colony_if_missing = {
 	if = {
-		limit = {
-			NOT = { exists = c:NAL }
+		limit = { NOT = { exists = c:NAL } }
+		if = {
+			limit = { c:CAP ?= { is_country_alive = yes } }
+			c:CAP = { save_temporary_scope_as = sb_natal_origin_country }
 		}
-		create_country = {
-			tag = NAL
-			origin = c:CAP
-			province = p:x279045
+		else = {
+			root = { save_temporary_scope_as = sb_natal_origin_country }
+		}
+		if = {
+			limit = {
+				p:x279045.state.owner ?= {
+					OR = { this = root this = c:CAP }
+				}
+			}
+			create_country = {
+				tag = NAL
+				origin = scope:sb_natal_origin_country
+				province = p:x279045
+			}
+		}
+		else = {
+			random_scope_state = {
+				limit = { state_region = s:STATE_NATAL }
+				save_temporary_scope_as = sb_natal_seed_state
+			}
+			if = {
+				limit = { exists = scope:sb_natal_seed_state }
+				create_country = {
+					tag = NAL
+					origin = scope:sb_natal_origin_country
+					state = scope:sb_natal_seed_state
+				}
+			}
 		}
 	}
 }
@@ -368,7 +394,7 @@ sb_seed_british_natal_colony_shell = {
 		limit = { country_has_primary_culture = cu:afrikaner }
 		remove_primary_culture = cu:afrikaner
 	}
-	# The seed state is Zulu-populated, so establish the colonial identity first.
+	# Establish the colonial identity before applying the political preset.
 	effect_starting_politics_conservative = yes
 	# Low-tech frontier countries cannot retain the preset's Censorship law.
 	if = { limit = { NOT = { has_technology_researched = law_enforcement } } activate_law = law_type:law_right_of_assembly }

@@ -37,3 +37,77 @@ decision_sb_annex_zulu_subject_to_natal_colony = {
 		value = 100
 	}
 }
+
+decision_sb_reestablish_british_natal = {
+	is_shown = {
+		country_definition = cd:GBR
+		is_subject = no
+		NOT = { exists = c:NAL }
+		has_global_variable = sb_british_natal_ever_formed_global_var
+		any_scope_state = { state_region = s:STATE_NATAL }
+	}
+
+	possible = {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		any_scope_state = { state_region = s:STATE_NATAL }
+		any_scope_state = {
+			NOR = {
+				state_region = s:STATE_NATAL
+				state_region = s:STATE_ZULULAND
+				state_region = s:STATE_EAST_TRANSVAAL
+			}
+		}
+	}
+
+	when_taken = {
+		sb_reestablish_british_natal_colony = yes
+	}
+
+	ai_chance = {
+		value = 100
+	}
+}
+
+decision_sb_reestablish_cape_colony = {
+	is_shown = {
+		country_definition = cd:GBR
+		is_subject = no
+		NOT = { exists = c:CAP }
+		any_scope_state = {
+			OR = {
+				state_region = s:STATE_CAPE_COLONY
+				state_region = s:STATE_EASTERN_CAPE
+				state_region = s:STATE_NORTHERN_CAPE
+			}
+		}
+	}
+
+	possible = {
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		any_scope_state = {
+			OR = {
+				state_region = s:STATE_CAPE_COLONY
+				state_region = s:STATE_EASTERN_CAPE
+				state_region = s:STATE_NORTHERN_CAPE
+			}
+		}
+		any_scope_state = {
+			NOR = {
+				state_region = s:STATE_CAPE_COLONY
+				state_region = s:STATE_EASTERN_CAPE
+				state_region = s:STATE_NORTHERN_CAPE
+				state_region = s:STATE_GRIQUALAND_WEST
+			}
+		}
+	}
+
+	when_taken = {
+		sb_reestablish_cape_colony = yes
+	}
+
+	ai_chance = {
+		value = 100
+	}
+}

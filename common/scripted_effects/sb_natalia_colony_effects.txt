@@ -237,9 +237,16 @@ sb_apply_british_natal_colony_setup = {
 	}
 	ig:ig_armed_forces ?= { add_ruling_interest_group = yes }
 	s:STATE_NATAL = {
-		set_owner_of_provinces = {
-			country = root
-			provinces = { x279045 }
+		if = {
+			limit = {
+				p:x279045.state.owner ?= {
+					OR = { this = c:NAL this = c:GBR this = c:CAP }
+				}
+			}
+			set_owner_of_provinces = {
+				country = c:NAL
+				provinces = { x279045 }
+			}
 		}
 		region_state:NAL ?= {
 			set_state_type = incorporated
@@ -465,9 +472,21 @@ sb_install_british_natal_governor = {
 		limit = {
 			NOT = { exists = scope:natal_colonial_governor }
 		}
-		create_character = {
-			template = NAL_martin_west
-			on_created = {
+		if = {
+			limit = { game_date < 1849.8.1 }
+			create_character = {
+				template = NAL_martin_west
+				save_scope_as = natal_colonial_governor
+			}
+		}
+		else = {
+			create_character = {
+				culture = cu:british
+				religion = rel:protestant
+				ruler = yes
+				ig_leader = yes
+				interest_group = ig_armed_forces
+				ideology = ideology_moderate
 				save_scope_as = natal_colonial_governor
 			}
 		}
@@ -523,8 +542,8 @@ sb_finalize_british_natal_colony = {
 
 sb_found_natal_colony_after_british_annexation = {
 	sb_create_british_natal_colony_if_missing = yes
-	sb_assign_british_natal_colony_territory = yes
 	c:NAL ?= {
+		sb_assign_british_natal_colony_territory = yes
 		sb_seed_british_natal_colony_shell = yes
 		sb_apply_british_natal_colony_setup = yes
 		# This colony was carved out only after ZUL ceased to exist; it never
@@ -532,6 +551,227 @@ sb_found_natal_colony_after_british_annexation = {
 		set_variable = sb_klip_river_direct_colony_excluded_var
 	}
 	c:GBR ?= { sb_british_transfer_archived_zulu_firearms_to_natal = yes sb_british_transfer_preannex_zulu_royal_house_to_natal = yes }
+}
+
+# Britain remains root. Only restoration includes British holdings in Eastern Transvaal.
+sb_reestablish_british_natal_colony = {
+	if = {
+		limit = {
+			any_scope_state = {
+				NOR = {
+					state_region = s:STATE_NATAL
+					state_region = s:STATE_ZULULAND
+					state_region = s:STATE_EAST_TRANSVAAL
+				}
+			}
+		}
+		sb_create_british_natal_colony_if_missing = yes
+		c:NAL ?= {
+			sb_assign_british_natal_colony_territory = yes
+			s:STATE_EAST_TRANSVAAL = {
+				every_scope_state = {
+					limit = { owner = root }
+					set_state_owner = c:NAL
+				}
+			}
+			sb_seed_british_natal_colony_shell = yes
+			# A colony lost before tracking began cannot tell us which choice it made.
+			if = {
+				limit = {
+					has_global_variable = sb_british_natal_ever_formed_global_var
+					NOT = { has_global_variable = sb_natal_shepstone_tracked_global_var }
+				}
+				set_global_variable = sb_natal_shepstone_tracked_global_var
+				set_global_variable = sb_natal_shepstone_resolved_global_var
+			}
+			sb_apply_british_natal_colony_setup = yes
+			if = {
+				limit = { has_global_variable = sb_natal_shepstone_resolved_global_var }
+				set_variable = sb_natal_shepstone_resolved_var
+				if = {
+					limit = { has_global_variable = sb_natal_shepstone_accepted_global_var }
+					set_variable = sb_natal_shepstone_accepted_var
+					if = {
+						limit = { has_global_variable = sb_natal_shepstone_repealed_global_var }
+						set_variable = sb_natal_shepstone_repealed_var
+						set_variable = sb_natal_shepstone_repeal_response_resolved_var
+						set_variable = sb_natal_shepstone_repeal_attraction_applied_var
+					}
+					else = {
+						# Reattach the amendment without repeating conversion or the repeal lock.
+						active_law:lawgroup_land_reform ?= {
+							if = {
+								limit = { NOT = { has_amendment = amendment_type:amendment_sb_shepstone_system } }
+								add_amendment = {
+									type = amendment_sb_shepstone_system
+									sponsor = PREV.ig:ig_armed_forces
+								}
+							}
+						}
+					}
+				}
+				else_if = {
+					limit = { has_global_variable = sb_natal_shepstone_declined_global_var }
+					set_variable = sb_natal_shepstone_declined_var
+					set_variable = sb_natal_shepstone_rejection_attraction_applied_var
+				}
+			}
+			set_variable = sb_klip_river_direct_colony_excluded_var
+		}
+		c:GBR ?= {
+			sb_british_transfer_archived_zulu_firearms_to_natal = yes
+			sb_british_transfer_preannex_zulu_royal_house_to_natal = yes
+		}
+	}
+}
+
+sb_reestablish_cape_colony = {
+	if = {
+		limit = {
+			any_scope_state = {
+				NOR = {
+					state_region = s:STATE_CAPE_COLONY
+					state_region = s:STATE_EASTERN_CAPE
+					state_region = s:STATE_NORTHERN_CAPE
+					state_region = s:STATE_GRIQUALAND_WEST
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { exists = c:CAP } }
+			if = {
+				limit = { exists = s:STATE_CAPE_COLONY.region_state:GBR }
+				s:STATE_CAPE_COLONY.region_state:GBR = { save_temporary_scope_as = sb_cape_seed_state }
+			}
+			else_if = {
+				limit = { exists = s:STATE_EASTERN_CAPE.region_state:GBR }
+				s:STATE_EASTERN_CAPE.region_state:GBR = { save_temporary_scope_as = sb_cape_seed_state }
+			}
+			else = {
+				s:STATE_NORTHERN_CAPE.region_state:GBR ?= { save_temporary_scope_as = sb_cape_seed_state }
+			}
+			if = {
+				limit = { exists = scope:sb_cape_seed_state }
+				create_country = {
+					tag = CAP
+					origin = root
+					state = scope:sb_cape_seed_state
+				}
+			}
+		}
+		c:CAP ?= {
+			if = {
+				limit = {
+					OR = {
+						has_global_variable = sb_george_grey_cast_global_var
+						game_date >= 1862.1.1
+					}
+				}
+				set_variable = sb_george_grey_cast_var
+			}
+			root = {
+				every_scope_state = {
+					limit = {
+						OR = {
+							state_region = s:STATE_CAPE_COLONY
+							state_region = s:STATE_EASTERN_CAPE
+							state_region = s:STATE_NORTHERN_CAPE
+							state_region = s:STATE_GRIQUALAND_WEST
+						}
+					}
+					set_state_owner = c:CAP
+				}
+			}
+			if = {
+				limit = { NOT = { has_claim = s:STATE_CAPE_COLONY } }
+				s:STATE_CAPE_COLONY = { add_claim = c:CAP }
+			}
+			if = {
+				limit = { NOT = { has_claim = s:STATE_EASTERN_CAPE } }
+				s:STATE_EASTERN_CAPE = { add_claim = c:CAP }
+			}
+			if = {
+				limit = { NOT = { has_claim = s:STATE_NORTHERN_CAPE } }
+				s:STATE_NORTHERN_CAPE = { add_claim = c:CAP }
+			}
+
+			if = {
+				limit = { NOT = { is_country_type = colonial } }
+				set_country_type = colonial
+			}
+			change_relations = { country = c:GBR value = 50 }
+			if = {
+				limit = { is_subject = no }
+				c:GBR ?= { create_diplomatic_pact = { country = prev type = colony } }
+			}
+			else_if = {
+				limit = { NOT = { is_direct_subject_of = c:GBR } }
+				c:GBR ?= { transfer_subject = prev }
+			}
+			if = {
+				limit = {
+					is_direct_subject_of = c:GBR
+					NOT = { is_subject_type = subject_type_colony }
+				}
+				change_subject_type = subject_type_colony
+			}
+
+			# Both colonies start with Anglo-African culture and the same conservative preset.
+			sb_seed_british_natal_colony_shell = yes
+			activate_law = law_type:law_agrarianism
+			activate_law = law_type:law_freedom_of_conscience
+			activate_law = law_type:law_local_police
+			activate_law = law_type:law_homesteading
+			activate_law = law_type:law_colonial_administration
+			activate_law = law_type:law_subjecthood
+			active_law:lawgroup_citizenship ?= {
+				if = {
+					limit = { NOT = { has_amendment = amendment_type:amendment_racialized_subjecthood } }
+					add_amendment = {
+						type = amendment_racialized_subjecthood
+						sponsor = PREV.ig:ig_armed_forces
+					}
+				}
+			}
+			activate_law = law_type:law_land_based_taxation
+			activate_law = law_type:law_public_schools
+			activate_law = law_type:law_mercantilism
+			if = {
+				limit = { NOT = { has_variable = southern_africa_subject_var } }
+				set_variable = southern_africa_subject_var
+			}
+			if = {
+				limit = { NOT = { has_variable = sb_crown_administration_initialized_var } }
+				sb_apply_generic_british_colony_interest_group_identity = yes
+				sb_establish_crown_administration = yes
+			}
+			sb_ensure_british_natal_loyalist_lobby = yes
+			every_interest_group = { remove_ruling_interest_group = yes }
+			ig:ig_armed_forces ?= { add_ruling_interest_group = yes }
+			ig:ig_landowners ?= { add_ruling_interest_group = yes }
+			ig:ig_devout ?= { add_ruling_interest_group = yes }
+
+			if = {
+				limit = { exists = s:STATE_CAPE_COLONY.region_state:CAP }
+				set_capital = STATE_CAPE_COLONY
+			}
+			s:STATE_CAPE_COLONY.region_state:CAP ?= {
+				set_state_type = incorporated
+				evaluate_and_assign_state_hub_dynamic_names = yes
+			}
+			s:STATE_EASTERN_CAPE.region_state:CAP ?= {
+				set_state_type = incorporated
+				evaluate_and_assign_state_hub_dynamic_names = yes
+			}
+			s:STATE_NORTHERN_CAPE.region_state:CAP ?= {
+				set_state_type = incorporated
+				evaluate_and_assign_state_hub_dynamic_names = yes
+			}
+			s:STATE_GRIQUALAND_WEST.region_state:CAP ?= {
+				evaluate_and_assign_state_hub_dynamic_names = yes
+			}
+		}
+	}
 }
 
 sb_trigger_selected_natal_refugee_receiver_followup = {

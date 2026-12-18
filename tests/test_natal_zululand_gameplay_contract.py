@@ -816,9 +816,10 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
             amendment, "can_repeal", "amendment_sb_shepstone_system"
         )
         self.assertIn("text = sb_natal_shepstone_repeal_lock_tt", can_repeal)
-        self.assertIn(
-            "NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }",
+        self.assertRegex(
             can_repeal,
+            r"NOR\s*=\s*\{\s*has_variable\s*=\s*sb_natal_shepstone_repeal_locked_var\s*"
+            r"has_global_variable\s*=\s*sb_natal_shepstone_repeal_locked_global_var\s*\}",
         )
         self.assertNotIn(
             "has_journal_entry = je_sb_natal_indenture_program_v2",

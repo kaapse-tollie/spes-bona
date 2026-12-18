@@ -135,7 +135,9 @@ sb_natal_schedule_shepstone_system = {
 			NOT = { sb_natal_has_responsible_government = yes }
 			NOT = { has_variable = sb_natal_shepstone_pending_var }
 			NOT = { has_variable = sb_natal_shepstone_resolved_var }
+			NOT = { has_global_variable = sb_natal_shepstone_resolved_global_var }
 		}
+		set_global_variable = sb_natal_shepstone_tracked_global_var
 		set_variable = {
 			name = sb_natal_shepstone_pending_var
 			days = 45
@@ -150,6 +152,7 @@ sb_natal_recover_interrupted_shepstone_system = {
 			sb_natal_is_british_colony = yes
 			NOT = { sb_natal_has_responsible_government = yes }
 			has_variable = sb_natal_shepstone_resolved_var
+			NOT = { has_global_variable = sb_natal_shepstone_resolved_global_var }
 			NOT = { has_variable = sb_natal_shepstone_accepted_var }
 			NOT = { has_variable = sb_natal_shepstone_declined_var }
 			NOT = { has_variable = sb_natal_shepstone_event_open_var }
@@ -911,6 +914,21 @@ sb_natal_apply_shepstone_system = {
 		add_fervor = -10
 	}
 	hidden_effect = {
+		set_global_variable = sb_natal_shepstone_tracked_global_var
+		set_global_variable = {
+			name = sb_natal_shepstone_repeal_locked_global_var
+			months = 300
+		}
+		set_global_variable = sb_natal_shepstone_resolved_global_var
+		set_global_variable = sb_natal_shepstone_accepted_global_var
+		if = {
+			limit = { has_global_variable = sb_natal_shepstone_declined_global_var }
+			remove_global_variable = sb_natal_shepstone_declined_global_var
+		}
+		if = {
+			limit = { has_global_variable = sb_natal_shepstone_repealed_global_var }
+			remove_global_variable = sb_natal_shepstone_repealed_global_var
+		}
 		sb_natal_make_fully_accepted_pops_radical_10 = yes
 	}
 	custom_tooltip = sb_natal_shepstone_make_fully_accepted_radical_10_tt
@@ -1078,6 +1096,17 @@ sb_natal_restore_shepstone_system = {
 		}
 	}
 	hidden_effect = {
+		set_global_variable = sb_natal_shepstone_tracked_global_var
+		set_global_variable = {
+			name = sb_natal_shepstone_repeal_locked_global_var
+			months = 300
+		}
+		set_global_variable = sb_natal_shepstone_resolved_global_var
+		set_global_variable = sb_natal_shepstone_accepted_global_var
+		if = {
+			limit = { has_global_variable = sb_natal_shepstone_repealed_global_var }
+			remove_global_variable = sb_natal_shepstone_repealed_global_var
+		}
 		if = {
 			limit = { has_variable = sb_natal_shepstone_repeal_response_resolved_var }
 			remove_variable = sb_natal_shepstone_repeal_response_resolved_var
@@ -1094,6 +1123,13 @@ sb_natal_decline_shepstone_system = {
 		add_fervor = 10
 	}
 	hidden_effect = {
+		set_global_variable = sb_natal_shepstone_tracked_global_var
+		set_global_variable = sb_natal_shepstone_resolved_global_var
+		set_global_variable = sb_natal_shepstone_declined_global_var
+		if = {
+			limit = { has_global_variable = sb_natal_shepstone_accepted_global_var }
+			remove_global_variable = sb_natal_shepstone_accepted_global_var
+		}
 		sb_natal_make_fully_accepted_pops_loyalist_10 = yes
 		sb_natal_sync_declined_shepstone_zulu_movement_attraction = yes
 	}
@@ -1176,6 +1212,13 @@ sb_natal_apply_repealed_shepstone_consequences = {
 		add_fervor = 5
 	}
 	hidden_effect = {
+		set_global_variable = sb_natal_shepstone_tracked_global_var
+		set_global_variable = sb_natal_shepstone_resolved_global_var
+		set_global_variable = sb_natal_shepstone_repealed_global_var
+		if = {
+			limit = { has_global_variable = sb_natal_shepstone_repeal_locked_global_var }
+			remove_global_variable = sb_natal_shepstone_repeal_locked_global_var
+		}
 		set_variable = sb_natal_shepstone_repealed_var
 		sb_natal_make_fully_accepted_pops_loyalist_5 = yes
 		sb_natal_sync_repealed_shepstone_zulu_movement_attraction = yes
@@ -1861,6 +1904,58 @@ sb_natal_clear_zulu_restoration_runtime = {
 }
 
 sb_natal_interwar_monthly_housekeeping = {
+	# Older saves recorded the choice only on the living colony.
+	if = {
+		limit = {
+			country_definition = cd:NAL
+			is_country_alive = yes
+		}
+		if = {
+			limit = {
+				NOT = { has_global_variable = sb_natal_shepstone_tracked_global_var }
+				OR = {
+					has_variable = sb_natal_shepstone_pending_var
+					has_variable = sb_natal_shepstone_accepted_var
+					has_variable = sb_natal_shepstone_declined_var
+					has_variable = sb_natal_shepstone_repealed_var
+					has_variable = sb_natal_shepstone_repeal_response_resolved_var
+				}
+			}
+			set_global_variable = sb_natal_shepstone_tracked_global_var
+		}
+		if = {
+			limit = { NOT = { has_global_variable = sb_natal_shepstone_resolved_global_var } }
+			if = {
+				limit = { has_variable = sb_natal_shepstone_declined_var }
+				set_global_variable = sb_natal_shepstone_resolved_global_var
+				set_global_variable = sb_natal_shepstone_declined_global_var
+			}
+			else_if = {
+				limit = {
+					OR = {
+						has_variable = sb_natal_shepstone_accepted_var
+						has_variable = sb_natal_shepstone_repealed_var
+					}
+				}
+				set_global_variable = sb_natal_shepstone_resolved_global_var
+				set_global_variable = sb_natal_shepstone_accepted_global_var
+				if = {
+					limit = { has_variable = sb_natal_shepstone_repealed_var }
+					set_global_variable = sb_natal_shepstone_repealed_global_var
+				}
+			}
+		}
+		# Refugee returns suppressed the response without setting the domestic repeal flag.
+		if = {
+			limit = {
+				has_variable = sb_natal_shepstone_repeal_response_resolved_var
+				NOT = { has_global_variable = sb_natal_shepstone_repealed_global_var }
+				NOT = { sb_natal_has_shepstone_system = yes }
+			}
+			set_global_variable = sb_natal_shepstone_resolved_global_var
+			set_global_variable = sb_natal_shepstone_repealed_global_var
+		}
+	}
 	if = {
 		limit = {
 			has_global_variable = sb_natal_indian_ethnogenesis_completed_global_var

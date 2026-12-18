@@ -182,14 +182,23 @@ class SuccessorTechnologyInheritanceTests(unittest.TestCase):
             2,
         )
 
-    def test_direct_british_natal_inherits_cape_without_a_technology_floor(self):
+    def test_both_british_natal_seeds_inherit_the_living_cape_or_root_without_a_technology_floor(self):
         natalia_path = "common/scripted_effects/sb_natalia_effects.txt"
         creation = object_block(
             natalia_path, "sb_create_british_natal_colony_if_missing"
         )
         blocks = creation_blocks(creation, "NAL")
-        self.assertEqual(1, len(blocks))
-        self.assertIn("origin = c:CAP", blocks[0])
+        self.assertEqual(2, len(blocks))
+        self.assertIn(
+            "if = { limit = { c:CAP ?= { is_country_alive = yes } } "
+            "c:CAP = { save_temporary_scope_as = sb_natal_origin_country } } "
+            "else = { root = { save_temporary_scope_as = sb_natal_origin_country } }",
+            " ".join(creation.split("create_country", 1)[0].split()),
+        )
+        for branch, seed in zip(blocks, ("province = p:x279045", "state = scope:sb_natal_seed_state")):
+            self.assertIn("origin = scope:sb_natal_origin_country", branch)
+            self.assertIn(seed, branch)
+        assert_no_technology_grants(self, creation)
         assert_no_technology_grants(
             self, object_block(natalia_path, "sb_seed_british_natal_colony_shell")
         )

@@ -44,7 +44,10 @@ decision_sb_natal_unload_refugees_protectorate = {
 	possible = {
 		custom_tooltip = {
 			text = sb_natal_shepstone_repeal_lock_tt
-			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+			NOR = {
+				has_variable = sb_natal_shepstone_repeal_locked_var
+				has_global_variable = sb_natal_shepstone_repeal_locked_global_var
+			}
 		}
 		custom_tooltip = {
 			text = decision_sb_natal_unload_refugees_protectorate_possible_tt
@@ -90,7 +93,10 @@ decision_sb_natal_repeal_shepstone_direct_annex = {
 	possible = {
 		custom_tooltip = {
 			text = sb_natal_shepstone_repeal_lock_tt
-			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+			NOR = {
+				has_variable = sb_natal_shepstone_repeal_locked_var
+				has_global_variable = sb_natal_shepstone_repeal_locked_global_var
+			}
 		}
 		custom_tooltip = {
 			text = decision_sb_natal_repeal_shepstone_direct_annex_possible_tt

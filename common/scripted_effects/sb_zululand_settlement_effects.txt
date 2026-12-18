@@ -985,6 +985,15 @@ sb_zululand_unload_zulu_refugees = {
 		}
 		# This route repeals Shepstone without Natal's domestic repeal penalties and suppresses .055.
 		set_variable = sb_natal_shepstone_repeal_response_resolved_var
+		hidden_effect = {
+			set_global_variable = sb_natal_shepstone_tracked_global_var
+			set_global_variable = sb_natal_shepstone_resolved_global_var
+			set_global_variable = sb_natal_shepstone_repealed_global_var
+			if = {
+				limit = { has_global_variable = sb_natal_shepstone_repeal_locked_global_var }
+				remove_global_variable = sb_natal_shepstone_repeal_locked_global_var
+			}
+		}
 		active_law:lawgroup_land_reform ?= {
 			every_scope_amendment = {
 				limit = { type = amendment_type:amendment_sb_shepstone_system }
@@ -1006,7 +1015,10 @@ sb_natal_unload_zulu_refugees_protectorate = {
 			has_variable = sb_natal_gradual_zulu_restoration_var
 			sb_natal_has_shepstone_system = yes
 			NOT = { has_variable = sb_zululand_refugees_unloaded_var }
-			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+			NOR = {
+				has_variable = sb_natal_shepstone_repeal_locked_var
+				has_global_variable = sb_natal_shepstone_repeal_locked_global_var
+			}
 			s:STATE_NATAL.region_state:NAL ?= { any_scope_pop = { culture = cu:zulu is_pop_type = peasants total_size > 0 } }
 			c:ZUL ?= {
 				is_country_alive = yes
@@ -1038,6 +1050,15 @@ sb_natal_unload_zulu_refugees_protectorate = {
 		}
 		# Repeal Shepstone without Natal's Zulu National Movement penalties and suppress .055.
 		set_variable = sb_natal_shepstone_repeal_response_resolved_var
+		hidden_effect = {
+			set_global_variable = sb_natal_shepstone_tracked_global_var
+			set_global_variable = sb_natal_shepstone_resolved_global_var
+			set_global_variable = sb_natal_shepstone_repealed_global_var
+			if = {
+				limit = { has_global_variable = sb_natal_shepstone_repeal_locked_global_var }
+				remove_global_variable = sb_natal_shepstone_repeal_locked_global_var
+			}
+		}
 		active_law:lawgroup_land_reform ?= {
 			every_scope_amendment = {
 				limit = { type = amendment_type:amendment_sb_shepstone_system }
@@ -1060,7 +1081,10 @@ sb_natal_repeal_shepstone_direct_annex = {
 				has_variable = sb_natal_zulu_restoration_resolved_var
 			}
 			sb_natal_has_shepstone_system = yes
-			NOT = { has_variable = sb_natal_shepstone_repeal_locked_var }
+			NOR = {
+				has_variable = sb_natal_shepstone_repeal_locked_var
+				has_global_variable = sb_natal_shepstone_repeal_locked_global_var
+			}
 			NOT = { has_variable = sb_natal_shepstone_repeal_response_pending_var }
 			NOT = { has_variable = sb_natal_shepstone_repeal_response_resolved_var }
 			any_scope_state = { state_region = s:STATE_ZULULAND }

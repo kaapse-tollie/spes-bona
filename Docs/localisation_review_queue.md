@@ -1389,10 +1389,14 @@ New/updated `# ### TO REVIEW ###` event and journal namespaces: `je_sb_gaza_succ
 | `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_social_crown` | Temporary Gaza contested-crown social-monarchy law name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_social_crown_desc` | Temporary Gaza contested-crown social-monarchy law description. |
 
-## Patch 0.23.4 — Nguni Nation D3-B Territorial Rules — 18 December 2026
+## Patch 0.23.4 — Nguni Nation D3-B Territorial Rules & British Colonial Re-establishment — 18 December 2026
 
-Updated `# ### TO REVIEW ###` namespace: `je_sb_nguni_nation` (`je_sb_nguni_nation_status` aligned to D3-B completion: full Zululand, full Lourenço Marques, and Eastern Transvaal foothold).
+Updated `# ### TO REVIEW ###` namespace: `je_sb_nguni_nation` (`je_sb_nguni_nation_status` aligned to D3-B completion: full Zululand, full Lourenço Marques, and Eastern Transvaal foothold). Previously queued `sb_nguni_formation_lands_tt` and `sb_gaza_direct_administration` notes updated above to keep review-queue rows unique. Zero `# ### REVIEWED ###` namespaces edited.
 
 | File | Key | Notes |
 |---|---|---|
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_activation_lands_tt` | D3-B Potential JE activation tooltip: full Zululand and Lourenço Marques foothold (direct or direct Nguni level-1 subject). |
+| `localization/english/sb_natal_crisis_l_english.yml` | `decision_sb_reestablish_british_natal` | Peacetime British decision title to re-establish an annexed Colony of Natal. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `decision_sb_reestablish_british_natal_desc` | Peacetime British decision description for re-establishing Natal Colony. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `decision_sb_reestablish_cape_colony` | Peacetime British decision title to re-establish an annexed Cape Colony. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `decision_sb_reestablish_cape_colony_desc` | Peacetime British decision description for re-establishing Cape Colony. |
