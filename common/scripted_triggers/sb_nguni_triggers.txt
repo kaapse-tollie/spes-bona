@@ -11,14 +11,6 @@ sb_nguni_nation_candidate = {
 	NOT = { has_variable = sb_nguni_nation_completed_var }
 }
 
-sb_nguni_nation_available = {
-	sb_nguni_nation_candidate = yes
-	OR = {
-		has_technology_researched = nationalism
-		sb_nguni_controls_core_eastern_sphere_land = yes
-	}
-}
-
 sb_is_nguni_annexable_level_one_subject_of_root = {
 	sb_is_annexable_level_one_subject_of_root = yes
 	OR = {
@@ -44,10 +36,28 @@ sb_nguni_has_foothold = {
 	}
 }
 
-sb_nguni_controls_core_eastern_sphere_land = {
-	s:STATE_ZULULAND = { sb_nguni_has_foothold = yes }
-	s:STATE_EAST_TRANSVAAL = { sb_nguni_has_foothold = yes }
+# State region scope. Every split must belong to root or an annexable level-1 Nguni subject.
+sb_nguni_controls_full_region = {
+	any_scope_state = { always = yes }
+	NOT = {
+		any_scope_state = {
+			owner = {
+				NOT = { this = root }
+				NOT = { sb_is_nguni_annexable_level_one_subject_of_root = yes }
+			}
+		}
+	}
+}
+
+sb_nguni_controls_activation_land = {
+	s:STATE_ZULULAND = { sb_nguni_controls_full_region = yes }
 	s:STATE_LOURENCO_MARQUES = { sb_nguni_has_foothold = yes }
+}
+
+sb_nguni_controls_core_eastern_sphere_land = {
+	s:STATE_ZULULAND = { sb_nguni_controls_full_region = yes }
+	s:STATE_LOURENCO_MARQUES = { sb_nguni_controls_full_region = yes }
+	s:STATE_EAST_TRANSVAAL = { sb_nguni_has_foothold = yes }
 }
 
 sb_xho_owns_all_rharhabe_frontier_provinces = {

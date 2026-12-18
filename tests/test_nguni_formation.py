@@ -29,6 +29,8 @@ EFFECTS.update({k: v for k, v in definitions('common/scripted_effects/sb_eastern
 BIRTH, REACTION = 'sb_formation.020', 'sb_formation.030'
 EVENTS = {key: block('events/sb_formation_events.txt', key) for key in (BIRTH, REACTION)}
 COMPLETED = 'sb_nguni_nation_completed_var'
+SHOWN = field(JE, 'is_shown_when_inactive')
+POSSIBLE = field(JE, 'possible')
 OVERLORD = 'sb_cap_xho_client_overlord_scope'
 FIRED = 'sb_ngn_birth_of_new_nation_fired_var'
 CORE = ('ZULULAND', 'EAST_TRANSVAAL', 'LOURENCO_MARQUES')
@@ -114,6 +116,13 @@ class JournalAndFormationTests(unittest.TestCase):
         self.assertEqual('je_group_historical_content', field(JE, 'group'))
         for key in ('header', 'effect_header', 'conclusion_desc'):
             self.assertTrue(field(OUTCOME, key))
+        self.assertCountEqual(['cd:' + tag for tag in FOUNDERS], direct(field(SHOWN, 'OR'), 'country_definition'))
+        self.assertEqual(['no'], direct(POSSIBLE, 'is_subject'))
+        self.assertEqual([[('text', '=', 'sb_nguni_activation_lands_tt'),
+                           ('sb_nguni_controls_activation_land', '=', 'yes')]], direct(POSSIBLE, 'custom_tooltip'))
+        self.assertNotIn('sb_nguni_nation_available', TRIGGERS)
+        for gate in (COMPLETE, FORM):
+            self.assertEqual(['yes'], list(nested(gate, 'sb_nguni_controls_core_eastern_sphere_land')))
         for tag, tech, land in product((*FOUNDERS, 'NGI', 'CAP'), (True, False), (True, False)):
             rt = NguniRuntime(tag)
             actor = rt.founder
@@ -121,8 +130,8 @@ class JournalAndFormationTests(unittest.TestCase):
                 actor['technologies'].clear()
             if not land:
                 rt.refs['s:STATE_ZULULAND']['states'].clear()
-            for gate in ('possible', 'is_shown_when_inactive'):
-                self.assertEqual(tag in FOUNDERS and (tech or land), rt.condition(field(JE, gate), actor))
+            self.assertEqual(tag in FOUNDERS, rt.condition(SHOWN, actor))
+            self.assertEqual(tag in FOUNDERS and land, rt.condition(POSSIBLE, actor), (tag, tech, land))
             self.assertEqual(tag in FOUNDERS and tech and land, rt.condition(COMPLETE, actor))
         for reason in ('subject', 'formed', 'completed'):
             rt = NguniRuntime()
@@ -132,7 +141,8 @@ class JournalAndFormationTests(unittest.TestCase):
                 rt.country_for('NGN', alive=True)
             else:
                 rt.founder['vars'][COMPLETED] = 1
-            for gate in (field(JE, 'possible'), field(JE, 'is_shown_when_inactive'), COMPLETE):
+            self.assertEqual(reason == 'subject', rt.condition(SHOWN, rt.founder), reason)
+            for gate in (POSSIBLE, COMPLETE):
                 self.assertFalse(rt.condition(gate, rt.founder), reason)
             self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), rt.founder))
 
@@ -172,24 +182,45 @@ class JournalAndFormationTests(unittest.TestCase):
             self.assertTrue(rt.condition(FORM, rt.founder), (culture, amount))
             rt.fervor[culture] = 24.99
 
-    def test_each_core_accepts_a_single_qualifying_split_at_both_stages(self):
-        for region, gate in product(CORE, (COMPLETE, FORM)):
+    def test_opening_and_both_final_gates_distinguish_full_regions_from_footholds(self):
+        for region, gate in product(CORE, (POSSIBLE, COMPLETE, FORM)):
+            rt = NguniRuntime()
+            if gate is FORM:
+                rt.founder['vars'][COMPLETED] = 1
+            foreign = rt.country_for('POR', alive=True)
+            states = rt.refs['s:STATE_' + region]['states']
+            opening = gate is POSSIBLE
+            optional = opening and region == 'EAST_TRANSVAAL'
+            full = region == 'ZULULAND' or (not opening and region == 'LOURENCO_MARQUES')
+            for owners, expected in (([], optional), ([foreign], optional), ([rt.founder], True),
+                                     ([rt.founder, foreign], not full), ([foreign, rt.founder], not full)):
+                states[:] = [{'owner': owner} for owner in owners]
+                self.assertEqual(expected, rt.condition(gate, rt.founder),
+                                 (region, opening, [owner['id'] for owner in owners]))
+
+    def test_only_direct_annexable_nguni_subjects_can_supply_a_missing_split(self):
+        for region, gate in product(CORE, (POSSIBLE, COMPLETE, FORM)):
+            opening = gate is POSSIBLE
+            if opening and region == 'EAST_TRANSVAAL':
+                continue
             rt = NguniRuntime()
             if gate is FORM:
                 rt.founder['vars'][COMPLETED] = 1
             foreign = rt.country_for('POR', alive=True)
             client = rt.country_for('TST', alive=True, primary_cultures={'cu:swazi'})
+            full = region == 'ZULULAND' or (not opening and region == 'LOURENCO_MARQUES')
             states = rt.refs['s:STATE_' + region]['states']
-            states[:] = [{'owner': foreign}]
-            self.assertFalse(rt.condition(gate, rt.founder), region)
-            states.append({'owner': client})
-            for lord, kind in product((foreign, rt.founder), (*ANNEXABLE, 'tributary', 'colony', 'crown_land')):
+            states[:] = [{'owner': rt.founder if full else foreign}, {'owner': client}]
+            for lord, kind in product((foreign, rt.founder), (*ANNEXABLE, *LEVEL_TWO, *OTHER_LEVEL_ONE)):
                 client.update(overlord=lord, is_subject_type='subject_type_' + kind)
                 self.assertEqual(lord is rt.founder and kind in ANNEXABLE, rt.condition(gate, rt.founder),
                                  (region, lord['id'], kind))
             client.update(primary_cultures={'cu:tsonga'}, is_subject_type='subject_type_vassal')
             self.assertFalse(rt.condition(gate, rt.founder))
-            states.append({'owner': rt.founder})
+            client.update(primary_cultures={'cu:swazi'}, overlord=rt.country_for('MID', alive=True, overlord=rt.founder))
+            self.assertFalse(rt.condition(gate, rt.founder))
+            client['overlord'] = rt.founder
+            states[:] = [{'owner': client}]
             self.assertTrue(rt.condition(gate, rt.founder))
 
     def test_each_other_kingdom_must_be_dead_or_directly_annexable(self):
@@ -233,6 +264,7 @@ class JournalAndFormationTests(unittest.TestCase):
                  'sb_natal_guns_bargain_generation_scope', 'sb_natal_refusal_generation_scope')
         eastern = ('sb_zulu_swazi_war_active_var', 'sb_zulu_gaza_followup_pending_var',
                    'sb_zulu_swazi_outcome_delivery_pending_var')
+        self.assertNotIn('sb_nguni_nation_available', TRIGGERS)
         for gate in (COMPLETE, FORM):
             rt = NguniRuntime('GZA')
             if gate is FORM:

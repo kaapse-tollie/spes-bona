@@ -532,7 +532,7 @@ Zulu-facing event namespaces `sb_natal_crisis.020`, `.026`, `.080`, `.081` and `
 | --- | --- | --- |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_no_diplomatic_play_tt` | TO REVIEW: readable requirements; predicates unchanged. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_settlements_resolved_tt` | TO REVIEW: readable requirements; predicates unchanged. |
-| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_formation_lands_tt` | TO REVIEW: readable requirements; predicates unchanged. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_formation_lands_tt` | Updated to D3-B completion/formation rule: full Zululand, full Lourenço Marques, and Eastern Transvaal foothold (direct or direct Nguni level-1 subject). |
 
 ## 26 October: sons' adulthood and weekly firearms
 
@@ -1388,3 +1388,11 @@ New/updated `# ### TO REVIEW ###` event and journal namespaces: `je_sb_gaza_succ
 | `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_crown_desc` | Temporary Gaza contested-crown monarchy law description. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_social_crown` | Temporary Gaza contested-crown social-monarchy law name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_social_crown_desc` | Temporary Gaza contested-crown social-monarchy law description. |
+
+## Patch 0.23.4 — Nguni Nation D3-B Territorial Rules — 18 December 2026
+
+Updated `# ### TO REVIEW ###` namespace: `je_sb_nguni_nation` (`je_sb_nguni_nation_status` aligned to D3-B completion: full Zululand, full Lourenço Marques, and Eastern Transvaal foothold).
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_activation_lands_tt` | D3-B Potential JE activation tooltip: full Zululand and Lourenço Marques foothold (direct or direct Nguni level-1 subject). |

@@ -150,6 +150,22 @@ class FormationRuntime(SettlementRuntime):
 
 
 class NationalismTests(unittest.TestCase):
+    def test_bst_can_see_nationhood_before_independence_or_control_of_vrystaat(self):
+        shown = field(JOURNAL, 'is_shown_when_inactive')
+        possible = field(JOURNAL, 'possible')
+        for tag, formed, completed in product(('BST', 'ZUL', 'STA'), (False, True), (False, True)):
+            rt = FormationRuntime()
+            actor = rt.scopes['root'] = rt.country_for(tag, alive=True)
+            if formed:
+                rt.country_for('STA', alive=True)
+            if completed:
+                actor['vars'][COMPLETED] = 1
+            for subject, owns in product((False, True), repeat=2):
+                actor['overlord'] = rt.country_for('GBR') if subject else None
+                actor['owns_entire_state_region'] = {'STATE_VRYSTAAT'} if owns else set()
+                self.assertEqual(tag == 'BST' and not formed and not completed, rt.condition(shown, actor))
+                self.assertEqual(tag == 'BST' and not subject and owns, rt.condition(possible, actor))
+
     def test_completion_only_unlocks_free_individual_decisions(self):
         self.assertEqual([('set_variable', '=', COMPLETED),
                           ('custom_tooltip', '=', 'sb_bst_unlock_uplift_decisions_tt')], COMPLETION)

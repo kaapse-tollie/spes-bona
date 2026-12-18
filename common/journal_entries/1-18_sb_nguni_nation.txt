@@ -4,9 +4,31 @@
 	group = je_group_historical_content
 	icon = "gfx/interface/icons/invention_icons/nationalism.dds"
 
-	is_shown_when_inactive = { sb_nguni_nation_available = yes }
+	is_shown_when_inactive = {
+		OR = {
+			country_definition = cd:ZUL
+			country_definition = cd:SWZ
+			country_definition = cd:GZA
+		}
+		NOT = { exists = c:NGN }
+		NOT = { has_variable = sb_nguni_nation_completed_var }
+	}
+
 	possible = {
-		hidden_trigger = { sb_nguni_nation_available = yes }
+		hidden_trigger = {
+			OR = {
+				country_definition = cd:ZUL
+				country_definition = cd:SWZ
+				country_definition = cd:GZA
+			}
+			NOT = { exists = c:NGN }
+			NOT = { has_variable = sb_nguni_nation_completed_var }
+		}
+		is_subject = no
+		custom_tooltip = {
+			text = sb_nguni_activation_lands_tt
+			sb_nguni_controls_activation_land = yes
+		}
 	}
 
 	status_desc = {

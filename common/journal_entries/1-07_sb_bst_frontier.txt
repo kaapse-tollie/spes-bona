@@ -243,6 +243,12 @@ je_sb_sotho_tswana_nation = {
 
 	icon = "gfx/interface/icons/invention_icons/nationalism.dds"
 
+	is_shown_when_inactive = {
+		country_definition = cd:BST
+		NOT = { exists = c:STA }
+		NOT = { has_variable = sb_sotho_tswana_nation_completed_var }
+	}
+
 	possible = {
 		country_definition = cd:BST
 		is_subject = no

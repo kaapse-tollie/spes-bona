@@ -28,6 +28,7 @@ FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558f
 # Sotho-Tswana nationhood also requires National Supremacy at completion.
 SOTHO_TSWANA_COMPLETE_EFFECT = "63e70a372911bcccd03643565d7af2cac296c2931868425722d83bc507520520"
 SOTHO_TSWANA_COMPLETE_TRIGGER = "10f443e9961b0a69ecda618fe29b3425da70e9c378d87b234824d58637665a8d"
+SOTHO_TSWANA_RETAINED_FIELDS = "fab0ae82e4ccf971a1b00ebe3f10edf8c8640617c875d566c6b9918efce3ecf6"
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
 # The retired entry no longer writes a separate consolidation receipt.
@@ -167,6 +168,11 @@ class JournalMigrationTests(unittest.TestCase):
                     retained_fields = ZPB_UNITY_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_transvaal_unity':
                     retained_fields = TRANSVAAL_UNITY_RETAINED_FIELDS
+                elif record['key'] == 'je_sb_sotho_tswana_nation':
+                    # Potential visibility is the sole addition to the pre-port fields.
+                    self.assertEqual(retained_fields, digest([n for n in nodes if n[0] not in
+                                     ('outcome', 'activation_description', 'is_shown_when_inactive')]))
+                    retained_fields = SOTHO_TSWANA_RETAINED_FIELDS
                 self.assertEqual(retained_fields,
                                  digest([n for n in nodes if n[0] not in ('outcome', 'activation_description')]))
                 if record['key'] == 'je_sb_cape_politics':
