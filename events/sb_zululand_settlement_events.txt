@@ -12,9 +12,21 @@ sb_zululand_settlement.001 = {
 	duration = 3
 
 	trigger = {
-		country_definition = cd:GBR
-		has_variable = sb_zululand_postwar_handoff_pending_var
-		sb_zululand_under_british_postwar_control = yes
+		has_variable = sb_zululand_postwar_handoff_event_open_var
+		sb_zululand_postwar_handoff_ready = yes
+	}
+
+	immediate = {
+		set_variable = { name = sb_zululand_postwar_handoff_event_open_var days = 120 }
+	}
+
+	cancellation_trigger = {
+		OR = {
+			NOT = { has_variable = sb_zululand_postwar_handoff_pending_var }
+			NOT = { has_variable = sb_zululand_postwar_handoff_event_open_var }
+			has_variable = sb_zululand_postwar_handoff_resolved_var
+			sb_zululand_postwar_handoff_permanently_lost = yes
+		}
 	}
 
 	option = {
@@ -22,7 +34,15 @@ sb_zululand_settlement.001 = {
 		default_option = yes
 		custom_tooltip = sb_zululand_settlement.001.a.tt
 		custom_tooltip = sb_zululand_settlement.001.a.tt.government
-		hidden_effect = { if = { limit = { sb_zululand_under_british_postwar_control = yes } sb_zululand_handoff_to_natal = yes } }
+		hidden_effect = {
+			if = {
+				limit = {
+					has_variable = sb_zululand_postwar_handoff_event_open_var
+					sb_zululand_postwar_handoff_ready = yes
+				}
+				sb_zululand_handoff_to_natal = yes
+			}
+		}
 		ai_chance = { base = 1000 }
 	}
 
@@ -32,7 +52,15 @@ sb_zululand_settlement.001 = {
 		custom_tooltip = sb_zululand_settlement.001.b.tt
 		custom_tooltip = sb_zululand_settlement.001.b.tt.radicals
 		custom_tooltip = sb_zululand_settlement.001.b.tt.movement
-		hidden_effect = { if = { limit = { sb_zululand_under_british_postwar_control = yes } sb_zululand_apply_direct_british_administration = yes } }
+		hidden_effect = {
+			if = {
+				limit = {
+					has_variable = sb_zululand_postwar_handoff_event_open_var
+					sb_zululand_postwar_handoff_ready = yes
+				}
+				sb_zululand_apply_direct_british_administration = yes
+			}
+		}
 		ai_chance = { base = 0 }
 	}
 }

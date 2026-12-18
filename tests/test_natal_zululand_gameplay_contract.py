@@ -601,6 +601,77 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
         self.assertIn("country_definition = cd:KLR", klr_conversion)
         self.assertEqual(1, finalize.count("change_tag = NAL"))
 
+    def test_manual_handoff_rechecks_peace_control_and_reservation_before_dispatch(self):
+        from tests.test_not_grouping import definition, field
+        from tests.test_zululand_postwar_settlement import BritishHandoff
+
+        decision = definition("common/decisions/sb_anglo_zulu_decisions.txt",
+                              "decision_sb_transfer_zululand_to_natal_colony")
+        possible = field(decision, "possible")
+        taken = field(field(decision, "when_taken"), "hidden_effect")
+        for actor in ("gbr", "nal", "zul"):
+            for busy in ("is_at_war", "is_active_in_diplomatic_play"):
+                with self.subTest(actor=actor, busy=busy):
+                    r = BritishHandoff()
+                    del r.gbr["vars"][r.pending]
+                    country = getattr(r, actor)
+                    country[busy] = True
+                    self.assertFalse(r.condition(possible, r.gbr))
+                    r.effect(taken, r.gbr)
+                    self.assertEqual({r.royal: 1}, r.gbr["vars"])
+                    self.assertNotIn("events", r.gbr)
+                    country[busy] = False
+                    self.assertTrue(r.condition(possible, r.gbr))
+                    r.effect(taken, r.gbr)
+                    self.assertTrue(r.eligible("trigger"))
+                    self.assertEqual(["sb_zululand_settlement.001"], r.gbr["events"])
+                    country[busy] = True
+                    self.assertFalse(r.eligible("trigger"))
+
+        for change in ("control", "pending", "resolved"):
+            with self.subTest(change=change):
+                r = BritishHandoff()
+                del r.gbr["vars"][r.pending]
+                self.assertTrue(r.condition(possible, r.gbr))
+                if change == "control":
+                    r.zul["overlord"] = None
+                else:
+                    r.gbr["vars"][getattr(r, change)] = 1
+                before = r.gbr["vars"].copy()
+                r.effect(taken, r.gbr)
+                self.assertEqual(before, r.gbr["vars"])
+                self.assertNotIn("events", r.gbr)
+
+    def test_manual_british_handoff_uses_the_same_held_reservation_as_monthly_delivery(self):
+        from tests.test_not_grouping import definition, field, walk
+        from tests.test_zululand_postwar_settlement import BritishHandoff
+
+        decision = definition("common/decisions/sb_anglo_zulu_decisions.txt",
+                              "decision_sb_transfer_zululand_to_natal_colony")
+        taken = field(field(decision, "when_taken"), "hidden_effect")
+        immediate = field(BritishHandoff.event, "immediate")
+        for path, days in ((taken, "7"), (BritishHandoff.monthly, "7"), (immediate, "120")):
+            timers = [v for k, _, v in walk(path) if k == "set_variable" and isinstance(v, list)
+                      and field(v, "name") == BritishHandoff.popup]
+            self.assertEqual([days], [field(v, "days") for v in timers])
+        r = BritishHandoff()
+        del r.gbr["vars"][r.pending]
+        self.assertTrue(r.condition(field(decision, "possible"), r.gbr))
+        r.effect(taken, r.gbr)
+        self.assertNotIn(r.delay, r.gbr["vars"])
+        self.assertTrue(r.eligible("trigger"))
+        self.assertFalse(r.condition(field(decision, "possible"), r.gbr))
+        r.pulse()
+        self.assertEqual(["sb_zululand_settlement.001"], r.gbr["events"])
+        r.nal["overlord"] = r.foreign
+        r.pulse()
+        self.assertTrue(r.eligible("cancellation_trigger"))
+        r.nal["overlord"] = r.gbr
+        for answer in r.choices:
+            r.effect(answer, r.gbr)
+        self.assertEqual([], r.calls)
+        self.assertEqual({r.royal: 1}, r.gbr["vars"])
+
     def test_british_handoff_can_span_both_states_but_homeland_cannot(self):
         colony_path = "common/scripted_effects/sb_natalia_colony_effects.txt"
         handoff = object_block(colony_path, "sb_assign_british_natal_colony_territory")

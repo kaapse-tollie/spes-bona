@@ -50,7 +50,91 @@ sb_zululand_under_british_postwar_control = {
 	}
 }
 
+sb_zululand_postwar_participants_at_peace = {
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	c:NAL ?= { is_at_war = no is_active_in_diplomatic_play = no }
+	NOT = {
+		c:ZUL ?= {
+			is_country_alive = yes
+			OR = { is_at_war = yes is_active_in_diplomatic_play = yes }
+		}
+	}
+}
 
+sb_zululand_postwar_handoff_ready = {
+	has_variable = sb_zululand_postwar_handoff_pending_var
+	NOT = { has_variable = sb_zululand_postwar_handoff_resolved_var }
+	NOT = { has_variable = sb_zululand_postwar_handoff_not_before_var }
+	sb_zululand_postwar_participants_at_peace = yes
+	sb_zululand_under_british_postwar_control = yes
+}
+
+# A split British holding or an unfinished restoration is not evidence of conquest.
+sb_zululand_postwar_foreign_owner = {
+	is_country_alive = yes
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	OR = {
+		AND = { country_definition = cd:NRP sb_hamu_republic_founded = yes }
+		NOR = {
+			country_definition = cd:GBR
+			country_definition = cd:NAL
+			country_definition = cd:ZUL
+			is_subject_of = c:GBR
+		}
+	}
+}
+
+# Only a confirmed transfer, a superseding Natal protectorate or the loss of
+# the restoration footprint retires an offer. Pact replacement can leave a gap.
+sb_zululand_postwar_handoff_permanently_lost = {
+	country_definition = cd:GBR
+	has_variable = sb_zululand_postwar_handoff_pending_var
+	OR = {
+		NOT = { c:NAL ?= { is_country_alive = yes } }
+		AND = {
+			sb_zululand_postwar_participants_at_peace = yes
+			c:NAL ?= { NOT = { has_variable = sb_klip_river_secession_settlement_pending_var } }
+			OR = {
+				c:NAL ?= { is_subject = yes NOT = { is_subject_of = c:GBR } }
+				c:NAL ?= { sb_zululand_normalized_nal_protectorate = yes }
+				c:ZUL ?= {
+					is_country_alive = yes
+					is_subject = yes
+					NOT = { is_subject_of = c:GBR }
+					NOT = { AND = { exists = c:NAL is_direct_subject_of = c:NAL } }
+				}
+				AND = {
+					NOT = { c:ZUL ?= { is_country_alive = yes any_scope_state = { state_region = s:STATE_ZULULAND } } }
+					OR = {
+						AND = {
+							sb_hamu_republic_founded = no
+							s:STATE_ZULULAND = {
+								any_scope_state = { always = yes }
+								NOT = {
+									any_scope_state = {
+										NOT = { owner = { sb_zululand_postwar_foreign_owner = yes } }
+									}
+								}
+							}
+						}
+						AND = {
+							sb_hamu_republic_founded = yes
+							any_in_list = { variable = sb_hamu_residual_land always = yes }
+							NOT = {
+								any_in_list = {
+									variable = sb_hamu_residual_land
+									NOT = { state.owner ?= { sb_zululand_postwar_foreign_owner = yes } }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
 
 sb_zululand_normalized_nal_protectorate = {
 	country_definition = cd:NAL

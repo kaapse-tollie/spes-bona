@@ -755,6 +755,18 @@ sb_join_trn_to_active_natal_war = {
 	}
 }
 
+# The .070 receipt survives the loss of its counterparty. Only settlements
+# outside that event (including the Highveld callers) may use the current tag.
+sb_natalia_save_settlement_counterparty = {
+	if = {
+		limit = { exists = scope:sb_natal_terminal_receipt_scope }
+		scope:sb_natal_terminal_counterparty_scope ?= { save_temporary_scope_as = sb_natalia_settlement_counterparty }
+	}
+	else = {
+		c:ZUL ?= { save_temporary_scope_as = sb_natalia_settlement_counterparty }
+	}
+}
+
 sb_found_natalia_peacefully = {
 	save_scope_as = sb_natalia_peaceful_founder_scope
 	random_scope_character = {
@@ -765,6 +777,7 @@ sb_found_natalia_peacefully = {
 	}
 	sb_create_natalia_frontier_republic_if_missing = yes
 	sb_assign_natalia_frontier_territory = yes
+	sb_natalia_save_settlement_counterparty = yes
 	c:NAL ?= {
 		set_variable = { name = keep_current_ruler_var days = 7 }
 		# Muster before commissioning or transferring generals, which otherwise
@@ -838,10 +851,11 @@ sb_found_natalia_peacefully = {
 		}
 		if = {
 			limit = {
-				NOT = { has_truce_with = c:ZUL }
+				scope:sb_natalia_settlement_counterparty ?= { is_country_alive = yes }
+				NOT = { has_truce_with = scope:sb_natalia_settlement_counterparty }
 			}
 			create_bidirectional_truce = {
-				country = c:ZUL
+				country = scope:sb_natalia_settlement_counterparty
 				months = 120
 			}
 		}
@@ -862,6 +876,7 @@ sb_found_natalia_peacefully = {
 sb_found_natalia_after_blood_river = {
 	sb_create_natalia_republic_if_missing = yes
 	sb_assign_natalia_republic_territory = yes
+	sb_natalia_save_settlement_counterparty = yes
 	# The commando must exist before Pretorius arrives or is commissioned.
 	c:NAL ?= {
 		set_variable = { name = keep_current_ruler_var days = 7 }
@@ -890,9 +905,12 @@ sb_found_natalia_after_blood_river = {
 		ruler ?= {
 			transfer_to_formation = scope:sb_natalia_commando_scope
 		}
-		create_bidirectional_truce = {
-			country = c:ZUL
-			months = 120
+		if = {
+			limit = { scope:sb_natalia_settlement_counterparty ?= { is_country_alive = yes } }
+			create_bidirectional_truce = {
+				country = scope:sb_natalia_settlement_counterparty
+				months = 120
+			}
 		}
 	}
 	c:NAL ?= { sb_ensure_boer_republic_compacts_for_root = yes }
@@ -906,8 +924,11 @@ sb_found_natalia_after_blood_river = {
 		}
 		remove_variable = sb_trn_joined_natal_war_var
 	}
-	c:ZUL ?= {
-		remove_variable = sb_natal_war_active_var
+	scope:sb_natalia_settlement_counterparty ?= {
+		if = {
+			limit = { is_country_alive = yes has_variable = sb_natal_war_active_var }
+			remove_variable = sb_natal_war_active_var
+		}
 	}
 	c:TRN ?= {
 		if = {
@@ -937,9 +958,9 @@ sb_found_natalia_after_guns_bargain_rejection = {
 		limit = { has_variable = sb_trn_joined_natal_war_var }
 		remove_variable = sb_trn_joined_natal_war_var
 	}
-	c:ZUL ?= {
+	scope:sb_natalia_settlement_counterparty ?= {
 		if = {
-			limit = { has_variable = sb_natal_guns_bargain_war_var }
+			limit = { is_country_alive = yes has_variable = sb_natal_guns_bargain_war_var }
 			remove_variable = sb_natal_guns_bargain_war_var
 		}
 	}

@@ -545,6 +545,12 @@ sb_zululand_postwar_monthly_housekeeping = {
 		sb_british_clear_preannex_zulu_royal_house = yes
 	}
 	if = {
+		limit = { sb_zululand_postwar_handoff_permanently_lost = yes }
+		remove_variable = sb_zululand_postwar_handoff_pending_var
+		if = { limit = { has_variable = sb_zululand_postwar_handoff_not_before_var } remove_variable = sb_zululand_postwar_handoff_not_before_var }
+		if = { limit = { has_variable = sb_zululand_postwar_handoff_event_open_var } remove_variable = sb_zululand_postwar_handoff_event_open_var }
+	}
+	else_if = {
 		limit = {
 			country_definition = cd:GBR
 			NOT = { has_variable = sb_zululand_postwar_handoff_resolved_var }
@@ -556,12 +562,10 @@ sb_zululand_postwar_monthly_housekeeping = {
 	if = {
 		limit = {
 			country_definition = cd:GBR
-			has_variable = sb_zululand_postwar_handoff_pending_var
-			NOT = { has_variable = sb_zululand_postwar_handoff_not_before_var }
 			NOT = { has_variable = sb_zululand_postwar_handoff_event_open_var }
-			sb_zululand_under_british_postwar_control = yes
+			sb_zululand_postwar_handoff_ready = yes
 		}
-		set_variable = { name = sb_zululand_postwar_handoff_event_open_var days = 120 }
+		set_variable = { name = sb_zululand_postwar_handoff_event_open_var days = 7 }
 		trigger_event = { id = sb_zululand_settlement.001 days = 1 popup = yes }
 	}
 	if = {

@@ -2,6 +2,9 @@ from pathlib import Path
 import re
 import unittest
 
+from tests.test_not_grouping import definition, field
+from tests.test_v022b_union_and_federation import SettlementRuntime
+from tests.test_zulu_court_politics import definitions
 from tools import validate
 
 
@@ -62,6 +65,254 @@ def province_values(source: str) -> set[str]:
     return set(re.findall(r"x[0-9A-F]{6}", match.group(1)))
 
 
+class BritishHandoff(SettlementRuntime):
+    pending = "sb_zululand_postwar_handoff_pending_var"
+    delay = "sb_zululand_postwar_handoff_not_before_var"
+    popup = "sb_zululand_postwar_handoff_event_open_var"
+    resolved = "sb_zululand_postwar_handoff_resolved_var"
+    royal = "sb_british_zulu_preannex_royal_house_archived_var"
+    klip = "sb_klip_river_secession_settlement_pending_var"
+    territory = "STATE_ZULULAND"
+    script = "common/scripted_effects/sb_zululand_settlement_effects.txt"
+    monthly = definition(script, "sb_zululand_postwar_monthly_housekeeping")
+    queue = definition(script, "sb_zululand_queue_british_handoff")
+    event = definition("events/sb_zululand_settlement_events.txt", "sb_zululand_settlement.001")
+    choices = [field(v, "hidden_effect") for k, _, v in event if k == "option"]
+
+    def __init__(self):
+        super().__init__()
+        self.triggers.update(definitions("common/scripted_triggers/sb_zululand_settlement_triggers.txt"))
+        self.gbr = self.scopes["root"] = self.country_for("GBR", alive=True)
+        self.nal = self.country_for("NAL", alive=True, overlord=self.gbr)
+        self.nal["vars"]["sb_natalia_british_colony_resolved_var"] = 1
+        self.zul = self.country_for("ZUL", alive=True, overlord=self.gbr, is_ai=True,
+                                    owns_entire_state_region={self.territory})
+        self.region = self.refs["s:STATE_ZULULAND"] = dict(id=self.territory)
+        self.set_owners(self.zul)
+        self.foreign = self.country_for("FRA", alive=True, owns_entire_state_region={self.territory})
+        self.gbr["vars"].update({self.pending: 1, self.royal: 1})
+        self.global_vars["sb_zululand_archived_technologies"] = ["flintlock_rifles"]
+        self.calls = []
+        self.day = 0
+        self.popup_expires = None
+        self.arrival = None
+
+    def set_owners(self, *owners):
+        self.owner = owners[0] if owners else None
+        for state in self.region.get("states", []):
+            state["owner"]["states"].remove(state)
+        self.region["states"] = []
+        for owner in owners:
+            state = dict(state_region=self.region, owner=owner)
+            self.region["states"].append(state)
+            owner["states"].append(state)
+
+    def ref(self, key, scope, prev=None):
+        if key == "p:xBE6FEE.state.owner":
+            return self.owner
+        return super().ref(key, scope, prev)
+
+    def condition(self, nodes, scope, prev=None):
+        for node in nodes:
+            key, _, value = node
+            if key == "is_subject_of":
+                overlord = scope.get("overlord")
+                while overlord and overlord is not self.ref(value, scope):
+                    overlord = overlord.get("overlord")
+                if not overlord:
+                    return False
+            elif not super().condition([node], scope, prev):
+                return False
+        return True
+
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key == "set_variable" and isinstance(value, list) and field(value, "name") == self.popup:
+                self.popup_expires = self.day + int(field(value, "days"))
+            if key == "trigger_event" and field(value, "id") == "sb_zululand_settlement.001":
+                assert self.eligible("trigger")
+                self.arrival = self.day + int(field(value, "days"))
+            if key == "sb_zululand_queue_british_handoff":
+                self.effect(self.queue, scope)
+            elif key in ("sb_zululand_handoff_to_natal", "sb_zululand_apply_direct_british_administration"):
+                self.calls.append(key)
+            elif key != "sb_zululand_refresh_research_archive":
+                super().effect([node], scope, prev)
+
+    def pulse(self):
+        self.effect(self.monthly, self.gbr)
+
+    def eligible(self, key):
+        return self.condition(field(self.event, key), self.gbr)
+
+    def advance_to(self, day):
+        for self.day in range(self.day + 1, day + 1):
+            if self.day == self.popup_expires:
+                self.gbr["vars"].pop(self.popup)
+            if self.day == self.arrival and self.eligible("trigger"):
+                self.effect(field(self.event, "immediate"), self.gbr)
+
+
+class BritishHandoffTests(unittest.TestCase):
+    def test_war_before_arrival_leaves_only_the_dispatch_watchdog(self):
+        r = BritishHandoff()
+        r.pulse()
+        self.assertEqual(1, r.arrival)
+        r.gbr["is_at_war"] = True
+        r.advance_to(1)
+        self.assertFalse(r.eligible("trigger"))
+        self.assertEqual(7, r.popup_expires)
+        r.advance_to(7)
+        self.assertNotIn(r.popup, r.gbr["vars"])
+        self.assertIn(r.pending, r.gbr["vars"])
+
+        r.advance_to(30)
+        r.gbr["is_at_war"] = False
+        r.pulse()
+        self.assertEqual(["sb_zululand_settlement.001"] * 2, r.gbr["events"])
+        self.assertEqual(37, r.popup_expires)
+        r.advance_to(31)
+        self.assertEqual(31 + 120, r.popup_expires)
+        r.advance_to(60)
+        r.pulse()
+        self.assertFalse(r.eligible("cancellation_trigger"))
+        self.assertEqual(2, len(r.gbr["events"]))
+
+    def test_only_a_nonempty_region_of_settled_foreign_owners_retires_the_handoff(self):
+        for second in ("TRN", "GBR", "NAL", "ZUL", "subject", "war", "play", "empty"):
+            with self.subTest(second=second):
+                r = BritishHandoff()
+                gza = r.country_for("GZA", alive=True)
+                trn = r.country_for("TRN", alive=True, is_at_war=second == "war",
+                                    is_active_in_diplomatic_play=second == "play")
+                if second == "subject":
+                    trn["overlord"] = r.gbr
+                r.zul["owns_entire_state_region"].clear()
+                if second != "ZUL":
+                    del r.refs["c:ZUL"]
+                if second == "empty":
+                    r.set_owners()
+                else:
+                    r.set_owners(gza, r.refs.get("c:" + second, trn))
+                lost = second == "TRN"
+                self.assertEqual(lost, r.condition(r.triggers["sb_zululand_postwar_handoff_permanently_lost"], r.gbr))
+                r.pulse()
+                self.assertEqual(lost, r.pending not in r.gbr["vars"])
+                self.assertNotIn("events", r.gbr)
+
+    def test_confirmed_losses_retire_only_the_reservation_and_invalidate_both_answers(self):
+        for loss in ("missing Natal", "dead Natal", "foreign Natal", "foreign Zulu", "annexed", "protectorate"):
+            with self.subTest(loss=loss):
+                r = BritishHandoff()
+                r.pulse()
+                self.assertTrue(r.eligible("trigger"))
+                if loss == "missing Natal":
+                    del r.refs["c:NAL"]
+                elif loss == "dead Natal":
+                    r.nal["alive"] = False
+                elif loss == "foreign Natal":
+                    r.nal["overlord"] = r.foreign
+                elif loss == "foreign Zulu":
+                    r.zul["overlord"] = r.foreign
+                elif loss == "annexed":
+                    del r.refs["c:ZUL"]
+                    r.set_owners(r.foreign)
+                else:
+                    r.zul.update(overlord=r.nal, is_subject_type="subject_type_protectorate")
+                self.assertTrue(r.eligible("cancellation_trigger"))
+                self.assertFalse(r.eligible("trigger"))
+                for answer in r.choices:
+                    r.effect(answer, r.gbr)
+                self.assertEqual([], r.calls)
+                r.gbr["vars"][r.delay] = 1
+                r.pulse()
+                self.assertEqual({r.royal: 1}, r.gbr["vars"])
+                self.assertEqual(["flintlock_rifles"], r.global_vars["sb_zululand_archived_technologies"])
+                self.assertEqual(["sb_zululand_settlement.001"], r.gbr["events"])
+
+    def test_temporary_blockers_recover_without_a_second_historical_wait(self):
+        for actor, key, value in (("nal", "overlord", None), ("zul", "overlord", None),
+                                  ("gbr", "is_at_war", True), ("nal", "is_active_in_diplomatic_play", True),
+                                  ("zul", "is_at_war", True), ("zul", "owns_entire_state_region", set()),
+                                  ("nal", "vars", {BritishHandoff.klip: 1, "sb_natalia_british_colony_resolved_var": 1}),
+                                  ("nal", "vars", {})):
+            with self.subTest(actor=actor, key=key, value=value):
+                r = BritishHandoff()
+                country = getattr(r, actor)
+                old = country.get(key)
+                country[key] = value
+                r.pulse()
+                self.assertEqual({r.pending: 1, r.royal: 1}, r.gbr["vars"])
+                self.assertNotIn("events", r.gbr)
+                country[key] = old
+                r.pulse()
+                r.pulse()
+                self.assertEqual(["sb_zululand_settlement.001"], r.gbr["events"])
+                self.assertTrue(r.eligible("trigger"))
+                self.assertFalse(r.eligible("cancellation_trigger"))
+
+    def test_hamu_residual_land_overrides_the_capital_and_requires_confirmed_loss(self):
+        r = BritishHandoff()
+        r.global_vars["sb_hamu_nrp_founded_var"] = 1
+        r.zul["owns_entire_state_region"].clear()
+        r.owner = r.country_for("NRP", alive=True)
+        r.pulse()
+        self.assertTrue(r.eligible("trigger"))  # Live British subject with residual land.
+        del r.refs["c:ZUL"]
+        self.assertFalse(r.eligible("cancellation_trigger"))  # No captured footprint yet.
+        residual = dict(owner=r.gbr)
+        r.gbr["sb_hamu_residual_land"] = [dict(state=residual), dict(state=dict(owner=r.foreign))]
+        self.assertTrue(r.eligible("trigger"))
+        self.assertFalse(r.eligible("cancellation_trigger"))
+        r.owner.update(overlord=r.gbr, is_ai=True)
+        residual["owner"] = r.owner  # NRP land is excluded even under Britain.
+        self.assertFalse(r.eligible("trigger"))
+        self.assertTrue(r.eligible("cancellation_trigger"))
+        residual["owner"] = r.foreign
+        self.assertTrue(r.eligible("cancellation_trigger"))
+        r.pulse()
+        self.assertEqual({r.royal: 1}, r.gbr["vars"])
+
+    def test_annexed_land_and_partial_normalisation_wait_for_confirmed_control(self):
+        r = BritishHandoff()
+        r.zul.update(overlord=r.nal, is_subject_type="subject_type_puppet")
+        r.pulse()
+        self.assertIn(r.pending, r.gbr["vars"])
+        self.assertNotIn("events", r.gbr)
+        del r.refs["c:ZUL"]
+        r.set_owners(r.foreign, r.gbr)
+        r.foreign["owns_entire_state_region"].clear()
+        r.pulse()
+        self.assertIn(r.pending, r.gbr["vars"])
+        r.set_owners(r.gbr)
+        r.gbr["owns_entire_state_region"] = {r.territory}
+        r.pulse()
+        self.assertTrue(r.eligible("trigger"))
+        self.assertFalse(r.eligible("cancellation_trigger"))
+
+    def test_stale_choice_requires_a_current_unresolved_reservation_even_after_control_returns(self):
+        for change in ("withdrawn", "resolved", "expired", "Klip"):
+            with self.subTest(change=change):
+                r = BritishHandoff()
+                r.pulse()
+                for answer in r.choices:
+                    r.effect(answer, r.gbr)
+                self.assertEqual(["sb_zululand_handoff_to_natal", "sb_zululand_apply_direct_british_administration"], r.calls)
+                r.calls.clear()
+                if change == "resolved":
+                    r.gbr["vars"][r.resolved] = 1
+                elif change == "Klip":
+                    r.nal["vars"][r.klip] = 1
+                else:
+                    del r.gbr["vars"][r.pending if change == "withdrawn" else r.popup]
+                self.assertFalse(r.eligible("trigger"))
+                self.assertEqual(change != "Klip", r.eligible("cancellation_trigger"))
+                for answer in r.choices:
+                    r.effect(answer, r.gbr)
+                self.assertEqual([], r.calls)
+
+
 class ZululandPostwarSettlementTests(unittest.TestCase):
     def test_british_handoff_restores_the_full_zululand_state_atomically(self):
         path = "common/scripted_effects/sb_zululand_settlement_effects.txt"
@@ -106,8 +357,12 @@ class ZululandPostwarSettlementTests(unittest.TestCase):
             housekeeping,
         )
         self.assertIn(
-            "name = sb_zululand_postwar_handoff_event_open_var days = 120",
+            "name = sb_zululand_postwar_handoff_event_open_var days = 7",
             housekeeping,
+        )
+        self.assertIn(
+            "name = sb_zululand_postwar_handoff_event_open_var days = 120",
+            nested_blocks(event, "immediate")[0],
         )
         event_preamble = event.split("option =", 1)[0]
         self.assertNotIn(

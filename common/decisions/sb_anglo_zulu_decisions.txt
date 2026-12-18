@@ -7,6 +7,7 @@
 
 	possible = {
 		country_definition = cd:GBR
+		sb_zululand_postwar_participants_at_peace = yes
 		sb_zululand_under_british_postwar_control = yes
 		NOT = { has_variable = sb_zululand_postwar_handoff_pending_var }
 	}
@@ -14,10 +15,18 @@
 	when_taken = {
 		custom_tooltip = decision_sb_transfer_zululand_to_natal_colony_tt
 		hidden_effect = {
-			sb_zululand_queue_british_handoff = yes
-			if = { limit = { has_variable = sb_zululand_postwar_handoff_not_before_var } remove_variable = sb_zululand_postwar_handoff_not_before_var }
-			set_variable = { name = sb_zululand_postwar_handoff_event_open_var days = 120 }
-			trigger_event = { id = sb_zululand_settlement.001 days = 1 popup = yes }
+			if = {
+				limit = {
+					sb_zululand_postwar_participants_at_peace = yes
+					sb_zululand_under_british_postwar_control = yes
+					NOT = { has_variable = sb_zululand_postwar_handoff_pending_var }
+					NOT = { has_variable = sb_zululand_postwar_handoff_resolved_var }
+				}
+				sb_zululand_queue_british_handoff = yes
+				if = { limit = { has_variable = sb_zululand_postwar_handoff_not_before_var } remove_variable = sb_zululand_postwar_handoff_not_before_var }
+				set_variable = { name = sb_zululand_postwar_handoff_event_open_var days = 7 }
+				trigger_event = { id = sb_zululand_settlement.001 days = 1 popup = yes }
+			}
 		}
 	}
 

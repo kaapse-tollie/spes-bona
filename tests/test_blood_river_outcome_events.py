@@ -76,6 +76,10 @@ class OutcomeRuntime(EventRuntime):
                 result = fields(value)['RECIPIENT'] in scope.get('player_enemies', set())
             elif key in TRIGGERS: result = self.condition(TRIGGERS[key], scope, prev) == (value == 'yes')
             elif key == 'has_game_rule': result = value in scope.get('rules', set())
+            elif key == 'has_truce_with':
+                target = self.ref(value, scope, prev)
+                assert target and target['alive']
+                result = scope.get('truce') is target
             elif key == 'container_exists': result = value in self.containers
             elif key == 'has_global_variable': result = value in self.globals
             elif key == 'is_country_alive': result = scope.get('alive', False) == (value == 'yes')
@@ -159,6 +163,30 @@ class OutcomeRuntime(EventRuntime):
         if not self.condition(fields(option)['trigger'], actor): return False
         self.effect([n for n in option if n[0] not in ('name', 'default_option', 'trigger', 'ai_chance')], actor)
         return True
+
+
+class NataliaRuntime(OutcomeRuntime):
+    """Run the founding helpers with NAL in place. Omit land, army and character setup."""
+    def __init__(self):
+        super().__init__()
+        self.nal = self.countries['c:NAL'] = dict(id='NAL', alive=True, vars={})
+        self.truces = []
+
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key.startswith('sb_found_natalia_'):
+                self.effect(NATALIA[key], scope, prev)
+            elif key == 'create_bidirectional_truce':
+                target = self.ref(fields(value)['country'], scope, prev)
+                self.truces.append((scope, target, fields(value)['months']))
+            elif key in ('sb_assign_natalia_republic_territory', 'sb_assign_natalia_frontier_territory',
+                         'sb_apply_natalia_blood_river_military_setup', 'sb_apply_natalia_boer_republic_setup',
+                         'sb_ensure_boer_republic_compacts_for_root', 'sb_receive_boer_founder', 'change_relations',
+                         'random_scope_character', 'create_character', 'create_military_formation'):
+                continue
+            else:
+                super().effect([node], scope, prev)
 
 
 class BloodRiverOutcomeEvents(unittest.TestCase):
@@ -583,6 +611,63 @@ class BloodRiverOutcomeEvents(unittest.TestCase):
         self.assertFalse(rt.answer('082', z))
         self.assertAlmostEqual(26, z['vars']['sb_firearms_supply_weeks_var'])
         self.assertEqual(-10, z['vars']['sb_prerogative_var'])
+
+    def assert_natalia_truce(self, rt, counterparty):
+        self.assertEqual(1, len(rt.truces))
+        source, target, months = rt.truces[0]
+        self.assertIs(rt.nal, source)
+        self.assertIs(counterparty, target)
+        self.assertEqual('120', months)
+
+    def test_070_truce_and_cleanup_follow_only_the_living_saved_counterparty(self):
+        for guns in (False, True):
+            marker = 'sb_natal_guns_bargain_war_var' if guns else 'sb_natal_war_active_var'
+            for case in ('retagged', 'dead', 'dead and replaced', 'lost reference'):
+                with self.subTest(guns=guns, case=case):
+                    rt = NataliaRuntime()
+                    original = rt.country
+                    original['vars'][marker] = 1
+                    rt.resolve(('target',))
+                    rt.scopes = {'root': rt.ora}
+                    self.assertTrue(rt.open('070', rt.ora))
+                    # Preserve a stale marker after war-end cleanup to exercise the option itself.
+                    original['vars'][marker] = 1
+                    original['alive'] = case == 'retagged'
+                    if case == 'retagged':
+                        original['id'] = 'NGN'
+                        rt.countries['c:NGN'] = original
+                    if case != 'dead':
+                        rt.countries['c:ZUL'] = dict(id='ZUL', alive=True, vars={marker: 1})
+                    if case == 'lost reference':
+                        del rt.contexts['070']['sb_natal_terminal_counterparty_scope']
+                    self.assertTrue(rt.answer('070', rt.ora))
+                    self.assertIn('sb_natal_path_resolved_var', rt.ora['vars'])
+                    self.assertIn(marker, rt.countries['c:ZUL']['vars'])
+                    if case == 'retagged':
+                        self.assert_natalia_truce(rt, original)
+                        self.assertNotIn(marker, original['vars'])
+                    else:
+                        self.assertEqual([], rt.truces)
+                        self.assertIn(marker, original['vars'])
+
+    def test_highveld_nonterminal_callers_keep_zul_as_natalias_counterparty(self):
+        source_text = (ROOT/'events/iberia_events/struggle_for_the_highveld_events.txt').read_text(encoding='utf-8-sig')
+        for suffix, actor, existing in (('4.c', 'oranje', False), ('4.c', 'oranje', True),
+                                        ('5.a', 'natalia_progenitor', False)):
+            rt = NataliaRuntime()
+            rt.scopes = {'root': rt.country, actor: rt.ora}
+            rt.country['vars']['sb_natal_war_active_var'] = 1
+            if existing:
+                rt.nal['truce'] = rt.country
+            event = statements(find_object(source_text, 'struggle_for_the_highveld.' + suffix[0]))
+            option, = [v for k, _, v in event if k == 'option' and fields(v)['name'].endswith('.' + suffix)]
+            rt.effect([n for n in option if n[0] == 'scope:' + actor], rt.country)
+            self.assertIn('sb_natal_path_resolved_var', rt.ora['vars'])
+            self.assertEqual(suffix == '4.c', 'sb_natal_war_active_var' in rt.country['vars'])
+            if existing:
+                self.assertEqual([], rt.truces)
+            else:
+                self.assert_natalia_truce(rt, rt.country)
 
     def test_dead_recipient_is_cleared_without_defeat_rewards(self):
         rt = OutcomeRuntime(); z = rt.country
