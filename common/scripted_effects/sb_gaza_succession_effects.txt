@@ -67,6 +67,18 @@ sb_gaza_abort_succession = {
 	sb_gaza_succession_cleanup = yes
 }
 
+# Character scope. Keep a prince in play even if the founder endorses neither son.
+sb_gaza_retain_prince = {
+	if = {
+		limit = { NOT = { has_role_of_type = politician } }
+		add_character_role = politician
+	}
+	if = {
+		limit = { NOT = { remaining_career_length = { role = politician years = 100 } } }
+		set_career_length = { role = politician years = 100 }
+	}
+}
+
 # Only an unused template can be created. Mawewe's template age is for 1858.
 # A prince already in play keeps his actual birth date, roles and history.
 sb_gaza_find_prince = {
@@ -78,6 +90,10 @@ sb_gaza_find_prince = {
 			is_in_exile_pool = no
 		}
 		save_scope_as = $PRINCE$
+		if = {
+			limit = { is_ruler_of_any_country = no is_heir_of_own_country = no }
+			sb_gaza_retain_prince = yes
+		}
 	}
 	if = {
 		limit = { NOT = { exists = scope:$PRINCE$ } NOT = { is_template_used = $TEMPLATE$ } }
@@ -86,7 +102,7 @@ sb_gaza_find_prince = {
 			age = $AGE$
 			heir = no
 			save_scope_as = $PRINCE$
-			on_created = { add_character_role = politician }
+			on_created = { sb_gaza_retain_prince = yes }
 		}
 	}
 }
@@ -95,8 +111,8 @@ sb_gaza_find_prince = {
 sb_gaza_choose_heir = {
 	scope:$RIVAL$ ?= {
 		if = {
-			limit = { sb_gaza_prince_available = yes NOT = { has_role_of_type = politician } }
-			add_character_role = politician
+			limit = { sb_gaza_prince_available = yes }
+			sb_gaza_retain_prince = yes
 		}
 	}
 	if = {
@@ -154,25 +170,35 @@ sb_gaza_founder_death = {
 
 # Initialise both native bars together, after verifying the actual accession.
 sb_gaza_open_succession = {
-	set_variable = sb_gaza_succession_rework_var
-	set_variable = { name = sb_gaza_succession_month_var value = 0 }
-	add_journal_entry = { type = je_sb_gaza_succession }
 	if = {
-		limit = {
-			OR = {
-				AND = { var:sb_gaza_founder_preference_var ?= 1 ruler = { has_template = GZA_mawewe } }
-				AND = { var:sb_gaza_founder_preference_var ?= 2 ruler = { has_template = GZA_mzila } }
+		limit = { NOT = { has_journal_entry = je_sb_gaza_succession } }
+		set_variable = sb_gaza_succession_rework_var
+		set_variable = { name = sb_gaza_succession_month_var value = 0 }
+		add_journal_entry = { type = je_sb_gaza_succession }
+		if = {
+			limit = { has_journal_entry = je_sb_gaza_succession }
+			if = {
+				limit = {
+					OR = {
+						AND = { var:sb_gaza_founder_preference_var ?= 1 ruler = { has_template = GZA_mawewe } }
+						AND = { var:sb_gaza_founder_preference_var ?= 2 ruler = { has_template = GZA_mzila } }
+					}
+				}
+				sb_gaza_shift_bars = { SUPPRESSION = 20 PERIL = 10 }
 			}
+			else_if = {
+				limit = { OR = { var:sb_gaza_founder_preference_var ?= 1 var:sb_gaza_founder_preference_var ?= 2 } }
+				set_variable = sb_gaza_preference_defied_var
+				sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = 45 }
+			}
+			else = { sb_gaza_shift_bars = { SUPPRESSION = 10 PERIL = 25 } }
+			remove_variable = sb_gaza_founder_preference_var
 		}
-		sb_gaza_shift_bars = { SUPPRESSION = 20 PERIL = 10 }
+		else = {
+			remove_variable = sb_gaza_succession_rework_var
+			remove_variable = sb_gaza_succession_month_var
+		}
 	}
-	else_if = {
-		limit = { OR = { var:sb_gaza_founder_preference_var ?= 1 var:sb_gaza_founder_preference_var ?= 2 } }
-		set_variable = sb_gaza_preference_defied_var
-		sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = 45 }
-	}
-	else = { sb_gaza_shift_bars = { SUPPRESSION = 10 PERIL = 25 } }
-	remove_variable = sb_gaza_founder_preference_var
 }
 
 sb_gaza_shift_bars = {

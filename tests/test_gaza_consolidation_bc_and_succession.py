@@ -41,6 +41,7 @@ PREFERENCE = 'sb_gaza_founder_preference_var'
 PREP = 'sb_gaza_dynastic_war_prep_var'
 ACTIVE = 'sb_gaza_dynastic_war_active_var'
 RESULT = 'sb_gaza_102_resolved_var'
+REWORK = 'sb_gaza_succession_rework_var'
 MONTH = 'sb_gaza_succession_month_var'
 BARS = ('sb_gaza_succession_suppression_bar', 'sb_gaza_succession_peril_bar')
 FOUNDER_EVENTS = [dict(id='sb_gaza_succession.090', years='17', popup='yes'),
@@ -90,13 +91,17 @@ class GazaRuntime(PatchRuntime):
         self.north = self.state(self.country, NORTH, 'shona', 'sena', 'ngoni')
         self.por = self.refs['c:POR'] = dict(id='POR', alive=True, states=[], vars={})
         self.state(self.por, LM)
-        self.bars = {name: 0 for name in BARS}
+        # A country JE with an inactive trigger already has a record at startup,
+        # even when the trigger itself is false.
+        self.country['inactive_journal_entries'] = {SUCCESSION_JE} if direct(CRISIS, 'is_shown_when_inactive') else set()
+        self.bars = {}
+        self.succession_attempts = []
         self.trace = []
         self.culture_changes = []
         self.arrival_size = None
 
     def character(self, template):
-        character = dict(template=template, vars={}, owner=self.country, alive=True, is_immortal=False)
+        character = dict(template=template, vars={}, owner=self.country, alive=True, is_immortal=False, careers={})
         self.country['characters'].append(character)
         return character
 
@@ -187,6 +192,13 @@ class GazaRuntime(PatchRuntime):
                 ok = scope[key] == (value == 'yes')
             elif key == 'is_heir_of_own_country':
                 ok = (scope['owner'].get('heir') is scope) == (value == 'yes')
+            elif key == 'is_ruler_of_any_country':
+                ok = any(c.get('ruler') is scope for c in (self.country, self.por)) == (value == 'yes')
+            elif key == 'remaining_career_length':
+                role = field(value, 'role')
+                ok = scope.get(role, False) and scope['careers'].get(role, 0) >= int(field(value, 'years'))
+            elif key == 'has_inactive_journal_entry':
+                ok = value in scope['inactive_journal_entries']
             elif key == 'is_template_used':
                 ok = any(c['template'] == value for c in scope['characters'])
             else:
@@ -279,7 +291,16 @@ class GazaRuntime(PatchRuntime):
             elif key == 'trigger_event':
                 scope.setdefault('queue', []).append({k: v for k, _, v in value})
             elif key == 'add_journal_entry':
-                scope['journal_entries'].add(field(value, 'type'))
+                journal = field(value, 'type')
+                if journal == SUCCESSION_JE:
+                    self.succession_attempts.append((scope['vars'].get(REWORK), scope['vars'].get(MONTH)))
+                if journal in scope['journal_entries'] or journal in scope.get('inactive_journal_entries', set()):
+                    continue
+                scope['journal_entries'].add(journal)
+                if journal == SUCCESSION_JE:
+                    for immediate in direct(CRISIS, 'immediate'):
+                        self.effect(immediate, scope)
+                    self.bars.update(dict.fromkeys(direct(CRISIS, 'scripted_progress_bar'), 0))
             elif key == 'set_local_variable':
                 self.local_vars[field(value, 'name')] = self.ref(field(value, 'value'), scope, prev)
             elif key == 'change_local_variable':
@@ -314,10 +335,16 @@ class GazaRuntime(PatchRuntime):
             elif key == 'set_character_immortal':
                 scope['is_immortal'] = value == 'yes'
             elif key == 'create_character':
-                self.scopes[field(value, 'save_scope_as')] = self.character(field(value, 'template'))
+                prince = self.scopes[field(value, 'save_scope_as')] = self.character(field(value, 'template'))
+                for callback in direct(value, 'on_created'):
+                    self.effect(callback, prince, scope)
             elif key == 'add_character_role':
                 scope[value] = True
                 scope[key] = value
+            elif key == 'set_career_length':
+                role = field(value, 'role')
+                assert scope.get(role), 'career set before the role was assigned'
+                scope['careers'][role] = int(field(value, 'years'))
             elif key in ('add_devastation', 'custom_tooltip', 'sb_boost_firearms_progress_10'):
                 scope[key] = value
             else:
@@ -1683,10 +1710,10 @@ class SuccessionTests(GazaTestCase):
 
 
 class DynasticCrisisTests(GazaTestCase):
-    def accession(self, preference=None, choice=0):
+    def designated(self, preference=None, choice=0):
         rt = GazaRuntime()
         g = rt.country
-        rt.character('GZA_mzila')
+        g['heir'] = rt.character('GZA_mzila')
         rt.refs['c:SWZ'] = dict(id='SWZ', alive=True, vars={})
         rt.effect(SUCCESSION['sb_gaza_schedule_founder_succession'], g)
         for event, answer in ((90, preference), (100, choice)):
@@ -1707,16 +1734,27 @@ class DynasticCrisisTests(GazaTestCase):
         g['queue'].clear()
         g['ruler'] = g['heir']
         rt.scopes = {'root': g}
+        return rt
+
+    def accession(self, preference=None, choice=0):
+        rt = self.designated(preference, choice)
+        g = rt.country
         confirm = HOOKS['sb_gaza_confirm_accession']
         self.assertTrue(rt.condition(field(confirm, 'trigger'), g))
         rt.effect(field(confirm, 'effect'), g)
         self.assertFalse(rt.condition(field(confirm, 'trigger'), g))
+        self.assertEqual([(1, 0)], rt.succession_attempts)
+        self.assertIn(SUCCESSION_JE, g['journal_entries'])
+        self.assertNotIn(SUCCESSION_JE, g['inactive_journal_entries'])
         rt.scopes['journal_entry'] = rt.bars
         return rt
 
     def test_preference_and_actual_accession_select_the_two_starting_bars(self):
         self.modifier('sb_gaza_royal_endorsement', country_authority_add='100')
         self.modifier('sb_gaza_uncommitted_succession', country_prestige_add='5')
+        self.assertFalse(direct(CRISIS, 'is_shown_when_inactive'))
+        self.assertFalse(direct(CRISIS, 'disable_evaluation'))
+        self.assertEqual(['no', 'no'], [field(CRISIS, k) for k in ('transferable', 'can_revolution_inherit')])
         self.assertEqual(list(BARS), direct(CRISIS, 'scripted_progress_bar'))
         for bar in BARS:
             nodes = block('common/scripted_progress_bars/sb_gaza_succession_progress_bars.txt', bar)
@@ -1725,11 +1763,88 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertEqual([('sb_gaza_succession_peacetime', '=', 'yes')], field(field(pulse[2], 'limit'), 'owner'))
         for preference, choice in product((0, 1, 2, None), (0, 1)):
             rt = self.accession(preference, choice)
+            self.assertEqual(('GZA_mawewe', 'GZA_mzila')[choice], rt.country['ruler']['template'])
+            rival = rt.country['vars']['sb_gaza_rival_scope']
+            self.assertEqual(('GZA_mzila', 'GZA_mawewe')[choice], rival['template'])
+            self.assertTrue(rival['politician'])
+            self.assertEqual(100, rival['careers']['politician'])
             expected = (10, 25) if preference in (None, 2) else (20, 10) if preference == choice else (0, 45)
             self.assertEqual(expected, tuple(rt.bars[b] for b in BARS), (preference, choice))
             self.assertNotIn(PREFERENCE, rt.country['vars'])
             self.assertEqual(expected == (0, 45), 'sb_gaza_preference_defied_var' in rt.country['vars'])
             self.assertFalse(rt.country['modifiers'])
+
+    def test_endorsement_and_neutrality_keep_the_heir_and_retain_only_the_other_prince(self):
+        for choice, years in product((1, 2), (None, 0, 4, 100, 125)):
+            with self.subTest(choice=choice, years=years):
+                rt = GazaRuntime()
+                g = rt.country
+                mzila = g['heir'] = rt.character('GZA_mzila')
+                if years is not None:
+                    mawewe = rt.character('GZA_mawewe')
+                    if years:
+                        mawewe['politician'] = True
+                        mawewe['careers']['politician'] = years
+                rt.effect(SUCCESSION['sb_gaza_schedule_founder_succession'], g)
+                rt.effect(field(S2[90], 'immediate'), g)
+                self.assertNotIn('politician', mzila)
+                prince = rt.scopes['sb_gaza_mawewe']
+                self.assertTrue(prince['politician'])
+                self.assertEqual(max(100, years or 0), prince['careers']['politician'])
+                rt.answer(S2[90], choice)
+                self.assertIs(mzila, g['heir'])
+                self.assertNotIn('politician', mzila)
+                self.assertEqual(choice + 1, g['vars'][PREFERENCE])
+                self.assertNotIn('set_heir', rt.trace)
+                self.assertEqual(int(not years), rt.trace.count('add_character_role'))
+                self.assertEqual(int((years or 0) < 100), rt.trace.count('set_career_length'))
+
+    def test_discovery_does_not_assign_a_political_career_to_a_ruler(self):
+        rt = self.rt
+        prince = rt.por['ruler'] = rt.character('GZA_mawewe')
+        rt.effect(field(S2[100], 'immediate'), rt.country)
+        self.assertIs(prince, rt.scopes['sb_gaza_mawewe'])
+        self.assertNotIn('politician', prince)
+
+    def test_designation_restores_the_displaced_heir_before_changing_heirs(self):
+        rt, g = self.rt, self.gaza
+        mzila = g['heir'] = rt.character('GZA_mzila')
+        rt.effect(SUCCESSION['sb_gaza_schedule_founder_succession'], g)
+        rt.effect(field(S2[100], 'immediate'), g)
+        self.assertNotIn('politician', mzila)
+        rt.trace.clear()
+        rt.answer(S2[100], 0)
+        self.assertIs(mzila, g['vars']['sb_gaza_rival_scope'])
+        self.assertEqual(100, mzila['careers']['politician'])
+        self.assertLess(rt.trace.index('set_career_length'), rt.trace.index('set_heir'))
+
+    def test_duplicate_confirmation_cannot_reseed_a_live_crisis(self):
+        rt = self.accession(1, 0)
+        g = rt.country
+        g['vars'][MONTH] = 12
+        rt.bars.update(dict(zip(BARS, (37, 61))))
+        # Exercise the effect even if another delivery already passed its trigger.
+        rt.effect(field(HOOKS['sb_gaza_confirm_accession'], 'effect'), g)
+        self.assertEqual([(1, 0)], rt.succession_attempts)
+        self.assertEqual(12, g['vars'][MONTH])
+        self.assertEqual([37, 61], list(rt.bars.values()))
+
+    def test_rejected_add_rolls_back_only_the_provisional_opening(self):
+        hidden = ('is_shown_when_inactive', '=', [('always', '=', 'no')])
+        with patch(__name__ + '.CRISIS', CRISIS + [hidden]):
+            rt = self.designated(0, 1)
+            g = rt.country
+            before = g['vars'].copy()
+            self.assertEqual(1, before[PREFERENCE])
+            self.assertEqual({SUCCESSION_JE}, g['inactive_journal_entries'])
+            rt.effect(field(HOOKS['sb_gaza_confirm_accession'], 'effect'), g)
+            self.assertEqual([(1, 0)], rt.succession_attempts)
+            self.assertNotIn(SUCCESSION_JE, g['journal_entries'])
+            self.assertFalse(rt.bars)
+            self.assertNotIn('sb_gaza_shift_bars', rt.trace)
+            self.assertEqual(before, g['vars'])
+            for name in ('sb_gaza_incumbent_scope', 'sb_gaza_rival_scope'):
+                self.assertIs(before[name], g['vars'][name])
 
     def test_1853_used_template_is_reused_or_skipped_even_after_death(self):
         for alive in (True, False):
