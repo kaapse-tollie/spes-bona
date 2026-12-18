@@ -19,20 +19,34 @@ sb_on_boer_convention_law_activated = {
 sb_on_trek_monthly_pulse_country = {
 	trigger = {
 		OR = {
-			sb_has_boer_or_afrikaner_primary = yes
+			AND = {
+				sb_has_boer_or_afrikaner_primary = yes
+				NOT = { country_definition = cd:NGN }
+			}
 			country_definition = cd:MTB
 			country_definition = cd:GBR
 			country_definition = cd:BST
 			country_definition = cd:ZUL
+			AND = {
+				country_definition = cd:NGN
+				OR = {
+					has_variable = sb_zulu_swazi_outcome_delivery_pending_var
+					has_variable = sb_zulu_gaza_followup_pending_var
+				}
+			}
 		}
 	}
 	effect = {
 		if = {
 			limit = {
-				country_definition = cd:ZUL
+				OR = {
+					country_definition = cd:ZUL
+					country_definition = cd:NGN
+				}
 				has_variable = sb_zulu_swazi_outcome_delivery_pending_var
 				NOT = { has_variable = sb_zulu_swazi_outcome_popup_receipt_var }
 				OR = {
+					country_definition = cd:NGN
 					NOT = { has_journal_entry = je_sb_zulu_kingdom }
 					NOT = { sb_zulu_swazi_question_is_due = yes }
 					ruler = { NOT = { has_template = ZUL_dingane } }

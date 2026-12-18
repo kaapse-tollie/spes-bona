@@ -157,9 +157,20 @@ class MonthlyTraversalParityTests(unittest.TestCase):
 
     def test_formation_retains_every_live_guard_and_scope(self):
         pinned = sorted(atoms(self.formation()))
-        self.assertEqual(224, len(pinned))
-        self.assertEqual('69c164cc9c791cb3b3b644a7992913887f050a534902dd6c2b795f0a1b6b38cf',
+        self.assertEqual(223, len(pinned))
+        self.assertEqual('524f2aafa045c4d3076843863f5b40dadc2a23531fb9e3545158a7cc786e379d',
                          sha256(repr(pinned).encode()).hexdigest())
+
+    def test_passive_corridor_watch_allows_formation_but_live_transactions_block(self):
+        guard = self.formation()
+        rt = Runtime([dict(id='CAP')])
+        rt.globals.add('sb_bechuanaland_corridor_watch_global_var')
+        self.assertFalse(rt.condition(guard, {}))
+        rt.globals.add('sb_bechuanaland_corridor_open_global_var')
+        self.assertTrue(rt.condition(guard, {}))
+        rt.globals.remove('sb_bechuanaland_corridor_open_global_var')
+        rt.containers.add('sb_bechuanaland_corridor_state')
+        self.assertTrue(rt.condition(guard, {}))
 
     def test_old_grey_reservations_do_not_block_formation(self):
         countries = [

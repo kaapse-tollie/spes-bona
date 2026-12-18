@@ -33,14 +33,27 @@ sb_griqualand_east.220 = {
 			sb_eastern_cape_frontier_is_unsettled = yes
 		}
 
+	cancellation_trigger = {
+		NOT = { sb_eastern_cape_frontier_is_unsettled = yes }
+	}
+
 	option = {
 		name = sb_griqualand_east.220.a
 		default_option = yes
 		custom_tooltip = sb_griqualand_east.220.a.settlement
 		custom_tooltip = sb_griqualand_east.220.a.relations
 		hidden_effect = {
-			remove_variable = sb_griqualand_east_pending_var
-			sb_griqualand_east_create_march_state = yes
+			if = {
+				limit = {
+					has_variable = sb_griqualand_east_pending_var
+					NOT = { has_variable = sb_griqualand_east_resolved_var }
+					NOT = { exists = c:GLE }
+					NOT = { exists = c:ABY }
+					sb_eastern_cape_frontier_is_unsettled = yes
+				}
+				remove_variable = sb_griqualand_east_pending_var
+				sb_griqualand_east_create_march_state = yes
+			}
 		}
 		ai_chance = {
 			base = 100

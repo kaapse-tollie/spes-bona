@@ -4931,7 +4931,10 @@ sb_bechuanaland_apply_british_settlement = {
 						}
 					}
 				}
-				sb_bechuanaland_make_tsw_subject_of_gbr = yes
+				if = {
+					limit = { c:TSW ?= { is_country_alive = yes } }
+					sb_bechuanaland_make_tsw_subject_of_gbr = yes
+				}
 				if = {
 					limit = {
 						OR = {
@@ -4948,7 +4951,10 @@ sb_bechuanaland_apply_british_settlement = {
 			}
 			else_if = {
 				limit = { c:CAP ?= { sb_bechuanaland_cap_liberal_botswana_route = yes } }
-				sb_bechuanaland_make_tsw_subject_of_cap = yes
+				if = {
+					limit = { c:TSW ?= { is_country_alive = yes } }
+					sb_bechuanaland_make_tsw_subject_of_cap = yes
+				}
 				if = {
 					limit = {
 						OR = {

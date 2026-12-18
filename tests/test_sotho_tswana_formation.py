@@ -26,8 +26,6 @@ OUTCOME = outcome_nodes(JOURNAL, 'complete')
 COMPLETION = field(OUTCOME, 'effect')
 COMPLETED = 'sb_sotho_tswana_nation_completed_var'
 SUPREMACY = 'law_type:law_national_supremacy'
-STORY_LOCK = 'sb_southern_formation_has_blocking_story_transaction'
-TRIGGERS[STORY_LOCK] = block('common/scripted_triggers/sb_saf_formation_triggers.txt', STORY_LOCK)
 CORES = ('VRYSTAAT', 'DRAKENSBERG', 'TRANSVAAL')
 CLIENTS = {'TSW': 'cu:tswana', 'PDI': 'cu:pedi'}
 ANNEXABLE = ('vassal', 'puppet')
@@ -380,23 +378,25 @@ class FormationTests(unittest.TestCase):
         tips = {field(t, 'text'): [n for n in t if n[0] != 'text'] for t in direct(POSSIBLE, 'custom_tooltip')}
         self.assertEqual([('is_active_in_diplomatic_play', '=', 'no')], tips['sb_nguni_no_diplomatic_play_tt'])
         self.assertEqual([('has_variable', '=', COMPLETED)], tips['sb_sotho_tswana_nation_completed_tt'])
-        self.assertCountEqual(statements("""guards = {
-            NOT = { sb_southern_formation_has_blocking_story_transaction = yes }
-            NOT = { has_variable = sb_bst_cap_disarmament_pending_var }
-            NOT = { has_variable = sb_bst_gun_war_play_scope }
-            NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
-        }"""), tips['sb_sta_settlements_resolved_tt'])
+        self.assertNotIn('sb_sta_settlements_resolved_tt', tips)
         self.assertIn('sb_sta_culture_fervor_tt', tips)
         checks = {f'sb_sta_controls_{r.lower()}': '_direct_or_level_one_subject' for r in CORES}
         checks.update({f'sb_sta_{tag.lower()}_integrated': '' for tag in CLIENTS})
         for key, suffix in checks.items():
             self.assertEqual([(key + suffix, '=', 'yes')], tips[key + '_tt'])
-        self.assertEqual(len(checks) + 4, len(direct(POSSIBLE, 'custom_tooltip')))
+        self.assertEqual(len(checks) + 3, len(direct(POSSIBLE, 'custom_tooltip')))
         annexable = TRIGGERS['sb_is_annexable_level_one_subject_of_root']
         self.assertCountEqual(['subject_type_' + t for t in ANNEXABLE], nested(annexable, 'is_subject_type'))
         self.assertNotIn('subject_type_tributary', str(STA))
         self.assertNotIn('subject_type_protectorate', str(STA))
         self.assertNotIn('liberty_desire', str(STA))
+
+    def test_story_markers_do_not_block_otherwise_valid_sta_formation(self):
+        self.rt.global_vars['sb_bechuanaland_corridor_watch_global_var'] = 1
+        self.rt.containers['sb_martinus_coercive_generation_state'] = {}
+        self.bst['vars'].update(sb_bst_cap_disarmament_pending_var=1, sb_bst_cap_disarmament_wait_var=1,
+                                sb_bst_gun_war_play_scope=1, sb_bst_cap_annexation_crisis_var=1)
+        self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
 
     def test_entire_core_region_including_every_split_owner(self):
         self.assertTrue(self.rt.condition(POSSIBLE, self.bst))

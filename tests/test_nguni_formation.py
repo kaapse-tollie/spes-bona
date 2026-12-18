@@ -258,14 +258,16 @@ class JournalAndFormationTests(unittest.TestCase):
                 actor['primary_cultures'] = {culture}
                 self.assertEqual(culture != 'cu:tsonga', rt.condition(FORM, lord), (tag, culture))
 
-    def test_shared_and_local_story_transactions_block_both_stages(self):
+    def test_story_markers_do_not_block_the_journal_or_formation(self):
         natal = ('sb_natal_story_launch_pending_var', 'sb_natal_story_launch_retry_queued_var',
                  'sb_natal_story_launch_lease_var', 'sb_natal_story_play_scope',
                  'sb_natal_guns_bargain_generation_scope', 'sb_natal_refusal_generation_scope')
         eastern = ('sb_zulu_swazi_war_active_var', 'sb_zulu_gaza_followup_pending_var',
                    'sb_zulu_swazi_outcome_delivery_pending_var')
-        self.assertNotIn('sb_nguni_nation_available', TRIGGERS)
-        for gate in (COMPLETE, FORM):
+        self.assertNotIn('sb_nguni_has_pending_natal_settlement', TRIGGERS)
+        self.assertNotIn('sb_nguni_settlements_clear', TRIGGERS)
+        for gate in (SHOWN, POSSIBLE, COMPLETE, FORM):
+            self.assertNotIn('sb_nguni_settlements_resolved_tt', nested(gate, 'text'))
             rt = NguniRuntime('GZA')
             if gate is FORM:
                 rt.founder['vars'][COMPLETED] = 1
@@ -279,12 +281,14 @@ class JournalAndFormationTests(unittest.TestCase):
                                          'sb_natal_terminal_outcome_popup_receipt_var')),
                     (zul['vars'], (*natal, *eastern, 'sb_zulu_swazi_outcome_delivery_queued_var')),
                     (rt.containers, ('sb_natal_terminal_outcome_state', 'sb_natal_guns_bargain_generation_state',
-                                     'sb_natal_refusal_generation_state')),
-                    (rt.global_vars, ('sb_zululand_chiefdoms_open_global_var',)),
+                                     'sb_natal_refusal_generation_state', 'sb_martinus_legal_union_generation_state',
+                                     'sb_bechuanaland_corridor_state')),
+                    (rt.global_vars, ('sb_zululand_chiefdoms_open_global_var', 'sb_martinus_story_war_active_global_var',
+                                      'sb_bechuanaland_corridor_watch_global_var', 'sb_bechuanaland_corridor_open_global_var')),
                     (cap['vars'], ('sb_xhosa_delivery_pending_var', 'sb_griqualand_east_pending_var'))):
                 for name in names:
                     holder[name] = 1
-                    self.assertFalse(rt.condition(gate, rt.founder), name)
+                    self.assertTrue(rt.condition(gate, rt.founder), name)
                     del holder[name]
             self.assertTrue(rt.condition(gate, rt.founder))
 
@@ -402,9 +406,11 @@ class ClientTests(unittest.TestCase):
             self.assertEqual(['XHO'] if eligible else [], rt.refs['s:STATE_EASTERN_CAPE']['claims'])
             self.assertEqual(eligible, 'queue' in cap)
 
-    def test_xhosa_waits_for_cape_schedule_delivery_and_active_play(self):
+    def test_xhosa_waits_for_cape_or_albany_schedule_delivery_and_active_play(self):
+        wars = tuple(f'xhosa_frontier_war_{n}_scheduled' for n in (7, 8, 9))
         for owner, markers in (
-            ('CAP', ('griqualand_east_pending', *(f'xhosa_frontier_war_{n}_scheduled' for n in (7, 8, 9)))),
+            ('CAP', ('griqualand_east_pending', *wars)),
+            ('ABY', wars),
             ('XHO', ('xhosa_delivery_pending', 'xhosa_delivery_target_scope', 'xhosa_delivery_generation',
                      'xhosa_story_launch_lease', 'xhosa_story_play_scope', 'xhosa_story_target_scope',
                      'xhosa_story_generation')),
@@ -412,13 +418,25 @@ class ClientTests(unittest.TestCase):
             for marker in markers:
                 rt = NguniRuntime()
                 rt.country_for('CAP', alive=True)
+                rt.country_for('ABY', alive=True)
                 rt.neighbour('XHO')
                 rt.effect(REWARD, rt.founder)
                 flags = rt.refs['c:' + owner]['vars']
                 flags['sb_' + marker + ('' if marker.endswith('_scope') else '_var')] = 1
-                self.assertEqual('blocked', rt.uplift('XHO'), marker)
+                self.assertEqual('blocked', rt.uplift('XHO'), (owner, marker))
                 flags.clear()
                 self.assertEqual('taken', rt.uplift('XHO'))
+
+        for case in ('absent', 'dead', 'griqualand only'):
+            rt = NguniRuntime()
+            rt.neighbour('XHO')
+            rt.effect(REWARD, rt.founder)
+            if case != 'absent':
+                aby = rt.country_for('ABY', alive=case != 'dead')
+                aby['vars']['sb_griqualand_east_pending_var'] = 1
+                if case == 'dead':
+                    aby['vars'].update({f'sb_{war}_var': 1 for war in wars})
+            self.assertEqual('taken', rt.uplift('XHO'), case)
 
     def test_northern_routes_and_post_trek_matabele(self):
         for tag, route in product(('MTB', 'MSK'), ('direct', 'shared', 'subject', 'distant')):

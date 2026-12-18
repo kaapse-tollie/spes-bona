@@ -531,7 +531,6 @@ Zulu-facing event namespaces `sb_natal_crisis.020`, `.026`, `.080`, `.081` and `
 | File | Key | Review note |
 | --- | --- | --- |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_no_diplomatic_play_tt` | TO REVIEW: readable requirements; predicates unchanged. |
-| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_settlements_resolved_tt` | TO REVIEW: readable requirements; predicates unchanged. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_formation_lands_tt` | Updated to D3-B completion/formation rule: full Zululand, full Lourenço Marques, and Eastern Transvaal foothold (direct or direct Nguni level-1 subject). |
 
 ## 26 October: sons' adulthood and weekly firearms
@@ -1178,7 +1177,6 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_formation_l_english.yml` | `sb_initial_client_subject_protectorate` | Dynamic initial client subject concept label for recognised countries (`[concept_protectorate]`). |
 | `localization/english/sb_formation_l_english.yml` | `sb_initial_client_subject_tributary` | Dynamic initial client subject concept label for unrecognised countries (`[concept_tributary]`). |
 | `localization/english/sb_bst_l_english.yml` | `sb_sotho_tswana_nation_completed_tt` | Ntswanatsatsi formation prerequisite tooltip wrapping `sb_sotho_tswana_nation_completed_var`. |
-| `localization/english/sb_bst_l_english.yml` | `sb_sta_settlements_resolved_tt` | Ntswanatsatsi formation frontier-crisis and settlement resolution tooltip wrapping internal transaction and disarmament variables. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_culture_fervor_tt` | Ntswanatsatsi formation 25+ fervour requirement tooltip for Sotho, Tswana, or Pedi. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_culture_fervor_tt` | KwaNguni formation 25+ fervour requirement tooltip for Zulu, Swazi, Xhosa, Ndebele, Shangaan, or Ngoni. |
 | `localization/english/sb_court_muster_l_english.yml` | `sb_court_dynastic_ai_muster` | Combined AI multi-state Zulu civil-war provisioning modifier alias (`$sb_court_dynastic_ai_supply$` — "Civil War Provisioning"). |

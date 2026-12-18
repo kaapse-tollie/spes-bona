@@ -25,6 +25,8 @@ def field(nodes, key):
 
 EXTRA_TRIGGERS = definitions('common/scripted_triggers/sb_firearms_triggers.txt')
 EXTRA_TRIGGERS.update(definitions('common/scripted_triggers/sb_swazi_triggers.txt'))
+EXTRA_TRIGGERS.update(definitions('common/scripted_triggers/sb_game_rule_triggers.txt'))
+EXTRA_TRIGGERS.update(definitions('common/scripted_triggers/sb_martinus_confederation_triggers.txt'))
 EXTRA_EFFECTS = definitions('common/scripted_effects/sb_zulu_dynasty_effects.txt')
 EXTRA_EFFECTS.update(definitions('common/scripted_effects/sb_zulu_dynasty_succession_effects.txt'))
 EXTRA_EFFECTS.update(definitions('common/scripted_effects/sb_firearms_effects.txt'))
@@ -92,7 +94,10 @@ class FrontierRuntime(CourtRuntime):
                 if other is None: raise AssertionError('Invalid country on right side: ' + value)
                 result = scope.get(key) is other
             elif key == 'has_journal_entry': result = value in scope.get('journals', set())
-            elif key in ('is_country_alive', 'is_subject', 'is_at_war', 'is_active_in_diplomatic_play'):
+            elif key == 'country_has_primary_culture': result = value in scope.get('primaries', set())
+            elif key == 'has_game_rule': result = value in scope.get('rules', set())
+            elif key in ('is_country_alive', 'is_subject', 'is_at_war', 'is_active_in_diplomatic_play',
+                         'is_ai', 'aggressive_diplomatic_plays_permitted'):
                 result = scope.get('alive' if key == 'is_country_alive' else key, False) == (value == 'yes')
             else: result = super().condition([node], scope, prev)
             if not result: return False
@@ -158,6 +163,66 @@ class FrontierRuntime(CourtRuntime):
 
 
 class SwaziTimingTests(unittest.TestCase):
+    def test_ngn_retires_queued_swazi_delivery_but_held_popup_consumes_its_own_receipt(self):
+        pulse = block('common/on_actions/sb_boer_story_on_action_handlers.txt', 'sb_on_trek_monthly_pulse_country')
+        event = block('events/sb_swazi_frontier_events.txt', 'sb_swazi_frontier.094')
+        pending = 'sb_zulu_swazi_outcome_delivery_pending_var'
+        queued = 'sb_zulu_swazi_outcome_delivery_queued_var'
+        receipt = 'sb_zulu_swazi_outcome_popup_receipt_var'
+        received = 'sb_zulu_swazi_outcome_delivery_received_var'
+        for held in (False, True):
+            with self.subTest(held=held):
+                rt = FrontierRuntime()
+                actor = rt.scopes['root'] = rt.country
+                flags = actor['vars']
+                flags['sb_zulu_swazi_ai_won_blood_river_var'] = 1
+                rt.effect(EXTRA_EFFECTS['sb_zulu_maybe_open_swazi_question'], actor)
+                self.assertTrue(rt.condition(field(event, 'trigger'), actor))
+                if held:
+                    # The court cast does not own the delivery receipt.
+                    rt.effect([n for n in field(event, 'immediate') if n[0] != 'sb_court_prepare_frontier_choice'], actor)
+                actor['id'] = 'NGN'
+                rt.countries['c:NGN'] = rt.countries.pop('c:ZUL')
+                self.assertTrue(rt.condition(field(pulse, 'trigger'), actor))
+                rt.effect(field(pulse, 'effect'), actor)
+                self.assertFalse(rt.condition(field(event, 'trigger'), actor))
+                self.assertNotIn(received, flags)
+                if held:
+                    self.assertTrue({pending, receipt} <= flags.keys())
+                    invalid, = [v for k, _, v in event if k == 'option' and rt.condition(field(v, 'trigger'), actor)]
+                    rt.effect([n for n in invalid if n[0] not in ('name', 'trigger', 'ai_chance')], actor)
+                    self.assertIn(received, flags)
+                else:
+                    self.assertNotIn('sb_zulu_swazi_question_opened_var', flags)
+                    self.assertIn('sb_zulu_swazi_ai_won_blood_river_var', flags)
+                self.assertTrue({pending, queued, receipt, 'sb_zulu_swazi_war_active_var'}.isdisjoint(flags))
+                self.assertEqual(['sb_swazi_frontier.094'], actor['events'])
+                self.assertFalse(rt.condition(field(pulse, 'trigger'), actor))
+
+    def test_gaza_followup_launches_for_zul_but_only_retires_on_ngn(self):
+        pulse = block('common/on_actions/sb_boer_story_on_action_handlers.txt', 'sb_on_trek_monthly_pulse_country')
+        pending = 'sb_zulu_gaza_followup_pending_var'
+        for tag in ('ZUL', 'NGN'):
+            rt = FrontierRuntime()
+            actor = rt.scopes['root'] = rt.country
+            actor.update(id=tag, is_ai=True, aggressive_diplomatic_plays_permitted=True,
+                         rules={'sb_frontier_ai_behavior_dynamic_historical'})
+            rt.countries['c:' + tag] = rt.countries.pop('c:ZUL')
+            rt.countries['c:GZA'] = dict(alive=True, is_ai=True, aggressive_diplomatic_plays_permitted=True)
+            actor['vars'].update(sb_prerogative_var=50, sb_zulu_blood_river_victory_var=1)
+            before = actor['vars'].copy()
+            actor['vars'][pending] = 1
+            self.assertTrue(rt.condition(field(pulse, 'trigger'), actor))
+            rt.effect(field(pulse, 'effect'), actor)
+            self.assertEqual(['sb_frontier_ai_wars.040'] if tag == 'ZUL' else [], actor.get('events', []))
+            if tag == 'NGN':
+                self.assertEqual(before, actor['vars'])
+                self.assertFalse(rt.condition(field(pulse, 'trigger'), actor))
+                actor['primaries'] = {'cu:boer'}
+                self.assertFalse(rt.condition(field(pulse, 'trigger'), actor))
+                actor['id'] = 'ORA'
+                self.assertTrue(rt.condition(field(pulse, 'trigger'), actor))
+
     def test_honour_choice_records_context_without_an_aftermath_popup(self):
         rt = FrontierRuntime(); c = rt.country; ora = rt.countries['c:ORA']
         rt.scopes['boer_republic'] = ora

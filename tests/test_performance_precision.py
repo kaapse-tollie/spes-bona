@@ -152,30 +152,33 @@ class PrecisionPerformanceTests(unittest.TestCase):
                 if movements: self.assertGreater(a.visits, b.visits)
             else: self.assertEqual(a.visits, b.visits)
 
-    def test_nguni_keeps_every_requirement_and_avoids_safety_scan_when_ineligible(self):
+    def test_nguni_formation_requires_all_nine_gates(self):
+        # The formation fixtures themselves use PulseRuntime during import.
+        from tests.test_nguni_formation import COMPLETED, NguniRuntime
+
         nodes = definition('common/country_formation/sb_formable_countries.txt', 'NGN')
         current = field(nodes, 'possible')
-        self.assertEqual('d1992478503595ff47288252c04bb279c287cf33df8e818d003b19b52d874873',
+        self.assertEqual(9, len(current))
+        self.assertEqual('72a0565f03ce45445d61c1ae255d49d8a710c064a6d3e6c61aeb299aeb5e3309',
                          digest(sorted(current, key=repr)))
-        names = [field(v, 'text') if k == 'custom_tooltip' else k for k, _, v in current]
-        cheap = ('is_at_war', 'sb_nguni_no_diplomatic_play_tt', 'OR', 'is_subject', 'has_law',
-                 'sb_nguni_nation_completed_tt', 'sb_nguni_culture_fervor_tt')
-        safety = 'sb_nguni_settlements_resolved_tt'
-        checks = (*cheap, 'sb_nguni_formation_lands_tt', 'sb_nguni_subjects_integrated_tt')
-        # Compare all possible outcomes with the same requirements checked safety-first.
-        for outcomes in product((False, True), repeat=len(checks) + 1):
-            truth = dict(zip((safety, *checks), outcomes))
-            visits = []
-            def evaluate(order):
-                for name in order:
-                    visits.append(name)
-                    if not truth[name]: return False
-                return True
-            before = evaluate((safety, *checks))
-            visits.clear()
-            self.assertEqual(before, evaluate(names))
-            if not all(truth[name] for name in checks):
-                self.assertNotIn(safety, visits)
+        for gates in product((False, True), repeat=9):
+            peace, no_play, founder, independent, law, receipt, fervour, territory, integrated = gates
+            rt = NguniRuntime('ZUL' if founder else 'NGI')
+            actor = rt.founder
+            actor.update(is_at_war=not peace, is_active_in_diplomatic_play=not no_play)
+            if not independent:
+                actor['overlord'] = rt.country_for('GBR', alive=True)
+            if not law:
+                actor['laws'].clear()
+            if receipt:
+                actor['vars'][COMPLETED] = 1
+            if not fervour:
+                rt.fervor.clear()
+            if not territory:
+                rt.refs['s:STATE_EAST_TRANSVAAL']['states'].clear()
+            rt.country_for('MTB', alive=True, overlord=actor, primary_cultures={'cu:ndebele'},
+                           is_subject_type='subject_type_vassal' if integrated else 'subject_type_tributary')
+            self.assertEqual(all(gates), rt.condition(current, actor), gates)
 
     def test_frontier_law_checks_boer_republics_before_the_native_geography(self):
         nodes = definition('common/laws/00_sb_governance_principles.txt', 'law_frontier_colonization', 'REPLACE')

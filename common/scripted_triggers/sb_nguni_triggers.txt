@@ -145,46 +145,6 @@ sb_nguni_subjects_integrated = {
 	}
 }
 
-sb_nguni_has_pending_natal_settlement = {
-	OR = {
-		has_variable = sb_natal_story_launch_pending_var
-		has_variable = sb_natal_story_launch_retry_queued_var
-		has_variable = sb_natal_story_launch_lease_var
-		has_variable = sb_natal_story_play_scope
-		has_variable = sb_natal_guns_bargain_generation_scope
-		has_variable = sb_natal_refusal_generation_scope
-	}
-}
-
-# Both stages also check the shared Southern African transaction lock.
-sb_nguni_settlements_clear = {
-	NOR = {
-		sb_nguni_has_pending_natal_settlement = yes
-		c:ZUL ?= { sb_nguni_has_pending_natal_settlement = yes }
-		has_global_variable = sb_zululand_chiefdoms_open_global_var
-		container_exists = sb_natal_guns_bargain_generation_state
-		container_exists = sb_natal_refusal_generation_state
-		container_exists = sb_natal_terminal_outcome_state
-		has_variable = sb_natal_terminal_outcome_scope
-		has_variable = sb_natal_terminal_outcome_pending_var
-		has_variable = sb_natal_terminal_outcome_popup_receipt_var
-		has_variable = sb_zulu_swazi_war_active_var
-		has_variable = sb_zulu_gaza_followup_pending_var
-		has_variable = sb_zulu_swazi_outcome_delivery_pending_var
-		c:ZUL ?= {
-			is_country_alive = yes
-			OR = {
-				has_variable = sb_zulu_swazi_war_active_var
-				has_variable = sb_zulu_gaza_followup_pending_var
-				has_variable = sb_zulu_swazi_outcome_delivery_pending_var
-				has_variable = sb_zulu_swazi_outcome_delivery_queued_var
-			}
-		}
-		# An already open Griqualand East offer can still transfer Xhosa land.
-		c:CAP ?= { is_country_alive = yes has_variable = sb_griqualand_east_pending_var }
-	}
-}
-
 # Target country scope. The decision root is the founding kingdom, NGN or STA.
 sb_has_land_connection_to_root = {
 	any_scope_state = {
@@ -211,13 +171,21 @@ sb_can_use_nguni_uplift_decisions = {
 	}
 }
 
-# The Cape schedules the wars. XHO holds the delivery and the ensuing play.
+# CAP or ABY schedules the wars. XHO holds the delivery and the ensuing play.
 sb_nguni_xho_uplift_frontier_clear = {
 	NOR = {
 		c:CAP ?= {
 			is_country_alive = yes
 			OR = {
 				has_variable = sb_griqualand_east_pending_var
+				has_variable = sb_xhosa_frontier_war_7_scheduled_var
+				has_variable = sb_xhosa_frontier_war_8_scheduled_var
+				has_variable = sb_xhosa_frontier_war_9_scheduled_var
+			}
+		}
+		c:ABY ?= {
+			is_country_alive = yes
+			OR = {
 				has_variable = sb_xhosa_frontier_war_7_scheduled_var
 				has_variable = sb_xhosa_frontier_war_8_scheduled_var
 				has_variable = sb_xhosa_frontier_war_9_scheduled_var

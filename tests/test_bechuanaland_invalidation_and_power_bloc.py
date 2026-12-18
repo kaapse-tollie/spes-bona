@@ -9,6 +9,8 @@ import unittest
 
 from tests.je_outcomes import outcome_field
 from tests.test_klip_river_colonial_delivery import expression
+from tests.test_v022b_union_and_federation import SettlementRuntime
+from tests.test_zulu_frontier_followup import block, field as clause
 from tools.validate import extract_braced
 
 
@@ -734,6 +736,88 @@ class BechuanalandPowerBlocAndInvalidationTests(unittest.TestCase):
         self.assertTrue(self.ev.eval_trigger("sb_bechuanaland_cap_controls_nw_corridor", w))
         self.assertTrue(self.ev.eval_trigger("sb_bechuanaland_cap_controls_griqualand_west", w))
         self.assertEqual({"complete": True, "fail": False, "invalid": False}, self.ev.eval_je_outcomes(w))
+
+    def test_040_only_calls_subject_helpers_for_living_tsw_and_still_finishes(self):
+        event = block(EVENTS_PATH, "sb_bechuanaland_corridor.040")
+        apply = "sb_bechuanaland_apply_british_settlement"
+        settlement = block(EFFECTS_PATH, apply)
+        ready = "sb_bechuanaland_british_settlement_ready_var"
+        for lord in ("GBR", "CAP"):
+            for status in ("alive", "dead", "absent"):
+                with self.subTest(lord=lord, status=status):
+                    rt = SettlementRuntime()
+                    gbr = rt.scopes["root"] = rt.country_for("GBR", alive=True)
+                    rt.country_for("CAP", alive=True)
+                    if status != "absent":
+                        rt.country_for("TSW", alive=status == "alive")
+                    rt.global_vars["sb_bechuanaland_corridor_open_global_var"] = 1
+                    state = rt.containers["sb_bechuanaland_corridor_state"] = {
+                        "vars": dict(sb_bechuanaland_british_victory_var=1, sb_bechuanaland_british_settlement_pending_var=1)
+                    }
+                    for gate, result in (("sb_cap_is_responsible_or_dominion", True),
+                                         ("sb_bechuanaland_cap_hardline_for_botswana", lord == "GBR"),
+                                         ("sb_cap_has_liberal_franchise_route", True),
+                                         ("sb_pink_map_precedes_bechuanaland", True)):
+                        rt.triggers[gate] = [("always", "=", "yes" if result else "no")]
+                    liberal = "sb_bechuanaland_cap_liberal_botswana_route"
+                    rt.triggers[liberal] = block(TRIGGERS_PATH, liberal)
+                    self.assertTrue(rt.condition(clause(event, "trigger"), gbr))
+                    self.assertIn((apply, "=", "yes"), rt.branches(clause(event, "option"), gbr))
+                    calls = []
+                    for node in rt.branches(settlement, gbr):
+                        key = node[0]
+                        if key.startswith("sb_bechuanaland_make_tsw_subject_of_"):
+                            calls.append(key)
+                            self.assertEqual("alive", status)
+                            # Model a successful pact, then execute the actual readiness check.
+                            rt.refs["c:TSW"].update(overlord=rt.refs["c:" + lord], is_subject_type="subject_type_puppet")
+                        elif key.startswith("sb_bechuanaland_"):
+                            calls.append(key)
+                        elif key != "every_country":  # No Boer subjects in this fixture.
+                            rt.effect([node], gbr)
+                    expected = ["sb_bechuanaland_make_tsw_subject_of_" + lord.lower()] if status == "alive" else []
+                    self.assertEqual(expected + ["sb_bechuanaland_record_british_terminal_outcome",
+                                                 "sb_bechuanaland_cleanup_corridor_crisis"], calls)
+                    self.assertIn("sb_bechuanaland_corridor_resolved_global_var", rt.global_vars)
+                    self.assertNotIn(ready, state["vars"])
+
+    def test_041_transfers_only_tsw_splits_even_after_sta_absorbs_tsw(self):
+        event = block(EVENTS_PATH, "sb_bechuanaland_corridor.041")
+        apply = "sb_bechuanaland_apply_boer_swa_settlement"
+        transfer = "sb_bechuanaland_transfer_tsw_corridor_to_root"
+        helper = block(EFFECTS_PATH, transfer)
+        split = clause(clause(helper, "s:STATE_BECHUANALAND"), "every_scope_state")
+        for score in (-1, 0, 1):
+            rt = SettlementRuntime()
+            gbr = rt.scopes["root"] = rt.country_for("GBR", alive=True)
+            claimant = rt.scopes["sb_bechuanaland_boer_claimant_scope"] = rt.country_for("TRN", alive=True)
+            sta = rt.country_for("STA", alive=True)
+            tsw = rt.country_for("TSW", alive=True)
+            rt.global_vars["sb_bechuanaland_corridor_open_global_var"] = 1
+            rt.containers["sb_bechuanaland_corridor_state"] = {
+                "vars": dict(sb_bechuanaland_boer_swa_settlement_pending_var=1,
+                             sb_bechuanaland_boer_swa_victory_var=1, sb_bechuanaland_influence_score_var=score)
+            }
+            rt.triggers["sb_pink_map_precedes_bechuanaland"] = [("always", "=", "yes")]
+            self.assertTrue(rt.condition(clause(event, "trigger"), gbr))
+            choice = clause(clause(event, "option"), "hidden_effect")
+            self.assertEqual([(apply, "=", "yes")], list(rt.branches(choice, gbr)))
+            routes = [v for k, _, v in rt.branches(block(EFFECTS_PATH, apply), gbr) if k == "hidden_effect"]
+            if score < 0:
+                self.assertEqual([], routes)
+                continue
+            route, = routes
+            (recipient, _, calls), = route
+            self.assertEqual([(transfer, "=", "yes")], calls)
+            rt.scopes[clause(helper, "save_temporary_scope_as")] = rt.ref(recipient, gbr)
+            for alive in (True, False):
+                tsw["alive"] = alive
+                owners = [sta, tsw if alive else sta, gbr]
+                for i, owner in enumerate(owners):
+                    state = {"owner": owner}
+                    if rt.condition(clause(split, "limit"), state):
+                        owners[i] = rt.ref(clause(split, "set_state_owner"), state)
+                self.assertEqual([sta, claimant if alive else sta, gbr], owners)
 
     def test_lifecycle_ordering_war_end_caprivi_settlement_safety_and_je_presentation(self):
         lifecycle = object_block(EFFECTS_PATH, "sb_bechuanaland_handle_post_open_lifecycle")

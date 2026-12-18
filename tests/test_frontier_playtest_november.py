@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from tests.test_boer_leadership import LeadershipRuntime
+from tests.test_v022b_union_and_federation import SettlementRuntime
 from tests.test_zulu_institutions_laws import GAME, statements
 from tests.test_not_grouping import atoms_in, evaluate
 from tools.check_override_inventory import find_object
@@ -39,7 +40,6 @@ class FrontierPlaytestTests(unittest.TestCase):
         accept, decline = fields(event, "option")
         self.assertEqual(2, len(fields(accept, "custom_tooltip")))
         self.assertNotIn("sb_griqualand_east_create_march_state", [k for k, _, _ in accept])
-        self.assertIn(("sb_griqualand_east_create_march_state", "=", "yes"), fields(accept, "hidden_effect")[0])
         refusal = fields(decline, "hidden_effect")[0]
         flags = {"sb_griqualand_east_pending_var"}
         for effect, _, flag in refusal:
@@ -47,6 +47,40 @@ class FrontierPlaytestTests(unittest.TestCase):
         self.assertEqual({"sb_griqualand_east_resolved_var"}, flags)
         admission = find_object(source("common/scripted_triggers/sb_mineral_discoveries_triggers.txt"), "sb_cap_can_form_gle")
         self.assertRegex(admission, r"NOT\s*=\s*\{\s*has_variable = sb_griqualand_east_resolved_var")
+
+    def test_held_griqua_petition_rechecks_the_reservation_and_xhosa_frontier(self):
+        event = body("events/sb_griqualand_east_events.txt", "sb_griqualand_east.220")
+        accept = fields(event, "option")[0]
+        self.assertEqual(["sb_griqualand_east.220.a"], fields(accept, "name"))
+        pending = "sb_griqualand_east_pending_var"
+        unsettled = "sb_eastern_cape_frontier_is_unsettled"
+        for case in ("decentralised", "centralised", "dead", "no land", "expired", "resolved", "GLE", "ABY"):
+            rt = SettlementRuntime()
+            rt.triggers[unsettled] = body("common/scripted_triggers/sb_mineral_discoveries_triggers.txt", unsettled)
+            cap = rt.scopes["root"] = rt.country_for("CAP", alive=True)
+            cap["vars"][pending] = 1
+            xho = rt.country_for("XHO", alive=True, is_country_type="decentralized")
+            region = rt.refs["s:STATE_EASTERN_CAPE"] = {"states": []}
+            xho["states"].append(dict(state_region=region, num_provinces=1))
+            self.assertTrue(rt.condition(fields(event, "trigger")[0], cap))
+            if case == "centralised":
+                xho["is_country_type"] = "unrecognized"
+            elif case == "dead":
+                xho["alive"] = False
+            elif case == "no land":
+                xho["states"].clear()
+            elif case == "expired":
+                del cap["vars"][pending]
+            elif case == "resolved":
+                cap["vars"]["sb_griqualand_east_resolved_var"] = 1
+            elif case in ("GLE", "ABY"):
+                rt.country_for(case, alive=True)
+            self.assertEqual(case in ("centralised", "dead", "no land"),
+                             rt.condition(fields(event, "cancellation_trigger")[0], cap), case)
+            # Even a click before cancellation must revalidate before consuming the reservation.
+            expected = [("remove_variable", "=", pending), ("sb_griqualand_east_create_march_state", "=", "yes")]
+            self.assertEqual(expected if case == "decentralised" else [],
+                             list(rt.branches(fields(accept, "hidden_effect")[0], cap)), case)
 
     def test_griqua_foundation_and_transfers_include_cape_land_only_in_the_authored_footprint(self):
         effect = body("common/scripted_effects/sb_griqualand_west_effects.txt",

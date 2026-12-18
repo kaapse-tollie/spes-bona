@@ -409,14 +409,18 @@ class MediumLowRemediationTests(unittest.TestCase):
         confederal_triggers = "common/scripted_triggers/sb_eastern_sphere_triggers.txt"
         surfaces = (
             object_block(formation_triggers, "sb_can_form_b_saf"),
-            object_block("common/country_formation/sb_formable_countries.txt", "STA"),
-            object_block("common/country_formation/sb_formable_countries.txt", "NGN"),
             object_block(confederal_triggers, "sb_saf_can_form_confederation"),
             object_block(confederal_triggers, "sb_saf_can_federate_with"),
         )
         call = "NOT = { sb_southern_formation_has_blocking_story_transaction = yes }"
         for surface in surfaces:
             self.assertEqual(1, surface.count(call))
+        for surface in (
+            object_block("common/country_formation/sb_formable_countries.txt", "STA"),
+            object_block("common/country_formation/sb_formable_countries.txt", "NGN"),
+            object_block("common/journal_entries/1-18_sb_nguni_nation.txt", "je_sb_nguni_nation"),
+        ):
+            self.assertNotIn("sb_southern_formation_has_blocking_story_transaction", surface)
 
         decisions = "common/decisions/sb_saf_federation_decisions.txt"
         effects = "common/scripted_effects/sb_eastern_sphere_effects.txt"
