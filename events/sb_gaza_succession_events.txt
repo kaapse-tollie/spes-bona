@@ -34,6 +34,8 @@ sb_gaza_succession.100 = {
 				trigger = {
 					has_variable = sb_gaza_compact_direct_var
 					has_variable = sb_gaza_seat_north_var
+					has_state_in_state_region = STATE_LOURENCO_MARQUES
+					has_state_in_state_region = STATE_ZAMBEZIA
 					capital = { state_region = s:STATE_ZAMBEZIA }
 				}
 				desc = sb_gaza_succession.100.d.direct_north
@@ -42,6 +44,7 @@ sb_gaza_succession.100 = {
 				trigger = {
 					has_variable = sb_gaza_compact_direct_var
 					has_variable = sb_gaza_seat_south_var
+					has_state_in_state_region = STATE_LOURENCO_MARQUES
 					capital = { state_region = s:STATE_LOURENCO_MARQUES }
 				}
 				desc = sb_gaza_succession.100.d.direct_south
@@ -50,6 +53,8 @@ sb_gaza_succession.100 = {
 				trigger = {
 					has_variable = sb_gaza_compact_tributary_var
 					has_variable = sb_gaza_seat_north_var
+					has_state_in_state_region = STATE_LOURENCO_MARQUES
+					has_state_in_state_region = STATE_ZAMBEZIA
 					capital = { state_region = s:STATE_ZAMBEZIA }
 				}
 				desc = sb_gaza_succession.100.d.tributary_north
@@ -58,6 +63,8 @@ sb_gaza_succession.100 = {
 				trigger = {
 					has_variable = sb_gaza_compact_tributary_var
 					has_variable = sb_gaza_seat_south_var
+					has_state_in_state_region = STATE_LOURENCO_MARQUES
+					has_state_in_state_region = STATE_ZAMBEZIA
 					capital = { state_region = s:STATE_LOURENCO_MARQUES }
 				}
 				desc = sb_gaza_succession.100.d.tributary_south
@@ -172,7 +179,19 @@ sb_gaza_succession.101 = {
 			desc = sb_gaza_succession.101.d
 		}
 	}
-	flavor = sb_gaza_succession.101.f
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:sb_gaza_backer ?= { country_definition = cd:POR } }
+				desc = sb_gaza_succession.101.f.por
+			}
+			triggered_desc = {
+				trigger = { scope:sb_gaza_backer ?= { country_definition = cd:SWZ } }
+				desc = sb_gaza_succession.101.f.swz
+			}
+			desc = sb_gaza_succession.101.f
+		}
+	}
 	gui_window = event_window_1char_tabloid
 	left_icon = scope:sb_gaza_rival
 	icon = "gfx/interface/icons/event_icons/event_military.dds"

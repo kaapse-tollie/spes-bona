@@ -834,7 +834,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_l_english.yml` | `event_effects_sb_transvaal_unity_tt` | Transvaal Reunification outcome preview updated with formatted country links and hoverable modifier tooltip. |
 | `localization/english/sb_l_english.yml` | `event_effects_sb_boer_prestige.001_tt` | Orange Free State Grand Principality standing outcome preview tooltip for Settling the Drakensberg and Labour at the Diamond Fields. |
 | `localization/english/sb_l_english.yml` | `sb_boer_grand_principality_status_tt` | Grand Principality static-modifier hover tooltip. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidating Gaza outcome preview updated (17 December 2026: +20% loyalists & training-penalty removal vs. 10-year Nguni Assimilation Drive, Bullhorn Tactics unlock/attachment, +10% radicals & training-penalty removal). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidating Gaza outcome preview updated (17 December 2026: conditional-holding wording, +20% loyalists & training-penalty removal vs. 10-year Nguni Assimilation Drive, Bullhorn Tactics unlock/attachment, +10% radicals & training-penalty removal). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_assimilation_drive_tt` | Nguni Assimilation Drive static-modifier hover tooltip. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_delagoa.020_tt` | Delagoa Route to the Sea outcome preview updated with formatted country adjective and hoverable modifier tooltips. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_delagoa_import_advantage_tt` | Delagoa Import Route static-modifier hover tooltip. |
@@ -1229,7 +1229,7 @@ New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.0
 | `localization/english/sb_cultures_l_english.yml` | `Voabil` | Cuwabo ruling-lineage noble family name (Macuse / Lower Zambezi). |
 | `localization/english/sb_cultures_l_english.yml` | `Coroa` | Cuwabo family name (Lower Zambezi). |
 | `localization/english/sb_cultures_l_english.yml` | `Tadeliua` | Cuwabo family name (Lower Zambezi). |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.095_tt` | Updated failure non-Nguni radicalism preview from 50% to 5%. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.095_tt` | Updated failure non-Nguni radicalism preview (5% across Gaza-held Lourenço Marques and Zambezia). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_button` | Gaza Consolidation scripted button establishing Izinduna Settlements in Lourenço Marques. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_button_desc` | Description of 60-month £500/wk Izinduna Settlements in Lourenço Marques with `glossary_sb_izinduna` link. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_zambezia_button` | Gaza Consolidation scripted button establishing Izinduna Settlements in Zambezia. |
@@ -1244,7 +1244,6 @@ New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.0
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_direct_administration` | Direct Administration compact modifier name (+100 Bureaucracy cost, −400 Authority). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_courts` | Tributary Courts compact modifier name (−200 Influence). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_northern_seat_grievance` | Move North 24-month Tsonga movement Activism modifier name (+8%). |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_southern_seat_incorporation` | Keep South Zambezia incorporation-speed modifier name (Distant Southern Administration, −50%). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_clandestine_grievance` | Alternate-year clandestine-raid 24-month subject minority movement Activism modifier name (+3%). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_state` | Holding-level Izinduna Settlements modifier name (+10% SoL change loyalty/radicalism mult, −0.5 lower-strata expected SoL). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_cost` | Lourenço Marques Izinduna stipends weekly-expense modifier name (£500/wk). |
@@ -1265,7 +1264,7 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (Day-0 fram
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_radicals_tt` | Option `.050.a` visible tooltip exposing +0.5% non-Nguni radicals in the raided donor region. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_grievance_tt` | Option `.050.a` visible tooltip under Tributary Courts previewing the confirmed-arrival +3% 24-month activism grievance. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_bullhorn_requires_amabutho_tt` | Option `.090.b` conditional tooltip when Gaza no longer has `law_sb_amabutho_system` enacted. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments` | Day-0 Gaza training-rate penalty modifier name (−50% training rate). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments` | Day-1 (`.001.a`) Gaza training-rate penalty modifier name (−50% training rate). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments_tt` | Nguni-Dominated Regiments static-modifier hover tooltip for `event_effects_sb_gaza.090_tt`. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_minority_enthusiasm` | Gaza subject minority movement initial attraction modifier name (+200% Pop Attraction, 240m decaying). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidation_activism` | Active Gaza JE cultural minority activism modifier name (+25% Activism). |
@@ -1276,8 +1275,11 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (Day-0 fram
 | `localization/english/sb_zulu_glossary_l_english.yml` | `glossary_sb_izinduna_desc` | Native 1.15 glossary entry explaining izinduna / induna across Zulu, Swazi, and Gaza kingdoms. |
 | `localization/english/replace/sb_effects_l_english.yml` | `ADD_TREASURY_EFFECT_FIRST_POSITIVE` | Vanilla treasury-gain tooltip override removing the stray article `a`. |
 
-## Gaza diplomatic play restriction — 17 December 2026
+## Gaza Patch 0.23.2 — Historical Quotations, Border Resilience, Opening Surge & Diplomatic Play Block — 17 December 2026
+
+Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (single-or-dual-region wording and diplomatic play note), `sb_gaza.020`, `sb_gaza.040`, `sb_gaza.050`, `sb_gaza.095`, and `sb_gaza_succession.100`–`.102` (including triggered `.101.f.por` and `.101.f.swz` variants). With DP's explicit `D1` authorisation, `sb_gaza.001`, `sb_gaza.010`, `sb_gaza.030`, and `sb_gaza.090` received verified historical quotations beneath their `.f` vignettes, were moved to `# ### TO REVIEW ###`, and were removed from `tools/reviewed_localization_baseline.json`. Retired `sb_gaza_southern_seat_incorporation`. Full quotation bank archived in the super repo at `References/research/gaza_historical_quotations_bank.md`.
 
 | File | Key | Notes |
 |---|---|---|
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidation_diplomatic_plays_blocked_tt` | Scripted-rule tooltip blocking Gaza from starting or joining diplomatic plays while `je_sb_consolidating_gaza` is active. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_opening_activism_surge` | Six-month opening activism-growth surge modifier name (`Fresh Conquest Unrest`, +500% activism growth). |

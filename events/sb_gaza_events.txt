@@ -25,10 +25,13 @@ sb_gaza.001 = {
 		default_option = yes
 		if = {
 			limit = { sb_gaza_can_fire_intro = yes }
-			remove_variable = sb_gaza_intro_scheduled_var
-			set_variable = sb_gaza_001_fired_var
-			sb_gaza_seed_day_zero_consolidation = yes
-			sb_gaza_sync_consolidation_activism = yes
+			hidden_effect = {
+				remove_variable = sb_gaza_intro_scheduled_var
+				set_variable = sb_gaza_001_fired_var
+				sb_gaza_seed_day_zero_consolidation = yes
+				sb_gaza_launch_subject_movements = yes
+			}
+			add_modifier = { name = sb_gaza_nguni_dominated_regiments months = -1 }
 		}
 		ai_chance = { base = 1 }
 	}
@@ -56,8 +59,13 @@ sb_gaza.010 = {
 	option = {
 		name = sb_gaza.010.a
 		default_option = yes
+		trigger = { has_state_in_state_region = STATE_LOURENCO_MARQUES }
+		show_as_unavailable = { always = yes }
 		if = {
-			limit = { sb_gaza_episode_live = { EPISODE = 10 } }
+			limit = {
+				sb_gaza_episode_live = { EPISODE = 10 }
+				has_state_in_state_region = STATE_LOURENCO_MARQUES
+			}
 			remove_variable = sb_gaza_event_cooldown_var
 			set_variable = sb_gaza_seat_south_var
 			sb_gaza_begin_stage_2 = yes
@@ -65,15 +73,19 @@ sb_gaza.010 = {
 				limit = { NOT = { capital = { state_region = s:STATE_LOURENCO_MARQUES } } }
 				set_capital = STATE_LOURENCO_MARQUES
 			}
-			sb_gaza_apply_southern_seat = yes
 		}
 		ai_chance = { base = 70 }
 	}
 
 	option = {
 		name = sb_gaza.010.b
+		trigger = { has_state_in_state_region = STATE_ZAMBEZIA }
+		show_as_unavailable = { always = yes }
 		if = {
-			limit = { sb_gaza_episode_live = { EPISODE = 10 } }
+			limit = {
+				sb_gaza_episode_live = { EPISODE = 10 }
+				has_state_in_state_region = STATE_ZAMBEZIA
+			}
 			remove_variable = sb_gaza_event_cooldown_var
 			set_variable = sb_gaza_seat_north_var
 			sb_gaza_begin_stage_2 = yes
@@ -82,13 +94,16 @@ sb_gaza.010 = {
 				capital = { set_state_type = incorporated }
 			}
 			else = { set_capital = STATE_ZAMBEZIA }
-			every_scope_state = {
-				limit = { state_region = s:STATE_LOURENCO_MARQUES }
-				sb_gaza_add_local_radicals = { VALUE = 0.09 }
-			}
-			every_political_movement = {
-				limit = { sb_gaza_is_tsonga_movement = yes }
-				add_modifier = { name = sb_gaza_northern_seat_grievance months = 24 }
+			if = {
+				limit = { has_state_in_state_region = STATE_LOURENCO_MARQUES }
+				every_scope_state = {
+					limit = { state_region = s:STATE_LOURENCO_MARQUES }
+					sb_gaza_add_local_radicals = { VALUE = 0.09 }
+				}
+				every_political_movement = {
+					limit = { sb_gaza_is_tsonga_movement = yes }
+					add_modifier = { name = sb_gaza_northern_seat_grievance months = 24 }
+				}
 			}
 		}
 		ai_chance = { base = 30 }

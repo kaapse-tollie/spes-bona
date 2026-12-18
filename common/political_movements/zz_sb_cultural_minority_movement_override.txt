@@ -557,6 +557,25 @@ REPLACE:movement_cultural_minority = {
 					desc = "LOWER_NO_ICON"
 				}
 			}
+			if = {
+				limit = {
+					owner ?= { has_journal_entry = je_sb_consolidating_gaza }
+					OR = {
+						culture = cu:tsonga
+						culture = cu:shona
+						culture = cu:sena
+						culture = cu:cuwabo
+						culture = cu:chewa
+					}
+				}
+				if = {
+					limit = { is_pop_type = peasants }
+					add = { value = 20 desc = "je_sb_consolidating_gaza" }
+				}
+				else = {
+					add = { value = 10 desc = "je_sb_consolidating_gaza" }
+				}
+			}
 		}
 
 		if = {

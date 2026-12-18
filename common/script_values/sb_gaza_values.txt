@@ -8,6 +8,14 @@ sb_gaza_royal_hearings_payment = {
 	multiply = -1
 }
 
+# Pop scope. Include a small rounding margin so independent workforce/dependant truncation cannot mark fewer than 1,000.
+sb_gaza_captive_transfer_fraction = {
+	value = 1010
+	divide = total_size
+	add = 0.00001
+	max = 1
+}
+
 # State scope. Keep both MNC preferences subordinate to actual adjacency.
 sb_gaza_captive_sink_priority = {
 	value = 0

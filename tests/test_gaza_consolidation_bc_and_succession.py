@@ -1,5 +1,7 @@
 """Source contracts for Gaza. Native movement, Pop rounding and succession delivery need DP replay."""
+from decimal import Decimal, ROUND_DOWN
 from itertools import product
+import json
 import unittest
 from unittest.mock import patch
 
@@ -26,7 +28,10 @@ OPENING = [n for n in HISTORY if n[0] in ('add_journal_entry', 'set_variable', '
 STARTUP = definitions('common/on_actions/sb_startup_on_action_handlers.txt')
 DAY_ZERO = field(field(STARTUP['sb_on_game_started'], 'effect'), 'c:GZA')
 AFTER_LOBBY = field(field(STARTUP['sb_on_game_started_after_lobby'], 'effect'), 'c:GZA')
+MONTHLY = block('common/scripted_effects/sb_eastern_sphere_effects.txt', 'sb_eastern_sphere_monthly_housekeeping')
+REGIONAL_CLEANUP = [n for n in MONTHLY if n[0] in (LM, NORTH)]
 JE = block('common/journal_entries/1-09_sb_eastern_sphere.txt', JOURNAL)
+PULSE = field(field(JE, 'on_monthly_pulse'), 'effect')
 EVENTS = {n: block('events/sb_gaza_events.txt', f'sb_gaza.{n:03}') for n in (1, 10, 20, 30, 40, 50, 90, 95)}
 S2 = {n: block('events/sb_gaza_succession_events.txt', f'sb_gaza_succession.{n}') for n in (100, 101, 102)}
 GATES = gaza_definitions('common/scripted_triggers/sb_eastern_sphere_triggers.txt')
@@ -43,6 +48,8 @@ GRIEVANCE = 'sb_gaza_clandestine_grievance'
 REGIMENTS = 'sb_gaza_nguni_dominated_regiments'
 ENTHUSIASM = 'sb_gaza_minority_enthusiasm'
 ACTIVISM = 'sb_gaza_consolidation_activism'
+SURGE = 'sb_gaza_opening_activism_surge'
+LAUNCHED = 'sb_gaza_movements_launched_var'
 MINORITIES = ('cu:tsonga', 'cu:shona', 'cu:sena', 'cu:cuwabo', 'cu:chewa')
 ARMY = 'active_law:lawgroup_army_model'
 AMABUTHO = 'law_type:law_sb_amabutho_system'
@@ -71,6 +78,8 @@ class GazaRuntime(PatchRuntime):
         self.por = self.refs['c:POR'] = dict(id='POR', alive=True, states=[], vars={})
         self.state(self.por, LM)
         self.trace = []
+        self.culture_changes = []
+        self.arrival_size = None
 
     def character(self, template):
         character = dict(template=template, vars={}, owner=self.country, alive=True, is_immortal=False)
@@ -83,6 +92,11 @@ class GazaRuntime(PatchRuntime):
         owner['states'].append(state)
         self.refs.setdefault(region, {'states': []})['states'].append(state)
         return state
+
+    def transfer(self, state, owner):
+        state['owner']['states'].remove(state)
+        state['owner'] = owner
+        owner['states'].append(state)
 
     def sink(self, tag='MNC', region='s:STATE_ZAMBEZI'):
         owner = dict(id=tag, states=[], is_country_type='decentralized', law='law_type:law_debt_slavery')
@@ -126,6 +140,8 @@ class GazaRuntime(PatchRuntime):
                 ok = any(s['state_region'] == 's:' + value for s in scope['states'])
             elif key == 'has_cultural_community':
                 ok = value in scope['cultures']
+            elif key == 'strata':
+                ok = scope['strata'] == value
             elif key == 'has_law' and value == AMABUTHO:
                 ok = scope[ARMY]['type'] == value
             elif key == 'has_amendment':
@@ -169,6 +185,33 @@ class GazaRuntime(PatchRuntime):
                     self.effect([n for n in value if n[0] not in ('limit', 'order_by', 'position', 'check_range_bounds')], item, scope)
             elif key == 'ordered_scope_pop':
                 super().effect([(key, '=', [n for n in value if n[0] != 'check_range_bounds'])], scope, prev)
+            elif key == 'move_partial_pop' and self.arrival_size is not None:
+                # Supply a native short delivery without bypassing the script's marking or confirmation.
+                assert 0 <= self.arrival_size <= int(field(value, 'population')) == 1000
+                if self.arrival_size:
+                    move = [(k, op, str(self.arrival_size) if k == 'population' else v) for k, op, v in value]
+                    super().effect([(key, '=', move)], scope, prev)
+            elif key == 'change_pop_culture':
+                amount = field(value, 'value')
+                state = scope['state']
+                target = self.ref(field(value, 'target'), scope)
+                if amount == '1':
+                    size = scope['total_size']
+                    super().effect([node], scope, prev)
+                else:
+                    # The script divides at five-place precision. Each population component truncates separately.
+                    formula = SCRIPT_VALUES[amount]
+                    fraction = (Decimal(field(formula, 'value')) / scope[field(formula, 'divide')]).quantize(
+                        Decimal('0.00001'), rounding=ROUND_DOWN)
+                    fraction = min(fraction + Decimal(field(formula, 'add')), Decimal(field(formula, 'max')))
+                    workforce, dependants = scope.pop('split')
+                    assert workforce + dependants == scope['total_size']
+                    size = int(workforce * fraction) + int(dependants * fraction)
+                    scope['total_size'] -= size
+                    if not scope['total_size']:
+                        state['pops'].remove(scope)
+                    self.add_pop(state, size, target, scope['is_pop_type'])
+                self.culture_changes.append((state['state_region'], scope['culture'], target, size))
             elif key in ('prev', 'capital', 'root', 'state_region', ARMY) or key.startswith(('s:', 'c:')):
                 self.effect(value, self.ref(key, scope, prev), scope)
             elif key == 'add_amendment':
@@ -197,8 +240,13 @@ class GazaRuntime(PatchRuntime):
             elif key == 'create_political_movement':
                 scope['movements'].append(dict(type=field(value, 'type'), culture=field(value, 'culture'),
                                                vars={}, modifiers={}, political_movement_radicalism=0))
+            elif key == 'recalculate_pop_ig_support':
+                assert value == 'yes' and scope is self.country and JOURNAL in scope['journal_entries']
             elif key == 'set_capital':
                 scope['capital'], = [s for s in scope['states'] if s['state_region'] == 's:' + value]
+            elif key == 'set_state_type':
+                assert value == 'incorporated'
+                scope['is_incorporated'] = True
             elif key == 'set_character_immortal':
                 scope['is_immortal'] = value == 'yes'
             elif key == 'create_character':
@@ -210,7 +258,9 @@ class GazaRuntime(PatchRuntime):
 
     def answer(self, event, choice=0):
         option = direct(event, 'option')[choice]
-        self.effect([n for n in option if n[0] not in ('name', 'default_option', 'ai_chance', 'trigger')], self.country)
+        # A held option may have lost its trigger. Exercise the execution guard independently.
+        metadata = ('name', 'default_option', 'ai_chance', 'trigger', 'show_as_unavailable')
+        self.effect([n for n in option if n[0] not in metadata], self.country)
 
     def open_journal(self):
         self.effect(OPENING, self.country)
@@ -218,8 +268,8 @@ class GazaRuntime(PatchRuntime):
         self.effect(field(EVENTS[1], 'immediate'), self.country)
         self.answer(EVENTS[1])
 
-    def description(self, event):
-        for key, _, branch in field(field(event, 'desc'), 'first_valid'):
+    def description(self, event, section='desc'):
+        for key, _, branch in field(field(event, section), 'first_valid'):
             if key == 'desc':
                 return branch
             if self.condition(field(branch, 'trigger'), self.country):
@@ -244,6 +294,79 @@ class GazaTestCase(unittest.TestCase):
 
 
 class ClandestineTransferTests(GazaTestCase):
+    def test_isolated_repeat_raid_preserves_donor_identity_and_counts_only_new_arrivals(self):
+        for delivered in (0, 899, 900, 1000):
+            with self.subTest(delivered=delivered):
+                rt = GazaRuntime()
+                rt.open_journal()
+                g = rt.country
+                g['vars'].update(sb_gaza_020_fired_var=1, sb_gaza_compact_tributary_var=1)
+                rt.add_pop(rt.lm, 4000, 'cu:tsonga', 'peasants')
+                donor, = rt.lm['pops']
+                dest = rt.sink()
+                rt.add_pop(dest, 600, 'cu:shona', 'peasants')
+                movement = g['movements'][0]
+                for raid, arrivals in enumerate((1000, delivered)):
+                    # The second popup has fresh scopes and the earlier grievance has expired.
+                    rt.scopes = {'root': g}
+                    rt.local_vars.clear()
+                    rt.culture_changes.clear()
+                    rt.lm['add_radicals_in_state'].clear()
+                    movement['modifiers'].pop(GRIEVANCE, None)
+                    g['vars'][RESERVATION] = 50
+                    rt.arrival_size = arrivals
+                    rt.effect(field(EVENTS[50], 'immediate'), g)
+                    rt.answer(EVENTS[50])
+                    self.assertIs(donor, rt.lm['pops'][0])
+                    self.assertEqual(('cu:tsonga', 4000 - raid * 1000 - arrivals),
+                                     (donor['culture'], donor['total_size']))
+                    self.assertEqual([
+                        (dest['state_region'], 'cu:tsonga', MARKER, arrivals),
+                        (dest['state_region'], MARKER, 'cu:tsonga', arrivals),
+                    ] if arrivals else [], rt.culture_changes)
+                    self.assertEqual([('cu:shona', 'peasants', 600), ('cu:tsonga', 'slaves', raid * 1000 + arrivals)],
+                                     [(p['culture'], p['is_pop_type'], p['total_size']) for p in dest['pops']])
+                    self.assertEqual(arrivals, rt.local_vars['sb_gaza_arrived_slaves'])
+                    confirmed = arrivals >= 900
+                    self.assertEqual(confirmed, 'sb_gaza_confirmed_arrival' in rt.scopes)
+                    self.assertEqual(confirmed, bool(rt.lm['add_radicals_in_state']))
+                    self.assertEqual(24 if confirmed else None, movement['modifiers'].get(GRIEVANCE))
+
+    def test_occupied_sink_marks_a_fraction_with_independent_workforce_and_dependant_floors(self):
+        self.assertEqual([('value', '=', '1010'), ('divide', '=', 'total_size'),
+                          ('add', '=', '0.00001'), ('max', '=', '1')],
+                         SCRIPT_VALUES['sb_gaza_captive_transfer_fraction'])
+        # A numerator of 1,000 plus one fixed-point unit still loses a person at 251 + 750.
+        old = 1000 * 100000 // 1001 + 1
+        self.assertEqual(999, 251 * old // 100000 + 750 * old // 100000)
+        for total, workforce, marked in ((1000, 250, 1000), (1001, 251, 1001), (1500, 375, 1009),
+                                         (16904, 4226, 1009), (444487, 111122, 1013)):
+            with self.subTest(total=total):
+                rt = GazaRuntime()
+                rt.open_journal()
+                g = rt.country
+                g['vars'][RESERVATION] = 50
+                rt.add_pop(rt.lm, total, 'cu:tsonga', 'peasants')
+                rt.lm['pops'][0]['split'] = (workforce, total - workforce)
+                dest = rt.sink()
+                rt.add_pop(dest, 2000, 'cu:tsonga', 'peasants')
+                rt.add_pop(dest, 100, 'cu:tsonga', 'slaves')
+                resident = dest['pops'][0]
+                rt.effect(field(EVENTS[50], 'immediate'), g)
+                rt.answer(EVENTS[50])
+                self.assertEqual((LM, 'cu:tsonga', MARKER, marked), rt.culture_changes[0])
+                self.assertGreaterEqual(rt.culture_changes[0][-1], 1000)
+                remainder = [(LM, MARKER, 'cu:tsonga', marked - 1000)] if marked > 1000 else []
+                self.assertEqual(remainder + [(dest['state_region'], MARKER, 'cu:tsonga', 1000)],
+                                 rt.culture_changes[1:])
+                self.assertIs(resident, dest['pops'][0])
+                self.assertEqual([('cu:tsonga', 'peasants', 2000), ('cu:tsonga', 'slaves', 1100)],
+                                 [(p['culture'], p['is_pop_type'], p['total_size']) for p in dest['pops']])
+                self.assertEqual([('cu:tsonga', total - 1000)] if total > 1000 else [],
+                                 [(p['culture'], p['total_size']) for p in rt.lm['pops']])
+                self.assertEqual(1000, rt.local_vars['sb_gaza_arrived_slaves'])
+                self.assertIs(g, rt.scopes['sb_gaza_confirmed_arrival'])
+
     def test_arrival_sums_marked_slaves_before_restoration_and_gates_both_costs(self):
         transfer = HELPERS['sb_gaza_execute_clandestine_transfer']
         sink = field(transfer, 'scope:sb_gaza_sink')
@@ -457,8 +580,6 @@ class ClandestineTransferTests(GazaTestCase):
 
 class ConsolidationTests(GazaTestCase):
     def test_opening_lock_survives_january_and_held_intro_but_follows_eligibility(self):
-        monthly = block('common/scripted_effects/sb_eastern_sphere_effects.txt', 'sb_eastern_sphere_monthly_housekeeping')
-        cleanup = [n for n in monthly if n[0] == NORTH]
         for month, case in product((1, 2), ('eligible', 'subject', 'dead', 'lost_lm', 'conquered',
                                            'failed', 'complete', 'stage_two', 'incorporated')):
             with self.subTest(month=month, case=case):
@@ -484,9 +605,9 @@ class ConsolidationTests(GazaTestCase):
                 elif case == 'dead':
                     g['ruler'] = None
                 elif case == 'lost_lm':
-                    rt.lm['owner'] = rt.por
+                    rt.transfer(rt.lm, rt.por)
                 elif case == 'conquered':
-                    rt.north['owner'] = rt.por
+                    rt.transfer(rt.north, rt.por)
                 elif case == 'failed':
                     g['vars']['sb_gaza_consolidation_failed_var'] = 1
                 elif case == 'complete':
@@ -494,12 +615,12 @@ class ConsolidationTests(GazaTestCase):
                 if case != 'eligible':
                     # Check the monthly fallback for a stranded lock after journal removal.
                     g['journal_entries'].remove(JOURNAL)
-                rt.effect(cleanup, rt.scopes['root'])
-                self.assertEqual(case == 'eligible', LOCK in rt.north['modifiers'])
+                rt.effect(REGIONAL_CLEANUP, rt.scopes['root'])
+                self.assertEqual(case in ('eligible', 'lost_lm'), LOCK in rt.north['modifiers'])
                 if month == 2 and case == 'eligible':
                     rt.scopes['root'] = g
                     rt.answer(EVENTS[1])  # Duplicate modifier grants fail in the fixture.
-                    rt.effect(cleanup, g)
+                    rt.effect(REGIONAL_CLEANUP, g)
                     self.assertIn(LOCK, rt.north['modifiers'])
 
     def test_day_zero_history_and_both_startup_hooks_seed_before_the_day_one_intro(self):
@@ -507,7 +628,9 @@ class ConsolidationTests(GazaTestCase):
         self.assertIn(('activate_law', '=', AMABUTHO), HISTORY)
         rt.effect(OPENING, g)
         self.assertEqual({'je_sb_adopt_firearms', JOURNAL}, g['journal_entries'])
-        self.assertEqual({REGIMENTS: -1}, g['modifiers'])
+        self.assertEqual({}, g['modifiers'])
+        self.assertNotIn(REGIMENTS, str(HISTORY))
+        self.assertNotIn(REGIMENTS, str(HELPERS['sb_gaza_seed_day_zero_consolidation']))
         self.assertEqual(0, g['vars']['sb_gaza_je_months_var'])
         self.assertEqual(4, g['vars']['sb_gaza_next_leakage_month_var'])
         self.assertIn([('name', '=', 'sb_gaza_consolidation_grace_var'), ('months', '=', '1')],
@@ -526,16 +649,11 @@ class ConsolidationTests(GazaTestCase):
         self.assertIn('sb_gaza_consolidation_seeded_var', g['vars'])
         self.assertEqual([('cu:tsonga', -65), ('cu:shona', -65)], self.lm['add_acceptance'])
         self.assertEqual([('cu:shona', -65), ('cu:sena', -65)], self.north['add_acceptance'])
-        self.assertEqual(['cu:tsonga', 'cu:shona'], [m['culture'] for m in g['movements']])
-        for movement in g['movements']:
-            self.assertEqual('movement_cultural_minority', movement['type'])
-            self.assertEqual({ENTHUSIASM: 240, ACTIVISM: -1}, movement['modifiers'])
-            self.assertIn('sb_gaza_enthusiasm_owned_var', movement['vars'])
-        self.assertIn([('name', '=', ENTHUSIASM), ('months', '=', '240'), ('is_decaying', '=', 'yes')],
-                      list(nested(HELPERS['sb_gaza_apply_startup_consolidation_effects'], 'add_modifier')))
-        self.modifier(ENTHUSIASM, political_movement_pop_attraction_mult='2.0')
-        self.modifier(ACTIVISM, political_movement_radicalism_add='0.25')
-        self.modifier(REGIMENTS, building_training_rate_mult='-0.50')
+        self.assertFalse(g['movements'])
+        self.assertNotIn(REGIMENTS, g['modifiers'])
+        for state in (self.lm, self.north):
+            self.assertEqual(120, state['modifiers']['recently_conquered_state'])
+            self.assertIn('sb_gaza_conquest_owned_var', state['vars'])
         self.assertEqual(-1, self.north['modifiers'][LOCK])
         rt.effect(AFTER_LOBBY, g)
         self.assertEqual([dict(id='sb_gaza_succession.100', years='22', popup='yes'),
@@ -547,14 +665,43 @@ class ConsolidationTests(GazaTestCase):
         rt.date = (1836, 1, 2)
         self.assertTrue(rt.condition(opening, g))
         rt.effect(field(EVENTS[1], 'immediate'), g)
+        self.assertNotIn(REGIMENTS, g['modifiers'])
+        self.assertNotIn(LAUNCHED, g['vars'])
+        self.assertNotIn('recalculate_pop_ig_support', rt.trace)
+        self.assertFalse(g['movements'])
         for state in (self.lm, self.north):
-            with patch.dict(state, owner=rt.por):
-                self.assertFalse(rt.condition(opening, g))
-                self.assertTrue(rt.condition(field(EVENTS[1], 'cancellation_trigger'), g))
-                rt.answer(EVENTS[1])
-                self.assertNotIn('sb_gaza_001_fired_var', g['vars'])
+            rt.transfer(state, rt.por)
+        self.assertFalse(rt.condition(opening, g))
+        self.assertTrue(rt.condition(field(EVENTS[1], 'cancellation_trigger'), g))
+        rt.answer(EVENTS[1])
+        self.assertNotIn('sb_gaza_001_fired_var', g['vars'])
+        self.assertNotIn(REGIMENTS, g['modifiers'])
+        self.assertFalse(g['movements'])
+        for state in (self.lm, self.north):
+            rt.transfer(state, g)
+        option, = direct(EVENTS[1], 'option')
+        self.assertEqual('sb_gaza.001.a', field(option, 'name'))
+        self.assertEqual([[('name', '=', REGIMENTS), ('months', '=', '-1')]],
+                         direct(field(option, 'if'), 'add_modifier'))
+        rt.answer(EVENTS[1])
         rt.answer(EVENTS[1])
         self.assertIn('sb_gaza_001_fired_var', g['vars'])
+        self.assertEqual({REGIMENTS: -1}, g['modifiers'])
+        self.modifier(REGIMENTS, building_training_rate_mult='-0.50')
+        self.assertIn(LAUNCHED, g['vars'])
+        self.assertEqual(['cu:tsonga', 'cu:shona'], [m['culture'] for m in g['movements']])
+        for movement in g['movements']:
+            self.assertEqual('movement_cultural_minority', movement['type'])
+            self.assertEqual({ENTHUSIASM: 240, SURGE: 6, ACTIVISM: -1}, movement['modifiers'])
+            self.assertIn('sb_gaza_enthusiasm_owned_var', movement['vars'])
+        launch = HELPERS['sb_gaza_launch_subject_movements']
+        self.assertIn([('name', '=', ENTHUSIASM), ('months', '=', '240'), ('is_decaying', '=', 'yes')],
+                      list(nested(launch, 'add_modifier')))
+        self.modifier(ENTHUSIASM, political_movement_pop_attraction_mult='2.0')
+        self.modifier(ACTIVISM, political_movement_radicalism_add='0.25')
+        self.modifier(SURGE, political_movement_activism_growth_mult='5')
+        self.assertEqual(1, rt.trace.count('recalculate_pop_ig_support'))
+        self.assertLess(rt.trace.index('sb_gaza_sync_consolidation_activism'), rt.trace.index('recalculate_pop_ig_support'))
         self.assertNotIn('sb_gaza_intro_scheduled_var', g['vars'])
         self.assertFalse(rt.condition(opening, g))
         self.assertEqual(1, rt.trace.count('sb_gaza_apply_startup_consolidation_effects'))
@@ -563,12 +710,65 @@ class ConsolidationTests(GazaTestCase):
         self.assertEqual(2, rt.trace.count('add_journal_entry'))
         for state in (self.lm, self.north):
             self.assertEqual([(c, .30) for c, _ in state['add_acceptance']], state['add_radicals_in_state'])
-            self.assertEqual(60, state['modifiers']['recently_conquered_state'])
+            self.assertEqual(120, state['modifiers']['recently_conquered_state'])
         self.assertEqual(-1, self.north['modifiers'][LOCK])
         self.assertNotIn(LOCK, self.lm['modifiers'])
         self.modifier(LOCK, state_disallow_incorporation_bool='yes')
         self.assertNotIn('set_state_type', rt.trace)
         self.assertNotIn('sb_gaza_ai_incorporate_zambezia', HELPERS)
+
+    def test_conquest_receipt_matches_decay_and_preserves_a_native_grant(self):
+        startup = HELPERS['sb_gaza_apply_startup_consolidation_effects']
+        self.assertEqual([[('name', '=', 'sb_gaza_conquest_owned_var'), ('months', '=', '120')]],
+                         list(nested(startup, 'set_variable')))
+        self.assertEqual([[('name', '=', 'recently_conquered_state'), ('months', '=', '120'),
+                           ('is_decaying', '=', 'yes')]], list(nested(startup, 'add_modifier')))
+        self.lm['modifiers']['recently_conquered_state'] = 7
+        self.rt.open_journal()
+        self.assertNotIn('sb_gaza_conquest_owned_var', self.lm['vars'])
+        self.rt.effect(HELPERS['sb_gaza_clear_runtime'], self.gaza)
+        self.assertEqual({'recently_conquered_state': 7}, self.lm['modifiers'])
+        self.assertNotIn('recently_conquered_state', self.north['modifiers'])
+        self.assertNotIn('sb_gaza_conquest_owned_var', self.north['vars'])
+
+    def test_launch_uses_each_community_once_and_never_creates_sena(self):
+        for tsonga, shona in product((False, True), repeat=2):
+            with self.subTest(tsonga=tsonga, shona=shona):
+                rt = GazaRuntime()
+                g = rt.country
+                expected = [c for c, present in zip(MINORITIES, (tsonga, shona)) if present]
+                rt.lm['cultures'] = ['cu:sena']
+                rt.north['cultures'] = expected + list(MINORITIES[2:])
+                rt.open_journal()
+                self.assertEqual(expected, [m['culture'] for m in g['movements']])
+                self.assertIn(LAUNCHED, g['vars'])
+                self.assertEqual(len(expected), rt.trace.count('create_political_movement'))
+                rt.effect(HELPERS['sb_gaza_clear_runtime'], g)
+                self.assertTrue(all(not m['modifiers'] and not m['vars'] for m in g['movements']))
+                rt.north['cultures'] = list(MINORITIES)
+                rt.effect(HELPERS['sb_gaza_launch_subject_movements'], g)
+                self.assertEqual(expected, [m['culture'] for m in g['movements']])
+                self.assertTrue(all(not m['modifiers'] for m in g['movements']))
+                self.assertEqual(1, rt.trace.count('recalculate_pop_ig_support'))
+
+    def test_gaza_attraction_depends_on_pop_owner_culture_strata_and_job(self):
+        movement = block('common/political_movements/zz_sb_cultural_minority_movement_override.txt',
+                         'REPLACE:movement_cultural_minority')
+        lower, = [node for node in field(movement, 'pop_support_weight')
+                  if node[0] == 'else_if' and field(node[2], 'limit') == [('strata', '=', 'lower')]]
+        self.gaza['journal_entries'].add(JOURNAL)
+        for owner, culture, strata, job in product((self.gaza, self.rt.por), (*MINORITIES, 'cu:ngoni', 'cu:tonga'),
+                                                   ('lower', 'middle'), ('peasants', 'soldiers', 'labourers')):
+            with self.subTest(owner=owner['id'], culture=culture, strata=strata, job=job):
+                pop = dict(owner=owner, culture=culture, strata=strata, is_pop_type=job)
+                base = {'peasants': 5, 'soldiers': 15, 'labourers': 10}[job]
+                bonus = 20 if job == 'peasants' else 10
+                if owner is self.rt.por or culture not in MINORITIES:
+                    bonus = 0
+                self.assertEqual(base + bonus if strata == 'lower' else 0, self.rt.calc([lower], pop))
+        self.gaza['journal_entries'].remove(JOURNAL)
+        self.assertEqual(5, self.rt.calc([lower], dict(owner=self.gaza, culture='cu:tsonga',
+                                                       strata='lower', is_pop_type='peasants')))
 
     def test_each_absent_community_skips_its_own_penalty_and_existing_movement_is_reused(self):
         for missing in ('tsonga', 'shona', 'sena'):
@@ -581,9 +781,10 @@ class ConsolidationTests(GazaTestCase):
             rt.open_journal()
             for state, pair in ((rt.lm, ('tsonga', 'shona')), (rt.north, ('shona', 'sena'))):
                 self.assertEqual([('cu:' + c, -65) for c in pair if c != missing], state['add_acceptance'])
-            self.assertEqual(['cu:tsonga', 'cu:shona'], [m['culture'] for m in rt.country['movements']])
+            expected = ['cu:tsonga'] if missing == 'shona' else ['cu:tsonga', 'cu:shona']
+            self.assertEqual(expected, [m['culture'] for m in rt.country['movements']])
             self.assertIs(existing, rt.country['movements'][0])
-            self.assertEqual({ENTHUSIASM: 120, ACTIVISM: -1}, existing['modifiers'])
+            self.assertEqual({ENTHUSIASM: 120, SURGE: 6, ACTIVISM: -1}, existing['modifiers'])
             self.assertNotIn('sb_gaza_enthusiasm_owned_var', existing['vars'])
             rt.effect(HELPERS['sb_gaza_clear_runtime'], rt.country)
             self.assertEqual({ENTHUSIASM: 120}, existing['modifiers'])
@@ -654,8 +855,7 @@ class ConsolidationTests(GazaTestCase):
         self.assertNotIn('sb_gaza_020_fired_var', self.gaza['vars'])
 
     def test_recovery_restores_only_unsettled_lock_and_unanswered_intro(self):
-        monthly = block('common/scripted_effects/sb_eastern_sphere_effects.txt', 'sb_eastern_sphere_monthly_housekeeping')
-        opening = [n for n in monthly if n[0] == NORTH or
+        opening = [n for n in MONTHLY if n[0] in (LM, NORTH) or
                    (n[0] == 'if' and list(nested(n[2], 'sb_gaza_can_open_consolidation')))]
         for seat, answered in ((None, False), (None, True), (0, True), (1, True)):
             with self.subTest(seat=seat, answered=answered):
@@ -669,18 +869,25 @@ class ConsolidationTests(GazaTestCase):
                 if seat is not None:
                     g['vars'][RESERVATION] = 10
                     rt.answer(EVENTS[10], seat)
-                rt.lm['owner'] = rt.por
+                for state in (rt.lm, rt.north):
+                    rt.transfer(state, rt.por)
+                self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), g))
                 rt.effect(field(outcome_nodes(JE, 'invalid'), 'effect'), g)
                 g['journal_entries'].remove(JOURNAL)
                 self.assertNotIn(LOCK, rt.north['modifiers'])
                 self.assertNotIn(REGIMENTS, g['modifiers'])
                 self.assertTrue(all(not m['modifiers'] for m in g['movements']))
-                rt.lm['owner'] = g
+                for state in (rt.lm, rt.north):
+                    rt.transfer(state, g)
                 rt.date = (1839, 1, 1)
                 rt.trace.clear()
                 rt.effect(opening, g)
                 self.assertIn(JOURNAL, g['journal_entries'])
-                self.assertEqual(-1, g['modifiers'][REGIMENTS])
+                self.assertEqual(-1 if answered else None, g['modifiers'].get(REGIMENTS))
+                self.assertEqual(answered, LAUNCHED in g['vars'])
+                self.assertEqual(int(answered), rt.trace.count('sb_gaza_launch_subject_movements'))
+                self.assertNotIn('recalculate_pop_ig_support', rt.trace)
+                self.assertEqual(2 if answered else 0, len(g['movements']))
                 self.assertTrue(all(m['modifiers'] == {ACTIVISM: -1} for m in g['movements']))
                 self.assertNotIn('sb_gaza_apply_startup_consolidation_effects', rt.trace)
                 self.assertEqual([] if answered else [dict(id='sb_gaza.001', days='1', popup='yes')], g['queue'])
@@ -695,7 +902,20 @@ class ConsolidationTests(GazaTestCase):
                 self.assertEqual(0 if answered else 1, len(g['queue']))
                 if not answered:
                     rt.answer(EVENTS[1])
+                self.assertEqual(-1, g['modifiers'][REGIMENTS])
+                self.assertEqual(0 if answered else 1, rt.trace.count('recalculate_pop_ig_support'))
                 self.assertEqual(seat is None, LOCK in rt.north['modifiers'])
+
+    def test_recovery_launches_missing_movements_after_a_previously_answered_intro(self):
+        rt, g = self.rt, self.gaza
+        g['vars'].update(sb_gaza_001_fired_var=1, sb_gaza_consolidation_seeded_var=1)
+        rt.effect(HELPERS['sb_gaza_start_consolidation'], g)
+        self.assertEqual([], g['queue'])
+        self.assertEqual(-1, g['modifiers'][REGIMENTS])
+        self.assertEqual(['cu:tsonga', 'cu:shona'], [m['culture'] for m in g['movements']])
+        self.assertIn(LAUNCHED, g['vars'])
+        self.assertEqual(1, rt.trace.count('recalculate_pop_ig_support'))
+        self.assertTrue(all(m['modifiers'] == {ACTIVISM: -1, SURGE: 6, ENTHUSIASM: 240} for m in g['movements']))
 
     def test_reopening_before_seat_retains_only_settled_episodes(self):
         for regiments, frontier in product((0, 1), ('pending', 'absent', 0, 1)):
@@ -713,7 +933,8 @@ class ConsolidationTests(GazaTestCase):
             rt.effect(dispatch, g)
             if frontier in (0, 1):
                 rt.answer(EVENTS[40], frontier)
-            rt.lm['owner'] = rt.por
+            g['overlord'] = rt.por
+            self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), g))
             rt.effect(field(outcome_nodes(JE, 'invalid'), 'effect'), g)
             g['journal_entries'].remove(JOURNAL)
             g['queue'].clear()
@@ -722,12 +943,13 @@ class ConsolidationTests(GazaTestCase):
             self.assertNotIn('sb_gaza_040_fired_var', g['vars'])
             self.assertIn('sb_gaza_regiments_settled_var', g['vars'])
             self.assertEqual(frontier != 'pending', 'sb_gaza_frontier_settled_var' in g['vars'])
-            rt.lm['owner'] = g
+            g['overlord'] = None
             rt.por['alive'] = True
             g['id'] = 'NGN'
             g['vars']['sb_ngu_inherited_gza_content_var'] = 1
             rt.effect(HELPERS['sb_gaza_start_consolidation'], g)
             self.assertEqual(-1 if regiments == 1 else None, g['modifiers'].get(REGIMENTS))
+            self.assertEqual(1, rt.trace.count('recalculate_pop_ig_support'))
             self.assertIn('sb_gaza_030_fired_var', g['vars'])
             self.assertEqual(1, rt.trace.count('sb_gaza_apply_startup_consolidation_effects'))
             self.assertIn(LOCK, rt.north['modifiers'])
@@ -741,12 +963,54 @@ class ConsolidationTests(GazaTestCase):
         rt.open_journal()
         g['capital'] = rt.north
         g['vars'][RESERVATION] = 10
-        with patch.dict(rt.lm, owner=rt.por):
-            rt.answer(EVENTS[10])
-            self.assertIs(rt.north, g['capital'])
+        rt.transfer(rt.lm, rt.por)
+        rt.answer(EVENTS[10])
+        self.assertIs(rt.north, g['capital'])
+        self.assertEqual(10, g['vars'][RESERVATION])
+        rt.transfer(rt.lm, g)
         rt.answer(EVENTS[10])
         self.assertIs(rt.lm, g['capital'])
         self.assertLess(rt.trace.index('sb_gaza_begin_stage_2'), rt.trace.index('set_capital'))
+
+    def test_seat_options_show_but_cannot_execute_after_their_region_is_lost(self):
+        for south, north, choice in product((False, True), (False, True), (0, 1)):
+            with self.subTest(south=south, north=north, choice=choice):
+                rt = GazaRuntime()
+                rt.open_journal()
+                g = rt.country
+                g['vars'][RESERVATION] = 10
+                event = EVENTS[10]
+                option = direct(event, 'option')[choice]
+                self.assertEqual(('sb_gaza.010.a', 'sb_gaza.010.b')[choice], field(option, 'name'))
+                self.assertEqual([('always', '=', 'yes')], field(option, 'show_as_unavailable'))
+                self.assertTrue(rt.condition(field(option, 'trigger'), g))
+                if not south:
+                    rt.transfer(rt.lm, rt.por)
+                    g['capital'] = rt.north
+                if not north:
+                    rt.transfer(rt.north, rt.por)
+                self.assertEqual(south or north, rt.condition(field(event, 'trigger'), g))
+                self.assertEqual(not (south or north), rt.condition(field(event, 'cancellation_trigger'), g))
+                available = (south, north)[choice]
+                self.assertEqual(available, rt.condition(field(option, 'trigger'), g))
+                rt.lm['add_radicals_in_state'].clear()
+                rt.trace.clear()
+                rt.answer(event, choice)
+                self.assertEqual(available, 'sb_gaza_stage_2_active_var' in g['vars'])
+                self.assertEqual(available, RESERVATION not in g['vars'])
+                self.assertEqual(available and choice == 0, 'sb_gaza_seat_south_var' in g['vars'])
+                self.assertEqual(available and choice == 1, 'sb_gaza_seat_north_var' in g['vars'])
+                if available:
+                    self.assertIs((rt.lm, rt.north)[choice], g['capital'])
+                else:
+                    self.assertFalse(rt.trace)
+                if choice and north and not south:
+                    self.assertTrue(rt.north['is_incorporated'])
+                penalise = choice and south and north
+                self.assertEqual([('cu:tsonga', .09), ('cu:shona', .09)] if penalise else [],
+                                 rt.lm['add_radicals_in_state'])
+                self.assertEqual(24 if penalise else None,
+                                 g['movements'][0]['modifiers'].get('sb_gaza_northern_seat_grievance'))
 
     def test_loyalists_include_migrants_but_exclude_nguni_and_other_regions(self):
         other = self.rt.state(self.gaza, 's:STATE_ZAMBEZI', 'chewa')
@@ -819,7 +1083,7 @@ class ConsolidationTests(GazaTestCase):
                 self.assertEqual({'sb_gaza_direct_administration': -1}, g['modifiers'])
                 self.assertIs(rt.lm, g['capital'])
                 self.assertNotIn('set_capital', rt.trace)
-                self.assertEqual(-1, rt.north['modifiers']['sb_gaza_southern_seat_incorporation'])
+                self.assertEqual({'recently_conquered_state': 120}, rt.north['modifiers'])
                 for state in g['states']:
                     self.assertEqual([(c, .05) for c in state['cultures'] if c not in ('cu:shangaan', 'cu:ngoni')],
                                      [(c, v) for c, v in state['add_radicals_in_state'] if v != .30])
@@ -836,7 +1100,6 @@ class ConsolidationTests(GazaTestCase):
                 self.assertNotIn('sb_gaza_northern_seat_grievance', g['movements'][1]['modifiers'])
         self.modifier('sb_gaza_direct_administration', country_bureaucracy_cost_add='100', country_authority_add='-400')
         self.modifier('sb_gaza_tributary_courts', country_influence_add='-200')
-        self.modifier('sb_gaza_southern_seat_incorporation', state_incorporation_speed_mult='-0.50')
         self.modifier('sb_gaza_northern_seat_grievance', political_movement_radicalism_add='0.08')
 
     def test_portuguese_frontier_is_rechecked_when_answering_both_options(self):
@@ -887,6 +1150,65 @@ class ConsolidationTests(GazaTestCase):
                           'sb_gaza_izinduna_settlement_zambezia_cost': 60}, g['modifiers'])
         self.modifier('sb_gaza_izinduna_settlement_state', state_radicals_and_loyalists_from_sol_change_mult='0.10',
                       state_lower_strata_expected_sol_add='-0.5')
+
+    def test_lost_settlement_stops_cost_and_benefit_without_refunding_the_once_only_choice(self):
+        benefit = 'sb_gaza_izinduna_settlement_state'
+        for lost in ('lm', 'zambezia'):
+            with self.subTest(lost=lost):
+                rt = GazaRuntime()
+                rt.open_journal()
+                g = rt.country
+                g['vars']['sb_gaza_020_fired_var'] = 1
+                regions = {'lm': rt.lm, 'zambezia': rt.north}
+                for name in regions:
+                    button = BUTTONS[f'sb_gaza_izinduna_settlement_{name}_button']
+                    rt.effect(field(button, 'effect'), g)
+                rt.transfer(regions[lost], rt.por)
+                rt.effect(PULSE, g)
+                for name, state in regions.items():
+                    cost = f'sb_gaza_izinduna_settlement_{name}_cost'
+                    self.assertEqual(None if name == lost else 60, g['modifiers'].get(cost))
+                    self.assertEqual(None if name == lost else 60, state['modifiers'].get(benefit))
+                    self.assertIn(f'sb_gaza_izinduna_{name}_used_var', g['vars'])
+                rt.transfer(regions[lost], g)
+                rt.effect(PULSE, g)
+                self.assertNotIn(benefit, regions[lost]['modifiers'])
+                self.assertNotIn(f'sb_gaza_izinduna_settlement_{lost}_cost', g['modifiers'])
+                self.assertIn(f'sb_gaza_izinduna_{lost}_used_var', g['vars'])
+                button = BUTTONS[f'sb_gaza_izinduna_settlement_{lost}_button']
+                self.assertFalse(rt.condition(field(button, 'possible'), g))
+
+    def test_foreign_housekeeping_clears_orphans_and_reacquisition_relocks_only_in_stage_one(self):
+        handler = 'sb_on_eastern_sphere_monthly_pulse_country'
+        router = block('common/on_actions/sb_on_actions.txt', 'on_monthly_pulse_country')
+        self.assertIn(handler, [k for k, _, _ in field(router, 'on_actions')])
+        pulse = block('common/on_actions/sb_regional_on_action_handlers.txt', handler)
+        self.assertIn(('sb_eastern_sphere_monthly_housekeeping', '=', 'yes'), field(pulse, 'effect'))
+        self.assertEqual([(region, '=', [('sb_gaza_clear_orphaned_state_modifiers', '=', 'yes')])
+                          for region in (LM, NORTH)], REGIONAL_CLEANUP)
+        for stage_two, incorporated in product((False, True), repeat=2):
+            with self.subTest(stage_two=stage_two, incorporated=incorporated):
+                rt = GazaRuntime()
+                rt.open_journal()
+                g = rt.country
+                if stage_two:
+                    g['vars'][RESERVATION] = 10
+                    rt.answer(EVENTS[10])
+                for state in (rt.lm, rt.north):
+                    state['modifiers']['sb_gaza_izinduna_settlement_state'] = 60
+                    rt.transfer(state, rt.por)
+                gbr = rt.scopes['root'] = dict(id='GBR')
+                self.assertTrue(rt.condition(field(pulse, 'trigger'), gbr))
+                rt.effect(REGIONAL_CLEANUP, gbr)
+                for state in (rt.lm, rt.north):
+                    self.assertEqual({'recently_conquered_state': 120}, state['modifiers'])
+                    rt.transfer(state, g)
+                rt.scopes['root'] = g
+                rt.north['is_incorporated'] = incorporated
+                rt.effect(PULSE, g)
+                rt.effect(PULSE, g)
+                self.assertEqual(None if stage_two or incorporated else -1, rt.north['modifiers'].get(LOCK))
+                self.assertNotIn(LOCK, rt.lm['modifiers'])
 
     def test_monthly_sync_reinstates_activism_only_for_the_five_subject_minorities(self):
         rt, g = self.rt, self.gaza
@@ -951,28 +1273,46 @@ class ConsolidationTests(GazaTestCase):
         self.modifier('sb_gaza_royal_hearings_cost', country_authority_cost_add='100', state_conscription_rate_mult='-0.10')
         self.modifier('sb_gaza_royal_hearings_movement', political_movement_radicalism_add='-0.10')
 
-    def test_completion_needs_both_quiet_holdings_and_failure_excludes_invalidation(self):
+    def test_completion_requires_at_least_one_holding_and_checks_only_owned_regions(self):
         rt, g = self.rt, self.gaza
         rt.open_journal()
-        g['vars'].pop('sb_gaza_consolidation_grace_var')
         gates = {k: field(outcome_nodes(JE, k), 'trigger') for k in ('complete', 'fail', 'invalid')}
-        for region in (LM, NORTH):
-            self.assertIn(('obstinance', '<=', '0'), field(field(gates['complete'], region), 'any_scope_state'))
-        for north, south, subject, founder, stage, incorporated, lm_ok, north_ok in product((False, True), repeat=8):
-            self.lm.update(owner=g if south else rt.por, obstinance=0 if lm_ok else .01)
-            self.north.update(owner=g if north else rt.por, obstinance=0 if north_ok else .01, is_incorporated=incorporated)
-            g['overlord'] = rt.por if subject else None
-            g['ruler'] = rt.founder if founder else None
-            g['vars'] = {}
-            if stage:
-                g['vars']['sb_gaza_stage_2_active_var'] = 1
-            invalid = subject or not (north and south)
-            complete = not invalid and founder and stage and incorporated and lm_ok and north_ok
-            expected = {'complete': complete, 'fail': not invalid and not founder, 'invalid': invalid}
-            self.assertEqual(expected, {k: rt.condition(v, g) for k, v in gates.items()})
-        for state in (self.lm, self.north):
-            with patch.dict(state, turmoil=.25):
-                self.assertFalse(rt.condition(gates['complete'], g))
+        self.assertIn(('sb_gaza_has_target_holdings', '=', 'yes'), field(gates['complete'], 'hidden_trigger'))
+        regions = direct(gates['complete'], 'trigger_if')
+        self.assertEqual(2, len(regions))
+        for region, check in zip((LM, NORTH), regions):
+            self.assertEqual([('has_state_in_state_region', '=', region[2:])], field(check, 'limit'))
+            partition = field(field(check, region), 'any_scope_state')
+            self.assertIn(('owner', '=', 'root'), partition)
+            self.assertIn(('obstinance', '<=', '0'), partition)
+        for south, north in product((False, True), repeat=2):
+            rt.transfer(self.lm, g if south else rt.por)
+            rt.transfer(self.north, g if north else rt.por)
+            self.assertEqual(south or north, rt.condition(GATES['sb_gaza_has_target_holdings'], g))
+            for case in product((False, True), repeat=7):
+                subject, founder, stage, incorporated, lm_ok, north_ok, grace = case
+                self.lm['obstinance'] = 0 if lm_ok else .01
+                self.north.update(obstinance=0 if north_ok else .01, is_incorporated=incorporated)
+                g['overlord'] = rt.por if subject else None
+                g['ruler'] = rt.founder if founder else None
+                g['vars'] = {}
+                if stage:
+                    g['vars']['sb_gaza_stage_2_active_var'] = 1
+                if grace:
+                    g['vars']['sb_gaza_consolidation_grace_var'] = 1
+                invalid = subject or not (north or south)
+                quiet = (not south or lm_ok) and (not north or (incorporated and north_ok))
+                complete = not invalid and founder and stage and quiet and not grace
+                expected = {'complete': complete, 'fail': not invalid and not founder, 'invalid': invalid}
+                self.assertEqual(expected, {k: rt.condition(v, g) for k, v in gates.items()}, (south, north, case))
+            g.update(overlord=None, ruler=rt.founder, vars={'sb_gaza_stage_2_active_var': 1})
+            self.lm['obstinance'] = 0
+            self.north.update(obstinance=0, is_incorporated=True)
+            for state, held in ((self.lm, south), (self.north, north)):
+                for turmoil in (.24999, .25):
+                    with patch.dict(state, turmoil=turmoil):
+                        self.assertEqual((south or north) and (not held or turmoil < .25),
+                                         rt.condition(gates['complete'], g))
 
     def test_terminal_receipts_precede_notifications_and_survive_cleanup(self):
         for kind, receipt, number in (('complete', 'sb_gaza_consolidated_var', 90),
@@ -992,7 +1332,7 @@ class ConsolidationTests(GazaTestCase):
             self.assertNotIn(LOCK, rt.north['modifiers'])
             self.assertEqual(kind == 'complete', REGIMENTS in g['modifiers'])
             self.assertTrue(all(not m['modifiers'] for m in g['movements']))
-            self.assertEqual({receipt, 'sb_gaza_001_fired_var', 'sb_gaza_consolidation_seeded_var', 'sb_gaza_compact_direct_var',
+            self.assertEqual({receipt, LAUNCHED, 'sb_gaza_001_fired_var', 'sb_gaza_consolidation_seeded_var', 'sb_gaza_compact_direct_var',
                               'sb_gaza_seat_south_var', 'sb_gaza_izinduna_lm_used_var'}, set(g['vars']))
             rt.answer(EVENTS[number])
             self.assertNotIn(REGIMENTS, g['modifiers'])
@@ -1178,6 +1518,12 @@ class SuccessionTests(GazaTestCase):
             self.assertEqual(base, rt.description(S2[100]))
             g['capital'] = rt.north if seat == 'north' else rt.lm
             self.assertEqual(f'{base}.{compact}_{seat}', rt.description(S2[100]))
+            # Keep the saved capital reference stale while checking the actual holdings.
+            for state in (rt.lm, rt.north):
+                rt.transfer(state, rt.por)
+                south_only = state is rt.north and compact == 'direct' and seat == 'south'
+                self.assertEqual(base + '.direct_south' if south_only else base, rt.description(S2[100]))
+                rt.transfer(state, g)
             for prince in ('sb_gaza_mawewe', 'sb_gaza_mzila'):
                 with patch.dict(rt.scopes[prince], alive=False):
                     self.assertEqual(base + '.sole', rt.description(S2[100]))
@@ -1238,6 +1584,9 @@ class SuccessionTests(GazaTestCase):
             rt.effect(field(S2[101], 'immediate'), g)
             backed = presence != 'absent' and (tag != 'POR' or presence != 'no_coast')
             self.assertIs(backer if backed else None, rt.scopes.get('sb_gaza_backer'))
+            suffix = '.' + tag.lower() if backed else ''
+            self.assertEqual('sb_gaza_succession.101.d' + suffix, rt.description(S2[101]))
+            self.assertEqual('sb_gaza_succession.101.f' + suffix, rt.description(S2[101], 'flavor'))
             if presence == 'lost':
                 backer['alive'] = False
             rt.answer(S2[101], answer)
@@ -1269,19 +1618,36 @@ class GazaScriptContracts(unittest.TestCase):
                         symbols.add(value)
         self.assertFalse(symbols.intersection({
             'sb_gaza_narrow_regiments', 'sb_gaza_local_order', 'sb_gaza_collectors',
+            'sb_gaza_southern_seat_incorporation', 'sb_gaza_apply_southern_seat',
             'sb_gaza_open_regiments', 'sb_gaza_consolidated_recruitment', 'sb_gaza_intro_sequence_completed_var',
             'add_fervor', 'sb_gaza_ai_incorporate_zambezia', 'je_sb_zulu_kingdom',
         }))
         self.assertFalse([s for s in symbols if s.startswith('sb_institutions_')])
 
-    def test_reviewed_event_markers_and_new_english_keys(self):
+    def test_gaza_events_await_review_and_retain_attributed_quotations(self):
+        baseline = json.loads((ROOT / 'tools/reviewed_localization_baseline.json').read_text())['namespaces']
+        self.assertEqual(103, len(baseline))
+        reviewed = {row['namespace'] for row in baseline}
+        for file, prefix, events in (('sb_eastern_sphere', 'sb_gaza', EVENTS),
+                                     ('sb_gaza_succession', 'sb_gaza_succession', S2)):
+            source = (ROOT / f'localization/english/{file}_l_english.yml').read_text(encoding='utf-8-sig')
+            markers = localization_review_classifications(source, [JOURNAL])
+            for number in events:
+                event = f'{prefix}.{number:03}'
+                statuses = [status for kind, key, status, _ in markers if kind == 'event' and key == event]
+                self.assertEqual(['TO REVIEW'], statuses, event)
+                self.assertNotIn(event, reviewed)
+                for suffix in ('.f', '.f.por', '.f.swz') if number == 101 else ('.f',):
+                    key = event + suffix
+                    line, = [line for line in source.splitlines() if line.strip().startswith(key + ':')]
+                    self.assertRegex(line, r"\\n'.+'\\n— .+, #italic .+#!", key)
+
+    def test_gaza_english_keys(self):
         eastern = ROOT / 'localization/english/sb_eastern_sphere_l_english.yml'
         succession = ROOT / 'localization/english/sb_gaza_succession_l_english.yml'
-        markers = localization_review_classifications(eastern.read_text(encoding='utf-8-sig'), [JOURNAL])
-        for number in ('001', '010', '030', '090'):
-            statuses = [status for kind, key, status, _ in markers if kind == 'event' and key == 'sb_gaza.' + number]
-            self.assertEqual(['REVIEWED'], statuses, number)
+        self.assertNotIn('sb_gaza_southern_seat_incorporation', localization_keys(eastern))
         required = {'je_sb_consolidating_gaza_seat_tt', 'sb_gaza_compact_required_tt',
+                    'sb_gaza_consolidation_diplomatic_plays_blocked_tt', SURGE, LOCK,
                     'sb_gaza_social_mobility_available_tt', 'sb_gaza_030_keep_regiments_tt',
                     'sb_gaza_050_raid_transfer_tt', 'sb_gaza_050_raid_radicals_tt',
                     'sb_gaza_090_bullhorn_requires_amabutho_tt', 'sb_gaza_nguni_assimilation_drive_tt',
@@ -1292,7 +1658,7 @@ class GazaScriptContracts(unittest.TestCase):
         for event, suffixes in (
             ('sb_gaza.050', 't d f a'),
             ('sb_gaza_succession.100', 't d d.native d.sole f a b a.tt b.tt native d.direct_north d.direct_south d.tributary_north d.tributary_south'),
-            ('sb_gaza_succession.101', 't d f a b a.tt b.tt d.por d.swz'),
+            ('sb_gaza_succession.101', 't d f f.por f.swz a b a.tt b.tt d.por d.swz'),
             ('sb_gaza_succession.102', 't d f a b'),
         ):
             required.update(event + '.' + suffix for suffix in suffixes.split())

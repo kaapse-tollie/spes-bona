@@ -110,6 +110,7 @@ class RebaseTests(unittest.TestCase):
         }
         v023_dec17_keyed = {
             ("common/decrees/zz_sb_institutions_social_mobility.txt", "REPLACE", "decree_promote_social_mobility"),
+            ("common/political_movements/zz_sb_cultural_minority_movement_override.txt", "REPLACE", "movement_cultural_minority"),
             ("common/scripted_rules/zz_sb_gaza_diplomatic_play_rules.txt", "REPLACE", "can_start_diplomatic_plays_against"),
             ("common/scripted_rules/zz_sb_swazi_join_rules.txt", "REPLACE", "can_join_side_in_diplomatic_play"),
         }

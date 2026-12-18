@@ -465,14 +465,17 @@ class BirthTests(unittest.TestCase):
             self.assertEqual(['NGN'] if tag == 'ZUL' else [], rt.calls)
             self.assertEqual(43, actor['vars']['sb_prerogative_var'])
             self.assertIn('je_sb_adopt_firearms', actor['journal_entries'])
-            recover = tag == 'GZA' and north and not ongoing
+            # Every founder holds Lourenço Marques, enough to recover even without Zambezia.
+            recover = tag == 'GZA' and not ongoing
             self.assertEqual(['sb_gaza.001', BIRTH] if recover else [BIRTH], actor['events'])
             self.assertEqual(recover or (ongoing and tag != 'ZUL'), 'je_sb_consolidating_gaza' in actor['journal_entries'])
-            self.assertEqual(tag == 'GZA' and (ongoing or recover), 'sb_gaza_consolidation_activism' in movement['modifiers'])
+            self.assertEqual(tag == 'GZA' and ongoing, 'sb_gaza_consolidation_activism' in movement['modifiers'])
             if recover:
                 self.assertEqual(2, actor['vars']['sb_gaza_je_months_var'])
-                self.assertIn('sb_gaza_stage_1_incorporation_lock', state['modifiers'])
-                self.assertIn('sb_gaza_nguni_dominated_regiments', actor['modifiers'])
+                locked = [s for s in actor['states'] if 'sb_gaza_stage_1_incorporation_lock' in s.get('modifiers', {})]
+                self.assertEqual([state] if north else [], locked)
+                self.assertNotIn('sb_gaza_nguni_dominated_regiments', actor.get('modifiers', {}))
+                self.assertNotIn('sb_gaza_movements_launched_var', actor['vars'])
             elif ongoing and tag == 'GZA':
                 self.assertEqual(17, actor['vars']['sb_gaza_je_months_var'])
             for name in REGIONS:

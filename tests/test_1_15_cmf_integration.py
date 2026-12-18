@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import unittest
 
-from tools.check_override_inventory import find_object
+from tools.check_override_inventory import extract_braced_object, find_object
 from tests.test_1_14_3_compatibility import tokens
 from tests.test_performance_pass import canonical_trigger
 from tests.test_zulu_institutions_laws import child, statements
@@ -12,6 +12,27 @@ from tests.test_zulu_institutions_laws import child, statements
 
 ROOT = Path(__file__).resolve().parents[1]
 CMF = ROOT.parent / "Community Mod Framework"
+
+
+def with_gaza_attraction(native):
+    """Append the sole Gaza delta to CMF's lower-strata calculation before comparing whole bodies."""
+    weight = child(native, "pop_support_weight")
+    branch, = re.finditer(r"else_if\s*=\s*\{\s*limit\s*=\s*\{\s*strata\s*=\s*lower\s*\}", weight)
+    lower = extract_braced_object(weight, branch.start())
+    bonus = """
+        if = {
+            limit = {
+                owner ?= { has_journal_entry = je_sb_consolidating_gaza }
+                OR = { culture = cu:tsonga culture = cu:shona culture = cu:sena culture = cu:cuwabo culture = cu:chewa }
+            }
+            if = {
+                limit = { is_pop_type = peasants }
+                add = { value = 20 desc = "je_sb_consolidating_gaza" }
+            }
+            else = { add = { value = 10 desc = "je_sb_consolidating_gaza" } }
+        }
+    """
+    return native.replace(weight, weight.replace(lower, lower[:-1] + bonus + "}", 1), 1)
 
 
 class MovementParityTests(unittest.TestCase):
@@ -65,7 +86,7 @@ class MovementParityTests(unittest.TestCase):
         b = child(child(actual, "additional_radicalism_factors"), "any_political_movement")
         self.assertEqual(canonical_trigger(statements(a)), canonical_trigger(statements(b)))
         actual = actual.replace(b, a, 1)
-        self.assertEqual(tokens(expected), tokens(actual))
+        self.assertEqual(tokens(with_gaza_attraction(expected)), tokens(actual))
 
 
 if __name__ == "__main__":
