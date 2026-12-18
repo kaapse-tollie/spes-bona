@@ -4,7 +4,7 @@ Read when: Delayed events, open choices, retries, receipts or cancellation.
 
 [Topic index](../../common_pitfalls.md) · [Repository instructions](../../AGENTS.md)
 
-Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.2 builds. Recheck
+Engine-specific claims concern investigated Victoria 3 1.14.x and 1.15.0–1.15.3 builds. Recheck
 against the target build and preserve each rule's evidence limits; see the
 [version and evidence guidance](../../common_pitfalls.md#evidence-and-version-limits).
 
@@ -193,3 +193,43 @@ rejection, while actual campaign choice frequencies still require replay.
 Missing internal references
 should not become invented story content, redundant choices or recurring
 notices asking the player to repair delivery.
+
+<a id="evt-15"></a>
+
+## EVT-15 — Country-context inactive visibility preallocates records that reject scripted addition
+
+Declaring `is_shown_when_inactive` on a country-context journal entry causes
+Victoria 3 1.15.3 to allocate an inactive country record at campaign startup
+(and on country creation), even when the predicate is `{ always = no }`.
+Automatic activation requires both `is_shown_when_inactive` and `possible`, so
+`{ always = no }` prevents automatic activation permanently, while scripted
+`add_journal_entry` checks for any existing country record and silently rejects
+duplicates — including inactive records. Any subsequent bar seeding or flag
+consumption therefore runs against a missing active journal entry.
+
+Choose one activation model per country-context journal entry:
+
+- **Scripted creation:** Omit `is_shown_when_inactive` completely, enforce all
+  eligibility and terminal exclusions at the caller before calling
+  `add_journal_entry`, and verify `has_journal_entry` afterwards before seeding
+  bars or consuming one-shot state (rolling back provisional markers on failure).
+- **Automatic activation:** Use `is_shown_when_inactive` and `possible` without
+  redundant `add_journal_entry` calls. Where a conditional entry legitimately
+  reopens after prior invalidation removed its record, guard `add_journal_entry`
+  on the same recipient scope with both `NOT = { has_journal_entry = X }` and
+  `NOT = { has_inactive_journal_entry = X }`.
+- **Contextless global situations:** Global situation entries are distinct —
+  `add_contextless_journal_entry` locates and activates the preallocated global
+  record in place rather than rejecting duplicates, so hidden
+  `is_shown_when_inactive = { always = no }` global situations remain valid.
+
+During activation, `immediate` executes before initial native progress-bar
+storage is allocated. Initialise authoritative backing state in `immediate`,
+and project initial `set_bar_progress` / `add_bar_progress` values after
+activation succeeds rather than relying on bar writes inside `immediate`; see
+also [UI-07](presentation.md#ui-07).
+
+*Evidence limit:* Verified by ARM64 binary inspection of Victoria 3 1.15.3 and
+saved campaign state. Recheck native activation and bar-allocation order after
+engine upgrades; static validation and Python harnesses cannot confirm live
+delivery or first-frame rendering without an in-game replay.

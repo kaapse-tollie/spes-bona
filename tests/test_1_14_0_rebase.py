@@ -359,6 +359,8 @@ class RebaseTests(unittest.TestCase):
         )
         self.assertIn("set_variable = sb_inboekstelsel_reopen_required_var", journal)
         self.assertIn("has_variable = sb_inboekstelsel_reopen_required_var", effects)
+        self.assertIn("NOT = { has_journal_entry = je_sb_inboekstelsel_system }", effects)
+        self.assertIn("NOT = { has_inactive_journal_entry = je_sb_inboekstelsel_system }", effects)
         self.assertIn("sb_inboekstelsel_reopen_pending_var", effects)
         self.assertNotIn("sb_inboekstelsel_je_add_pending_var", effects)
         self.assertNotIn(

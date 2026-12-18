@@ -123,6 +123,17 @@ class RandRuntime(CourtRuntime):
                             if self.condition(field(value, 'limit'), obj, scope)]
                 if eligible:
                     self.effect([n for n in value if n[0] != 'limit'], eligible[0], scope)
+            elif key == 'save_temporary_scope_as':
+                self.scopes[value] = scope
+            elif key == 'c:ORA' and node[1] == '?=':
+                if 'ORA' in self.countries:
+                    self.effect(value, self.countries['ORA'], scope)
+            elif key == 'add_journal_entry':
+                journal = field(value, 'type')
+                assert journal not in scope['journal_entries']
+                assert not direct(JOURNALS[journal], 'is_shown_when_inactive')
+                scope['journal_entries'].add(journal)
+                self.effect(field(JOURNALS[journal], 'immediate'), scope)
             elif key in ('c:GBR', 'owner'):
                 self.effect(value, self.ref(key, scope, prev), scope)
             else:
@@ -163,6 +174,10 @@ class RandAndRaidTests(TestCase):
         self.assertEqual('13', settings['sb_saw_fallback_wait']['years'])
 
     def test_admission_per_partition_including_subjects_and_bloc_members(self):
+        self.assertFalse(direct(JOURNALS[DOMESTIC], 'is_shown_when_inactive'))
+        self.assertEqual([('sb_uitlander_country_eligible', '=', 'yes'),
+                          ('NOT', '=', [('has_variable', '=', 'sb_uitlander_settled')])],
+                         field(JOURNALS[DOMESTIC], 'possible'))
         for culture, subject, bloc in product(('boer', 'afrikaner', 'british'), (True, False),
                                               (None, 'c:GBR')):
             self.country.update(primaries={'cu:' + culture}, is_subject=subject, bloc=bloc,
@@ -175,6 +190,49 @@ class RandAndRaidTests(TestCase):
                                                       self.country))
         self.country.update(primaries={'cu:boer'}, regions={'STATE_EAST_TRANSVAAL'})
         self.assertFalse(self.world.condition(field(JOURNALS[DOMESTIC], 'possible'), self.country))
+
+    def test_uitlander_caller_rechecks_the_partition_owner_and_settlement(self):
+        partitions = field(RAND_EFFECTS['sb_admit_rand_owners'], 's:STATE_TRANSVAAL')
+        caller = field(partitions, 'every_scope_state')
+        for eligible, settled, active in product((False, True), repeat=3):
+            with self.subTest(eligible=eligible, settled=settled, active=active):
+                owner = dict(self.country, regions={RAND} if eligible else set(), states=[], movements=[],
+                             vars={'sb_uitlander_settled': 1} if settled else {},
+                             journal_entries={DOMESTIC} if active else set())
+                self.assertEqual(eligible and not settled,
+                                 self.world.condition(field(JOURNALS[DOMESTIC], 'possible'), owner))
+                self.world.effect(caller, {'owner': owner})
+                self.assertEqual(active or (eligible and not settled), DOMESTIC in owner['journal_entries'])
+                self.assertNotIn('journal_entries', self.world.scopes['root'])
+
+    def test_rearmament_admission_rejects_missing_failure_ineligible_and_terminal_owners(self):
+        self.world.countries['GBR'] = self.world.scopes['root'] = dict(id='GBR', alive=True, vars={})
+        failed = 'sb_jameson_raid_failed_global_var'
+        for failure, eligible, admitted, complete in product((False, True), repeat=4):
+            with self.subTest(failure=failure, eligible=eligible, admitted=admitted, complete=complete):
+                if failure:
+                    self.world.global_vars[failed] = 1
+                else:
+                    self.world.global_vars.pop(failed, None)
+                owner = dict(self.country, is_subject=not eligible, army_power_projection=15,
+                             vars={}, journal_entries=set())
+                if admitted:
+                    owner['vars']['sb_rearmament_admitted'] = 1
+                if complete:
+                    owner['vars']['sb_rearmament_complete'] = 1
+                self.assertEqual(eligible and admitted and not complete,
+                                 self.world.condition(field(JOURNALS[REARM], 'possible'), owner))
+                before = owner['vars'].copy()
+                self.world.effect(WAR_EFFECTS['sb_saw_admit_rearmament'], owner)
+                if failure and eligible and not admitted and not complete:
+                    self.assertEqual({REARM}, owner['journal_entries'])
+                    self.assertIs(owner, self.world.scopes['sb_boer_principal'])
+                    self.assertEqual(15, owner['vars']['sb_rearmament_baseline'])
+                    self.assertTrue(self.world.condition(field(JOURNALS[REARM], 'possible'), owner))
+                else:
+                    self.assertFalse(owner['journal_entries'])
+                    self.assertEqual(before, owner['vars'])
+                self.assertFalse(self.world.scopes['root']['vars'])
 
     def test_peaceful_franchise_and_association_are_independent(self):
         for citizenship, voting, association in product(
@@ -529,7 +587,7 @@ class JamesonRouting(TestCase):
 
     def test_failure_opens_rearmament_on_rand_owner_only(self):
         self.assertEqual([[('always', '=', 'yes')]], direct(JOURNALS[REARM], 'activation_description'))
-        self.assertEqual([('always', '=', 'no')], field(JOURNALS[REARM], 'is_shown_when_inactive'))
+        self.assertFalse(direct(JOURNALS[REARM], 'is_shown_when_inactive'))
         admission = field(WAR_EFFECTS['sb_saw_admit_rearmament'], 'if')
         self.assertEqual(REARM, field(field(admission, 'add_journal_entry'), 'type'))
         failure = field(self.effects['sb_jameson_record_failure'], 'if')

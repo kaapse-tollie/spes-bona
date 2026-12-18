@@ -61,7 +61,7 @@ def country(journal):
             'je_king_in_parliament': {'law_monarchy', 'law_landed_voting'},
             'je_abolish_monarchy': {'law_presidential_republic'},
             'je_sb_inboekstelsel_system': {'law_discrete_inboekstelsel'}}.get(journal, {'law_monarchy'})
-    return dict(tag=tag, laws=laws, journals=set(), alive=True, ai_ready=True,
+    return dict(tag=tag, laws=laws, journals=set(), inactive_journals=set(), alive=True, ai_ready=True,
                 variables={'king_in_parliament_possible', 'sb_inboekstelsel_reopen_required_var'},
                 enacting=None, is_revolutionary=False, is_secessionist=False,
                 ideologies=set(), culture='boer')
@@ -91,6 +91,7 @@ class Runtime:
             elif key == 'has_global_variable': result = self.lobby_ready
             elif key == 'has_variable': result = value in owner['variables']
             elif key == 'has_journal_entry': result = value in owner['journals']
+            elif key == 'has_inactive_journal_entry': result = value in owner['inactive_journals']
             elif key == 'is_country_alive': result = owner['alive'] == (value == 'yes')
             elif key in ('has_law', 'has_law_or_variant'): result = value.removeprefix('law_type:') in owner['laws']
             elif key == 'is_enacting_law': result = value.removeprefix('law_type:') == owner['enacting']
@@ -125,7 +126,8 @@ class Runtime:
             elif key == 'add_journal_entry':
                 if not owner['ai_ready']: raise AssertionError('JE before country AI creation')
                 journal = dict((k, v) for k, _, v in value)['type']
-                if journal in owner['journals']: raise AssertionError('duplicate JE')
+                if journal in owner['journals'] or journal in owner['inactive_journals']:
+                    raise AssertionError('duplicate JE')
                 owner['journals'].add(journal)
             elif key == 'trigger_event':
                 fields = dict((k, v) for k, _, v in value)
@@ -198,6 +200,50 @@ class LawJournalReadinessTests(unittest.TestCase):
                 native = find_object(read(CMF/'common/laws/com_governance_principles.txt'), name, directive='REPLACE_OR_CREATE').removeprefix('REPLACE_OR_CREATE:')
             else: native = find_object(read(GAME/({**LAW_SOURCES, **EFFECT_SOURCES}[name])), name)
             self.assertEqual(native, restored, name)
+
+    def test_inboekstelsel_reopens_only_after_the_inactive_record_is_removed(self):
+        journal = 'je_sb_inboekstelsel_system'
+        pending = 'sb_inboekstelsel_reopen_pending_var'
+        call = ('sb_ensure_inboekstelsel_journal_entry', '=', 'yes')
+        for ready in (False, True):
+            with self.subTest(ready=ready):
+                rt = Runtime()
+                owner = country(journal)
+                owner.update(alive=ready, ai_ready=ready)
+                owner['inactive_journals'].add(journal)
+                rt.effect([call], owner)
+                self.assertFalse(rt.queue)
+                self.assertFalse(owner['journals'])
+                self.assertNotIn(pending, owner['variables'])
+
+                owner['inactive_journals'].remove(journal)
+                rt.effect([call], owner)
+                if not ready:
+                    self.assertEqual([('sb_law_journal.006', owner)], rt.queue)
+                    self.assertNotIn(pending, owner['variables'])
+                    owner.update(alive=True, ai_ready=True)
+                    rt.deliver()
+                self.assertEqual({journal}, owner['journals'])
+                self.assertIn(pending, owner['variables'])
+                owner['variables'].remove(pending)
+                rt.effect([call], owner)
+                self.assertEqual({journal}, owner['journals'])
+                self.assertNotIn(pending, owner['variables'])
+                self.assertFalse(rt.queue)
+
+    def test_inboekstelsel_rechecks_inactive_membership_at_deferred_delivery(self):
+        journal = 'je_sb_inboekstelsel_system'
+        rt = Runtime()
+        owner = country(journal)
+        owner.update(alive=False, ai_ready=False)
+        rt.effect([('sb_ensure_inboekstelsel_journal_entry', '=', 'yes')], owner)
+        self.assertEqual(1, len(rt.queue))
+        owner.update(alive=True, ai_ready=True)
+        owner['inactive_journals'].add(journal)
+        rt.deliver()
+        self.assertFalse(owner['journals'])
+        self.assertNotIn('sb_inboekstelsel_reopen_pending_var', owner['variables'])
+        self.assertFalse(rt.queue)
 
     def test_cancelled_inboekstelsel_delivery_leaves_no_reservation_and_can_retry(self):
         rt = Runtime(); owner = country('je_sb_inboekstelsel_system')

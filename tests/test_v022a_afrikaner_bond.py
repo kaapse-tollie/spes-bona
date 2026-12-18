@@ -120,8 +120,11 @@ class BondRuntime(SettlerRuntime):
             elif key == 'add_journal_entry':
                 name = field(value, 'type')
                 assert name == JE and name not in scope['journal_entries']
-                scope['journal_entries'][name] = {'bar': 0}
+                if any(k == 'is_shown_when_inactive' for k, _, _ in JOURNAL):
+                    continue
+                entry = scope['journal_entries'][name] = {}
                 self.effect(field(JOURNAL, 'immediate'), scope)
+                entry['bar'] = 0
             elif key == 'create_political_movement':
                 assert field(value, 'type') == BOND
                 self.effect(field(MOVEMENT, 'on_created'), self.chapter(scope))
@@ -211,6 +214,21 @@ class AfrikanerBondTests(TestCase):
             cap['movements'].clear()  # Native disbandment must survive routine admissions.
             rt.on_action('on_monthly_pulse', self.world)
             self.assertFalse(cap['movements'])
+
+    def test_new_chapters_project_current_unity_after_scripted_admission(self):
+        self.assertNotIn('is_shown_when_inactive', [k for k, _, _ in JOURNAL])
+        self.assertEqual([('sb_can_admit_afrikaner_national_movement', '=', 'yes')], field(JOURNAL, 'possible'))
+        self.assertEqual(BAR, field(JOURNAL, 'scripted_progress_bar'))
+        caller = BOND_EFFECTS['sb_admit_afrikaner_bond_chapters']
+        self.rt.global_vars[UNITY] = 43
+        self.rt.effect(caller, self.world)
+        self.assertFalse(self.ora['journal_entries'])
+        self.rt.global_vars[START] = 1
+        self.rt.effect(caller, self.world)
+        for country in (self.ora, self.cap):
+            self.assertEqual({JE: {'bar': 43}}, country['journal_entries'])
+            self.assertEqual([BOND], [movement['type'] for movement in country['movements']])
+        self.assertNotIn('journal_entries', self.world)
 
     def test_all_cape_endings_publish_then_refresh_old_and_new_chapters_in_place(self):
         expected = {'125': 'settler', '100': 'liberal', '101': 'settler', '102': 'balanced', '104': 'timeout'}

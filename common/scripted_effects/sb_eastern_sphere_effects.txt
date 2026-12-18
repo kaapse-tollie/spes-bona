@@ -1228,6 +1228,7 @@ sb_delagoa_route_monthly_open_check = {
 				sb_is_delagoa_route_actor = yes
 				NOT = { has_variable = sb_delagoa_route_complete_var }
 				NOT = { has_journal_entry = je_sb_delagoa_route_to_sea }
+				NOT = { has_inactive_journal_entry = je_sb_delagoa_route_to_sea }
 			}
 			add_journal_entry = { type = je_sb_delagoa_route_to_sea }
 		}
@@ -1381,10 +1382,6 @@ sb_imperial_confederation_form_saf = {
 				set_variable = sb_confederated_south_africa_var
 				sb_normalize_afrikaner_primary = yes
 				sb_saf_enrol_frozen_signatories = yes
-				if = {
-					limit = { NOT = { has_journal_entry = je_sb_confederate_southern_africa } }
-					add_journal_entry = { type = je_sb_confederate_southern_africa }
-				}
 			}
 			c:SAF = { sb_saf_confirm_constituents = yes }
 		}

@@ -54,7 +54,7 @@ SCRIPT_EVENT_RE = re.compile(
     r"^[ \t]*([A-Za-z0-9_]+\.\d+)[ \t]*=[ \t]*\{", re.MULTILINE
 )
 JOURNAL_ENTRY_RE = re.compile(
-    r"^[ \t]*(?:(?:REPLACE|TRY_REPLACE|REPLACE_OR_CREATE):)?(je_[A-Za-z0-9_]+)[ \t]*=[ \t]*\{",
+    r"^[ \t]*(?:(?:REPLACE|TRY_REPLACE|REPLACE_OR_CREATE):)?(je_[A-Za-z0-9_]+)\s*=\s*\{",
     re.MULTILINE,
 )
 TOP_LEVEL_OBJECT_RE = re.compile(r"^([A-Za-z0-9_]+)\s*=\s*\{", re.MULTILINE)
@@ -66,10 +66,14 @@ SB_DEFINITION_RE = re.compile(
     r"^(?:(?:REPLACE|TRY_REPLACE|REPLACE_OR_CREATE):)?(sb_[A-Za-z0-9_]+)\s*=\s*\{",
     re.MULTILINE,
 )
-ADD_JOURNAL_ENTRY_RE = re.compile(r"\badd_journal_entry\s*=\s*\{")
-ADD_CONTEXTLESS_JOURNAL_ENTRY_RE = re.compile(
-    r"\badd_contextless_journal_entry\s*=\s*([A-Za-z0-9_.:-]+)"
+JOURNAL_FIELD_RE = re.compile(
+    r'(?<![\w.:-])(?:(group|context)\s*=\s*"?([\w.:-]+)"?|is_shown_when_inactive\s*=\s*\{)'
 )
+JOURNAL_TOKEN_RE = re.compile(
+    r'"(?:\\.|[^"\\])*"|(?<![\w.:-])add_contextless_journal_entry\s*=\s*"?(?P<global_je>[\w.:-]+)"?'
+    r"|(?:(?<![\w.:-])(?P<key>[\w.:-]+)\s*\??=\s*)?\{|\}"
+)
+JOURNAL_TYPE_RE = re.compile(r'(?<![\w.:-])type\s*=\s*"?([\w.:-]+)"?')
 EXPECTED_DEFERRED_GATES = {"BC-20", "BC-22", "CP-07", "SUP-05", "QUAL-09"}
 
 
@@ -196,7 +200,96 @@ def mask_script_comments(text: str) -> str:
     return "".join(output)
 
 
-def runtime_script_hazards(root: Path = ROOT) -> list[str]:
+def contextless_journal_groups(root: Path, cmf_root: Path | None, game_root: Path | None) -> set[str]:
+    """Include known defaults even when the installed group files are inaccessible."""
+    groups = {
+        "je_group_global_international_situations",
+        "je_group_iberia",
+        "je_group_com_contextless_hidden",
+    }
+    if game_root is None:
+        try:
+            game_root = find_game_root(None)
+        except OSError:
+            pass
+    header = re.compile(
+        r"^[ \t]*(?:(?:REPLACE|TRY_REPLACE|REPLACE_OR_CREATE):)?([\w.-]+)\s*=\s*\{", re.MULTILINE
+    )
+    for base in (root, cmf_root or DEFAULT_CMF_ROOT, game_root):
+        if base is None:
+            continue
+        try:
+            paths = list((base / "common/journal_entry_groups").glob("*.txt"))
+        except OSError:
+            continue
+        for path in paths:
+            try:
+                source = mask_script_comments(path.read_text(encoding="utf-8-sig", errors="ignore"))
+            except OSError:
+                continue
+            for match in top_level_matches(header, source):
+                body = extract_braced(source, match.end() - 1)[1:-1]
+                fields = top_level_matches(JOURNAL_FIELD_RE, body)
+                if any(field[1] == "context" and field[2] == "none" for field in fields):
+                    groups.add(match[1])
+    return groups
+
+
+def journal_exclusions(limit: str) -> Iterable[tuple[str, str]]:
+    """Only mandatory tests on the current recipient can authorise reopening."""
+    branch = re.compile(r"(?<![\w.:-])(NOT|NOR|AND|hidden_trigger)\s*=\s*\{")
+    test = re.compile(r'(?<![\w.:-])(has_journal_entry|has_inactive_journal_entry)\s*=\s*"?([\w.:-]+)"?')
+    for match in top_level_matches(branch, limit):
+        body = extract_braced(limit, match.end() - 1)[1:-1]
+        if match[1] in ("NOT", "NOR"):
+            for check in top_level_matches(test, body):
+                yield check[1], check[2]
+        else:
+            yield from journal_exclusions(body)
+
+
+def journal_additions(source: str) -> Iterable[tuple[int, str, bool, bool]]:
+    """Yield offset, target, contextless form and recipient guard from comment-masked script."""
+    if "add_journal_entry" not in source and "add_contextless_journal_entry" not in source:
+        return
+    stack: list[tuple[str, set[tuple[str, str]]]] = [("", set())]
+    for token in JOURNAL_TOKEN_RE.finditer(source):
+        if token[0].startswith('"'):
+            continue
+        if token[0] == "}":
+            stack.pop()
+            continue
+        if token["global_je"]:
+            yield token.start(), token["global_je"], True, False
+            continue
+        key = token["key"] or ""
+        parent, guards = stack[-1]
+        if key == "add_journal_entry":
+            body = extract_braced(source, token.end() - 1)[1:-1]
+            for target in top_level_matches(JOURNAL_TYPE_RE, body):
+                guarded = {("has_journal_entry", target[1]), ("has_inactive_journal_entry", target[1])} <= guards
+                yield token.start(), target[1], False, guarded
+
+        # A new scope (including an iterator) must establish its own exclusions.
+        branch = parent == "random_list" and re.fullmatch(r"\d+(?:\.\d+)?", key) is not None
+        same_scope = branch or key in (
+            "if", "else_if", "else", "while", "hidden_effect", "random", "random_list", "custom_tooltip"
+        )
+        guards = guards.copy() if same_scope else set()
+        iterator = key != "random_list" and key.startswith(("every_", "random_", "ordered_"))
+        if branch or iterator or key in ("if", "else_if", "while"):
+            # A direct guard governs the whole block, including effects written before it.
+            field = "trigger" if branch else "limit"
+            body = extract_braced(source, token.end() - 1)[1:-1]
+            pattern = re.compile(r"(?<![\w.:-])" + field + r"\s*=\s*\{")
+            for match in top_level_matches(pattern, body):
+                guards.update(journal_exclusions(extract_braced(body, match.end() - 1)[1:-1]))
+        stack.append((key, guards))
+
+
+def runtime_script_hazards(
+    root: Path = ROOT, *, cmf_root: Path | None = None, game_root: Path | None = None
+) -> list[str]:
     """Find script forms that parse statically but are rejected by the engine."""
     errors: list[str] = []
     journal_names: set[str] = set()
@@ -204,21 +297,32 @@ def runtime_script_hazards(root: Path = ROOT) -> list[str]:
     inactive_journals: set[str] = set()
     journal_root = root / "common/journal_entries"
     if journal_root.is_dir():
+        contextless_groups = contextless_journal_groups(root, cmf_root, game_root)
         for path in sorted(journal_root.rglob("*.txt")):
             source = mask_script_comments(path.read_text(encoding="utf-8-sig", errors="ignore"))
-            for match in top_level_matches(TOP_LEVEL_OBJECT_RE, source):
+            for match in top_level_matches(JOURNAL_ENTRY_RE, source):
                 name = match.group(1)
-                if not name.startswith("je_"):
-                    continue
-                block = extract_braced(source, match.start())
+                body = extract_braced(source, match.end() - 1)[1:-1]
+                fields = top_level_matches(JOURNAL_FIELD_RE, body)
                 journal_names.add(name)
-                if re.search(
-                    r"\bgroup\s*=\s*je_group_global_international_situations\b",
-                    block,
+                settings = {field[1]: field[2] for field in fields if field[1] is not None}
+                context = settings.get("context")
+                if context == "none" or (
+                    context is None and settings.get("group") in contextless_groups
                 ):
                     contextless_journals.add(name)
-                if re.search(r"\bis_shown_when_inactive\s*=", block):
+                    continue
+                for field in fields:
+                    if field[1] is not None:
+                        continue
                     inactive_journals.add(name)
+                    inactive = extract_braced(body, field.end() - 1)[1:-1]
+                    if re.fullmatch(r"\s*always\s*=\s*no\s*", inactive):
+                        line = source.count("\n", 0, match.end() + field.start()) + 1
+                        errors.append(
+                            f"{path.relative_to(root).as_posix()}:{line}: country journal {name} "
+                            "cannot activate with is_shown_when_inactive = { always = no }"
+                        )
 
     for base in ("common", "events"):
         base_path = root / base
@@ -278,40 +382,30 @@ def runtime_script_hazards(root: Path = ROOT) -> list[str]:
                     line = masked.count("\n", 0, match.start()) + 1
                     errors.append(f"{relative}:{line}: create_building requires level or add_ownership")
 
-            for match in ADD_JOURNAL_ENTRY_RE.finditer(masked):
-                block = extract_braced(masked, match.start())
-                target_match = re.search(r"\btype\s*=\s*([A-Za-z0-9_.:-]+)", block)
-                if target_match is None:
-                    continue
-                target = target_match.group(1)
-                line = masked.count("\n", 0, match.start()) + 1
-                if target in contextless_journals:
+            for offset, target, contextless, guarded in journal_additions(masked):
+                line = masked.count("\n", 0, offset) + 1
+                if contextless:
+                    if target in journal_names and target not in contextless_journals:
+                        errors.append(
+                            f"{relative}:{line}: country journal {target} cannot use "
+                            "add_contextless_journal_entry"
+                        )
+                elif target in contextless_journals:
                     errors.append(
                         f"{relative}:{line}: contextless journal {target} must use "
                         "add_contextless_journal_entry"
                     )
-                if (
-                    relative.startswith("common/history/countries/")
-                    and target in inactive_journals
-                ):
+                elif target in inactive_journals and not guarded:
                     errors.append(
-                        f"{relative}:{line}: history-authored journal {target} also has "
-                        "is_shown_when_inactive and can be created twice at startup"
-                    )
-
-            for match in ADD_CONTEXTLESS_JOURNAL_ENTRY_RE.finditer(masked):
-                target = match.group(1)
-                if target in journal_names and target not in contextless_journals:
-                    line = masked.count("\n", 0, match.start()) + 1
-                    errors.append(
-                        f"{relative}:{line}: country journal {target} cannot use "
-                        "add_contextless_journal_entry"
+                        f"{relative}:{line}: add_journal_entry for country journal {target} with "
+                        f"is_shown_when_inactive requires both has_journal_entry = {target} and "
+                        f"has_inactive_journal_entry = {target} to be excluded in the recipient's limit or trigger"
                     )
     return errors
 
 
-def check_runtime_script_contracts() -> Check:
-    errors = runtime_script_hazards()
+def check_runtime_script_contracts(*, cmf_root: Path | None = None, game_root: Path | None = None) -> Check:
+    errors = runtime_script_hazards(cmf_root=cmf_root, game_root=game_root)
     return Check(
         "runtime script contracts",
         "FAIL" if errors else "PASS",
@@ -695,7 +789,9 @@ def source_journal_entry_ids(root: Path = ROOT) -> set[str]:
     identifiers: set[str] = set()
     for path in sorted(journal_entries.rglob("*.txt")):
         text = path.read_text(encoding="utf-8-sig", errors="ignore")
-        identifiers.update(match.group(1) for match in top_level_matches(JOURNAL_ENTRY_RE, text))
+        identifiers.update(
+            match.group(1) for match in top_level_matches(JOURNAL_ENTRY_RE, mask_script_comments(text))
+        )
     return identifiers
 
 
@@ -1584,7 +1680,13 @@ def find_game_root(explicit: str | None) -> Path | None:
             Path.home() / ".local/share/Steam/steamapps/common/Victoria 3/game",
         ]
     )
-    return next((path.resolve() for path in candidates if path and (path / "common").is_dir()), None)
+    for path in candidates:
+        try:
+            if path and (path / "common").is_dir():
+                return path.resolve()
+        except OSError:
+            continue
+    return None
 
 
 def main() -> int:
@@ -1635,7 +1737,7 @@ def main() -> int:
         check_on_action_router(),
         check_stale_symbols(),
         check_unused_symbols(),
-        check_runtime_script_contracts(),
+        check_runtime_script_contracts(cmf_root=cmf_root, game_root=game_root),
         check_deferred_release_gates(),
         check_release_invariants(),
         check_delayed_lifecycle(),

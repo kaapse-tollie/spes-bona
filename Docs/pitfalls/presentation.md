@@ -139,7 +139,10 @@ bar's `desc` labels the bar, while ordinary hover breakdowns use declared
 periodic progress. A `set_bar_progress` projection may need a widget tooltip;
 adding fake periodic progress changes the simulation. Whenever an event option
 or button mutates a bar's backing counter directly, refresh the projected bar
-immediately rather than leaving it stale until the next pulse.
+immediately rather than leaving it stale until the next pulse. Because native
+progress-bar storage is allocated after `immediate` executes, project initial
+bar values after activation succeeds rather than relying on bar writes inside
+`immediate`; see [EVT-15](events.md#evt-15).
 
 When a journal entry's body already explains that running costs end on
 completion or suspension (especially alongside a summed live-cost readout),

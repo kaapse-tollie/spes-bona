@@ -247,12 +247,13 @@ class RepositoryValidatorTests(unittest.TestCase):
                 " group = je_group_global_international_situations\n"
                 " is_shown_when_inactive = { always = yes }\n"
                 "}\n"
-                "je_country = { group = je_group_events }\n"
+                "je_country = { group = je_group_events is_shown_when_inactive = { always = yes } }\n"
             )
             (history / "fixture.txt").write_text(
                 "FIX = {\n"
                 " add_journal_entry = { type = je_global }\n"
                 " add_contextless_journal_entry = je_country\n"
+                " add_journal_entry = { type = je_country }\n"
                 "}\n"
             )
             (effects / "fixture.txt").write_text(
@@ -269,8 +270,8 @@ class RepositoryValidatorTests(unittest.TestCase):
             errors = validate.runtime_script_hazards(root)
             self.assertTrue(any("collapse to an unset zero" in error for error in errors))
             self.assertTrue(any("must use add_contextless" in error for error in errors))
-            self.assertTrue(any("created twice at startup" in error for error in errors))
-            self.assertTrue(any("country journal" in error for error in errors))
+            self.assertTrue(any("has_inactive_journal_entry = je_country" in error for error in errors))
+            self.assertTrue(any("country journal je_country cannot use add_contextless" in error for error in errors))
             self.assertTrue(any("temporary delta variable" in error for error in errors))
             self.assertFalse(any("commented" in error for error in errors))
 
@@ -284,7 +285,8 @@ class RepositoryValidatorTests(unittest.TestCase):
             history.mkdir(parents=True)
             effects.mkdir(parents=True)
             (journals / "fixture.txt").write_text(
-                "je_global = { group = je_group_global_international_situations }\n"
+                "je_global = { group = je_group_global_international_situations "
+                "is_shown_when_inactive = { always = no } }\n"
                 "je_country = { group = je_group_events }\n"
             )
             (history / "fixture.txt").write_text(
@@ -303,6 +305,217 @@ class RepositoryValidatorTests(unittest.TestCase):
             )
 
             self.assertEqual([], validate.runtime_script_hazards(root))
+
+    def journal_hazards(self, definitions, **scripts):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for directory, source in {"common/journal_entries": definitions, **scripts}.items():
+                path = root / directory / "fixture.txt"
+                path.parent.mkdir(parents=True)
+                path.write_text(source)
+            return validate.runtime_script_hazards(root)
+
+    def test_hidden_country_journal_definitions_fail_even_without_callers(self):
+        for prefix in ("", "REPLACE:", "TRY_REPLACE:", "REPLACE_OR_CREATE:"):
+            with self.subTest(prefix=prefix):
+                errors = self.journal_hazards(
+                    f"  {prefix}je_hidden = {{\n"
+                    " outcome = { group = je_group_global_international_situations }\n"
+                    " is_shown_when_inactive = { # } ignored\n always = no }\n"
+                    "}\n"
+                )
+                self.assertEqual(1, len(errors))
+                self.assertIn("common/journal_entries/fixture.txt:3:", errors[0])
+                self.assertIn("je_hidden", errors[0])
+                self.assertIn("always = no", errors[0])
+
+    def test_journal_definitions_only_use_direct_uncommented_fields(self):
+        errors = self.journal_hazards(
+            "container = {\n je_nested = { is_shown_when_inactive = { always = no } }\n}\n"
+            "je_scripted = {\n"
+            " # context = none\n"
+            ' text = "context = none"\n'
+            " outcome = { context = none }\n"
+            " # is_shown_when_inactive = { always = no }\n"
+            ' text = "is_shown_when_inactive = { always = no }"\n'
+            " outcome = { is_shown_when_inactive = { always = no } }\n"
+            "}\n"
+            "je_conditional = { is_shown_when_inactive = { OR = { always = no always = yes } } }\n"
+            "TRY_REPLACE:je_world = { is_shown_when_inactive = { always = no }\n"
+            " group = je_group_global_international_situations }\n",
+            events="example.1 = { immediate = {\n"
+                   " add_contextless_journal_entry = je_world\n"
+                   " add_journal_entry = { type = je_scripted }\n"
+                   " # add_journal_entry = { type = je_conditional }\n"
+                   ' text = "add_journal_entry = { type = je_conditional }"\n'
+                   "} }",
+        )
+        self.assertEqual([], errors)
+
+    def test_contextless_group_defaults_and_country_overrides_without_installs(self):
+        groups = {"common/journal_entry_groups": "je_group_custom = # comment\n{ context = none }"}
+        with patch.object(validate, "DEFAULT_CMF_ROOT", None), patch.object(
+            validate, "find_game_root", side_effect=PermissionError
+        ):
+            for group in ("je_group_iberia", "je_group_com_contextless_hidden", "je_group_custom"):
+                with self.subTest(group=group):
+                    errors = self.journal_hazards(
+                        f"je_world = {{ group = {group} is_shown_when_inactive = {{ always = no }} }}\n"
+                        f"je_country = {{ group = {group} context = country }}",
+                        events="add_contextless_journal_entry = je_world\n"
+                               "add_contextless_journal_entry = je_country",
+                        **groups,
+                    )
+                    self.assertEqual(1, len(errors))
+                    self.assertIn("country journal je_country cannot use add_contextless_journal_entry", errors[0])
+
+    def test_contextless_groups_from_installed_roots_use_direct_fields(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("cmf", "game"):
+                groups = root / name / "common/journal_entry_groups"
+                groups.mkdir(parents=True)
+                (groups / "fixture.txt").write_text(
+                    f"REPLACE_OR_CREATE:je_group_{name} = {{ context = none }}\n"
+                    "je_group_country = { # context = none\n nested = { context = none } }\n"
+                )
+            journals = root / "common/journal_entries"
+            journals.mkdir(parents=True)
+            (journals / "fixture.txt").write_text(
+                "je_cmf = { group = je_group_cmf }\n"
+                "je_game = { group = je_group_game }\n"
+                "je_country = { group = je_group_country }\n"
+            )
+            (root / "common/calls.txt").write_text(
+                "add_contextless_journal_entry = je_cmf\n"
+                "add_contextless_journal_entry = je_game\n"
+                "add_journal_entry = { type = je_country }"
+            )
+            self.assertEqual([], validate.runtime_script_hazards(root, cmf_root=root / "cmf", game_root=root / "game"))
+
+    def test_context_none_overrides_country_group(self):
+        definition = (
+            "je_world = { group = je_group_historical_content context = none "
+            "is_shown_when_inactive = { always = no } }"
+        )
+        self.assertEqual([], self.journal_hazards(definition, events="add_contextless_journal_entry = je_world"))
+        errors = self.journal_hazards(definition, events="add_journal_entry = { type = je_world }")
+        self.assertEqual(1, len(errors))
+        self.assertIn("contextless journal je_world must use add_contextless_journal_entry", errors[0])
+
+    def test_context_country_overrides_global_group(self):
+        errors = self.journal_hazards(
+            "je_country = { context = country group = je_group_global_international_situations "
+            "is_shown_when_inactive = { always = no } }",
+            events="add_contextless_journal_entry = je_country\nadd_journal_entry = { type = je_country }",
+        )
+        self.assertEqual(3, len(errors))
+        self.assertIn("country journal je_country cannot activate", errors[0])
+        self.assertIn("country journal je_country cannot use add_contextless_journal_entry", errors[1])
+        self.assertIn("has_inactive_journal_entry = je_country", errors[2])
+
+    def test_multiline_journal_definitions_check_visibility_and_reopening(self):
+        errors = self.journal_hazards(
+            "je_multiline = # comment\n{\n is_shown_when_inactive = { always = no }\n}\n"
+            "je_reopen =\n{ is_shown_when_inactive = { has_variable = ready } }",
+            events="add_journal_entry = { type = je_reopen }",
+        )
+        self.assertEqual(2, len(errors))
+        self.assertIn("fixture.txt:3: country journal je_multiline cannot activate", errors[0])
+        self.assertIn("has_inactive_journal_entry = je_reopen", errors[1])
+
+    def test_inactive_country_adds_are_checked_in_all_script_roots(self):
+        add = "add_journal_entry = { type = je_reopen }"
+        errors = self.journal_hazards(
+            "REPLACE_OR_CREATE:je_reopen = { is_shown_when_inactive = { has_variable = ready } }\n"
+            "je_other = { outcome = { effect = { " + add + " } } }\n",
+            **{
+                "common/history/countries": "COUNTRIES = { c:ORA = { " + add + " } }",
+                "common/scripted_effects": "reopen = { " + add + " }",
+                "common/on_actions": "on_pulse = { effect = { " + add + " } }",
+                "events": 'example.1 = { option = { add_journal_entry = { type = "je_reopen" } } }',
+            },
+        )
+        self.assertCountEqual(
+            ["common/history/countries/fixture.txt:1", "common/scripted_effects/fixture.txt:1",
+             "common/on_actions/fixture.txt:1", "common/journal_entries/fixture.txt:2", "events/fixture.txt:1"],
+            [error.split(": ", 1)[0] for error in errors],
+        )
+        for error in errors:
+            self.assertIn("has_inactive_journal_entry = je_reopen", error)
+
+    def test_reopening_requires_a_governing_guard_on_the_recipient(self):
+        definition = "REPLACE:je_reopen = { is_shown_when_inactive = { always = yes } }"
+        active = "NOT = { has_journal_entry = je_reopen }"
+        inactive = "NOT = { has_inactive_journal_entry = je_reopen }"
+        guard = f"{active} {inactive}"
+        add = "add_journal_entry = { type = je_reopen }"
+        for reason, body in {
+            "sibling": f"if = {{ limit = {{ {guard} }} }} if = {{ {add} }}",
+            "optional": f"if = {{ limit = {{ OR = {{ {guard} always = yes }} }} {add} }}",
+            "another country": f"if = {{ limit = {{ c:GBR = {{ {guard} }} }} {add} }}",
+            "scoped predicate": f"if = {{ limit = {{ {active} NOT = {{ c:GBR.has_inactive_journal_entry = je_reopen }} }} {add} }}",
+            "changed recipient": f"if = {{ limit = {{ {guard} }} c:GBR ?= {{ {add} }} }}",
+            "owner": f"if = {{ limit = {{ {guard} }} owner = {{ {add} }} }}",
+            "outer iterator": f"if = {{ limit = {{ {guard} }} every_country = {{ {add} }} }}",
+            "unguarded branch": f"random_list = {{ 50 = {{ {add} }} }}",
+            "sibling branch": f"random_list = {{ 50 = {{ trigger = {{ {guard} }} }} 50 = {{ {add} }} }}",
+            "nested trigger": f"random_list = {{ 50 = {{ modifier = {{ trigger = {{ {guard} }} }} {add} }} }}",
+            "unrelated trigger": f"50 = {{ trigger = {{ {guard} }} {add} }}",
+            "foreign branch": f"if = {{ limit = {{ {guard} }} random_list = {{ 50 = {{ c:GBR = {{ {add} }} }} }} }}",
+            "wrong journal": f"if = {{ limit = {{ {guard.replace('je_reopen', 'je_other')} }} {add} }}",
+            "active only": f"if = {{ limit = {{ {active} }} {add} }}",
+            "inactive only": f"if = {{ limit = {{ {inactive} }} {add} }}",
+            "either exclusion": f"if = {{ limit = {{ OR = {{ {guard} }} }} {add} }}",
+            "different targets": f"if = {{ limit = {{ {active} {inactive.replace('je_reopen', 'je_other')} }} {add} }}",
+            "positive": f"if = {{ limit = {{ has_inactive_journal_entry = je_reopen }} {add} }}",
+            "comment": f"if = {{ limit = {{ # {guard}\n always = yes }} {add} }}",
+            "non-governing limit": f"if = {{ hidden_effect = {{ limit = {{ {guard} }} {add} }} }}",
+            "else": f"if = {{ limit = {{ {guard} }} }} else = {{ {add} }}",
+        }.items():
+            with self.subTest(reason=reason):
+                errors = self.journal_hazards(definition, events="test.1 = { immediate = { " + body + " } }")
+                self.assertEqual(1, len(errors))
+                self.assertIn("has_journal_entry = je_reopen", errors[0])
+                self.assertIn("has_inactive_journal_entry = je_reopen", errors[0])
+
+    def test_reopening_accepts_direct_guards_in_either_field_order(self):
+        definition = "je_reopen = { is_shown_when_inactive = { always = yes } }"
+        tests = "has_journal_entry = je_reopen has_inactive_journal_entry = je_reopen"
+        add = "add_journal_entry = { type = je_reopen }"
+        for key in ("if", "else_if", "while", "every_country", "random_country", "ordered_country", "50", "1.5"):
+            branch = key in ("50", "1.5")
+            field = "trigger" if branch else "limit"
+            for operator in ("NOT", "NOR"):
+                guard = f"{field} = {{ {operator} = {{ {tests} }} }}"
+                for body in (f"{guard} {add}", f"{add} {guard}"):
+                    script = f"{key} = {{ {body} }}"
+                    if branch:
+                        script = f"random_list = {{ {script} }}"
+                    with self.subTest(script=script):
+                        self.assertEqual([], self.journal_hazards(definition, events=script))
+
+    def test_reopening_accepts_nested_limits_in_the_same_country(self):
+        active = "NOT = { has_journal_entry = je_reopen }"
+        inactive = "NOT = { has_inactive_journal_entry = je_reopen }"
+        guard = f"{active} {inactive}"
+        add = "add_journal_entry = { type = je_reopen }"
+        errors = self.journal_hazards(
+            "je_reopen = { is_shown_when_inactive = { has_variable = ready } }",
+            **{"common/scripted_effects": (
+                "reopen = {\n"
+                f" if = {{ limit = {{ {guard} }} random_list = {{ 50 = {{ {add} }} 1.5 = {{ {add} }} }} }}\n"
+                f" if = {{ limit = {{ {guard} }} if = {{ limit = {{ has_variable = ready }} {add} }} }}\n"
+                f" if = {{ limit = {{ {active} }} if = {{ limit = {{ hidden_trigger = {{ {inactive} }} }} {add} }} }}\n"
+                " every_country = {\n"
+                f"  limit = {{ {guard} }}\n"
+                f"  hidden_effect = {{ {add} }}\n"
+                " }\n"
+                f" c:GBR ?= {{ if = {{ limit = {{ AND = {{ {guard} }} }} {add} }} }}\n"
+                "}"
+            )},
+        )
+        self.assertEqual([], errors)
 
 
 class LocalizationReviewNamespaceTests(unittest.TestCase):
@@ -560,6 +773,8 @@ class LocalizationReviewNamespaceTests(unittest.TestCase):
             journals.mkdir(parents=True)
             (journals / "fixture.txt").write_text(
                 "je_sb_plain = { }\n"
+                "je_multiline = # comment\n{ }\n"
+                "# je_commented = {\n"
                 "REPLACE:je_sb_replaced = { }\n"
                 "TRY_REPLACE:je_sb_try_replaced = { }\n"
                 "REPLACE_OR_CREATE:je_sb_created = { }\n"
@@ -570,6 +785,7 @@ class LocalizationReviewNamespaceTests(unittest.TestCase):
             self.assertEqual(
                 {
                     "je_sb_plain",
+                    "je_multiline",
                     "je_sb_replaced",
                     "je_sb_try_replaced",
                     "je_sb_created",

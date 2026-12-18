@@ -58,13 +58,16 @@ class ConventionRuntime(RatificationRuntime):
                 passed = True
             elif key == 'is_in_list':
                 passed = any(item is scope for item in self.temporary_lists.get(val, []))
+            elif key == 'has_inactive_journal_entry':
+                passed = val in scope.get('inactive_journal_entries', set())
             elif key == 'any_direct_subject':
                 passed = any(actor.get('overlord') is scope and self.condition(val, actor, scope)
                              for actor in self.refs.values())
-            elif key == 'any_scope_state' and direct(val, 'count'):
-                matched_states = sum(self.condition([n for n in val if n[0] != 'count'], state, scope)
-                                     for state in scope['states'])
-                passed = matched_states >= int(field(val, 'count'))
+            elif key in ('any_scope_state', 'any_country') and direct(val, 'count'):
+                items = (scope['states'] if key == 'any_scope_state' else
+                         [actor for name, actor in self.refs.items() if name.startswith('c:')])
+                checks = [n for n in val if n[0] != 'count']
+                passed = sum(self.condition(checks, item, scope) for item in items) >= int(field(val, 'count'))
             elif key in ('trigger_if', 'trigger_else_if', 'trigger_else'):
                 if key == 'trigger_if':
                     matched = False
@@ -94,6 +97,7 @@ class ConventionRuntime(RatificationRuntime):
             if key in ('sb_au_monthly_incident', 'sb_au_update_involvement', 'sb_saf_record_imperial_founder',
                        'sb_saf_inherit_member_story', 'sb_apply_responsible_colony_governance_from_overlord',
                        'sb_normalize_afrikaner_primary', 'sb_au_apply_convention_settlements',
+                       'sb_bechuanaland_handle_post_open_lifecycle',
                        'sb_rhodesian_venture_install_bsac_executive', 'sb_ensure_leander_starr_jameson'):
                 continue  # Other suites cover these presentation, inheritance and incident effects.
             if key in UNION or key in EASTERN or key in CHARTER_EFFECTS:
@@ -118,6 +122,11 @@ class ConventionRuntime(RatificationRuntime):
                     raise AssertionError('Founder selection failed to terminate')
             elif key == 'add_to_temporary_list':
                 self.temporary_lists.setdefault(val, []).append(scope)
+            elif key == 'add_journal_entry':
+                name = field(val, 'type')
+                assert name not in scope.get('inactive_journal_entries', set())
+                assert name not in scope.get('journal_entries', set())
+                scope.setdefault('journal_entries', set()).add(name)
             elif key == 'remove_list_variable':
                 name, target = field(val, 'name'), self.ref(field(val, 'target'), scope, prev)
                 scope[name] = [item for item in scope.get(name, []) if item is not target]
@@ -621,6 +630,58 @@ class ConventionReview(unittest.TestCase):
         self.assertNotIn('owning_company', bsa)
         self.assertEqual('flag:absent', rt.gbr['vars']['sb_au_bsa_answer'])
         self.assertIn('sb_au_ratified', rt.gbr['vars'])
+
+    def test_delagoa_reopens_only_for_the_recipient_without_either_record(self):
+        name = 'je_sb_delagoa_route_to_sea'
+        rt = ConventionRuntime()
+        inactive, removed, active = (rt.subject(tag) for tag in ('TRN', 'ORA', 'ZPB'))
+        inactive['inactive_journal_entries'] = {name}
+        active['journal_entries'] = {name}
+        for region in ('TRANSVAAL', 'EAST_TRANSVAAL', 'NORTHERN_TRANSVAAL'):
+            rt.refs['s:STATE_' + region] = {'states': [{'owner': c} for c in (inactive, removed, active)]}
+        opening = direct(EASTERN['sb_delagoa_route_monthly_open_check'], 'if')[-1]
+        recipients = field(opening, 'every_country')
+        rt.effect([('every_country', '=', recipients)], rt.scopes['root'])
+        self.assertNotIn('journal_entries', inactive)
+        self.assertEqual({name}, removed['journal_entries'])
+        self.assertEqual({name}, active['journal_entries'])
+
+    def test_confederation_awaits_automatic_activation_without_legacy_completion(self):
+        name = 'je_sb_confederate_southern_africa'
+        journal = block('common/journal_entries/1-09_sb_eastern_sphere.txt', name)
+        rt = ConventionRuntime()
+        del rt.global_vars['sb_imperial_confederation_scheme_failed_var']
+        rt.global_vars['sb_imperial_confederation_scheme_unlocked_var'] = 1
+        founder, member = rt.subject('CAP', colony=True), rt.subject('ORA')
+        for actor, region in ((founder, 'STATE_CAPE_COLONY'), (member, 'STATE_VRYSTAAT')):
+            actor['owns_entire_state_region'] = {region}
+            actor['capital'] = {'state_region': rt.refs.setdefault('s:' + region, {}), 'vars': {}}
+            actor['states'] = [actor['capital']]
+        founder['journal_entries'] = set()
+        founder['inactive_journal_entries'] = {name}
+        gates = [field(journal, key) for key in ('is_shown_when_inactive', 'possible')]
+        for gate in gates:
+            self.assertFalse(rt.condition(gate, founder))
+        rt.run('sb_imperial_confederation_form_saf')
+        self.assertIs(founder, rt.refs['c:SAF'])
+        self.assertIn('sb_confederated_south_africa_var', founder['vars'])
+        self.assertEqual(['cd:ORA'], founder['sb_saf_founding_members'])
+        self.assertEqual(['cd:ORA'], founder['sb_saf_outstanding_members'])
+        self.assertIs(founder, member['overlord'])
+        self.assertIn('sb_imperial_confederation_scheme_resolved_var', rt.global_vars)
+        self.assertNotIn(name, founder['journal_entries'])
+
+        self.assertFalse(rt.condition(rt.triggers['sb_saf_legacy_federation_complete'], founder))
+        # Even loss of the pact before the first native evaluation leaves the roster binding.
+        member['overlord'] = rt.gbr
+        self.assertFalse(rt.condition(rt.triggers['sb_saf_legacy_federation_complete'], founder))
+        rt.pulse(MIGRATE)
+        self.assertNotIn('sb_federated_south_africa_var', founder['vars'])
+        if all(rt.condition(gate, founder) for gate in gates):
+            founder['inactive_journal_entries'].remove(name)
+            founder['journal_entries'].add(name)
+        self.assertIn(name, founder['journal_entries'])
+        self.assertFalse(rt.condition(field(field(journal, 'outcome'), 'trigger'), founder))
 
     def test_legacy_completion_uses_route_and_evidence_without_enrolling_british_bystanders(self):
         for evidence in ('closed journal', 'global', 'reward', 'two states', 'sixteen cores', 'all cores',
