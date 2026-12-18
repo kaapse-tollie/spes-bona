@@ -4,6 +4,7 @@ import unittest
 
 from tests.je_outcomes import direct_fields, outcome_field, outcome_nodes
 
+from tests.test_zulu_institutions_laws import statements
 from tools import validate
 
 
@@ -144,6 +145,12 @@ class JournalEventRewardPreviewTests(unittest.TestCase):
         modifier = field_block(reward, "add_modifier")
         self.assertIn("name = sb_new_tactics", modifier)
         self.assertIn("days = 1825", modifier)
+        switch, = [v for k, _, v in statements(reward) if k == "if"]
+        self.assertEqual([
+            ("limit", "=", [("has_law", "=", "law_type:law_sb_amabutho_system"),
+                            ("NOT", "=", [("c:BST", "?=", "this")])]),
+            ("activate_law", "=", "law_type:law_peasant_levies"),
+        ], switch)
         self.assertNotIn("custom_tooltip", reward)
         self.assertNotIn("dynastic_stability", reward + event)
         self.assertNotIn("prerogative", reward + event)

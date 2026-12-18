@@ -192,6 +192,13 @@ sb_apply_firearms_completion_rewards = {
 		name = sb_new_tactics
 		days = 1825
 	}
+	if = {
+		limit = {
+			has_law = law_type:law_sb_amabutho_system
+			NOT = { c:BST ?= this }
+		}
+		activate_law = law_type:law_peasant_levies
+	}
 	ruler = {
 		if = {
 			limit = { NOT = { has_trait = innovative } }

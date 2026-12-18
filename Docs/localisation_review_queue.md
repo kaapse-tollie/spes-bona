@@ -1286,6 +1286,8 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (single-or-
 
 ## Patch 0.23.3 — 18 December 2026
 
+New/updated `# ### TO REVIEW ###` event and journal namespaces: `sb_natal_interwar.039`.
+
 | File | Key | Notes |
 |---|---|---|
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison` | Narrowly scoped Portuguese AI political strategy preserving African garrisons during fiscal strain or conflict. |

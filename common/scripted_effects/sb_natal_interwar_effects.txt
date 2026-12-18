@@ -1599,7 +1599,20 @@ sb_natal_apply_restored_zulu_baseline = {
 	activate_law = law_type:law_traditionalism
 	activate_law = law_type:law_land_based_taxation
 	activate_law = law_type:law_legacy_slavery
-	activate_law = law_type:law_sb_amabutho_system
+	# Natal still holds the archive until the protectorate is established.
+	if = {
+		limit = {
+			OR = {
+				has_variable = sb_firearms_modernized_var
+				c:NAL ?= {
+					has_variable = sb_natal_zulu_firearms_archived_var
+					has_variable = sb_natal_archived_firearms_modernized_var
+				}
+			}
+		}
+		activate_law = law_type:law_peasant_levies
+	}
+	else = { activate_law = law_type:law_sb_amabutho_system }
 	every_interest_group = { remove_ruling_interest_group = yes }
 	ig:ig_landowners ?= { add_ruling_interest_group = yes }
 	ig:ig_armed_forces ?= { add_ruling_interest_group = yes }
@@ -1645,7 +1658,19 @@ sb_natal_prepare_zulu_restoration_secession = {
 	set_country_type = unrecognized
 	activate_law = law_type:law_monarchy
 	activate_law = law_type:law_autocracy
-	activate_law = law_type:law_sb_amabutho_system
+	if = {
+		limit = {
+			OR = {
+				has_variable = sb_firearms_modernized_var
+				c:NAL ?= {
+					has_variable = sb_natal_zulu_firearms_archived_var
+					has_variable = sb_natal_archived_firearms_modernized_var
+				}
+			}
+		}
+		activate_law = law_type:law_peasant_levies
+	}
+	else = { activate_law = law_type:law_sb_amabutho_system }
 	sb_zululand_restore_secession_dynasty = yes
 	sb_natal_add_zulu_secession_war_goal = yes
 }

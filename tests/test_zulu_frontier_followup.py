@@ -140,6 +140,11 @@ class FrontierRuntime(CourtRuntime):
                 if selected is not None: self.effect([n for n in value if n[0] != 'limit'], selected, scope)
             elif key == 'sb_change_prerogative':
                 scope['vars']['sb_prerogative_var'] += float(field(value, 'VALUE'))
+            elif key == 'activate_law':
+                scope.setdefault('activations', []).append(value)
+                super().effect([node], scope, prev)
+                if value == 'law_type:law_peasant_levies':
+                    scope['laws'].discard('law_type:law_sb_amabutho_system')
             elif key == 'set_interest_group': scope['interest_group'] = value
             elif key in ('custom_tooltip', 'show_as_tooltip'): pass  # Execution does not apply previews.
             elif key == 'add_trait' and value in ('honorable', 'innovative'): scope.setdefault('traits', set()).add(value)
@@ -357,6 +362,35 @@ class FirearmsSupplyTests(unittest.TestCase):
                 self.assertEqual({'innovative'}, c['ruler']['traits'])
                 self.assertEqual(0, c['vars']['sb_prerogative_var'])
                 self.assertNotIn('sb_new_tactics', rt.scopes['root'].get('modifiers', {}))
+
+    def test_firearms_switches_only_amabutho_and_preserves_the_zulu_reach_cost(self):
+        event = block('events/sb_firearms_events.txt', 'sb_firearms.001')
+        reward = [n for n in field(event, 'option') if n[0] != 'name']
+        values = definitions('common/script_values/sb_institutions_values.txt')
+        self.assertIn(('subtract', '=', 'sb_ir_army_deduction'), values['sb_institutional_reach'])
+        amabutho, levies = 'law_type:law_sb_amabutho_system', 'law_type:law_peasant_levies'
+        for tag in ('ZUL', 'SWZ', 'GZA', 'NGN', 'BST'):
+            for law in (amabutho, levies, 'law_type:law_professional_army', 'law_type:law_sb_chiefly_levy'):
+                rt = FrontierRuntime()
+                country = rt.country
+                rt.countries = {'c:' + tag: country}
+                self.start(rt, tag)
+                country['laws'] = {law}
+                rt.effect(field(outcome_nodes(self.journal(), 'complete'), 'effect'), country)
+                self.assertEqual({law}, country['laws'])
+                self.assertNotIn('activations', country)
+                rt.effect(reward, country)
+                switch = tag != 'BST' and law == amabutho
+                self.assertEqual([levies] if switch else [], country.get('activations', []), (tag, law))
+                self.assertEqual({levies if switch else law}, country['laws'])
+                if tag == 'ZUL' and law == amabutho:
+                    self.assertEqual(5, rt.calc(values['sb_ir_army_deduction'], country))
+
+    def test_bullhorn_requires_amabutho_even_after_firearms(self):
+        amendment = block('common/amendments/sb_amendments.txt', 'amendment_sb_bullhorn_tactics')
+        law = 'law_sb_amabutho_system'
+        self.assertEqual([(law, 'bare', law)], field(amendment, 'allowed_laws'))
+        self.assertIn(('has_law', '=', 'law_type:' + law), field(amendment, 'possible'))
 
     def test_seeds_and_all_authored_rewards_keep_percentages(self):
         rt = FrontierRuntime(); self.start(rt, 'BST')

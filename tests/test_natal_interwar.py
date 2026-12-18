@@ -1,9 +1,11 @@
+from itertools import product
 from pathlib import Path
 import re
 import unittest
 
 from tests.je_outcomes import outcome_field, outcome_nodes
 
+from tests.test_zulu_frontier_followup import FrontierRuntime, block
 from tools import validate
 
 
@@ -34,6 +36,24 @@ def object_block_from_source(source: str, name: str) -> str:
 
 
 class NatalInterwarTests(unittest.TestCase):
+    def test_both_zulu_restorations_read_live_or_archived_firearms_before_choosing_the_army_law(self):
+        for name in ("sb_natal_apply_restored_zulu_baseline", "sb_natal_prepare_zulu_restoration_secession"):
+            nodes = block("common/scripted_effects/sb_natal_interwar_effects.txt", name)
+            army = [node for node in nodes if "law_sb_amabutho_system" in str(node) or "law_peasant_levies" in str(node)]
+            self.assertEqual(["if", "else"], [k for k, _, _ in army])
+            for live, archive, modern in product((False, True), repeat=3):
+                rt = FrontierRuntime()
+                natal = rt.countries["c:NAL"] = {"vars": {}}
+                if live:
+                    rt.country["vars"]["sb_firearms_modernized_var"] = 1
+                if archive:
+                    natal["vars"]["sb_natal_zulu_firearms_archived_var"] = 1
+                if modern:
+                    natal["vars"]["sb_natal_archived_firearms_modernized_var"] = 1
+                rt.effect(army, rt.country)
+                expected = "law_peasant_levies" if live or (archive and modern) else "law_sb_amabutho_system"
+                self.assertEqual(["law_type:" + expected], rt.country["activations"], (name, live, archive, modern))
+
     def test_british_natal_disables_the_great_trek_before_conversion(self):
         colony_path = "common/scripted_effects/sb_natalia_colony_effects.txt"
         disable = object_block(
