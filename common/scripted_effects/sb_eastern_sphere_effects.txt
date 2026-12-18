@@ -203,7 +203,8 @@ sb_gaza_start_consolidation = {
 				sb_gaza_apply_compact = { MODIFIER = sb_gaza_direct_administration }
 			}
 			else = { sb_gaza_apply_compact = { MODIFIER = sb_gaza_tributary_courts } }
-			set_variable = { name = sb_gaza_next_leakage_month_var value = 28 }
+			# Resume after the opening raid slot at journal month 4.
+			set_variable = { name = sb_gaza_next_leakage_month_var value = 19 }
 		}
 		if = {
 			limit = {
@@ -418,7 +419,7 @@ sb_gaza_execute_clandestine_transfer = {
 					limit = { has_modifier = sb_gaza_clandestine_grievance }
 					remove_modifier = sb_gaza_clandestine_grievance
 				}
-				add_modifier = { name = sb_gaza_clandestine_grievance months = 24 }
+				add_modifier = { name = sb_gaza_clandestine_grievance months = 15 }
 			}
 		}
 	}
@@ -469,14 +470,14 @@ sb_gaza_monthly_consolidation_pulse = {
 }
 
 # Only one three-month popup at a time. An unanswered dispatch expires
-# after four months. A missed transfer never shifts the alternate-year cycle.
+# after four months. Missed transfers keep the 15-month cycle (4, 19, 34, 49...).
 sb_gaza_dispatch_episode = {
 	if = {
 		limit = {
 			var:sb_gaza_je_months_var >= var:sb_gaza_next_leakage_month_var
 			NOT = { has_variable = sb_gaza_compact_direct_var }
 		}
-		change_variable = { name = sb_gaza_next_leakage_month_var add = 24 }
+		change_variable = { name = sb_gaza_next_leakage_month_var add = 15 }
 		if = {
 			limit = { sb_gaza_can_lose_captives = yes }
 			set_variable = { name = sb_gaza_event_cooldown_var value = 50 months = 4 }

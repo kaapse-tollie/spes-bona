@@ -2,7 +2,7 @@
 sb_gaza_schedule_founder_succession = {
 	if = {
 		limit = {
-			country_has_monarchy_law = yes
+			sb_gaza_has_royal_law = yes
 			ruler ?= { has_template = GZA_soshangane is_character_alive = yes }
 			NOT = { has_variable = sb_gaza_soshangane_scope }
 			NOT = { has_variable = sb_gaza_100_resolved_var }
@@ -17,6 +17,7 @@ sb_gaza_schedule_founder_succession = {
 				trigger_event = { on_action = sb_gaza_expire_founder_protection days = 8150 }
 			}
 		}
+		trigger_event = { id = sb_gaza_succession.090 years = 17 popup = yes }
 		trigger_event = { id = sb_gaza_succession.100 years = 22 popup = yes }
 	}
 }
@@ -25,20 +26,49 @@ sb_gaza_schedule_founder_succession = {
 sb_gaza_release_founder = {
 	if = {
 		limit = { has_variable = sb_gaza_soshangane_immortal_owned_var }
-		set_character_immortal = no
+		hidden_effect = { set_character_immortal = no }
 		remove_variable = sb_gaza_soshangane_immortal_owned_var
 	}
 }
 
+sb_gaza_clear_endorsement = {
+	if = { limit = { has_modifier = sb_gaza_royal_endorsement } remove_modifier = sb_gaza_royal_endorsement }
+	if = { limit = { has_modifier = sb_gaza_uncommitted_succession } remove_modifier = sb_gaza_uncommitted_succession }
+}
+
+# Leave only the permanent accession and settlement receipts and any earned aftermath.
 sb_gaza_succession_cleanup = {
 	var:sb_gaza_soshangane_scope ?= { sb_gaza_release_founder = yes }
+	sb_gaza_clear_endorsement = yes
+	if = {
+		limit = { NOT = { has_variable = sb_gaza_102_resolved_var } }
+		if = { limit = { has_modifier = sb_gaza_indunas } remove_modifier = sb_gaza_indunas }
+		if = { limit = { has_modifier = sb_gaza_indunas_legitimacy } remove_modifier = sb_gaza_indunas_legitimacy }
+		if = { limit = { has_modifier = sb_gaza_tributaries } remove_modifier = sb_gaza_tributaries }
+		if = { limit = { has_modifier = sb_gaza_interdict_patron } remove_modifier = sb_gaza_interdict_patron }
+		if = { limit = { has_modifier = sb_gaza_fortifying } remove_modifier = sb_gaza_fortifying }
+		if = { limit = { has_modifier = sb_gaza_compromise } remove_modifier = sb_gaza_compromise }
+	}
+	if = { limit = { has_variable = sb_gaza_dynastic_war_prep_var } sb_gaza_clear_mobilisation = yes }
 	remove_variable = sb_gaza_soshangane_scope
+	remove_variable = sb_gaza_founder_preference_var
+	remove_variable = sb_gaza_preference_defied_var
 	remove_variable = sb_gaza_incumbent_scope
 	remove_variable = sb_gaza_rival_scope
 	remove_variable = sb_gaza_rival_momentum_var
+	remove_variable = sb_gaza_succession_rework_var
+	remove_variable = sb_gaza_succession_month_var
+	remove_variable = sb_gaza_101_fired_var
 }
 
-# Mzila normally exists from history. Never recreate a dead or absent prince.
+# Invalidation can run from a law or character callback on either side.
+sb_gaza_abort_succession = {
+	var:sb_gaza_dynastic_opponent_scope ?= { sb_gaza_succession_cleanup = yes }
+	sb_gaza_succession_cleanup = yes
+}
+
+# Only an unused template can be created. Mawewe's template age is for 1858.
+# A prince already in play keeps his actual birth date, roles and history.
 sb_gaza_find_prince = {
 	random_scope_character = {
 		limit = {
@@ -53,9 +83,36 @@ sb_gaza_find_prince = {
 		limit = { NOT = { exists = scope:$PRINCE$ } NOT = { is_template_used = $TEMPLATE$ } }
 		create_character = {
 			template = $TEMPLATE$
+			age = $AGE$
 			heir = no
 			save_scope_as = $PRINCE$
 			on_created = { add_character_role = politician }
+		}
+	}
+}
+
+# Both decisions retain a role for a displaced heir. Only .100 ends the reign.
+sb_gaza_choose_heir = {
+	scope:$RIVAL$ ?= {
+		if = {
+			limit = { sb_gaza_prince_available = yes NOT = { has_role_of_type = politician } }
+			add_character_role = politician
+		}
+	}
+	if = {
+		limit = { scope:$PRINCE$ = { is_heir_of_own_country = no } }
+		set_heir = scope:$PRINCE$
+	}
+}
+
+sb_gaza_endorse_prince = {
+	if = {
+		limit = { sb_gaza_preference_live = yes }
+		sb_gaza_choose_heir = { PRINCE = $PRINCE$ RIVAL = $RIVAL$ }
+		if = {
+			limit = { heir ?= scope:$PRINCE$ }
+			set_variable = { name = sb_gaza_founder_preference_var value = $CHOICE$ years = 6 }
+			add_modifier = { name = sb_gaza_royal_endorsement years = 6 }
 		}
 	}
 }
@@ -64,25 +121,16 @@ sb_gaza_designate_prince = {
 	if = {
 		limit = {
 			sb_gaza_founder_succession_live = yes
-			scope:$PRINCE$ ?= { owner = root is_character_alive = yes is_in_void = no is_in_exile_pool = no }
+			scope:$PRINCE$ ?= { sb_gaza_prince_available = yes }
 		}
-		if = {
-			limit = {
-				scope:$RIVAL$ ?= { owner = root is_character_alive = yes is_in_void = no is_in_exile_pool = no }
-			}
-			# Retain a role for the displaced heir. Neither contender is immortal.
-			scope:$RIVAL$ = {
-				if = { limit = { NOT = { has_role_of_type = politician } } add_character_role = politician }
-			}
-			set_variable = { name = sb_gaza_rival_scope value = scope:$RIVAL$ years = 5 }
-		}
-		if = {
-			limit = { scope:$PRINCE$ = { is_heir_of_own_country = no } }
-			set_heir = scope:$PRINCE$
-		}
+		sb_gaza_choose_heir = { PRINCE = $PRINCE$ RIVAL = $RIVAL$ }
 		if = {
 			limit = { heir ?= scope:$PRINCE$ }
-			set_variable = { name = sb_gaza_incumbent_scope value = scope:$PRINCE$ years = 5 }
+			if = {
+				limit = { scope:$RIVAL$ ?= { sb_gaza_prince_available = yes } }
+				set_variable = { name = sb_gaza_rival_scope value = scope:$RIVAL$ }
+			}
+			set_variable = { name = sb_gaza_incumbent_scope value = scope:$PRINCE$ }
 			sb_gaza_founder_death = yes
 			if = {
 				limit = { has_variable = sb_gaza_rival_scope }
@@ -96,6 +144,7 @@ sb_gaza_designate_prince = {
 # Consume the founder reservation before native death and ruler callbacks.
 sb_gaza_founder_death = {
 	set_variable = sb_gaza_100_resolved_var
+	sb_gaza_clear_endorsement = yes
 	remove_variable = sb_gaza_soshangane_scope
 	scope:sb_gaza_founder = {
 		sb_gaza_release_founder = yes
@@ -103,10 +152,90 @@ sb_gaza_founder_death = {
 	}
 }
 
+# Initialise both native bars together, after verifying the actual accession.
+sb_gaza_open_succession = {
+	set_variable = sb_gaza_succession_rework_var
+	set_variable = { name = sb_gaza_succession_month_var value = 0 }
+	add_journal_entry = { type = je_sb_gaza_succession }
+	if = {
+		limit = {
+			OR = {
+				AND = { var:sb_gaza_founder_preference_var ?= 1 ruler = { has_template = GZA_mawewe } }
+				AND = { var:sb_gaza_founder_preference_var ?= 2 ruler = { has_template = GZA_mzila } }
+			}
+		}
+		sb_gaza_shift_bars = { SUPPRESSION = 20 PERIL = 10 }
+	}
+	else_if = {
+		limit = { OR = { var:sb_gaza_founder_preference_var ?= 1 var:sb_gaza_founder_preference_var ?= 2 } }
+		set_variable = sb_gaza_preference_defied_var
+		sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = 45 }
+	}
+	else = { sb_gaza_shift_bars = { SUPPRESSION = 10 PERIL = 25 } }
+	remove_variable = sb_gaza_founder_preference_var
+}
+
+sb_gaza_shift_bars = {
+	je:je_sb_gaza_succession ?= {
+		add_progress = { name = sb_gaza_succession_suppression_bar value = $SUPPRESSION$ }
+		add_progress = { name = sb_gaza_succession_peril_bar value = $PERIL$ }
+	}
+	sb_gaza_check_peril = yes
+}
+
+sb_gaza_succession_unrest = {
+	if = {
+		limit = { sb_gaza_has_target_holdings = yes }
+		sb_gaza_add_radicals = { VALUE = $AMOUNT$ }
+	}
+	else = { capital ?= { sb_gaza_add_local_radicals = { VALUE = $AMOUNT$ } } }
+}
+
+sb_gaza_save_contenders = {
+	var:sb_gaza_incumbent_scope ?= { save_scope_as = sb_gaza_incumbent }
+	var:sb_gaza_rival_scope ?= { save_scope_as = sb_gaza_rival }
+}
+
+# Each month is visited once. Reserve four separate incident dates.
+sb_gaza_succession_monthly = {
+	if = {
+		limit = { has_variable = sb_gaza_dynastic_war_active_var }
+		sb_gaza_check_dynastic_war = yes
+	}
+	else_if = {
+		limit = { sb_gaza_contest_live = yes has_variable = sb_gaza_dynastic_war_prep_var }
+		change_variable = { name = sb_gaza_mobilisation_month_var add = 1 }
+		sb_gaza_mobilise_claimant = yes
+	}
+	else_if = {
+		limit = { sb_gaza_succession_peacetime = yes }
+		sb_gaza_check_peril = yes
+		if = {
+			limit = { sb_gaza_succession_actions_live = yes }
+			change_variable = { name = sb_gaza_succession_month_var add = 1 }
+			if = { limit = { var:sb_gaza_succession_month_var = 4 } trigger_event = { id = sb_gaza_succession.110 popup = yes } }
+			else_if = { limit = { var:sb_gaza_succession_month_var = 12 } trigger_event = { id = sb_gaza_succession.111 popup = yes } }
+			else_if = { limit = { var:sb_gaza_succession_month_var = 28 } trigger_event = { id = sb_gaza_succession.112 popup = yes } }
+			else_if = { limit = { var:sb_gaza_succession_month_var = 40 } trigger_event = { id = sb_gaza_succession.113 popup = yes } }
+			else_if = {
+				limit = {
+					var:sb_gaza_succession_month_var >= 18
+					var:sb_gaza_succession_month_var <= 32
+					sb_gaza_has_patron = yes
+					NOT = { has_variable = sb_gaza_101_fired_var }
+				}
+				save_scope_as = sb_gaza_patron_crisis
+				trigger_event = { id = sb_gaza_succession.101 popup = yes }
+			}
+		}
+	}
+}
+
+# Only saves with the old .101 already queued can take this route.
 sb_gaza_answer_challenge = {
 	if = {
 		limit = {
-			sb_gaza_contest_live = yes
+			sb_gaza_legacy_contest = yes
 			NOT = { has_variable = sb_gaza_rival_momentum_var }
 		}
 		hidden_effect = { set_variable = { name = sb_gaza_rival_momentum_var value = $MOMENTUM$ years = 2 } }
@@ -127,5 +256,379 @@ sb_gaza_answer_challenge = {
 			change_relations = { country = scope:sb_gaza_backer value = $RELATIONS$ }
 		}
 		hidden_effect = { trigger_event = { id = sb_gaza_succession.102 years = 1 popup = yes } }
+	}
+}
+
+# Peril takes priority even when a single choice caps both bars.
+sb_gaza_check_peril = {
+	if = {
+		limit = {
+			sb_gaza_succession_peacetime = yes
+			je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 100 }
+		}
+		set_variable = sb_gaza_dynastic_war_prep_var
+		set_variable = { name = sb_gaza_mobilisation_month_var value = 0 }
+		sb_gaza_mobilise_claimant = yes
+	}
+}
+
+# Native cooldowns can outlast several polls. Only an authenticated on_revolution_start
+# switches from the bounded organising window to an untimed war.
+sb_gaza_mobilise_claimant = {
+	if = {
+		limit = {
+			any_scope_state = { count >= 2 }
+			sb_gaza_dynastic_slot_free = yes
+			var:sb_gaza_mobilisation_month_var <= 12
+			NOT = { has_variable = sb_gaza_dynastic_war_active_var }
+		}
+		save_scope_as = sb_gaza_origin
+		if = {
+			limit = { NOT = { has_variable = sb_gaza_owns_coup_lock_var } }
+			set_variable = coup_event_active
+			set_variable = sb_gaza_owns_coup_lock_var
+			if = { limit = { has_variable = anti_monarchist_revolution } set_variable = sb_gaza_prior_anti_monarchist_var }
+			if = {
+				limit = { has_law = law_type:law_social_monarchy }
+				set_variable = { name = sb_gaza_original_monarchy_law_var value = 2 }
+			}
+			else = { set_variable = { name = sb_gaza_original_monarchy_law_var value = 1 } }
+		}
+		if = {
+			limit = { NOT = { any_political_movement = { is_political_movement_type = movement_sb_gaza_succession } } }
+			create_political_movement = { type = movement_sb_gaza_succession }
+		}
+		random_political_movement = {
+			limit = { is_political_movement_type = movement_sb_gaza_succession }
+			scope:sb_gaza_origin = { set_variable = { name = sb_gaza_dynastic_movement_scope value = prev } }
+			if = {
+				limit = { NOT = { has_modifier = sb_gaza_claimant_mobilisation } }
+				add_modifier = { name = sb_gaza_claimant_mobilisation }
+			}
+		}
+		if = {
+			limit = { exists = var:sb_gaza_dynastic_movement_scope }
+			# Preserve the pre-split cast so a generated ruler can be identified safely.
+			clear_variable_list = sb_gaza_prewar_court
+			every_scope_character = {
+				scope:sb_gaza_origin = { add_to_variable_list = { name = sb_gaza_prewar_court target = prev } }
+			}
+			every_interest_group = {
+				if = {
+					limit = { NOT = { has_ideology = ideology:ideology_sb_gaza_contested_crown } }
+					add_ideology = ideology_sb_gaza_contested_crown
+				}
+				if = {
+					limit = { NOT = { has_modifier = sb_gaza_claimant_sponsorship } }
+					add_modifier = { name = sb_gaza_claimant_sponsorship }
+				}
+			}
+			var:sb_gaza_rival_scope = {
+				if = {
+					limit = { NOT = { has_role_of_type = agitator } }
+					set_variable = sb_gaza_added_agitator_var
+					add_character_role = agitator
+				}
+			}
+			recalculate_pop_ig_support = yes
+			if = {
+				limit = {
+					var:sb_gaza_rival_scope = { political_movement ?= scope:sb_gaza_origin.var:sb_gaza_dynastic_movement_scope }
+					OR = {
+						AND = {
+							var:sb_gaza_original_monarchy_law_var = 1
+							var:sb_gaza_dynastic_movement_scope = { most_desired_law ?= law_type:law_sb_gaza_contested_crown }
+						}
+						AND = {
+							var:sb_gaza_original_monarchy_law_var = 2
+							var:sb_gaza_dynastic_movement_scope = { most_desired_law ?= law_type:law_sb_gaza_contested_social_crown }
+						}
+					}
+				}
+				random_civil_war = {
+					limit = {
+						is_civil_war_type = revolution
+						political_movement ?= scope:sb_gaza_origin.var:sb_gaza_dynastic_movement_scope
+						civil_war_progress < 1
+					}
+					# Allow the last advance to reach its native callback before fallback.
+					scope:sb_gaza_origin = { set_variable = { name = sb_gaza_split_pending_var days = 7 } }
+					add_civil_war_progress = 1
+				}
+			}
+		}
+	}
+}
+
+# Root is the origin. Its civil-war list, never the uprising's, owns the war.
+sb_gaza_track_dynastic_war = {
+	random_civil_war = {
+		limit = {
+			is_civil_war_type = revolution
+			political_movement ?= root.var:sb_gaza_dynastic_movement_scope
+		}
+		root = { set_variable = { name = sb_gaza_dynastic_war_scope value = prev } }
+	}
+	if = {
+		limit = { exists = var:sb_gaza_dynastic_war_scope }
+		set_variable = sb_gaza_dynastic_war_active_var
+		set_variable = { name = sb_gaza_dynastic_opponent_scope value = scope:target }
+		set_variable = { name = sb_gaza_candidate_scope value = var:sb_gaza_incumbent_scope }
+		# Vanilla may mistake an independent contested law for abolition.
+		if = {
+			limit = { NOT = { has_variable = sb_gaza_prior_anti_monarchist_var } }
+			remove_variable = anti_monarchist_revolution
+		}
+		scope:target = {
+			set_variable = sb_gaza_dynastic_war_prep_var
+			set_variable = sb_gaza_dynastic_war_active_var
+			set_variable = sb_gaza_rebel_side_var
+			set_variable = { name = sb_gaza_dynastic_opponent_scope value = root }
+			set_variable = { name = sb_gaza_dynastic_war_scope value = root.var:sb_gaza_dynastic_war_scope }
+			set_variable = { name = sb_gaza_original_monarchy_law_var value = root.var:sb_gaza_original_monarchy_law_var }
+			set_variable = { name = sb_gaza_incumbent_scope value = root.var:sb_gaza_incumbent_scope }
+			set_variable = { name = sb_gaza_rival_scope value = root.var:sb_gaza_rival_scope }
+			set_variable = { name = sb_gaza_candidate_scope value = root.var:sb_gaza_rival_scope }
+			if = {
+				limit = { NOT = { has_variable = coup_event_active } }
+				set_variable = coup_event_active
+				set_variable = sb_gaza_owns_coup_lock_var
+			}
+			if = {
+				limit = {
+					ruler ?= { is_historical = no }
+					NOT = { root = { is_target_in_variable_list = { name = sb_gaza_prewar_court target = scope:target.ruler } } }
+				}
+				ruler = { save_scope_as = sb_gaza_placeholder }
+			}
+			if = {
+				limit = {
+					heir ?= { is_historical = no }
+					NOT = { root = { is_target_in_variable_list = { name = sb_gaza_prewar_court target = scope:target.heir } } }
+				}
+				heir = { save_scope_as = sb_gaza_placeholder_heir }
+			}
+		}
+		sb_gaza_install_contender = yes
+		scope:target = {
+			sb_gaza_install_contender = yes
+			if = { limit = { var:sb_gaza_original_monarchy_law_var = 2 } activate_law = law_type:law_sb_gaza_contested_social_crown }
+			else = { activate_law = law_type:law_sb_gaza_contested_crown }
+			sb_gaza_install_contender = yes
+			if = {
+				limit = { ruler ?= var:sb_gaza_candidate_scope }
+				scope:sb_gaza_placeholder ?= { if = { limit = { is_character_alive = yes is_ruler_of_own_country = no } kill_character = yes } }
+				scope:sb_gaza_placeholder_heir ?= { if = { limit = { is_character_alive = yes is_ruler_of_own_country = no } kill_character = yes } }
+			}
+		}
+	}
+}
+
+# Also called from a character-root ruler callback. Capture the side before entering its candidate.
+sb_gaza_install_contender = {
+	if = {
+		limit = { var:sb_gaza_candidate_scope ?= { is_character_alive = yes } }
+		save_scope_as = sb_gaza_side
+		set_variable = sb_gaza_selecting_ruler_var
+		var:sb_gaza_candidate_scope = {
+			if = { limit = { is_in_void = yes } free_character_from_void = yes }
+			if = { limit = { is_in_exile_pool = yes } free_from_exile_effect = yes }
+			if = { limit = { NOT = { owner ?= scope:sb_gaza_side } } transfer_character = scope:sb_gaza_side }
+			if = {
+				limit = { NOT = { scope:sb_gaza_side = { ruler ?= var:sb_gaza_candidate_scope } } }
+				cleanup_ruler_character_roles = yes
+				set_character_as_ruler = yes
+			}
+		}
+		remove_variable = sb_gaza_selecting_ruler_var
+	}
+}
+
+# The JE remains on the original country. Disappearance is cancellation, never victory.
+sb_gaza_check_dynastic_war = {
+	save_scope_as = sb_gaza_origin
+	if = {
+		limit = {
+			OR = {
+				NOT = { exists = var:sb_gaza_dynastic_war_scope }
+				NOT = { exists = var:sb_gaza_dynastic_opponent_scope }
+				NOT = { any_civil_war = { this ?= scope:sb_gaza_origin.var:sb_gaza_dynastic_war_scope } }
+			}
+		}
+		sb_gaza_abort_succession = yes
+	}
+}
+
+sb_gaza_restore_crown = {
+	if = {
+		limit = {
+			OR = {
+				has_law = law_type:law_sb_gaza_contested_crown
+				has_law = law_type:law_sb_gaza_contested_social_crown
+			}
+		}
+		if = { limit = { var:sb_gaza_original_monarchy_law_var ?= 2 } activate_law = law_type:law_social_monarchy }
+		else = { activate_law = law_type:law_monarchy }
+	}
+}
+
+sb_gaza_clear_mobilisation = {
+	sb_gaza_restore_crown = yes
+	if = {
+		limit = {
+			NOT = { has_variable = sb_gaza_dynastic_war_active_var }
+			exists = var:sb_gaza_dynastic_movement_scope
+		}
+		# Withdraw only our own unsplit revolution while disbanding is pending.
+		every_civil_war = {
+			limit = {
+				is_civil_war_type = revolution
+				political_movement ?= prev.var:sb_gaza_dynastic_movement_scope
+			}
+			add_civil_war_progress = -1
+		}
+	}
+	if = {
+		limit = { has_variable = sb_gaza_owns_coup_lock_var }
+		remove_variable = coup_event_active
+		remove_variable = sb_gaza_owns_coup_lock_var
+	}
+	every_interest_group = {
+		if = { limit = { has_ideology = ideology:ideology_sb_gaza_contested_crown } remove_ideology = ideology_sb_gaza_contested_crown }
+		if = { limit = { has_modifier = sb_gaza_claimant_sponsorship } remove_modifier = sb_gaza_claimant_sponsorship }
+	}
+	var:sb_gaza_rival_scope ?= {
+		if = {
+			limit = { has_variable = sb_gaza_added_agitator_var }
+			if = { limit = { is_character_alive = yes is_in_exile_pool = no has_role_of_type = agitator } remove_character_role = agitator }
+			remove_variable = sb_gaza_added_agitator_var
+		}
+	}
+	# Native disbanding follows removal of the preparation marker.
+	every_political_movement = {
+		limit = { is_political_movement_type = movement_sb_gaza_succession has_modifier = sb_gaza_claimant_mobilisation }
+		remove_modifier = sb_gaza_claimant_mobilisation
+	}
+	clear_variable_list = sb_gaza_prewar_court
+	remove_variable = sb_gaza_prior_anti_monarchist_var
+	remove_variable = sb_gaza_dynastic_war_prep_var
+	remove_variable = sb_gaza_mobilisation_month_var
+	remove_variable = sb_gaza_split_pending_var
+	remove_variable = sb_gaza_dynastic_movement_scope
+	remove_variable = sb_gaza_dynastic_war_scope
+	remove_variable = sb_gaza_dynastic_opponent_scope
+	remove_variable = sb_gaza_candidate_scope
+	remove_variable = sb_gaza_original_monarchy_law_var
+	remove_variable = sb_gaza_rebel_side_var
+	remove_variable = sb_gaza_dynastic_war_active_var
+	remove_variable = sb_gaza_dynastic_ended_var
+}
+
+# Character scope. A defeated ruler must leave office before changing countries.
+sb_gaza_flee = {
+	if = {
+		limit = { is_character_alive = yes }
+		if = { limit = { is_in_void = yes } free_character_from_void = yes }
+		if = { limit = { is_interest_group_leader = yes } remove_as_interest_group_leader = yes }
+		if = {
+			limit = { is_in_exile_pool = no NOT = { has_role_of_type = politician } }
+			add_character_role = politician
+		}
+		if = { limit = { has_role_of_type = ruler } remove_character_role = ruler }
+		if = { limit = { has_role_of_type = heir } remove_character_role = heir }
+		if = {
+			limit = { has_template = GZA_mawewe c:SWZ ?= { is_country_alive = yes is_subject = no } }
+			if = { limit = { is_in_exile_pool = yes } free_from_exile_effect = yes }
+			transfer_character = c:SWZ
+		}
+		else_if = {
+			limit = { has_template = GZA_mzila c:POR ?= { is_country_alive = yes has_state_in_state_region = STATE_LOURENCO_MARQUES } }
+			if = { limit = { is_in_exile_pool = yes } free_from_exile_effect = yes }
+			transfer_character = c:POR
+		}
+		# A missing host or a rejected transfer still ends in genuine exile.
+		if = {
+			limit = {
+				is_in_exile_pool = no
+				NOR = {
+					AND = { has_template = GZA_mawewe owner ?= { country_definition = cd:SWZ } }
+					AND = { has_template = GZA_mzila owner ?= { country_definition = cd:POR } }
+				}
+			}
+			exile_character = yes
+			clean_up_exile_character_roles = yes
+		}
+	}
+}
+
+# 1 suppression, 2 loyalists, 3 uprising, 4/5 negotiated, 6 failed mobilisation.
+# Resolve before notification: the defeated country can disappear before an answer.
+sb_gaza_resolve_succession = {
+	if = {
+		limit = {
+			NOT = { has_variable = sb_gaza_102_resolved_var }
+			OR = {
+				AND = {
+					has_variable = sb_gaza_succession_rework_var
+					NOT = { has_variable = sb_gaza_dynastic_war_active_var }
+					sb_gaza_contest_live = yes
+				}
+				AND = { has_variable = sb_gaza_dynastic_war_active_var has_variable = sb_gaza_dynastic_ended_var }
+			}
+		}
+		set_variable = { name = sb_gaza_102_resolved_var value = $RESULT$ }
+		sb_gaza_save_contenders = yes
+		if = {
+			limit = { has_variable = sb_gaza_dynastic_war_active_var }
+			var:sb_gaza_dynastic_opponent_scope ?= {
+				set_variable = { name = sb_gaza_102_resolved_var value = $RESULT$ }
+				sb_gaza_restore_crown = yes
+			}
+			sb_gaza_restore_crown = yes
+			sb_gaza_install_contender = yes
+		}
+		if = {
+			limit = { has_variable = sb_gaza_102_resolved_var var:sb_gaza_102_resolved_var <= 3 }
+			if = {
+				limit = { var:sb_gaza_102_resolved_var = 3 }
+				scope:sb_gaza_incumbent ?= { sb_gaza_flee = yes }
+			}
+			else = { scope:sb_gaza_rival ?= { sb_gaza_flee = yes } }
+			if = {
+				limit = {
+					OR = {
+						var:sb_gaza_102_resolved_var = 1
+						var:sb_gaza_candidate_scope ?= {
+							is_character_alive = yes
+							is_ruler_of_own_country = yes
+							owner = prev
+						}
+					}
+				}
+				add_modifier = { name = sb_gaza_throne_settled months = 24 }
+			}
+		}
+		else_if = {
+			limit = { var:sb_gaza_102_resolved_var ?= 4 }
+			sb_gaza_succession_unrest = { AMOUNT = 0.05 }
+			add_modifier = { name = sb_gaza_compromise months = 12 }
+		}
+		else_if = {
+			limit = { var:sb_gaza_102_resolved_var ?= 5 }
+			sb_gaza_succession_unrest = { AMOUNT = 0.10 }
+			add_treasury = sb_gaza_succession_payment
+			add_modifier = { name = sb_gaza_compromise months = 24 }
+		}
+		else_if = {
+			limit = { var:sb_gaza_102_resolved_var ?= 6 }
+			add_radicals = { value = 0.20 }
+			capital ?= { add_devastation = 20 }
+			add_treasury = sb_gaza_succession_payment
+			add_modifier = { name = sb_gaza_compromise months = 36 }
+		}
+		var:sb_gaza_dynastic_opponent_scope ?= { sb_gaza_succession_cleanup = yes }
+		sb_gaza_succession_cleanup = yes
+		set_variable = { name = sb_gaza_102_notice_var days = 1 }
+		trigger_event = { id = sb_gaza_succession.102 popup = yes }
 	}
 }

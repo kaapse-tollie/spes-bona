@@ -139,6 +139,143 @@ je_sb_consolidating_gaza = {
 	should_be_pinned_by_default_uninvolved_or_context = yes
 }
 
+je_sb_gaza_succession = {
+	group = je_group_historical_content
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	activation_description = { always = yes }
+	is_shown_when_inactive = { always = no }
+	transferable = no
+	can_revolution_inherit = no
+
+	scripted_progress_bar = sb_gaza_succession_suppression_bar
+	scripted_progress_bar = sb_gaza_succession_peril_bar
+	scripted_button = sb_gaza_succession_muster_button
+	scripted_button = sb_gaza_succession_indunas_button
+	scripted_button = sb_gaza_succession_tributaries_button
+	scripted_button = sb_gaza_succession_interdict_patron_button
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = sb_gaza_dynastic_war_active_var }
+				desc = je_sb_gaza_succession_war_status
+			}
+			triggered_desc = {
+				trigger = { has_variable = sb_gaza_dynastic_war_prep_var }
+				desc = je_sb_gaza_succession_mobilising_status
+			}
+			desc = je_sb_gaza_succession_status
+		}
+	}
+
+	# Both bars advance before the monthly pulse. Keep the JE open at full
+	# Peril because a native timeout would end mobilisation or a live war.
+	on_monthly_pulse = { effect = { sb_gaza_succession_monthly = yes } }
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_sb_gaza_succession_peril_tt
+				scope:journal_entry = { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 100 }
+			}
+			custom_tooltip = {
+				text = je_sb_gaza_succession_exhausted_tt
+				has_variable = sb_gaza_dynastic_war_prep_var
+				NOT = { has_variable = sb_gaza_dynastic_war_active_var }
+				OR = {
+					NOT = { any_scope_state = { count >= 2 } }
+					AND = {
+						has_variable = sb_gaza_mobilisation_month_var
+						var:sb_gaza_mobilisation_month_var >= 12
+						NOT = { has_variable = sb_gaza_split_pending_var }
+					}
+				}
+			}
+			hidden_trigger = { sb_gaza_contest_live = yes }
+		}
+		effect = { hidden_effect = { sb_gaza_resolve_succession = { RESULT = 6 } } }
+		event_outcome_desc = { desc = je_sb_gaza_succession_fallback_tt }
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			hidden_trigger = { sb_gaza_succession_peacetime = yes }
+			custom_tooltip = {
+				text = je_sb_gaza_succession_suppression_tt
+				scope:journal_entry = {
+					"scripted_bar_progress(sb_gaza_succession_suppression_bar)" >= 100
+					"scripted_bar_progress(sb_gaza_succession_peril_bar)" < 100
+				}
+			}
+		}
+		effect = { hidden_effect = { sb_gaza_resolve_succession = { RESULT = 1 } } }
+		event_outcome_desc = { desc = je_sb_gaza_succession_flight_tt }
+	}
+
+	outcome = {
+		header = je_sb_gaza_succession_timeout_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_sb_gaza_succession_timeout_conclusion
+		trigger = {
+			hidden_trigger = { sb_gaza_succession_peacetime = yes }
+			custom_tooltip = {
+				text = je_sb_gaza_succession_timeout_tt
+				has_variable = sb_gaza_succession_month_var
+				var:sb_gaza_succession_month_var >= 48
+				scope:journal_entry = {
+					"scripted_bar_progress(sb_gaza_succession_suppression_bar)" < 100
+					"scripted_bar_progress(sb_gaza_succession_peril_bar)" < 100
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = {
+					scope:journal_entry = {
+						"scripted_bar_progress(sb_gaza_succession_suppression_bar)" > "scripted_bar_progress(sb_gaza_succession_peril_bar)"
+					}
+				}
+				hidden_effect = { sb_gaza_resolve_succession = { RESULT = 4 } }
+			}
+			else = { hidden_effect = { sb_gaza_resolve_succession = { RESULT = 5 } } }
+		}
+		event_outcome_desc = { desc = je_sb_gaza_succession_compromise_tt }
+	}
+
+	# Only the winner callback can settle a split. The JE belongs to the origin.
+	outcome = {
+		flags = { hidden }
+		conclusion_desc = je_sb_gaza_succession_war_conclusion
+		trigger = { OR = { var:sb_gaza_102_resolved_var ?= 2 var:sb_gaza_102_resolved_var ?= 3 } }
+	}
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			NOT = { has_variable = sb_gaza_102_resolved_var }
+			OR = {
+				NOT = { has_variable = sb_gaza_succession_rework_var }
+				sb_gaza_is_gaza_origin = no
+				sb_gaza_has_royal_law = no
+				sb_gaza_contest_live = no
+			}
+		}
+		effect = { sb_gaza_abort_succession = yes }
+	}
+
+	weight = 1000
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
 je_sb_delagoa_route_to_sea = {
 	activation_description = { always = yes }
 

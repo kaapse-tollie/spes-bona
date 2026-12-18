@@ -1,6 +1,20 @@
 ﻿on_ruler_selected = { on_actions = { sb_gaza_on_ruler_selected } }
 on_character_death = { on_actions = { sb_gaza_on_character_death } }
 on_law_activated = { on_actions = { sb_gaza_on_law_activated } }
+on_law_enactment_started = { on_actions = { sb_gaza_block_contested_enactment } }
+on_revolution_start = { on_actions = { sb_gaza_on_revolution_start } }
+on_revolution_end = { on_actions = { sb_gaza_on_revolution_end } }
+on_civil_war_won = { on_actions = { sb_gaza_on_civil_war_won } }
+
+sb_gaza_block_contested_enactment = {
+	trigger = {
+		OR = {
+			is_enacting_law = law_type:law_sb_gaza_contested_crown
+			is_enacting_law = law_type:law_sb_gaza_contested_social_crown
+		}
+	}
+	effect = { cancel_enactment = yes }
+}
 
 # Root is the incoming ruler. A living deposed founder can leave his former country.
 sb_gaza_on_ruler_selected = {
@@ -14,6 +28,16 @@ sb_gaza_on_ruler_selected = {
 		owner ?= {
 			if = {
 				limit = {
+					has_variable = sb_gaza_dynastic_war_active_var
+					sb_gaza_has_royal_law = yes
+					NOT = { has_variable = sb_gaza_selecting_ruler_var }
+					NOT = { has_variable = sb_gaza_102_resolved_var }
+				}
+				sb_gaza_install_contender = yes
+			}
+			else_if = {
+				limit = {
+					NOT = { has_variable = sb_gaza_dynastic_war_prep_var }
 					OR = {
 						AND = { has_variable = sb_gaza_soshangane_scope NOT = { var:sb_gaza_soshangane_scope ?= root } }
 						AND = { has_variable = sb_gaza_incumbent_scope NOT = { var:sb_gaza_incumbent_scope ?= root } }
@@ -32,6 +56,7 @@ sb_gaza_on_character_death = {
 		owner ?= {
 			if = {
 				limit = {
+					NOT = { has_variable = sb_gaza_dynastic_war_active_var }
 					OR = {
 						var:sb_gaza_soshangane_scope ?= root
 						var:sb_gaza_incumbent_scope ?= root
@@ -47,11 +72,16 @@ sb_gaza_on_character_death = {
 sb_gaza_on_law_activated = {
 	trigger = {
 		owner ?= {
-			OR = { has_variable = sb_gaza_soshangane_scope has_variable = sb_gaza_incumbent_scope }
-			country_has_monarchy_law = no
+			OR = {
+				has_variable = sb_gaza_soshangane_scope
+				has_variable = sb_gaza_incumbent_scope
+				has_variable = sb_gaza_dynastic_war_active_var
+			}
+			sb_gaza_has_royal_law = no
+			NOT = { has_variable = sb_gaza_102_resolved_var }
 		}
 	}
-	effect = { owner = { sb_gaza_succession_cleanup = yes } }
+	effect = { owner = { sb_gaza_abort_succession = yes } }
 }
 
 # One last release on the character if the country or its delayed popup disappeared.
@@ -60,13 +90,63 @@ sb_gaza_expire_founder_protection = {
 	effect = { sb_gaza_release_founder = yes }
 }
 
-# Give native succession a tick before testing .101's trigger at dispatch.
+# Give native accession one tick. Never restart an existing or settled JE.
 sb_gaza_confirm_accession = {
+	trigger = { NOT = { has_variable = sb_gaza_succession_rework_var } }
+	effect = {
+		if = { limit = { sb_gaza_contest_live = yes } sb_gaza_open_succession = yes }
+		else = { sb_gaza_succession_cleanup = yes }
+	}
+}
+
+# Vanilla sets target.civil_war_type_var before invoking the scripted subscribers.
+sb_gaza_on_revolution_start = {
+	trigger = {
+		has_variable = sb_gaza_dynastic_war_prep_var
+		NOT = { has_variable = sb_gaza_dynastic_war_active_var }
+		sb_gaza_is_gaza_origin = yes
+		sb_gaza_has_royal_law = yes
+		var:sb_gaza_incumbent_scope ?= { is_character_alive = yes }
+		var:sb_gaza_rival_scope ?= { is_character_alive = yes }
+		exists = var:sb_gaza_dynastic_movement_scope
+		scope:target ?= {
+			civil_war_origin_country ?= root
+			var:civil_war_type_var ?= movement_type:movement_sb_gaza_succession
+		}
+	}
+	effect = { sb_gaza_track_dynastic_war = yes }
+}
+
+# The end callback identifies the pair. Only the subsequent winner callback
+# identifies which side won, and it may run on the uprising country.
+sb_gaza_on_revolution_end = {
+	trigger = {
+		has_variable = sb_gaza_dynastic_war_active_var
+		exists = var:sb_gaza_dynastic_war_scope
+		exists = scope:target
+		var:sb_gaza_dynastic_opponent_scope ?= scope:target
+		scope:target = {
+			var:sb_gaza_dynastic_opponent_scope ?= root
+			var:sb_gaza_dynastic_war_scope ?= root.var:sb_gaza_dynastic_war_scope
+		}
+	}
+	effect = {
+		set_variable = { name = sb_gaza_dynastic_ended_var days = 1 }
+		scope:target = { set_variable = { name = sb_gaza_dynastic_ended_var days = 1 } }
+	}
+}
+
+sb_gaza_on_civil_war_won = {
+	trigger = {
+		has_variable = sb_gaza_dynastic_war_active_var
+		has_variable = sb_gaza_dynastic_ended_var
+		NOT = { has_variable = sb_gaza_102_resolved_var }
+	}
 	effect = {
 		if = {
-			limit = { sb_gaza_contest_live = yes }
-			trigger_event = { id = sb_gaza_succession.101 years = 3 popup = yes }
+			limit = { has_variable = sb_gaza_rebel_side_var }
+			sb_gaza_resolve_succession = { RESULT = 3 }
 		}
-		else = { sb_gaza_succession_cleanup = yes }
+		else = { sb_gaza_resolve_succession = { RESULT = 2 } }
 	}
 }

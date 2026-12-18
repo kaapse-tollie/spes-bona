@@ -1,0 +1,82 @@
+﻿movement_sb_gaza_succession = {
+	category = movement_category_ideological
+	ideology = ideology_sb_gaza_contested_crown
+	character_ideologies = { }
+	active_law_radicalism_multiplier = 0
+	can_pressure_interest_group = { always = yes }
+
+	creation_trigger = { always = no }
+	creation_weight = { value = 0 }
+	disband_trigger = { owner = { NOT = { has_variable = sb_gaza_dynastic_war_prep_var } } }
+
+	character_support_trigger = {
+		owner ?= {
+			has_variable = sb_gaza_dynastic_war_prep_var
+			var:sb_gaza_rival_scope ?= prev
+		}
+	}
+	character_support_weight = { value = 100000 }
+
+	pop_support_trigger = {
+		NOT = { is_pop_type = slaves }
+		mog_plp_movement_mainland_general_pop_support_trigger = yes
+	}
+	pop_support_factors = { movement_support_soldiers }
+	pop_support_weight = {
+		add = { value = 25 desc = "POP_BASE_SUPPORT" }
+		if = {
+			limit = { is_pop_type = soldiers }
+			add = { value = 20 desc = "POP_SOLDIERS" }
+		}
+		if = {
+			limit = {
+				owner = { var:sb_gaza_rival_scope ?= { has_template = GZA_mzila } }
+				OR = { culture = cu:tsonga culture = cu:shona culture = cu:sena }
+			}
+			add = { value = 50 desc = "sb_gaza_mzila_backers" }
+		}
+		else_if = {
+			limit = { owner = { var:sb_gaza_rival_scope ?= { has_template = GZA_mawewe } } }
+			if = {
+				limit = { is_pop_type = aristocrats }
+				add = { value = 50 desc = "POP_ARISTOCRATS" }
+			}
+			else_if = {
+				limit = { is_pop_type = officers }
+				add = { value = 50 desc = "POP_OFFICERS" }
+			}
+		}
+		multiply = { value = mog_plp_movement_mainland_general_pop_support_weight_incorporation_percent_mult }
+	}
+
+	revolution = {
+		# Require both the named agitator and the matching demand before a native split.
+		possible = {
+			owner = {
+				sb_gaza_dynastic_law_available = yes
+				sb_gaza_contest_live = yes
+				sb_gaza_dynastic_slot_free = yes
+				has_variable = sb_gaza_dynastic_war_prep_var
+				NOT = { has_variable = sb_gaza_dynastic_war_active_var }
+			}
+			owner.var:sb_gaza_rival_scope ?= { political_movement ?= prev }
+			OR = {
+				AND = {
+					owner = { var:sb_gaza_original_monarchy_law_var ?= 1 }
+					most_desired_law ?= law_type:law_sb_gaza_contested_crown
+				}
+				AND = {
+					owner = { var:sb_gaza_original_monarchy_law_var ?= 2 }
+					most_desired_law ?= law_type:law_sb_gaza_contested_social_crown
+				}
+			}
+		}
+		interest_group_can_join = { always = yes }
+		weight = { value = 100 }
+		target_fraction_of_states = { value = 0.5 }
+		state_weight = {
+			value = 1
+			multiply = { value = mog_plp_movement_all_general_state_weight_mult }
+		}
+	}
+}

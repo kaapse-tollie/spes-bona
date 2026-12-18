@@ -1,0 +1,68 @@
+﻿# Accession seeds both bars. Freeze them together during mobilisation and war.
+sb_gaza_succession_suppression_bar = {
+	name = sb_gaza_succession_suppression_bar
+	desc = sb_gaza_succession_suppression_bar_desc
+	default_green = yes
+	start_value = 0
+	min_value = 0
+	max_value = 100
+
+	# Even an endorsed, stable ruler gains at most 48 points in four years.
+	monthly_progress = {
+		if = {
+			limit = { owner = { sb_gaza_succession_peacetime = yes } }
+			add = { desc = sb_gaza_succession_suppression_base_tt value = 0.50 }
+			progress_condition = {
+				limit = { owner = { government_legitimacy >= 75 } }
+				add = { desc = sb_gaza_succession_high_legitimacy_tt value = 0.25 }
+			}
+			progress_condition = {
+				limit = { owner = { country_turmoil < 0.15 } }
+				add = { desc = sb_gaza_succession_stability_tt value = 0.25 }
+			}
+		}
+	}
+}
+
+sb_gaza_succession_peril_bar = {
+	name = sb_gaza_succession_peril_bar
+	desc = sb_gaza_succession_peril_bar_desc
+	default_bad = yes
+	start_value = 0
+	min_value = 0
+	max_value = 100
+
+	monthly_progress = {
+		if = {
+			limit = { owner = { sb_gaza_succession_peacetime = yes } }
+			add = { desc = sb_gaza_succession_peril_base_tt value = 0.50 }
+			progress_condition = {
+				limit = { owner = { government_legitimacy < 50 } }
+				add = { desc = sb_gaza_succession_low_legitimacy_tt value = 0.50 }
+			}
+			progress_condition = {
+				limit = { owner = { has_variable = sb_gaza_preference_defied_var } }
+				add = { desc = sb_gaza_succession_defiance_tt value = 0.50 }
+			}
+			progress_condition = {
+				limit = { owner = { sb_gaza_has_patron = yes } }
+				add = { desc = sb_gaza_succession_patron_tt value = 0.75 }
+			}
+			progress_condition = {
+				limit = {
+					owner = {
+						any_scope_state = {
+							OR = { state_region = s:STATE_LOURENCO_MARQUES state_region = s:STATE_ZAMBEZIA }
+							OR = { turmoil >= 0.25 obstinance > 0 }
+							any_scope_pop = {
+								culture = { NOT = { has_discrimination_trait = language_nguni } }
+								OR = { pop_radical_fraction >= 0.25 state = { obstinance > 0 } }
+							}
+						}
+					}
+				}
+				add = { desc = sb_gaza_succession_unrest_tt value = 0.75 }
+			}
+		}
+	}
+}

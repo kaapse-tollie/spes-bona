@@ -135,7 +135,7 @@ sb_gaza_can_lose_captives = {
 # Succession events run with the incumbent country as root, including after formation.
 sb_gaza_founder_succession_live = {
 	sb_gaza_is_gaza_origin = yes
-	country_has_monarchy_law = yes
+	sb_gaza_has_royal_law = yes
 	has_variable = sb_gaza_soshangane_scope
 	var:sb_gaza_soshangane_scope ?= {
 		has_template = GZA_soshangane
@@ -153,19 +153,134 @@ sb_gaza_prince_available = {
 	is_in_exile_pool = no
 }
 
+sb_gaza_has_royal_law = {
+	OR = {
+		country_has_monarchy_law = yes
+		has_law = law_type:law_sb_gaza_contested_crown
+		has_law = law_type:law_sb_gaza_contested_social_crown
+	}
+}
+
+sb_gaza_preference_live = {
+	sb_gaza_founder_succession_live = yes
+	NOT = { has_variable = sb_gaza_founder_preference_var }
+	scope:sb_gaza_mawewe ?= { sb_gaza_prince_available = yes }
+	scope:sb_gaza_mzila ?= { sb_gaza_prince_available = yes }
+}
+
+# Also evaluated under JE owner. Only an authenticated split lifts the local pair check.
 sb_gaza_contest_live = {
 	sb_gaza_is_gaza_origin = yes
-	country_has_monarchy_law = yes
+	sb_gaza_has_royal_law = yes
 	has_variable = sb_gaza_100_resolved_var
-	has_variable = sb_gaza_incumbent_scope
-	has_variable = sb_gaza_rival_scope
-	var:sb_gaza_incumbent_scope ?= { is_character_alive = yes is_ruler_of_own_country = yes owner = root }
-	var:sb_gaza_rival_scope ?= { is_character_alive = yes is_ruler_of_own_country = no is_in_void = no is_in_exile_pool = no owner = root }
+	NOT = { has_variable = sb_gaza_102_resolved_var }
+	OR = {
+		has_variable = sb_gaza_dynastic_war_active_var
+		AND = {
+			var:sb_gaza_incumbent_scope ?= { is_character_alive = yes is_ruler_of_own_country = yes owner = prev }
+			var:sb_gaza_rival_scope ?= {
+				is_character_alive = yes
+				is_ruler_of_own_country = no
+				is_in_void = no
+				is_in_exile_pool = no
+				owner = prev
+			}
+		}
+	}
+}
+
+sb_gaza_succession_peacetime = {
+	sb_gaza_contest_live = yes
+	has_variable = sb_gaza_succession_rework_var
+	NOR = {
+		has_variable = sb_gaza_dynastic_war_prep_var
+		has_variable = sb_gaza_dynastic_war_active_var
+	}
+}
+
+sb_gaza_succession_actions_live = {
+	has_journal_entry = je_sb_gaza_succession
+	sb_gaza_succession_peacetime = yes
+	has_variable = sb_gaza_succession_month_var
+	var:sb_gaza_succession_month_var < 48
+	je:je_sb_gaza_succession ?= {
+		"scripted_bar_progress(sb_gaza_succession_suppression_bar)" < 100
+		"scripted_bar_progress(sb_gaza_succession_peril_bar)" < 100
+	}
+}
+
+sb_gaza_legacy_contest = {
+	sb_gaza_contest_live = yes
+	NOR = {
+		has_variable = sb_gaza_succession_rework_var
+		has_journal_entry = je_sb_gaza_succession
+		has_variable = sb_gaza_dynastic_war_active_var
+	}
 }
 
 sb_gaza_muzila_has_backing = {
 	var:sb_gaza_rival_scope ?= { has_template = GZA_mzila }
 	c:POR ?= { is_country_alive = yes has_state_in_state_region = STATE_LOURENCO_MARQUES }
+}
+
+sb_gaza_has_patron = {
+	OR = {
+		sb_gaza_muzila_has_backing = yes
+		AND = {
+			var:sb_gaza_rival_scope ?= { has_template = GZA_mawewe }
+			c:SWZ ?= { is_country_alive = yes is_subject = no }
+		}
+	}
+}
+
+# A legacy .101 can still be open when the save is upgraded.
+sb_gaza_challenge_live = {
+	NOT = { has_variable = sb_gaza_rival_momentum_var }
+	OR = {
+		sb_gaza_legacy_contest = yes
+		AND = {
+			sb_gaza_succession_actions_live = yes
+			has_variable = sb_gaza_101_fired_var
+			scope:sb_gaza_patron_crisis ?= this
+			sb_gaza_has_patron = yes
+			OR = {
+				AND = { sb_gaza_muzila_has_backing = yes scope:sb_gaza_backer ?= c:POR }
+				AND = { sb_gaza_muzila_has_backing = no scope:sb_gaza_backer ?= c:SWZ }
+			}
+		}
+	}
+}
+
+sb_gaza_dynastic_law_available = {
+	sb_gaza_is_gaza_origin = yes
+	has_variable = sb_gaza_dynastic_war_prep_var
+	has_variable = sb_gaza_owns_coup_lock_var
+}
+
+# Reserve only a free slot. An organising war belonging to this movement may then advance.
+sb_gaza_dynastic_slot_free = {
+	is_revolutionary = no
+	is_secessionist = no
+	NOR = {
+		has_variable = sb_court_dynastic_crisis_var
+		has_variable = sb_court_civil_war_var
+		has_journal_entry = je_ip4_coup
+	}
+	OR = {
+		NOT = { has_variable = coup_event_active }
+		has_variable = sb_gaza_owns_coup_lock_var
+	}
+	OR = {
+		AND = { has_revolution = no NOT = { any_civil_war = { always = yes } } }
+		AND = {
+			exists = var:sb_gaza_dynastic_movement_scope
+			any_civil_war = {
+				count = all
+				is_civil_war_type = revolution
+				political_movement ?= prev.var:sb_gaza_dynastic_movement_scope
+			}
+		}
+	}
 }
 
 sb_has_mozambique_company_subject = {

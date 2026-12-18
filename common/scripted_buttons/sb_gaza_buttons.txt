@@ -116,3 +116,117 @@ sb_gaza_royal_hearings_button = {
 		}
 	}
 }
+
+sb_gaza_succession_muster_button = {
+	name = sb_gaza_succession_muster_button
+	desc = sb_gaza_succession_muster_button_desc
+	visible = { sb_gaza_succession_actions_live = yes }
+	cooldown = { months = 18 }
+	possible = { gold_reserves >= sb_gaza_succession_price }
+
+	effect = {
+		add_treasury = sb_gaza_succession_payment
+		custom_tooltip = sb_gaza_succession_muster_button_tt
+		hidden_effect = {
+			sb_gaza_succession_unrest = { AMOUNT = 0.05 }
+			sb_gaza_shift_bars = { SUPPRESSION = 18 PERIL = 8 }
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				scaled_gold_reserves >= 0.40
+				je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" < 85 }
+			}
+			add = 50
+		}
+	}
+}
+
+sb_gaza_succession_indunas_button = {
+	name = sb_gaza_succession_indunas_button
+	desc = sb_gaza_succession_indunas_button_desc
+	visible = { sb_gaza_succession_actions_live = yes }
+	cooldown = { months = 18 }
+
+	effect = {
+		add_modifier = { name = sb_gaza_indunas months = 18 }
+		if = {
+			limit = { government_legitimacy > 0 }
+			add_modifier = { name = sb_gaza_indunas_legitimacy multiplier = sb_gaza_indunas_legitimacy_cost months = 18 }
+		}
+		custom_tooltip = sb_gaza_succession_indunas_button_tt
+		hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 8 PERIL = -15 } }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				OR = {
+					gold_reserves < sb_gaza_succession_price
+					je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 15 }
+				}
+			}
+			add = 60
+		}
+	}
+}
+
+sb_gaza_succession_tributaries_button = {
+	name = sb_gaza_succession_tributaries_button
+	desc = sb_gaza_succession_tributaries_button_desc
+	visible = { sb_gaza_succession_actions_live = yes }
+	cooldown = { months = 24 }
+
+	effect = {
+		add_modifier = { name = sb_gaza_tributaries months = 24 }
+		custom_tooltip = sb_gaza_succession_tributaries_button_tt
+		hidden_effect = {
+			sb_gaza_succession_unrest = { AMOUNT = -0.05 }
+			sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = -12 }
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				scaled_debt < 0.25
+				je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 35 }
+			}
+			add = 35
+		}
+	}
+}
+
+sb_gaza_succession_interdict_patron_button = {
+	name = sb_gaza_succession_interdict_patron_button
+	desc = sb_gaza_succession_interdict_patron_button_desc
+	visible = { sb_gaza_succession_actions_live = yes sb_gaza_has_patron = yes }
+	cooldown = { months = 24 }
+
+	effect = {
+		if = {
+			limit = { sb_gaza_muzila_has_backing = yes }
+			change_relations = { country = c:POR value = -20 }
+		}
+		else_if = {
+			limit = { sb_gaza_has_patron = yes }
+			change_relations = { country = c:SWZ value = -20 }
+		}
+		add_modifier = { name = sb_gaza_interdict_patron months = 24 }
+		custom_tooltip = sb_gaza_succession_interdict_patron_button_tt
+		hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = -18 } }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 40 } }
+			add = 60
+		}
+	}
+}

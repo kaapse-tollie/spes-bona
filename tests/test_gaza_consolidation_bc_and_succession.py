@@ -33,13 +33,26 @@ REGIONAL_CLEANUP = [n for n in MONTHLY if n[0] in (LM, NORTH)]
 JE = block('common/journal_entries/1-09_sb_eastern_sphere.txt', JOURNAL)
 PULSE = field(field(JE, 'on_monthly_pulse'), 'effect')
 EVENTS = {n: block('events/sb_gaza_events.txt', f'sb_gaza.{n:03}') for n in (1, 10, 20, 30, 40, 50, 90, 95)}
-S2 = {n: block('events/sb_gaza_succession_events.txt', f'sb_gaza_succession.{n}') for n in (100, 101, 102)}
+S2 = {n: block('events/sb_gaza_succession_events.txt', f'sb_gaza_succession.{n:03}')
+      for n in (90, 100, 101, 102, 110, 111, 112, 113)}
+SUCCESSION_JE = 'je_sb_gaza_succession'
+CRISIS = block('common/journal_entries/1-09_sb_eastern_sphere.txt', SUCCESSION_JE)
+PREFERENCE = 'sb_gaza_founder_preference_var'
+PREP = 'sb_gaza_dynastic_war_prep_var'
+ACTIVE = 'sb_gaza_dynastic_war_active_var'
+RESULT = 'sb_gaza_102_resolved_var'
+MONTH = 'sb_gaza_succession_month_var'
+BARS = ('sb_gaza_succession_suppression_bar', 'sb_gaza_succession_peril_bar')
+FOUNDER_EVENTS = [dict(id='sb_gaza_succession.090', years='17', popup='yes'),
+                  dict(id='sb_gaza_succession.100', years='22', popup='yes')]
 GATES = gaza_definitions('common/scripted_triggers/sb_eastern_sphere_triggers.txt')
 HELPERS = gaza_definitions('common/scripted_effects/sb_eastern_sphere_effects.txt')
 SUCCESSION = definitions('common/scripted_effects/sb_gaza_succession_effects.txt')
 HOOKS = definitions('common/on_actions/sb_gaza_succession_on_actions.txt')
 BUTTONS = definitions('common/scripted_buttons/sb_gaza_buttons.txt')
+SUCCESSION_BUTTONS = {k: v for k, v in BUTTONS.items() if k.startswith('sb_gaza_succession_')}
 MODS = gaza_definitions('common/static_modifiers/sb_eastern_sphere_modifiers.txt')
+MODS.update(definitions('common/static_modifiers/sb_gaza_succession_modifiers.txt'))
 SCRIPT_VALUES = definitions('common/script_values/sb_gaza_values.txt')
 MARKER = 'cu:sb_raid_transfer'
 LOCK = 'sb_gaza_stage_1_incorporation_lock'
@@ -77,6 +90,7 @@ class GazaRuntime(PatchRuntime):
         self.north = self.state(self.country, NORTH, 'shona', 'sena', 'ngoni')
         self.por = self.refs['c:POR'] = dict(id='POR', alive=True, states=[], vars={})
         self.state(self.por, LM)
+        self.bars = {name: 0 for name in BARS}
         self.trace = []
         self.culture_changes = []
         self.arrival_size = None
@@ -114,6 +128,12 @@ class GazaRuntime(PatchRuntime):
     def ref(self, key, scope, prev=None):
         if key == 'root':
             return self.scopes['root']
+        if key == 'je:' + SUCCESSION_JE:
+            return self.bars if SUCCESSION_JE in scope['journal_entries'] else None
+        if key.startswith('"scripted_bar_progress('):
+            return scope[key.split('(')[1].split(')')[0]]
+        if key.startswith('movement_type:'):
+            return key
         if key == 'state_region':
             return self.refs[scope['state_region']]
         if key.startswith('local_var:'):
@@ -123,11 +143,22 @@ class GazaRuntime(PatchRuntime):
         return super().ref(key, scope, prev)
 
     def condition(self, nodes, scope, prev=None):
-        collections = {'any_neighbouring_state': 'neighbours', 'any_scope_building': 'buildings',
+        collections = {'any_scope_character': 'characters', 'any_neighbouring_state': 'neighbours', 'any_scope_building': 'buildings',
                        'any_political_movement': 'movements'}
         for node in nodes:
             key, op, value = node
-            if key in collections:
+            if key == 'any_scope_state' and direct(value, 'count'):
+                (count,) = value
+                ok = self.condition([count], {'count': len(scope['states'])})
+            elif key in ('is_revolutionary', 'is_secessionist', 'has_revolution', 'is_interest_group_leader'):
+                ok = scope.get(key, False) == (value == 'yes')
+            elif key == 'any_civil_war':
+                wars = scope.get('wars', [])
+                checks = [self.condition([n for n in value if n[0] != 'count'], w, scope) for w in wars]
+                ok = all(checks) if direct(value, 'count') == ['all'] else any(checks)
+            elif key == 'is_civil_war_type':
+                ok = scope['type'] == value
+            elif key in collections:
                 ok = any(self.condition(value, item, scope) for item in scope[collections[key]])
             elif key == 'game_date':
                 date = tuple(map(int, value.split('.')))
@@ -183,6 +214,26 @@ class GazaRuntime(PatchRuntime):
                     items = items[:1]
                 for item in items:
                     self.effect([n for n in value if n[0] not in ('limit', 'order_by', 'position', 'check_range_bounds')], item, scope)
+            elif key in ('random_civil_war', 'every_civil_war', 'random_political_movement', 'every_interest_group'):
+                pool = {'random_political_movement': 'movements', 'every_interest_group': 'igs'}.get(key, 'wars')
+                limit = dict((k, v) for k, _, v in value).get('limit', [])
+                for item in scope.get(pool, []):
+                    if self.condition(limit, item, scope):
+                        self.effect([n for n in value if n[0] != 'limit'], item, scope)
+                        if key.startswith('random_'):
+                            break
+            elif key == 'add_civil_war_progress':
+                scope['civil_war_progress'] += int(value)
+            elif key == 'transfer_character':
+                scope['owner'] = self.ref(value, scope, prev)
+            elif key == 'exile_character':
+                scope['is_in_exile_pool'] = value == 'yes'
+            elif key == 'clean_up_exile_character_roles':
+                assert scope['is_in_exile_pool']
+            elif key == 'remove_character_role':
+                scope[value] = False
+            elif key == 'add_radicals':
+                scope['radicals'] = float(field(value, 'value'))
             elif key == 'ordered_scope_pop':
                 super().effect([(key, '=', [n for n in value if n[0] != 'check_range_bounds'])], scope, prev)
             elif key == 'move_partial_pop' and self.arrival_size is not None:
@@ -214,6 +265,13 @@ class GazaRuntime(PatchRuntime):
                 self.culture_changes.append((state['state_region'], scope['culture'], target, size))
             elif key in ('prev', 'capital', 'root', 'state_region', ARMY) or key.startswith(('s:', 'c:')):
                 self.effect(value, self.ref(key, scope, prev), scope)
+            elif key == 'je:' + SUCCESSION_JE:
+                journal = self.ref(key, scope)
+                if journal is not None:
+                    self.effect(value, journal, scope)
+            elif key == 'add_progress':
+                name = field(value, 'name')
+                scope[name] = min(100, max(0, scope[name] + int(field(value, 'value'))))
             elif key == 'add_amendment':
                 amendment = field(value, 'type')
                 assert amendment not in scope['amendments']
@@ -230,18 +288,24 @@ class GazaRuntime(PatchRuntime):
                 name = field(value, 'name')
                 modifiers = scope.setdefault('modifiers', {})
                 assert name not in modifiers, f'duplicate grant of {name}'
-                modifiers[name] = (12 * int(field(value, 'years')) if direct(value, 'years')
-                                   else int(field(value, 'months')))
+                durations = {k: int(v) for k, _, v in value if k in ('years', 'months')}
+                if not durations:
+                    assert name in ('sb_gaza_claimant_mobilisation', 'sb_gaza_claimant_sponsorship')
+                modifiers[name] = 12 * durations['years'] if 'years' in durations else durations.get('months', -1)
             elif key in ('add_acceptance', 'add_radicals_in_state', 'add_loyalists_in_state', 'change_relations'):
                 target = {'add_acceptance': 'target', 'change_relations': 'country'}.get(key, 'culture')
                 actor = self.ref(field(value, target), scope, prev)
                 target_id = actor['id'] if isinstance(actor, dict) else actor
                 scope.setdefault(key, []).append((target_id, float(field(value, 'value'))))
             elif key == 'create_political_movement':
-                scope['movements'].append(dict(type=field(value, 'type'), culture=field(value, 'culture'),
-                                               vars={}, modifiers={}, political_movement_radicalism=0))
+                if field(value, 'type') == 'movement_sb_gaza_succession':
+                    scope['movements'].append(dict(type=field(value, 'type'), owner=scope, vars={}, modifiers={}))
+                else:
+                    scope['movements'].append(dict(type=field(value, 'type'), culture=field(value, 'culture'),
+                                                   vars={}, modifiers={}, political_movement_radicalism=0))
             elif key == 'recalculate_pop_ig_support':
-                assert value == 'yes' and scope is self.country and JOURNAL in scope['journal_entries']
+                assert value == 'yes' and scope is self.country
+                assert JOURNAL in scope['journal_entries'] or PREP in scope['vars']
             elif key == 'set_capital':
                 scope['capital'], = [s for s in scope['states'] if s['state_region'] == 's:' + value]
             elif key == 'set_state_type':
@@ -251,7 +315,10 @@ class GazaRuntime(PatchRuntime):
                 scope['is_immortal'] = value == 'yes'
             elif key == 'create_character':
                 self.scopes[field(value, 'save_scope_as')] = self.character(field(value, 'template'))
-            elif key in ('add_character_role', 'add_devastation', 'custom_tooltip', 'sb_boost_firearms_progress_10'):
+            elif key == 'add_character_role':
+                scope[value] = True
+                scope[key] = value
+            elif key in ('add_devastation', 'custom_tooltip', 'sb_boost_firearms_progress_10'):
                 scope[key] = value
             else:
                 super().effect([node], scope, prev)
@@ -330,7 +397,7 @@ class ClandestineTransferTests(GazaTestCase):
                     confirmed = arrivals >= 900
                     self.assertEqual(confirmed, 'sb_gaza_confirmed_arrival' in rt.scopes)
                     self.assertEqual(confirmed, bool(rt.lm['add_radicals_in_state']))
-                    self.assertEqual(24 if confirmed else None, movement['modifiers'].get(GRIEVANCE))
+                    self.assertEqual(15 if confirmed else None, movement['modifiers'].get(GRIEVANCE))
 
     def test_occupied_sink_marks_a_fraction_with_independent_workforce_and_dependant_floors(self):
         self.assertEqual([('value', '=', '1010'), ('divide', '=', 'total_size'),
@@ -395,7 +462,7 @@ class ClandestineTransferTests(GazaTestCase):
                 self.assertEqual([('cu:tsonga', .005), ('cu:shona', .005)] if expected else [],
                                  rt.lm['add_radicals_in_state'])
                 self.assertEqual(int(expected), rt.trace.count('add_modifier'))
-                self.assertEqual([('cu:tsonga', 24)] if expected else [],
+                self.assertEqual([('cu:tsonga', 15)] if expected else [],
                                  [(m['culture'], m['modifiers'][GRIEVANCE]) for m in rt.country['movements']
                                   if GRIEVANCE in m['modifiers']])
 
@@ -418,7 +485,7 @@ class ClandestineTransferTests(GazaTestCase):
         self.assertEqual(tributary, field(compact, 'limit'))
         movements = field(compact, 'every_political_movement')
         self.assertEqual(['scope:sb_gaza_original_culture'] * 2, list(nested(movements, 'culture')))
-        grant = [('name', '=', GRIEVANCE), ('months', '=', '24')]
+        grant = [('name', '=', GRIEVANCE), ('months', '=', '15')]
         self.assertEqual([grant], direct(movements, 'add_modifier'))
         self.assertEqual([grant], list(nested(transfer, 'add_modifier')))
 
@@ -528,7 +595,7 @@ class ClandestineTransferTests(GazaTestCase):
                 self.assertNotIn(MARKER, [p['culture'] for s in g['states'] + sinks for p in s['pops']])
                 self.assertEqual([('cu:tsonga', .005), ('cu:shona', .005)], rt.lm['add_radicals_in_state'][-2:])
                 self.assertEqual([('cu:shona', .30), ('cu:sena', .30)], rt.north['add_radicals_in_state'])
-                self.assertEqual(24 if tributary else None, movement['modifiers'].get(GRIEVANCE))
+                self.assertEqual(15 if tributary else None, movement['modifiers'].get(GRIEVANCE))
                 self.assertNotIn(GRIEVANCE, other['modifiers'])
                 rt.answer(EVENTS[50])
                 self.assertEqual(1, rt.trace.count('move_partial_pop'))
@@ -555,7 +622,7 @@ class ClandestineTransferTests(GazaTestCase):
                 self.assertEqual(culture, rt.scopes['sb_gaza_captive_culture'])
                 rt.answer(EVENTS[50])
                 self.assertEqual([culture] if represented else list(MINORITIES),
-                                 [m['culture'] for m in g['movements'] if m['modifiers'].get(GRIEVANCE) == 24])
+                                 [m['culture'] for m in g['movements'] if m['modifiers'].get(GRIEVANCE) == 15])
 
     def test_abolition_and_direct_rule_prevent_transfer_even_after_reservation(self):
         self.rt.open_journal()
@@ -656,8 +723,7 @@ class ConsolidationTests(GazaTestCase):
             self.assertIn('sb_gaza_conquest_owned_var', state['vars'])
         self.assertEqual(-1, self.north['modifiers'][LOCK])
         rt.effect(AFTER_LOBBY, g)
-        self.assertEqual([dict(id='sb_gaza_succession.100', years='22', popup='yes'),
-                          dict(id='sb_gaza.001', days='1', popup='yes')], g['queue'])
+        self.assertEqual(FOUNDER_EVENTS + [dict(id='sb_gaza.001', days='1', popup='yes')], g['queue'])
         self.assertIn('sb_gaza_intro_scheduled_var', g['vars'])
         rt.scopes['root'] = g
         opening = field(EVENTS[1], 'trigger')
@@ -836,7 +902,7 @@ class ConsolidationTests(GazaTestCase):
             expected += [(6, 20), (12, 30)]
             if frontier:
                 expected.append((18, 40))
-            expected += [(28, 50), (42 + delay, 10), (52, 50)] if tributary else [(24 + delay, 10)]
+            expected += [(19, 50), (34, 50), (42 + delay, 10), (49, 50)] if tributary else [(24 + delay, 10)]
             self.assertEqual(expected, seen, (tributary, delay, missed, frontier))
         reservations = [v for v in nested(HELPERS['sb_gaza_dispatch_episode'], 'set_variable')
                         if isinstance(v, list) and field(v, 'name') == RESERVATION]
@@ -948,6 +1014,7 @@ class ConsolidationTests(GazaTestCase):
             g['id'] = 'NGN'
             g['vars']['sb_ngu_inherited_gza_content_var'] = 1
             rt.effect(HELPERS['sb_gaza_start_consolidation'], g)
+            self.assertEqual(19, g['vars']['sb_gaza_next_leakage_month_var'])
             self.assertEqual(-1 if regiments == 1 else None, g['modifiers'].get(REGIMENTS))
             self.assertEqual(1, rt.trace.count('recalculate_pop_ig_support'))
             self.assertIn('sb_gaza_030_fired_var', g['vars'])
@@ -1007,7 +1074,7 @@ class ConsolidationTests(GazaTestCase):
                 if choice and north and not south:
                     self.assertTrue(rt.north['is_incorporated'])
                 penalise = choice and south and north
-                self.assertEqual([('cu:tsonga', .09), ('cu:shona', .09)] if penalise else [],
+                self.assertEqual([('cu:tsonga', .10), ('cu:shona', .10)] if penalise else [],
                                  rt.lm['add_radicals_in_state'])
                 self.assertEqual(24 if penalise else None,
                                  g['movements'][0]['modifiers'].get('sb_gaza_northern_seat_grievance'))
@@ -1094,13 +1161,13 @@ class ConsolidationTests(GazaTestCase):
                 self.assertEqual([('cu:tsonga', .05), ('cu:shona', .05)], rt.lm['add_loyalists_in_state'])
                 self.assertEqual([('cu:shona', .05), ('cu:sena', .05), ('cu:tonga', .05)], rt.north['add_loyalists_in_state'])
                 self.assertIs(rt.north, g['capital'])
-                self.assertEqual([('cu:tsonga', .09), ('cu:shona', .09)], rt.lm['add_radicals_in_state'][-2:])
+                self.assertEqual([('cu:tsonga', .10), ('cu:shona', .10)], rt.lm['add_radicals_in_state'][-2:])
                 self.assertEqual(2, len(rt.north['add_radicals_in_state']))
                 self.assertEqual(24, g['movements'][0]['modifiers']['sb_gaza_northern_seat_grievance'])
                 self.assertNotIn('sb_gaza_northern_seat_grievance', g['movements'][1]['modifiers'])
         self.modifier('sb_gaza_direct_administration', country_bureaucracy_cost_add='100', country_authority_add='-400')
         self.modifier('sb_gaza_tributary_courts', country_influence_add='-200')
-        self.modifier('sb_gaza_northern_seat_grievance', political_movement_radicalism_add='0.08')
+        self.modifier('sb_gaza_northern_seat_grievance', political_movement_radicalism_add='0.05')
 
     def test_portuguese_frontier_is_rechecked_when_answering_both_options(self):
         for choice, presence in product((0, 1), ('south', 'north', 'withdrawn', 'dead')):
@@ -1131,9 +1198,11 @@ class ConsolidationTests(GazaTestCase):
     def test_settlements_can_overlap_but_each_holding_pays_only_once(self):
         rt, g = self.rt, self.gaza
         rt.open_journal()
-        self.assertCountEqual(BUTTONS, direct(JE, 'scripted_button'))
-        self.assertEqual(3, len(BUTTONS))
-        for button in BUTTONS.values():
+        consolidation = BUTTONS.keys() - SUCCESSION_BUTTONS.keys()
+        self.assertCountEqual(consolidation, direct(JE, 'scripted_button'))
+        self.assertEqual(3, len(consolidation))
+        for name in consolidation:
+            button = BUTTONS[name]
             self.assertTrue(rt.condition(field(button, 'visible'), g))
             self.assertFalse(rt.condition(field(button, 'possible'), g))
             self.assertFalse(list(nested(button, 'add_acceptance')))
@@ -1374,7 +1443,7 @@ class ConsolidationTests(GazaTestCase):
             self.assertEqual(before, {k: actor['vars'][k] for k in before})
             self.assertEqual(active, JOURNAL in actor['journal_entries'])
             self.assertNotIn('sb_gaza.001', actor.get('events', []))
-            self.assertEqual([dict(id='sb_gaza_succession.100', years='22', popup='yes')], actor['queue'])
+            self.assertEqual(FOUNDER_EVENTS, actor['queue'])
             self.assertTrue(rt.founder['is_immortal'])
             self.assertTrue(rt.condition(field(S2[100], 'trigger'), actor))
             actor['vars'].pop('sb_ngu_inherited_gza_content_var')
@@ -1384,6 +1453,9 @@ class ConsolidationTests(GazaTestCase):
 class SuccessionTests(GazaTestCase):
     def test_after_lobby_schedules_once_and_only_owns_new_immortality(self):
         self.assertEqual(['yes'], direct(AFTER_LOBBY, 'sb_gaza_schedule_founder_succession'))
+        release = SUCCESSION['sb_gaza_release_founder']
+        self.assertEqual([[('set_character_immortal', '=', 'no')]], list(nested(release, 'hidden_effect')))
+        self.assertEqual(['no'], list(nested(release, 'set_character_immortal')))
         schedule = SUCCESSION['sb_gaza_schedule_founder_succession']
         self.assertIn([('name', '=', FOUNDER), ('value', '=', 'ruler'), ('days', '=', '8150')],
                       list(nested(schedule, 'set_variable')))
@@ -1397,7 +1469,7 @@ class SuccessionTests(GazaTestCase):
                 rt.effect(schedule, g)
             self.assertEqual(prior or monarchy, rt.founder['is_immortal'])
             self.assertEqual(monarchy and not prior, PROTECTION in rt.founder['vars'])
-            self.assertEqual([dict(id='sb_gaza_succession.100', years='22', popup='yes')] if monarchy else [], g['queue'])
+            self.assertEqual(FOUNDER_EVENTS if monarchy else [], g['queue'])
             self.assertEqual([dict(on_action='sb_gaza_expire_founder_protection', days='8150')]
                              if monarchy and not prior else [], rt.founder.get('queue', []))
             expiry = HOOKS['sb_gaza_expire_founder_protection']
@@ -1531,7 +1603,7 @@ class SuccessionTests(GazaTestCase):
             rt.scopes['sb_gaza_mzila']['owner'] = rt.por
             self.assertEqual(base + '.native', rt.description(S2[100]))
 
-    def test_1858_designation_precedes_release_and_only_a_live_contest_reaches_1861(self):
+    def test_1858_designation_precedes_release_and_only_a_live_contest_opens_the_journal(self):
         death = field(SUCCESSION['sb_gaza_founder_death'], 'scope:sb_gaza_founder')
         self.assertEqual('yes', field(death, 'kill_character'))
         for choice in (0, 1):
@@ -1559,12 +1631,14 @@ class SuccessionTests(GazaTestCase):
             self.assertFalse(rt.condition(field(S2[101], 'trigger'), g))
             g['ruler'] = g['heir']  # Supply the result of native accession one tick later.
             rt.effect(field(HOOKS['sb_gaza_confirm_accession'], 'effect'), g)
-            self.assertEqual(dict(id='sb_gaza_succession.101', years='3', popup='yes'), g['queue'][-1])
-            self.assertTrue(rt.condition(field(S2[101], 'trigger'), g))
-            g['vars']['sb_gaza_rival_scope']['alive'] = False
+            self.assertIn(SUCCESSION_JE, g['journal_entries'])
+            self.assertEqual([10, 25], [rt.bars[b] for b in BARS])
+            self.assertEqual(FOUNDER_EVENTS + [dict(on_action='sb_gaza_confirm_accession', days='1')], g['queue'])
             self.assertFalse(rt.condition(field(S2[101], 'trigger'), g))
+            g['vars']['sb_gaza_rival_scope']['alive'] = False
+            self.assertFalse(rt.condition(GATES['sb_gaza_contest_live'], g))
 
-    def test_1861_backing_rechecked_at_answer_and_domestic_challenges_still_settle_in_1862(self):
+    def test_legacy_1861_backing_rechecked_at_answer_and_domestic_challenges_still_settle_in_1862(self):
         for rival, presence, answer, settlement in product(
                 ('GZA_mzila', 'GZA_mawewe'), ('live', 'absent', 'lost', 'no_coast'), (0, 1), (0, 1)):
             rt = GazaRuntime()
@@ -1602,14 +1676,279 @@ class SuccessionTests(GazaTestCase):
             self.assertIs(challenger if settlement else incumbent, g['ruler'])
             self.assertEqual(24, g['modifiers']['sb_gaza_throne_settled'])
             self.assertEqual(answer != settlement, 'sb_gaza_add_5_radicals' in rt.trace)
-            self.assertEqual({'sb_gaza_100_resolved_var'}, set(g['vars']))
+            self.assertEqual({'sb_gaza_100_resolved_var': 1, RESULT: 7}, g['vars'])
+            rt.answer(S2[102], 1 - settlement)
+            self.assertIs(challenger if settlement else incumbent, g['ruler'])
             self.assertFalse(rt.condition(field(S2[102], 'trigger'), g))
+
+
+class DynasticCrisisTests(GazaTestCase):
+    def accession(self, preference=None, choice=0):
+        rt = GazaRuntime()
+        g = rt.country
+        rt.character('GZA_mzila')
+        rt.refs['c:SWZ'] = dict(id='SWZ', alive=True, vars={})
+        rt.effect(SUCCESSION['sb_gaza_schedule_founder_succession'], g)
+        for event, answer in ((90, preference), (100, choice)):
+            if answer is None:
+                continue  # A 0.23.2 save has only .100 queued.
+            rt.scopes = {'root': g}
+            self.assertTrue(rt.condition(field(S2[event], 'trigger'), g))
+            rt.effect(field(S2[event], 'immediate'), g)
+            self.assertEqual(1, rt.trace.count('create_character'))
+            rt.answer(S2[event], answer)
+            if event == 90:
+                self.assertEqual(answer + 1, g['vars'][PREFERENCE])
+                name = 'sb_gaza_uncommitted_succession' if answer == 2 else 'sb_gaza_royal_endorsement'
+                self.assertEqual(72, g['modifiers'][name])
+                self.assertFalse(rt.condition(field(S2[event], 'trigger'), g))
+                self.assertIs(g['ruler'], rt.founder)
+        self.assertEqual(dict(on_action='sb_gaza_confirm_accession', days='1'), g['queue'].pop())
+        g['queue'].clear()
+        g['ruler'] = g['heir']
+        rt.scopes = {'root': g}
+        confirm = HOOKS['sb_gaza_confirm_accession']
+        self.assertTrue(rt.condition(field(confirm, 'trigger'), g))
+        rt.effect(field(confirm, 'effect'), g)
+        self.assertFalse(rt.condition(field(confirm, 'trigger'), g))
+        rt.scopes['journal_entry'] = rt.bars
+        return rt
+
+    def test_preference_and_actual_accession_select_the_two_starting_bars(self):
+        self.modifier('sb_gaza_royal_endorsement', country_authority_add='100')
+        self.modifier('sb_gaza_uncommitted_succession', country_prestige_add='5')
+        self.assertEqual(list(BARS), direct(CRISIS, 'scripted_progress_bar'))
+        for bar in BARS:
+            nodes = block('common/scripted_progress_bars/sb_gaza_succession_progress_bars.txt', bar)
+            self.assertEqual(['0', '0', '100'], [field(nodes, k) for k in ('start_value', 'min_value', 'max_value')])
+            pulse, = field(nodes, 'monthly_progress')
+            self.assertEqual([('sb_gaza_succession_peacetime', '=', 'yes')], field(field(pulse[2], 'limit'), 'owner'))
+        for preference, choice in product((0, 1, 2, None), (0, 1)):
+            rt = self.accession(preference, choice)
+            expected = (10, 25) if preference in (None, 2) else (20, 10) if preference == choice else (0, 45)
+            self.assertEqual(expected, tuple(rt.bars[b] for b in BARS), (preference, choice))
+            self.assertNotIn(PREFERENCE, rt.country['vars'])
+            self.assertEqual(expected == (0, 45), 'sb_gaza_preference_defied_var' in rt.country['vars'])
+            self.assertFalse(rt.country['modifiers'])
+
+    def test_1853_used_template_is_reused_or_skipped_even_after_death(self):
+        for alive in (True, False):
+            rt = GazaRuntime()
+            rt.character('GZA_mzila')
+            prince = rt.character('GZA_mawewe')
+            prince['alive'] = alive
+            rt.effect(SUCCESSION['sb_gaza_schedule_founder_succession'], rt.country)
+            self.assertEqual(alive, rt.condition(field(S2[90], 'trigger'), rt.country))
+            rt.effect(field(S2[90], 'immediate'), rt.country)
+            self.assertIs(prince if alive else None, rt.scopes.get('sb_gaza_mawewe'))
+            self.assertNotIn('create_character', rt.trace)
+
+    def test_four_buttons_apply_their_own_cooldowns_and_shifts(self):
+        self.assertCountEqual(SUCCESSION_BUTTONS, direct(CRISIS, 'scripted_button'))
+        self.assertEqual(4, len(SUCCESSION_BUTTONS))
+        for key, months, suppression, peril in (
+                ('muster', 18, 18, 8), ('indunas', 18, 8, -15),
+                ('tributaries', 24, 0, -12), ('interdict_patron', 24, 0, -18)):
+            rt = self.accession()
+            g = rt.country
+            g['government_legitimacy'] = 60
+            button = SUCCESSION_BUTTONS['sb_gaza_succession_' + key + '_button']
+            self.assertEqual(str(months), field(field(button, 'cooldown'), 'months'))
+            self.assertTrue(rt.condition(field(button, 'visible'), g))
+            rt.effect(field(button, 'effect'), g)
+            self.assertEqual([10 + suppression, 25 + peril], list(rt.bars.values()))
+            g['vars'][PREP] = 1
+            self.assertFalse(rt.condition(field(button, 'visible'), g))
+
+    def test_monthly_incidents_and_single_patron_escalation(self):
+        pulse = field(field(CRISIS, 'on_monthly_pulse'), 'effect')
+        for choice, patron in ((0, 'POR'), (1, 'SWZ')):
+            rt = self.accession(choice=choice)
+            g = rt.country
+            seen = []
+            for month in range(1, 49):
+                rt.effect(pulse, g)
+                if not g['queue']:
+                    continue
+                dispatch, = g['queue']
+                g['queue'].clear()
+                number = int(dispatch['id'].split('.')[1])
+                seen.append((month, number))
+                self.assertEqual({'id': f'sb_gaza_succession.{number}', 'popup': 'yes'}, dispatch)
+                event = S2[number]
+                self.assertTrue(rt.condition(field(event, 'trigger'), g))
+                rt.effect(field(event, 'immediate'), g)
+                if number == 101:
+                    self.assertIs(rt.refs['c:' + patron], rt.scopes['sb_gaza_backer'])
+                    self.assertFalse(rt.condition(field(event, 'trigger'), g))
+                    state = rt.bars.copy()
+                    with patch.dict(rt.scopes['sb_gaza_backer'], alive=False):
+                        self.assertTrue(rt.condition(field(event, 'cancellation_trigger'), g))
+                        rt.answer(event)
+                        self.assertEqual(state, rt.bars)
+                    rt.answer(event)
+                    self.assertEqual([(patron, -25)], g['change_relations'])
+                    self.assertEqual([26, 37], list(rt.bars.values()))
+                    self.assertNotIn('sb_gaza_rival_momentum_var', g['vars'])
+                else:
+                    self.assertEqual(3, len(direct(event, 'option')))
+                    with patch.dict(g['vars'], {PREP: 1}):
+                        state = rt.bars.copy()
+                        self.assertTrue(rt.condition(field(event, 'cancellation_trigger'), g))
+                        rt.answer(event)
+                        self.assertEqual(state, rt.bars)
+            self.assertEqual([(4, 110), (12, 111), (18, 101), (28, 112), (40, 113)], seen)
+            self.assertFalse(rt.condition(GATES['sb_gaza_succession_actions_live'], g))
+
+    def test_tied_bars_start_mobilisation_and_failed_split_costs_the_country(self):
+        failure, victory, timeout, war, invalid = direct(CRISIS, 'outcome')
+        for single_state in (False, True):
+            rt = self.accession()
+            g = rt.country
+            if single_state:
+                rt.transfer(rt.north, rt.por)
+            g['vars'][MONTH] = 48
+            rt.bars.update(dict(zip(BARS, (100, 99))))
+            self.assertTrue(rt.condition(field(victory, 'trigger'), g))
+            rt.bars[BARS[1]] = 100
+            for outcome in (failure, victory, timeout, war, invalid):
+                self.assertFalse(rt.condition(field(outcome, 'trigger'), g))
+            pulse = field(field(CRISIS, 'on_monthly_pulse'), 'effect')
+            rt.effect(pulse, g)
+            self.assertIn(PREP, g['vars'])
+            self.assertNotIn(ACTIVE, g['vars'])
+            if not single_state:
+                for month in range(12):
+                    self.assertEqual(month, g['vars']['sb_gaza_mobilisation_month_var'])
+                    self.assertFalse(rt.condition(field(failure, 'trigger'), g))
+                    rt.effect(pulse, g)
+                for marker in ('sb_gaza_split_pending_var', ACTIVE):
+                    with patch.dict(g['vars'], {marker: 1}):
+                        self.assertFalse(rt.condition(field(failure, 'trigger'), g))
+            self.assertTrue(rt.condition(field(failure, 'trigger'), g))
+            rt.effect(field(failure, 'effect'), g)
+            self.assertEqual(6, g['vars'][RESULT])
+            self.assertEqual((.20, '20', 10000), (g['radicals'], g['capital']['add_devastation'], g['gold_reserves']))
+            self.assertEqual({'sb_gaza_compromise': 36}, g['modifiers'])
+            self.assertNotIn(PREP, g['vars'])
+            self.assertNotIn('coup_event_active', g['vars'])
+            self.assertFalse(rt.condition(field(victory, 'trigger'), g))
+
+    def test_dynastic_revolution_requires_the_named_rival_and_matching_crown(self):
+        movement = block('common/political_movements/sb_gaza_succession_movement.txt', 'movement_sb_gaza_succession')
+        self.assertEqual('ideology_sb_gaza_contested_crown', field(movement, 'ideology'))
+        self.assertEqual('no', field(field(movement, 'creation_trigger'), 'always'))
+        possible = field(field(movement, 'revolution'), 'possible')
+        for index, suffix in enumerate(('crown', 'social_crown'), 1):
+            rt = self.accession()
+            g = rt.country
+            law = 'law_sb_gaza_contested_' + suffix
+            gates = block('common/laws/06_sb_gaza_succession_laws.txt', law)
+            self.assertFalse(rt.condition(field(gates, 'can_enact'), g))
+            if index == 2:
+                g['law'] = 'law_type:law_social_monarchy'
+            rt.bars[BARS[1]] = 100
+            rt.effect(SUCCESSION['sb_gaza_check_peril'], g)
+            self.assertEqual(index, g['vars']['sb_gaza_original_monarchy_law_var'])
+            self.assertTrue(rt.condition(field(gates, 'can_enact'), g))
+            claimant = g['vars']['sb_gaza_rival_scope']
+            faction, = g['movements']
+            self.assertEqual('movement_sb_gaza_succession', faction['type'])
+            self.assertIs(faction, g['vars']['sb_gaza_dynastic_movement_scope'])
+            self.assertTrue(rt.condition(field(movement, 'character_support_trigger'), claimant))
+            self.assertFalse(rt.condition(field(movement, 'character_support_trigger'), g['ruler']))
+            faction['most_desired_law'] = 'law_type:' + law
+            self.assertFalse(rt.condition(possible, faction))
+            claimant['political_movement'] = faction
+            self.assertTrue(rt.condition(possible, faction))
+            with patch.dict(faction, most_desired_law='law_type:law_monarchy'):
+                self.assertFalse(rt.condition(possible, faction))
+            g.update(country_has_monarchy_law=False, law='law_type:' + law)
+            g['vars'][ACTIVE] = 1
+            self.assertTrue(rt.condition(GATES['sb_gaza_contest_live'], g))
+            self.assertFalse(rt.condition(field(direct(CRISIS, 'outcome')[-1], 'trigger'), g))
+            self.assertFalse(rt.condition(field(HOOKS['sb_gaza_on_law_activated'], 'trigger'), {'owner': g}))
+            self.assertFalse(rt.condition(possible, faction))
+
+    def test_disappearing_dynastic_war_cannot_be_replaced_by_an_unrelated_war_or_grant_victory(self):
+        rt = self.accession()
+        g = rt.country
+        rt.bars[BARS[1]] = 100
+        rt.effect(SUCCESSION['sb_gaza_check_peril'], g)
+        war = dict(type='revolution')
+        other = dict(type='revolution')
+        g['wars'] = [war, other]
+        g['vars'].update(sb_gaza_dynastic_war_active_var=1, sb_gaza_dynastic_war_scope=war,
+                         sb_gaza_dynastic_opponent_scope=dict(id='REV', vars={}))
+        pulse = field(field(CRISIS, 'on_monthly_pulse'), 'effect')
+        rt.effect(pulse, g)
+        self.assertIn(ACTIVE, g['vars'])
+        g['wars'] = [other]
+        rt.effect(pulse, g)
+        for marker in (ACTIVE, PREP, RESULT, 'sb_gaza_dynastic_war_scope'):
+            self.assertNotIn(marker, g['vars'])
+        self.assertFalse(g['queue'])
+
+    def test_war_end_authenticates_the_pair_before_either_winner_can_exile_the_loser(self):
+        callbacks = ('on_revolution_start', 'on_revolution_end', 'on_civil_war_won')
+        for callback in callbacks:
+            handler = 'sb_gaza_' + callback
+            self.assertIn((handler, 'bare', handler), field(HOOKS[callback], 'on_actions'))
+        start, end, won = [HOOKS['sb_gaza_' + name] for name in callbacks]
+        for revolt_wins, host in product((False, True), repeat=2):
+            rt = self.accession()
+            g = rt.country
+            rt.bars[BARS[1]] = 100
+            rt.effect(SUCCESSION['sb_gaza_check_peril'], g)
+            faction, = g['movements']
+            incumbent, rival = g['ruler'], g['vars']['sb_gaza_rival_scope']
+            rival['political_movement'] = faction
+            faction['most_desired_law'] = 'law_type:law_sb_gaza_contested_crown'
+            war = dict(type='revolution', political_movement=faction, civil_war_progress=0)
+            g['wars'] = [war]  # Native formation is supplied only on the origin.
+            rt.effect(SUCCESSION['sb_gaza_mobilise_claimant'], g)
+            self.assertEqual(1, war['civil_war_progress'])
+            rebel = dict(id='REV', vars={}, movements=[], journal_entries=set(), civil_war_origin_country=g)
+            rt.scopes = {'root': g, 'target': rebel}
+            self.assertFalse(rt.condition(field(start, 'trigger'), g))
+            rebel['vars']['civil_war_type_var'] = 'movement_type:movement_sb_gaza_succession'
+            self.assertTrue(rt.condition(field(start, 'trigger'), g))
+            rt.effect(field(start, 'effect'), g)
+            self.assertIs(incumbent, g['ruler'])
+            self.assertIs(rival, rebel['ruler'])
+            for side in (g, rebel):
+                self.assertIs(war, side['vars']['sb_gaza_dynastic_war_scope'])
+                self.assertFalse(rt.condition(field(won, 'trigger'), side))
+            with patch.dict(rebel['vars'], sb_gaza_dynastic_war_scope={}):
+                self.assertFalse(rt.condition(field(end, 'trigger'), g))
+            self.assertTrue(rt.condition(field(end, 'trigger'), g))
+            rt.effect(field(end, 'effect'), g)
+            winner, loser = (rebel, incumbent) if revolt_wins else (g, rival)
+            refuge = rt.refs['c:SWZ' if revolt_wins else 'c:POR']
+            refuge['alive'] = host
+            rt.scopes = {'root': winner}
+            self.assertTrue(rt.condition(field(won, 'trigger'), winner))
+            rt.effect(field(won, 'effect'), winner)
+            for side in (g, rebel):
+                self.assertEqual(3 if revolt_wins else 2, side['vars'][RESULT])
+                self.assertFalse(rt.condition(field(won, 'trigger'), side))
+                self.assertNotIn(ACTIVE, side['vars'])
+                self.assertNotIn(PREP, side['vars'])
+            self.assertIs(rival if revolt_wins else incumbent, winner['ruler'])
+            if host:
+                self.assertIs(refuge, loser['owner'])
+            else:
+                self.assertTrue(loser['is_in_exile_pool'])
+            self.assertEqual([dict(id='sb_gaza_succession.102', popup='yes')], winner['queue'])
+            self.assertTrue(rt.condition(field(S2[102], 'trigger'), winner))
+            rt.effect(field(S2[102], 'immediate'), winner)
+            self.assertFalse(rt.condition(field(S2[102], 'trigger'), winner))
 
 
 class GazaScriptContracts(unittest.TestCase):
     def test_no_retired_modifiers_global_fervour_or_zulu_institution_gates(self):
         symbols = set()
-        for definitions_by_id in (GATES, HELPERS, MODS, BUTTONS, SCRIPT_VALUES, SUCCESSION, HOOKS, EVENTS, S2, {JOURNAL: JE}):
+        for definitions_by_id in (GATES, HELPERS, MODS, BUTTONS, SCRIPT_VALUES, SUCCESSION, HOOKS, EVENTS, S2, {JOURNAL: JE, SUCCESSION_JE: CRISIS}):
             for name, nodes in definitions_by_id.items():
                 symbols.add(str(name))
                 for key, _, value in walk(nodes):
@@ -1640,12 +1979,15 @@ class GazaScriptContracts(unittest.TestCase):
                 for suffix in ('.f', '.f.por', '.f.swz') if number == 101 else ('.f',):
                     key = event + suffix
                     line, = [line for line in source.splitlines() if line.strip().startswith(key + ':')]
-                    self.assertRegex(line, r"\\n'.+'\\n— .+, #italic .+#!", key)
+                    self.assertRegex(line, r':0? ".+"$', key)
+                    if events is EVENTS or number == 100 or suffix in ('.f.por', '.f.swz'):
+                        self.assertRegex(line, r"\\n'.+'\\n— .+, #italic .+#!", key)
 
     def test_gaza_english_keys(self):
         eastern = ROOT / 'localization/english/sb_eastern_sphere_l_english.yml'
         succession = ROOT / 'localization/english/sb_gaza_succession_l_english.yml'
         self.assertNotIn('sb_gaza_southern_seat_incorporation', localization_keys(eastern))
+        self.assertIn('GZA_FLAVOR_TEXT', localization_keys(ROOT / 'localization/english/sb_l_english.yml'))
         required = {'je_sb_consolidating_gaza_seat_tt', 'sb_gaza_compact_required_tt',
                     'sb_gaza_consolidation_diplomatic_plays_blocked_tt', SURGE, LOCK,
                     'sb_gaza_social_mobility_available_tt', 'sb_gaza_030_keep_regiments_tt',

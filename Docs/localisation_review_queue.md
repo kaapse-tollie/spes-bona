@@ -1238,13 +1238,13 @@ New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.0
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_button_desc` | Description of Royal Hearings (40% activism gate across Gaza subject minority movements, 25% reserve-capacity cost, 36-month burden and relief). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_compact_required_tt` | Requirement tooltip verifying the Gaza administrative compact has been answered. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_settlement_unused_tt` | Requirement tooltip verifying the holding's one-time Izinduna settlement has not yet been used. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_leakage_tt` | Tributary Compact warning detailing alternate-year 1,000-captive leakage, +0.5% local radicals, and +3% 24-month subject minority movement Activism. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_leakage_tt` | Tributary Compact warning detailing 15-month 1,000-captive leakage, +0.5% local radicals, and +3% 15-month subject minority movement Activism. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_frontier_withdrawn_tt` | Fallback tooltip when Portugal no longer holds frontier territory upon answering `sb_gaza.040`. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_stage_1_incorporation_lock` | Stage 1 Zambezia incorporation prohibition modifier name. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_direct_administration` | Direct Administration compact modifier name (+100 Bureaucracy cost, −400 Authority). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_courts` | Tributary Courts compact modifier name (−200 Influence). |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_northern_seat_grievance` | Move North 24-month Tsonga movement Activism modifier name (+8%). |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_clandestine_grievance` | Alternate-year clandestine-raid 24-month subject minority movement Activism modifier name (+3%). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_northern_seat_grievance` | Move North 24-month Tsonga movement Activism modifier name (+5%). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_clandestine_grievance` | 15-month clandestine-raid subject minority movement Activism modifier name (+3%). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_state` | Holding-level Izinduna Settlements modifier name (+10% SoL change loyalty/radicalism mult, −0.5 lower-strata expected SoL). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_cost` | Lourenço Marques Izinduna stipends weekly-expense modifier name (£500/wk). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_zambezia_cost` | Zambezia Izinduna stipends weekly-expense modifier name (£500/wk). |
@@ -1262,7 +1262,7 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (Day-0 fram
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_030_keep_regiments_tt` | Option `.030.b` tooltip noting `Nguni-Dominated Regiments` remains until Gaza consolidation concludes. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_transfer_tt` | Option `.050.a` visible tooltip exposing the 1,000-pop enslavement and cross-border transfer by culture and regions. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_radicals_tt` | Option `.050.a` visible tooltip exposing +0.5% non-Nguni radicals in the raided donor region. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_grievance_tt` | Option `.050.a` visible tooltip under Tributary Courts previewing the confirmed-arrival +3% 24-month activism grievance. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_grievance_tt` | Option `.050.a` visible tooltip under Tributary Courts previewing the confirmed-arrival +3% 15-month activism grievance. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_bullhorn_requires_amabutho_tt` | Option `.090.b` conditional tooltip when Gaza no longer has `law_sb_amabutho_system` enacted. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments` | Day-1 (`.001.a`) Gaza training-rate penalty modifier name (−50% training rate). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments_tt` | Nguni-Dominated Regiments static-modifier hover tooltip for `event_effects_sb_gaza.090_tt`. |
@@ -1284,14 +1284,13 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (single-or-
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidation_diplomatic_plays_blocked_tt` | Scripted-rule tooltip blocking Gaza from starting or joining diplomatic plays while `je_sb_consolidating_gaza` is active. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_opening_activism_surge` | Six-month opening activism-growth surge modifier name (`Fresh Conquest Unrest`, +500% activism growth). |
 
-## Patch 0.23.3 — 18 December 2026
+## Patch 0.23.3 — Gaza Lobby & Succession Rework, Klip River Nguni Generalisation, Portugal Garrison & Post-JE Uplift Decisions — 18 December 2026
 
-New/updated `# ### TO REVIEW ###` event and journal namespaces: `sb_natal_interwar.039`, `je_sb_nguni_nation`, `je_sb_sotho_tswana_nation`.
-
-With DP's explicit `D1-B` authorisation, the 11 owner-referencing `sb_klip_river_county.*` namespaces (`.010`, `.020`, `.004`, `.030`, `.050`, `.060`, `.080`, `.081`, `.082`, `.090`, `.091`) replaced hardcoded Zulu names/adjectives with dynamic `sb_klip_owner_scope` / `GetSbKlipOwnerName` / `GetSbKlipOwnerAdj` calls while preserving `# ### REVIEWED ###` and refreshing only those 11 entries in `tools/reviewed_localization_baseline.json` (`.070` and `.075` untouched). Four previously queued non-event Klip River keys also updated in `0.23.3` (`sb_klip_river_county_020_c_tt`, `sb_klip_river_county_060_tt`, `dp_sb_klip_river_punitive_expedition_desc`, `dp_sb_klip_river_punitive_expedition_tooltip`) have their existing entries updated above to keep review-queue rows unique.
+New/updated `# ### TO REVIEW ###` event and journal namespaces: `je_sb_gaza_succession`, `sb_gaza_succession.090`, `.100`, `.101`, `.102`, `.110`–`.113`, `je_sb_nguni_nation`, `je_sb_sotho_tswana_nation`, and `sb_natal_interwar.039` (`.039.a.tt` modernised Peasant Levies vs Amabutho wording). With DP's explicit `D1-B` authorisation, the 11 owner-referencing `sb_klip_river_county.*` namespaces (`.010`, `.020`, `.004`, `.030`, `.050`, `.060`, `.080`, `.081`, `.082`, `.090`, `.091`) replaced hardcoded Zulu names/adjectives with dynamic `sb_klip_owner_scope` / `GetSbKlipOwnerName` / `GetSbKlipOwnerAdj` calls while preserving `# ### REVIEWED ###` and refreshing only those 11 entries in `tools/reviewed_localization_baseline.json` (`.070` and `.075` untouched). Four previously queued non-event Klip River keys also updated in `0.23.3` (`sb_klip_river_county_020_c_tt`, `sb_klip_river_county_060_tt`, `dp_sb_klip_river_punitive_expedition_desc`, `dp_sb_klip_river_punitive_expedition_tooltip`) have their existing entries updated above to keep review-queue rows unique.
 
 | File | Key | Notes |
 |---|---|---|
+| `localization/english/sb_l_english.yml` | `GZA_FLAVOR_TEXT` | Gaza country lobby description (Vanilla-DLC-style African perspective, approved by DP). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison` | Narrowly scoped Portuguese AI political strategy preserving African garrisons during fiscal strain or conflict. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison_desc` | Description of `ai_strategy_sb_portuguese_african_garrison`. |
 | `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_zulu_muster` | Klip River northern Natal muster modifier name (unchanged wording, moved under non-event marker). |
@@ -1341,3 +1340,51 @@ With DP's explicit `D1-B` authorisation, the 11 owner-referencing `sb_klip_river
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_pdi` | Post-JE Sotho-Tswana uplift decision title for Pedi. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_pdi_desc` | Post-JE Sotho-Tswana uplift decision description for Pedi. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_uplift_pdi_effect_tt` | Post-JE Sotho-Tswana uplift decision effect summary for Pedi. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_throne_settled_tt` | Hoverable modifier tooltip for `sb_gaza_throne_settled` in `je_sb_gaza_succession` outcomes. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_compromise_tt` | Hoverable modifier tooltip for `sb_gaza_compromise` in `je_sb_gaza_succession` outcomes. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_royal_endorsement` | 1853 preference endorsement modifier name (+100 Authority). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_uncommitted_succession` | 1853 neutral preference modifier name (+5 Prestige). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_indunas` | Gaza succession indunas button Authority cost modifier name (−150 Authority, 18m). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_indunas_legitimacy` | Gaza succession indunas button Legitimacy cost modifier name (−10% current Legitimacy, 18m). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_tributaries` | Gaza succession tributaries button tax-exemption modifier name (−15% tax collection, 24m). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_interdict_patron` | Gaza succession interdict-patron button Influence cost modifier name (−100 Influence, 24m). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_fortifying` | Gaza succession incident/crisis fortification Authority cost modifier name (−100 Authority). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_compromise` | Gaza succession compromise/fallback penalty modifier name (−15 base Legitimacy, −10% tax collection). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_claimant_mobilisation` | Gaza dynastic revolution claimant movement mobilisation modifier name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_claimant_sponsorship` | Gaza dynastic revolution sponsoring IG approval penalty modifier name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_bar` | Gaza succession Suppression progress bar name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_bar_desc` | Gaza succession Suppression progress bar description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_bar` | Gaza succession Peril progress bar name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_bar_desc` | Gaza succession Peril progress bar description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_base_tt` | Suppression progress bar base factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_high_legitimacy_tt` | Suppression progress bar high legitimacy factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_stability_tt` | Suppression progress bar low turmoil factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_base_tt` | Peril progress bar base factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_low_legitimacy_tt` | Peril progress bar low legitimacy factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_defiance_tt` | Peril progress bar defied-1853-preference factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_patron_tt` | Peril progress bar active foreign patron factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_unrest_tt` | Peril progress bar non-Nguni turmoil/obstinance factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button` | Gaza succession Muster Loyal Regiments button name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_desc` | Gaza succession Muster Loyal Regiments button description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_tt` | Gaza succession Muster Loyal Regiments button effect tooltip. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_indunas_button` | Gaza succession Convene the Indunas button name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_indunas_button_desc` | Gaza succession Convene the Indunas button description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_indunas_button_tt` | Gaza succession Convene the Indunas button effect tooltip. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_tributaries_button` | Gaza succession Confirm Tributary Privileges button name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_tributaries_button_desc` | Gaza succession Confirm Tributary Privileges button description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_tributaries_button_tt` | Gaza succession Confirm Tributary Privileges button effect tooltip. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_interdict_patron_button` | Gaza succession Interdict Foreign Supply button name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_interdict_patron_button_desc` | Gaza succession Interdict Foreign Supply button description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_interdict_patron_button_tt` | Gaza succession Interdict Foreign Supply button effect tooltip. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession` | Gaza dynastic revolution political movement key. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession_name` | Gaza dynastic revolution political movement name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession_short` | Gaza dynastic revolution political movement short label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession_desc` | Gaza dynastic revolution political movement description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession_icon` | Gaza dynastic revolution political movement icon key. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_mzila_backers` | Pop-support factor label for Tsonga/Shona/Sena backing of Mzila. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `ideology_sb_gaza_contested_crown` | Gaza dynastic revolution claimant ideology name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `ideology_sb_gaza_contested_crown_desc` | Gaza dynastic revolution claimant ideology description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_crown` | Temporary Gaza contested-crown monarchy law name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_crown_desc` | Temporary Gaza contested-crown monarchy law description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_social_crown` | Temporary Gaza contested-crown social-monarchy law name. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `law_sb_gaza_contested_social_crown_desc` | Temporary Gaza contested-crown social-monarchy law description. |
