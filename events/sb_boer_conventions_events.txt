@@ -871,10 +871,7 @@ sb_boer_conventions.145 = {
 			country = c:GBR
 			value = -25
 		}
-		if = {
-			limit = { has_variable = sb_zpb_crackdown_active_var }
-			remove_variable = sb_zpb_crackdown_active_var
-		}
+		sb_zpb_crackdown_close_journal = yes
 		if = {
 			limit = {
 				c:ZPB ?= {
@@ -1841,9 +1838,50 @@ sb_boer_conventions.150 = {
 	trigger = {
 		country_definition = cd:TRN
 		has_variable = sb_zpb_crackdown_active_var
+		NOT = { has_variable = sb_zpb_crackdown_play_scope }
+		OR = {
+			NOT = { container_exists = sb_zpb_crackdown_generation_state }
+			AND = {
+				container_exists = sb_zpb_crackdown_generation_state
+				var:sb_zpb_crackdown_generation_scope ?= { NOT = { has_variable = sb_zpb_crackdown_play_scope } }
+				var:sb_zpb_crackdown_generation_scope = container:sb_zpb_crackdown_generation_state
+			}
+		}
 	}
 
-	immediate = { sb_zpb_crackdown_prepare_held_delivery = yes }
+	immediate = {
+		sb_zpb_crackdown_prepare_held_delivery = yes
+		# This value survives destruction of the saved receipt on retry.
+		save_scope_value_as = { name = sb_zpb_held_receipt_tracked value = 1 }
+		var:sb_zpb_crackdown_generation_scope ?= { save_scope_as = sb_zpb_held_receipt }
+	}
+
+	cancellation_trigger = {
+		OR = {
+			NOT = { has_variable = sb_zpb_crackdown_active_var }
+			has_variable = sb_zpb_crackdown_play_scope
+			NOT = {
+				AND = {
+					container_exists = sb_zpb_crackdown_generation_state
+					has_variable = sb_zpb_crackdown_generation_scope
+					var:sb_zpb_crackdown_generation_scope = container:sb_zpb_crackdown_generation_state
+					var:sb_zpb_crackdown_generation_scope = { NOT = { has_variable = sb_zpb_crackdown_play_scope } }
+					OR = {
+						AND = {
+							exists = scope:sb_zpb_held_receipt_tracked
+							exists = scope:sb_zpb_held_receipt
+							var:sb_zpb_crackdown_generation_scope = scope:sb_zpb_held_receipt
+						}
+						# Already open in 0.23.4, before immediate saved the receipt.
+						AND = {
+							NOT = { exists = scope:sb_zpb_held_receipt_tracked }
+							var:sb_zpb_crackdown_generation_scope = { NOT = { has_variable = sb_zpb_crackdown_dispatch_lease_var } }
+						}
+					}
+				}
+			}
+		}
+	}
 
 	option = {
 		name = sb_boer_conventions.150.a

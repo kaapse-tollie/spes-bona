@@ -194,10 +194,7 @@ je_sb_zpb_crackdown = {
 			owns_entire_state_region = STATE_NORTHERN_TRANSVAAL
 		}
 		effect = {
-			if = {
-				limit = { has_variable = sb_zpb_crackdown_active_var }
-				remove_variable = sb_zpb_crackdown_active_var
-			}
+			sb_zpb_crackdown_close_journal = yes
 			if = {
 				limit = { NOT = { has_variable = sb_zpb_lawlessness_resolved_var } }
 				set_variable = sb_zpb_lawlessness_resolved_var
@@ -223,10 +220,7 @@ je_sb_zpb_crackdown = {
 			}
 		}
 		effect = {
-			if = {
-				limit = { has_variable = sb_zpb_crackdown_active_var }
-				remove_variable = sb_zpb_crackdown_active_var
-			}
+			sb_zpb_crackdown_close_journal = yes
 		}
 	}
 
@@ -236,10 +230,7 @@ je_sb_zpb_crackdown = {
 		flags = { timeout }
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		effect = {
-			if = {
-				limit = { has_variable = sb_zpb_crackdown_active_var }
-				remove_variable = sb_zpb_crackdown_active_var
-			}
+			sb_zpb_crackdown_close_journal = yes
 			if = {
 				limit = { NOT = { has_variable = sb_zpb_lawlessness_resolved_var } }
 				set_variable = sb_zpb_lawlessness_resolved_var

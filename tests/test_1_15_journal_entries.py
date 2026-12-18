@@ -31,6 +31,12 @@ SOTHO_TSWANA_COMPLETE_TRIGGER = "10f443e9961b0a69ecda618fe29b3425da70e9c378d87b2
 SOTHO_TSWANA_RETAINED_FIELDS = "fab0ae82e4ccf971a1b00ebe3f10edf8c8640617c875d566c6b9918efce3ecf6"
 # Basotho victory retains .310 and leaves nationhood to Potential JE activation.
 BST_VICTORY_EFFECT = "1c1a3e3fb905dc6ad7c9b7b83ca6e6e4c5987cf04126e23139827b48fb15b1a9"
+# Only the old active-marker removal becomes guarded route retirement.
+ZPB_CRACKDOWN_EFFECTS = {
+    "complete": "8ebaa596022a911e7cd7e6ebceb6d0d8502b76b7c82ed62c37bc85752b8eec34",
+    "invalid": "57db60300299563229c67398e3eba1f69f8b2ad774f89dfe218062965bfa106b",
+    "timeout": "326b0b04250fec9ac3d0dbe97210e3e62f1a5bbf1ea0d44a3876bcd0b207d5b3",
+}
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
 # The retired entry no longer writes a separate consolidation receipt.
@@ -240,6 +246,8 @@ class JournalMigrationTests(unittest.TestCase):
                             elif (record['key'] == 'je_sb_bst_ora_frontier'
                                   and (expected['kind'], key) == ('fail', 'effect_sha256')):
                                 value = BST_VICTORY_EFFECT
+                            elif record['key'] == 'je_sb_zpb_crackdown' and key == 'effect_sha256':
+                                value = ZPB_CRACKDOWN_EFFECTS[expected['kind']]
                             elif record['key'] == 'je_sb_bechuanaland_corridor':
                                 value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_zpb_unity':

@@ -1389,12 +1389,35 @@ sb_zpb_crackdown_retire_permanently_invalid_delivery = {
 	sb_zpb_crackdown_clear_route_runtime = yes
 }
 
+# Before .150 there is only an active marker. Once a receipt exists it must
+# belong to this country. An admitted play closes only through its exact root.
+sb_zpb_crackdown_close_journal = {
+	if = {
+		limit = {
+			NOT = { has_variable = sb_zpb_crackdown_play_scope }
+			NOT = { var:sb_zpb_crackdown_generation_scope ?= { has_variable = sb_zpb_crackdown_play_scope } }
+			OR = {
+				AND = {
+					has_variable = sb_zpb_crackdown_active_var
+					NOT = { container_exists = sb_zpb_crackdown_generation_state }
+				}
+				AND = {
+					container_exists = sb_zpb_crackdown_generation_state
+					has_variable = sb_zpb_crackdown_generation_scope
+					var:sb_zpb_crackdown_generation_scope = container:sb_zpb_crackdown_generation_state
+				}
+			}
+		}
+		sb_zpb_crackdown_retire_permanently_invalid_delivery = yes
+	}
+}
+
 # Route a current receipt to a held popup when launchable, or to one short
 # retry lease when merely busy. Permanent loss clears only this route receipt.
 sb_zpb_crackdown_prepare_held_delivery = {
 	if = {
 		limit = { NOT = { sb_trn_zpb_crackdown_route_live_authority = yes } }
-		sb_zpb_crackdown_retire_permanently_invalid_delivery = yes
+		sb_zpb_crackdown_close_journal = yes
 	}
 	else = {
 		if = {
@@ -1430,6 +1453,7 @@ sb_zpb_crackdown_prepare_held_delivery = {
 						NOT = { has_variable = sb_zpb_crackdown_popup_authority_var }
 						NOT = { has_variable = sb_zpb_crackdown_dispatch_lease_var }
 					}
+					NOT = { exists = scope:sb_zpb_retrying_offer }
 					sb_trn_zpb_crackdown_preflight = yes
 				}
 				var:sb_zpb_crackdown_generation_scope = { set_variable = { name = sb_zpb_crackdown_popup_authority_var months = 4 } }
@@ -1442,6 +1466,7 @@ sb_zpb_crackdown_prepare_held_delivery = {
 					}
 				}
 				var:sb_zpb_crackdown_generation_scope = { set_variable = { name = sb_zpb_crackdown_dispatch_lease_var days = 30 } }
+				if = { limit = { exists = scope:sb_zpb_retrying_offer } clear_saved_scope = sb_zpb_retrying_offer }
 				trigger_event = { id = sb_boer_conventions.150 days = 30 popup = yes }
 			}
 		}
@@ -1450,13 +1475,37 @@ sb_zpb_crackdown_prepare_held_delivery = {
 
 sb_zpb_crackdown_handle_invalid_held_delivery = {
 	if = {
-		limit = { sb_trn_zpb_crackdown_route_live_authority = yes }
-		# Retire the old receipt before retrying. A stale popup can therefore never
-		# regain authority when a later delivery opens (ABA-safe rotation).
-		sb_zpb_crackdown_clear_generation_receipt = yes
-		sb_zpb_crackdown_prepare_held_delivery = yes
+		limit = {
+			NOT = { has_variable = sb_zpb_crackdown_play_scope }
+			has_variable = sb_zpb_crackdown_generation_scope
+			container_exists = sb_zpb_crackdown_generation_state
+			var:sb_zpb_crackdown_generation_scope = container:sb_zpb_crackdown_generation_state
+			var:sb_zpb_crackdown_generation_scope = { NOT = { has_variable = sb_zpb_crackdown_play_scope } }
+			OR = {
+				AND = {
+					exists = scope:sb_zpb_held_receipt_tracked
+					exists = scope:sb_zpb_held_receipt
+					var:sb_zpb_crackdown_generation_scope = scope:sb_zpb_held_receipt
+				}
+				# An expired 0.23.4 offer can still close, but cannot take over a queued retry.
+				AND = {
+					NOT = { exists = scope:sb_zpb_held_receipt_tracked }
+					var:sb_zpb_crackdown_generation_scope = {
+						has_variable = sb_zpb_crackdown_delivery_pending_var
+						NOT = { has_variable = sb_zpb_crackdown_dispatch_lease_var }
+					}
+				}
+			}
+		}
+		if = {
+			limit = { sb_trn_zpb_crackdown_route_live_authority = yes }
+			# Even a ready retry needs a new .150 before it can accept an answer.
+			sb_zpb_crackdown_clear_generation_receipt = yes
+			save_temporary_scope_as = sb_zpb_retrying_offer
+			sb_zpb_crackdown_prepare_held_delivery = yes
+		}
+		else = { sb_zpb_crackdown_retire_permanently_invalid_delivery = yes }
 	}
-	else = { sb_zpb_crackdown_retire_permanently_invalid_delivery = yes }
 }
 
 # Root is the actual play supplied by on_diplomatic_play_started. The matched
@@ -1604,7 +1653,20 @@ sb_zpb_crackdown_resolve_bound_terminal = {
 # the frozen attempt and requeues the same generation.
 sb_open_trn_zpb_crackdown_play = {
 	if = {
-		limit = { sb_trn_zpb_crackdown_popup_authority = yes }
+		limit = {
+			sb_trn_zpb_crackdown_popup_authority = yes
+			container_exists = sb_zpb_crackdown_generation_state
+			var:sb_zpb_crackdown_generation_scope = container:sb_zpb_crackdown_generation_state
+			var:sb_zpb_crackdown_generation_scope = { NOT = { has_variable = sb_zpb_crackdown_play_scope } }
+			OR = {
+				NOT = { exists = scope:sb_zpb_held_receipt_tracked }
+				AND = {
+					exists = scope:sb_zpb_held_receipt_tracked
+					exists = scope:sb_zpb_held_receipt
+					var:sb_zpb_crackdown_generation_scope = scope:sb_zpb_held_receipt
+				}
+			}
+		}
 		var:sb_zpb_crackdown_generation_scope = { remove_variable = sb_zpb_crackdown_popup_authority_var set_variable = sb_zpb_crackdown_receipt_launch_lease_var }
 		s:STATE_NORTHERN_TRANSVAAL.region_state:ZPB = { save_temporary_scope_as = sb_zpb_crackdown_launch_contested_state set_variable = sb_zpb_crackdown_frozen_contested_state_var }
 		var:sb_zpb_crackdown_generation_scope = { set_variable = { name = sb_zpb_crackdown_contested_state_scope value = scope:sb_zpb_crackdown_launch_contested_state } }

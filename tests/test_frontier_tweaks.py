@@ -4,6 +4,9 @@ import struct
 import unittest
 
 from tests.je_outcomes import outcome_field, outcome_nodes
+from tests.test_not_grouping import definition, field
+from tests.test_v022b_union_and_federation import SettlementRuntime
+from tests.test_zulu_court_politics import definitions
 
 from tools import validate
 
@@ -21,6 +24,309 @@ def object_block(path: str, name: str) -> str:
     if match is None:
         raise AssertionError(f"missing {name} in {path}")
     return validate.extract_braced(source, match.start())
+
+
+class Crackdown(SettlementRuntime):
+    """Execute the actual journal, held answer and terminal effects on a singleton receipt."""
+    container = "sb_zpb_crackdown_generation_state"
+    generation = "sb_zpb_crackdown_generation_scope"
+    bound = "sb_zpb_crackdown_play_scope"
+    active = "sb_zpb_crackdown_active_var"
+    effects = definitions("common/scripted_effects/sb_treaty_effects.txt")
+    journal = definition("common/journal_entries/1-05_sb_transvaal_unity.txt", "je_sb_zpb_crackdown")
+    notice = field(definition("events/sb_boer_conventions_events.txt", "sb_boer_conventions.145"), "option")
+    offer = definition("events/sb_boer_conventions_events.txt", "sb_boer_conventions.150")
+    launch, dismiss = [v for k, _, v in offer if k == "option"]
+
+    def __init__(self):
+        super().__init__()
+        self.triggers.update(definitions("common/scripted_triggers/sb_boer_conventions_triggers.txt"))
+        self.trn = self.scopes["root"] = self.country_for("TRN", alive=True)
+        self.zpb = self.country_for("ZPB", alive=True)
+        self.backer = self.country_for("ORA", alive=True)
+        self.trn["vars"][self.active] = 1
+        self.zpb["vars"]["sb_zpb_crackdown_appealed_var"] = 1
+        self.backer["vars"].update(sb_zpb_crackdown_backed_zpb_var=1, unrelated=1)
+        self.trn["states"].append(dict(vars={}))
+        self.refs["s:STATE_NORTHERN_TRANSVAAL"] = dict(id="north")
+        self.state = dict(vars={}, owner=self.zpb, state_region=self.refs["s:STATE_NORTHERN_TRANSVAAL"])
+        self.zpb["states"].append(self.state)
+        self.refs["region_state:ZPB"] = self.state
+        self.plays = []
+
+    def ref(self, key, scope, prev=None):
+        return self.scopes["root"] if key == "root" else super().ref(key, scope, prev)
+
+    def condition(self, nodes, scope, prev=None):
+        for node in nodes:
+            key, _, value = node
+            if key == "is_diplomatic_play_type":
+                passed = scope["type"] == value
+            elif key == "is_player":
+                passed = value == "no"
+            elif key in ("aggressive_diplomatic_plays_permitted", "has_truce_with", "any_diplomatic_play"):
+                passed = key == "aggressive_diplomatic_plays_permitted"
+            else:
+                passed = super().condition([node], scope, prev)
+            if not passed:
+                return False
+        return True
+
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key in self.effects:
+                self.effect(self.effects[key], scope, prev)
+            elif key == "create_container":
+                receipt = self.containers[field(value, "name")] = dict(vars={})
+                self.effect(field(value, "on_created"), receipt)
+            elif key == "destroy_container":
+                assert self.containers.pop(self.container) is scope
+                self.scopes = {name: obj for name, obj in self.scopes.items() if obj is not scope}
+            elif key == "save_scope_value_as":
+                self.scopes[field(value, "name")] = self.ref(field(value, "value"), scope)
+            elif key == "trigger_event" and field(value, "id") == "sb_boer_conventions.150":
+                self.retry_days = int(field(value, "days"))
+                super().effect([node], scope, prev)
+            elif key == "create_diplomatic_play":
+                target = self.ref(field(value, "target_country"), scope)
+                play = dict(type=field(value, "type"), initiator=scope, target=target)
+                self.plays.append(play)
+                saved = self.scopes
+                self.scopes = dict(root=play, initiator=scope, target=target)
+                self.effect(self.effects["sb_configure_started_trn_zpb_crackdown_play"], play)
+                self.scopes = saved
+            elif key in ("every_scope_treaty", "add_war_goal", "add_target_backers"):
+                continue  # No treaties in this fixture. Only model admission.
+            elif key in ("every_country", "every_scope_state"):
+                actors = ([v for k, v in self.refs.items() if k.startswith("c:")]
+                          if key == "every_country" else scope["states"])
+                limit = next((v for k, _, v in value if k == "limit"), [])
+                for actor in actors:
+                    if self.condition(limit, actor, scope):
+                        self.effect([n for n in value if n[0] != "limit"], actor, scope)
+            elif key == "root":
+                self.effect(value, self.scopes["root"], scope)
+            elif key in ("initiator", "target"):
+                self.effect(value, scope[key], scope)
+            elif key == "save_temporary_scope_as":
+                self.scopes[value] = scope
+            elif key not in ("name", "default_option", "trigger", "ai_chance", "change_relations"):
+                super().effect([node], scope, prev)
+
+    def open(self):
+        self.effect(field(self.offer, "immediate"), self.trn)
+        return self.containers[self.container]
+
+    def open_legacy(self):
+        # 0.23.4 prepared the receipt without saving either event scope.
+        self.effect(self.effects["sb_zpb_crackdown_prepare_held_delivery"], self.trn)
+        return self.containers[self.container]
+
+    def close(self, kind):
+        self.effect(field(outcome_nodes(self.journal, kind), "effect"), self.trn)
+
+
+class CrackdownClosureTests(unittest.TestCase):
+    def assert_retired(self, route):
+        self.assertEqual({}, route.containers)
+        for country in (route.trn, route.zpb, route.backer):
+            for actor in [country, *country["states"]]:
+                self.assertFalse([v for v in actor["vars"] if v.startswith("sb_zpb_crackdown_")])
+        self.assertEqual({"unrelated": 1}, route.backer["vars"])
+
+    def test_completion_invalidation_and_timeout_retire_all_unadmitted_deliveries(self):
+        for kind in ("complete", "invalid", "timeout"):
+            for phase in ("before receipt", "queued", "held"):
+                with self.subTest(kind=kind, phase=phase):
+                    r = Crackdown()
+                    self.assertEqual("1825", field(r.journal, "timeout"))
+                    if phase != "before receipt":
+                        r.trn["is_at_war"] = phase == "queued"
+                        receipt = r.open()
+                        marker = "dispatch_lease" if phase == "queued" else "popup_authority"
+                        self.assertIn(f"sb_zpb_crackdown_{marker}_var", receipt["vars"])
+                    r.close(kind)
+                    self.assert_retired(r)
+                    self.assertEqual(kind != "invalid", "sb_zpb_lawlessness_resolved_var" in r.trn["vars"])
+                    self.assertEqual(kind == "timeout", "sb_boer_conventions.145" in r.trn.get("events", []))
+                    self.assertFalse(r.condition(field(r.offer, "trigger"), r.trn))
+
+    def test_timeout_and_held_answers_preserve_admission_until_exact_terminal(self):
+        r = Crackdown()
+        receipt = r.open()
+        play = dict(type="dp_sb_trn_zpb_crackdown_locked", initiator=r.trn, target=r.zpb)
+        receipt["vars"].pop("sb_zpb_crackdown_popup_authority_var")
+        receipt["vars"].pop("sb_zpb_crackdown_delivery_pending_var")
+        receipt["vars"]["sb_zpb_crackdown_contested_state_scope"] = r.state
+        r.zpb["vars"].update(sb_zpb_crackdown_trn_scope=r.trn, sb_zpb_crackdown_generation_scope=receipt)
+        r.state["vars"]["sb_zpb_crackdown_frozen_contested_state_var"] = 1
+        r.trn["states"][0]["vars"]["sb_zpb_crackdown_frozen_target_state_var"] = 1
+        for actor in (r.trn, r.zpb, receipt):
+            actor["vars"][r.bound] = play
+        r.close("timeout")
+        r.effect(r.notice, r.trn)
+        r.effect(r.dismiss, r.trn)
+        self.assertFalse(r.condition(field(r.offer, "trigger"), r.trn))
+        for root in (play.copy(), play):
+            self.assertIs(receipt, r.containers[r.container])
+            self.assertIn(r.active, r.trn["vars"])
+            self.assertIn("sb_zpb_crackdown_backed_zpb_var", r.backer["vars"])
+            for actor in (r.trn, r.zpb, receipt):
+                self.assertIs(play, actor["vars"][r.bound])
+            r.scopes = {"root": root}
+            r.effect(r.effects["sb_zpb_crackdown_resolve_bound_terminal"], root)
+        self.assert_retired(r)
+
+    def test_legacy_held_offer_launches_once_and_binds_the_started_play(self):
+        r = Crackdown()
+        receipt = r.open_legacy()
+        self.assertFalse(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+        self.assertTrue(r.condition(field(r.launch, "trigger"), r.trn))
+        r.effect(r.launch, r.trn)
+        self.assertEqual(1, len(r.plays))
+        self.assertTrue(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+        r.effect(r.launch, r.trn)
+        r.effect(r.dismiss, r.trn)
+        self.assertEqual(1, len(r.plays))
+        self.assertIs(receipt, r.containers[r.container])
+        for actor in (r.trn, r.zpb, receipt):
+            self.assertIs(r.plays[0], actor["vars"][r.bound])
+        self.assertNotIn("sb_zpb_crackdown_delivery_pending_var", receipt["vars"])
+
+    def test_legacy_invalid_answers_retry_or_retire_even_after_authority_expires(self):
+        for reason in ("busy", "permanent", "ready"):
+            for expired in (True,) if reason == "ready" else (False, True):
+                with self.subTest(expired=expired, reason=reason):
+                    r = Crackdown()
+                    receipt = r.open_legacy()
+                    if expired:
+                        del receipt["vars"]["sb_zpb_crackdown_popup_authority_var"]
+                    if reason == "busy":
+                        r.trn["is_active_in_diplomatic_play"] = True
+                    elif reason == "permanent":
+                        r.zpb["alive"] = False
+                    self.assertNotIn("sb_zpb_held_receipt_tracked", r.scopes)
+                    self.assertNotIn("sb_zpb_crackdown_dispatch_lease_var", receipt["vars"])
+                    self.assertFalse(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+                    self.assertTrue(r.condition(field(r.dismiss, "trigger"), r.trn))
+                    r.effect(r.launch, r.trn)
+                    self.assertEqual([], r.plays)
+                    r.effect(r.dismiss, r.trn)
+                    if reason == "permanent":
+                        self.assert_retired(r)
+                    else:
+                        retry = r.containers[r.container]
+                        self.assertIsNot(receipt, retry)
+                        self.assertTrue(r.condition(field(r.offer, "trigger"), r.trn))
+                        self.assertIn("sb_zpb_crackdown_dispatch_lease_var", retry["vars"])
+                        self.assertEqual(30, r.retry_days)
+                        self.assertTrue(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+                        r.trn["is_active_in_diplomatic_play"] = False
+                        r.effect(r.launch, r.trn)
+                        r.effect(r.dismiss, r.trn)
+                        self.assertEqual([], r.plays)
+                        self.assertEqual(["sb_boer_conventions.150"], r.trn["events"])
+                        self.assertIs(retry, r.open())
+                        self.assertIs(retry, r.scopes["sb_zpb_held_receipt"])
+                        self.assertTrue(r.condition(field(r.launch, "trigger"), r.trn))
+
+    def test_legacy_answers_leave_admitted_missing_and_mismatched_receipts_untouched(self):
+        for change in ("country", "receipt", "missing generation", "missing container", "rotated"):
+            with self.subTest(change=change):
+                r = Crackdown()
+                receipt = r.open_legacy()
+                if change in ("country", "receipt"):
+                    actor = r.trn if change == "country" else receipt
+                    actor["vars"][r.bound] = dict(id="admitted")
+                elif change == "missing generation":
+                    del r.trn["vars"][r.generation]
+                elif change == "missing container":
+                    del r.containers[r.container]
+                else:
+                    r.containers[r.container] = dict(vars=receipt["vars"].copy())
+                current = r.containers.get(r.container)
+                generation = r.trn["vars"].get(r.generation)
+                self.assertTrue(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+                r.effect(r.launch, r.trn)
+                r.effect(r.dismiss, r.trn)
+                self.assertEqual([], r.plays)
+                self.assertNotIn("events", r.trn)
+                self.assertIs(current, r.containers.get(r.container))
+                self.assertIs(generation, r.trn["vars"].get(r.generation))
+                if change in ("country", "receipt"):
+                    self.assertEqual("admitted", actor["vars"][r.bound]["id"])
+
+    def test_only_the_current_busy_offer_can_rotate_for_retry(self):
+        r = Crackdown()
+        old = r.open()
+        self.assertFalse(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+        launch = field(r.effects["sb_open_trn_zpb_crackdown_play"], "if")
+        self.assertTrue(r.condition(field(launch, "limit"), r.trn))
+        r.trn["is_at_war"] = True
+        self.assertFalse(r.condition(field(launch, "limit"), r.trn))
+        r.effect(r.dismiss, r.trn)
+        replacement = r.containers[r.container]
+        self.assertIsNot(old, replacement)
+        self.assertIn("sb_zpb_crackdown_dispatch_lease_var", replacement["vars"])
+        self.assertTrue(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+        r.effect(r.dismiss, r.trn)
+        self.assertIs(replacement, r.containers[r.container])
+        self.assertEqual(["sb_boer_conventions.150"], r.trn["events"])
+
+    def test_destroyed_receipt_cannot_claim_a_reopened_offer_as_legacy(self):
+        r = Crackdown()
+        old = r.open()
+        r.trn["is_at_war"] = True
+        r.effect(r.dismiss, r.trn)
+        held = r.scopes
+        self.assertNotIn("sb_zpb_held_receipt", held)
+        r.trn["is_at_war"] = False
+        r.scopes = {"root": r.trn}
+        replacement = r.open()
+        self.assertIsNot(old, replacement)
+        self.assertTrue(r.condition(field(r.launch, "trigger"), r.trn))
+        before = replacement["vars"].copy()
+
+        r.scopes = held
+        self.assertEqual(1, held["sb_zpb_held_receipt_tracked"])
+        self.assertTrue(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+        for answer in (r.launch, r.dismiss):
+            r.effect(answer, r.trn)
+            self.assertEqual([], r.plays)
+            self.assertEqual(["sb_boer_conventions.150"], r.trn["events"])
+            self.assertIs(replacement, r.containers[r.container])
+            self.assertIs(replacement, r.trn["vars"][r.generation])
+            self.assertEqual(before, replacement["vars"])
+
+    def test_stale_answers_cannot_rotate_a_replacement_or_foreign_receipt(self):
+        r = Crackdown()
+        old = r.open()
+        replacement = dict(vars=old["vars"].copy())
+        r.containers[r.container] = replacement
+        r.trn["vars"][r.generation] = replacement
+        self.assertIs(old, r.scopes["sb_zpb_held_receipt"])
+        self.assertTrue(r.condition(field(r.offer, "cancellation_trigger"), r.trn))
+        for actor in (r.trn, r.backer):
+            r.effect(r.dismiss, actor)
+            r.effect(r.launch, actor)
+            self.assertEqual([], r.plays)
+            self.assertIs(replacement, r.containers[r.container])
+        r.effect(r.notice, r.backer)
+        self.assertIs(replacement, r.containers[r.container])
+
+    def test_either_play_binding_protects_the_receipt_and_matching_receipt_alone_can_retire(self):
+        for holder in ("country", "receipt"):
+            r = Crackdown()
+            receipt = r.open()
+            actor = r.trn if holder == "country" else receipt
+            actor["vars"][r.bound] = dict(id="admitted")
+            r.close("invalid")
+            r.effect(r.dismiss, r.trn)
+            self.assertIs(receipt, r.containers[r.container])
+            del actor["vars"][r.bound], r.trn["vars"][r.active]
+            r.close("complete")
+            self.assert_retired(r)
 
 
 class FrontierTweaksTests(unittest.TestCase):
