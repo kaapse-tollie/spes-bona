@@ -170,15 +170,50 @@ class NataliaJoinRestriction(unittest.TestCase):
                 elif case == 'wrong_play_target': play['target'] = nal
                 self.assertTrue(self.allowed(rt, nal))
 
-    def test_native_joining_eligibility_is_preserved_after_removing_single_guard(self):
+
+class GazaDiplomaticPlayRules(unittest.TestCase):
+    rules = {
+        'can_start_diplomatic_plays_against': 'zz_sb_gaza_diplomatic_play_rules.txt',
+        'can_join_side_in_diplomatic_play': 'zz_sb_swazi_join_rules.txt',
+    }
+
+    def replacement(self, key):
+        source = (ROOT / 'common/scripted_rules' / self.rules[key]).read_text(encoding='utf-8-sig')
+        return statements(find_object(source, key, directive='REPLACE'))
+
+    def test_preserve_complete_native_rules_and_both_existing_join_restrictions(self):
         self.assertIsNotNone(GAME)
-        source = (ROOT / 'common/scripted_rules/zz_sb_swazi_join_rules.txt').read_text(encoding='utf-8-sig')
-        actual = statements(find_object(source, 'can_join_side_in_diplomatic_play', directive='REPLACE'))
-        expected = statements(find_object((GAME / 'common/scripted_rules/00_scripted_rules.txt').read_text(encoding='utf-8-sig'), 'can_join_side_in_diplomatic_play'))
-        self.assertEqual(('custom_tooltip', '=', [('text', '=', 'sb_natalia_swazi_defender_blocked_tt'),
-                                                ('sb_swazi_defender_join_allowed', '=', 'yes')]), actual[1])
-        self.assertEqual(('custom_tooltip', '=', [('text', '=', 'sb_chiefs_foreign_armies_excluded_tt'), ('sb_chiefs_foreign_join_allowed', '=', 'yes')]), actual[0])
-        self.assertEqual(expected, actual[2:])
+        native = (GAME / 'common/scripted_rules/00_scripted_rules.txt').read_text(encoding='utf-8-sig')
+        gaza = ('custom_tooltip', '=', [('text', '=', 'sb_gaza_consolidation_diplomatic_plays_blocked_tt'),
+                                        ('NOT', '=', [('has_journal_entry', '=', 'je_sb_consolidating_gaza')])])
+        chiefs = ('custom_tooltip', '=', [('text', '=', 'sb_chiefs_foreign_armies_excluded_tt'),
+                                          ('sb_chiefs_foreign_join_allowed', '=', 'yes')])
+        natalia = ('custom_tooltip', '=', [('text', '=', 'sb_natalia_swazi_defender_blocked_tt'),
+                                           ('sb_swazi_defender_join_allowed', '=', 'yes')])
+        for key in self.rules:
+            with self.subTest(rule=key):
+                guards = [gaza, chiefs, natalia] if key == 'can_join_side_in_diplomatic_play' else [gaza]
+                self.assertEqual(guards + statements(find_object(native, key)), self.replacement(key))
+
+    def test_only_the_initiator_or_joiner_is_restricted_until_the_journal_closes(self):
+        journal = 'je_sb_consolidating_gaza'
+        for key in self.rules:
+            guard = self.replacement(key)[:1]
+            for tag, target_active, enemy_active in product(('GZA', 'NGN'), (False, True), (False, True)):
+                with self.subTest(rule=key, tag=tag, target=target_active, enemy=enemy_active):
+                    rt = JoinRuntime([])
+                    actor = dict(id=tag, journals={journal})
+                    target = dict(id='POR', journals={journal} if target_active else set())
+                    enemy = dict(id='ZUL', journals={journal} if enemy_active else set())
+                    rt.scopes.update(root=actor, target_country=target, enemy_country=enemy, initiator=enemy)
+                    self.assertFalse(rt.condition(guard, actor))
+                    actor['journals'].remove(journal)
+                    self.assertTrue(rt.condition(guard, actor))
+                    # The defender is the target of an incoming play, never the initiating root.
+                    actor['journals'].add(journal)
+                    attacker = dict(id='GBR')
+                    rt.scopes.update(root=attacker, target_country=actor)
+                    self.assertTrue(rt.condition(guard, attacker))
 
 
 class ChiefdomsJoinRestriction(unittest.TestCase):

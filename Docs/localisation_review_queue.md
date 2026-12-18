@@ -1275,3 +1275,9 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (Day-0 fram
 | `localization/english/sb_zulu_glossary_l_english.yml` | `glossary_sb_izinduna` | Native 1.15 glossary title for Izinduna. |
 | `localization/english/sb_zulu_glossary_l_english.yml` | `glossary_sb_izinduna_desc` | Native 1.15 glossary entry explaining izinduna / induna across Zulu, Swazi, and Gaza kingdoms. |
 | `localization/english/replace/sb_effects_l_english.yml` | `ADD_TREASURY_EFFECT_FIRST_POSITIVE` | Vanilla treasury-gain tooltip override removing the stray article `a`. |
+
+## Gaza diplomatic play restriction — 17 December 2026
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidation_diplomatic_plays_blocked_tt` | Scripted-rule tooltip blocking Gaza from starting or joining diplomatic plays while `je_sb_consolidating_gaza` is active. |

@@ -3279,15 +3279,32 @@
       }
     },
     {
+      "mod_path": "common/scripted_rules/zz_sb_gaza_diplomatic_play_rules.txt",
+      "directive": "REPLACE",
+      "key": "can_start_diplomatic_plays_against",
+      "mod_object_sha256": "653be18ad9ad2a93cacf77048b7facd6d2cb0fabe7e1221b8f9b8f9fed46264b",
+      "scope": "Diplomatic play initiator during Gaza consolidation",
+      "intent": "Block only an initiator with the active Gaza journal. Preserve Vanilla 1.15.3 eligibility, including plays targeting Gaza.",
+      "load_order": "keyed replacement; last effective REPLACE wins",
+      "owner": "Spes Bona maintainers",
+      "rebase_date": "2026-12-17",
+      "upstream": {
+        "path": "common/scripted_rules/00_scripted_rules.txt",
+        "key": "can_start_diplomatic_plays_against",
+        "file_sha256": "f01709c5a1855edcb2bff3727cbb0d2136b4de51f05b5281e1b3938acc9e4192",
+        "object_sha256": "54a1a40be8a4247f00d582181e38ab34a221e5e3a9f0bd5e54d11c3e10a80f9c"
+      }
+    },
+    {
       "mod_path": "common/scripted_rules/zz_sb_swazi_join_rules.txt",
       "directive": "REPLACE",
       "key": "can_join_side_in_diplomatic_play",
-      "mod_object_sha256": "874c657addfee55c1522149e78cf784df33bf1a70c6feff046835f56678005d4",
-      "scope": "Natalia joining the Swazi defending side in the authenticated scripted ZUL\u2013SWZ play",
-      "intent": "Preserve the complete Vanilla 1.15.0 side-joining rule; add only sb_swazi_defender_join_allowed with a visible reason. Native body parity is source-tested. Manual, AI/sway and automatic participation still require DP replay. Chiefdoms refinement: exclude foreign joins to the exact test-only local constitutional conflict.",
+      "mod_object_sha256": "38b4212917eeec0f25e5dd666bc6f5f99c23b13f3d2bb356f3ed937514560a70",
+      "scope": "Diplomatic play joiner during Gaza consolidation, the Chiefdoms conflict and Natalia's intervention on the Swazi side",
+      "intent": "Block joiners with the active Gaza journal. Retain the Chiefdoms foreign intervention and Natalia–Swazi defender restrictions and all Vanilla 1.15.3 conditions.",
       "load_order": "keyed replacement; last effective REPLACE wins",
       "owner": "Spes Bona maintainers",
-      "rebase_date": "2026-11-10",
+      "rebase_date": "2026-12-17",
       "upstream": {
         "path": "common/scripted_rules/00_scripted_rules.txt",
         "key": "can_join_side_in_diplomatic_play",

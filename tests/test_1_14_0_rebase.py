@@ -44,7 +44,7 @@ class RebaseTests(unittest.TestCase):
         )
         self.assertEqual(3, inventory["schema_version"])
         self.assertEqual(50, len(inventory["same_path_files"]))
-        self.assertEqual(167, len(inventory["keyed_overrides"]))
+        self.assertEqual(168, len(inventory["keyed_overrides"]))
         self.assertEqual(21, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
         self.assertEqual(8, len(inventory["localization_replace_files"]))
@@ -110,6 +110,8 @@ class RebaseTests(unittest.TestCase):
         }
         v023_dec17_keyed = {
             ("common/decrees/zz_sb_institutions_social_mobility.txt", "REPLACE", "decree_promote_social_mobility"),
+            ("common/scripted_rules/zz_sb_gaza_diplomatic_play_rules.txt", "REPLACE", "can_start_diplomatic_plays_against"),
+            ("common/scripted_rules/zz_sb_swazi_join_rules.txt", "REPLACE", "can_join_side_in_diplomatic_play"),
         }
         v023_dec17_collisions = {
             ("localization/english/replace/sb_effects_l_english.yml", "ADD_TREASURY_EFFECT_FIRST_POSITIVE"),
@@ -181,9 +183,7 @@ class RebaseTests(unittest.TestCase):
                 "common/political_movements/zz_sb_minority_rights_movement_override.txt",
                 "common/political_movements/zzz_sb_cape_political_movement_overrides.txt",
                 "common/political_movements/zzz_sb_chiefdoms_uprising_overrides.txt",
-                "common/scripted_rules/zz_sb_swazi_join_rules.txt",
             } else "2026-11-07" if entry.get("mod_path") in {
-                "common/scripted_rules/zz_sb_swazi_join_rules.txt",
                 "common/laws/zz_sb_law_journal_readiness.txt",
                 "common/scripted_effects/zz_sb_law_journal_readiness_effects.txt",
             } else "2026-11-05")

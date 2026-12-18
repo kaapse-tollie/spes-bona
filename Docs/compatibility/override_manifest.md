@@ -27,7 +27,7 @@ On Depro's development machine, the canonical CMF path is `/Users/depro/Document
 The current lock covers:
 
 - `50` exact-path files;
-- `167` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
+- `168` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
 - `21` intentionally changed state-region blocks;
 - one registered additive `zz_` override;
 - eight localisation replace files and key-level pins for 21 Vanilla key collisions;
