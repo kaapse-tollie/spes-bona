@@ -4,20 +4,18 @@
 # Smaller and less militarised than Zulu but maintained independence until British protectorate (1903).
 # This override removes the vanilla Highveld JE and adjusts the eastern
 # highveld setup for the mod's regional content.
-# Setup stays conservative relative to ZUL while retaining the documented
-# Delagoa Bay trade capacity and the mod's narrower Swazi military profile.
+# The Swazi military profile remains narrower than ZUL's.
 COUNTRIES = {
 	c:SWZ ?= {
 		# Tier 6 tech: pre-industrial Nguni society, similar to ZUL.
 		effect_starting_technology_tier_6_tech = yes
-		# Delagoa Bay exchange was established before Dingane imposed an external
-		# blockade in 1834; imported access does not imply domestic manufacture.
-		add_technology_researched = international_trade
+		# Dingane's blockade disrupted trade with Delagoa Bay in 1834.
+		# In 1836, tributary barter still fell short of global market integration.
+		# Firearms arrived in bulk in the 1850s–1870s.
 
 		# Traditional politics: monarchy under the Ngwenyama (king) and Ndlovukazi (queen mother).
-		# For unrecognized countries this effect supplies Mercantilism, representing
-		# controlled exchange without turning a Zulu blockade into a Swazi policy.
 		effect_starting_politics_traditional = yes
+		activate_law = law_type:law_isolationism
 		activate_law = law_type:law_sb_amabutho_system
 		# Swazi power rested on age-regiment musters and rapid local defense more
 		# than on a large permanent standing army. The Amabutho System and starting

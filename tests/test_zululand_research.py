@@ -56,6 +56,23 @@ class ZululandResearchTests(unittest.TestCase):
         self.assertEqual(field(field(field(fallback, "limit"), "NOT"), "has_global_variable"),
                          "sb_zululand_archived_tech_count")
 
+    def test_restored_zulu_trade_law_follows_research_including_the_legacy_fallback(self):
+        baseline = definition(INTERWAR, BASELINE)
+        fallback = field(baseline, "else_if")
+        self.assertEqual([("effect_starting_technology_tier_6_tech", "=", "yes")], fallback[1:])
+        self.assertNotIn(("add_technology_researched", "=", "international_trade"), list(walk(baseline)))
+        politics = baseline.index(("effect_starting_politics_traditional", "=", "yes"))
+        branch, _, body = baseline[politics + 1]
+        self.assertEqual("if", branch)
+        isolation = ("activate_law", "=", "law_type:law_isolationism")
+        self.assertEqual([isolation], body[1:])
+        self.assertEqual(1, list(walk(baseline)).count(isolation))
+        gate = field(body, "limit")
+        trade = ("has_technology_researched", "=", "international_trade")
+        self.assertEqual([trade], list(atoms_in(gate)))
+        for researched in (False, True):
+            self.assertEqual(not researched, evaluate(gate, {repr(trade): researched}))
+
     def test_snapshot_updates_on_discovery_or_a_different_main_zul(self):
         gate = field(field(definition(RESEARCH, ARCHIVE), "if"), "limit")
         def eligible(*, recorded=True, same_country=True, same_count=True,

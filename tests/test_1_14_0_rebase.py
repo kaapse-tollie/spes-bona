@@ -117,6 +117,11 @@ class RebaseTests(unittest.TestCase):
         v023_dec17_collisions = {
             ("localization/english/replace/sb_effects_l_english.yml", "ADD_TREASURY_EFFECT_FIRST_POSITIVE"),
         }
+        v023_4_dec18_paths = {
+            "common/history/countries/gza - gaza.txt",
+            "common/history/countries/swz - swaziland.txt",
+            "common/history/countries/zul - zulu.txt",
+        }
         a1_paths = {
             "common/history/pops/04_subsaharan_africa.txt",
             "common/history/population/kzm - kazembe.txt",
@@ -124,6 +129,9 @@ class RebaseTests(unittest.TestCase):
             "map_data/state_regions/04_subsaharan_africa.txt",
         }
         for entry in reviewed_entries:
+            if entry.get("path") in v023_4_dec18_paths:
+                self.assertEqual("2026-12-18", entry["rebase_date"], entry)
+                continue
             if (
                 entry.get("path") in v023_dec17_paths
                 or (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v023_dec17_keyed
