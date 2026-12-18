@@ -1241,7 +1241,7 @@ New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.0
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_leakage_tt` | Tributary Compact warning detailing 15-month 1,000-captive leakage, +0.5% local radicals, and +3% 15-month subject minority movement Activism. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_frontier_withdrawn_tt` | Fallback tooltip when Portugal no longer holds frontier territory upon answering `sb_gaza.040`. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_stage_1_incorporation_lock` | Stage 1 Zambezia incorporation prohibition modifier name. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_direct_administration` | Direct Administration compact modifier name (+100 Bureaucracy cost, −400 Authority). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_direct_administration` | Direct Administration compact modifier name (+100 Bureaucracy cost, −75% Authority). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_courts` | Tributary Courts compact modifier name (−200 Influence). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_northern_seat_grievance` | Move North 24-month Tsonga movement Activism modifier name (+5%). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_clandestine_grievance` | 15-month clandestine-raid subject minority movement Activism modifier name (+3%). |

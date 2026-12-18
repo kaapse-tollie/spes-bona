@@ -1165,7 +1165,7 @@ class ConsolidationTests(GazaTestCase):
                 self.assertEqual(2, len(rt.north['add_radicals_in_state']))
                 self.assertEqual(24, g['movements'][0]['modifiers']['sb_gaza_northern_seat_grievance'])
                 self.assertNotIn('sb_gaza_northern_seat_grievance', g['movements'][1]['modifiers'])
-        self.modifier('sb_gaza_direct_administration', country_bureaucracy_cost_add='100', country_authority_add='-400')
+        self.modifier('sb_gaza_direct_administration', country_bureaucracy_cost_add='100', country_authority_mult='-0.75')
         self.modifier('sb_gaza_tributary_courts', country_influence_add='-200')
         self.modifier('sb_gaza_northern_seat_grievance', political_movement_radicalism_add='0.05')
 

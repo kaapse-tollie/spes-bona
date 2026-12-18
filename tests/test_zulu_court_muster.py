@@ -216,7 +216,7 @@ class MusterContracts(unittest.TestCase):
         self.assertNotIn('state_sell_orders_grain_add',fields)
         for name in (AI_SUPPLY,AI_MUSTER):
             ai={k:v for k,_,v in modifiers[name]}
-            self.assertAlmostEqual(.05,1+float(ai['unit_supply_consumption_mult']))
+            self.assertAlmostEqual(.01,1+float(ai['unit_supply_consumption_mult']))
             self.assertEqual(relief,float(ai['state_food_security_add']))
             self.assertEqual([(throughput,'=','0.25')],[node for node in modifiers[name] if node[0]==throughput])
             self.assertNotIn('state_sell_orders_grain_add',ai)

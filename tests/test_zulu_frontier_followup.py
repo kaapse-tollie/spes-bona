@@ -2,6 +2,7 @@
 
 Native shipment accounting, portrait rendering and scheduling remain DP checks.
 """
+from decimal import Decimal
 from pathlib import Path
 import unittest
 
@@ -262,6 +263,29 @@ class SwaziTimingTests(unittest.TestCase):
 
 
 class FirearmsSupplyTests(unittest.TestCase):
+    def test_all_sixty_defence_tiers_preserve_the_other_five_penalties(self):
+        source = (ROOT / 'common/static_modifiers/sb_firearms_modifiers.txt').read_text(encoding='utf-8-sig')
+        tiers = [(k, v) for k, _, v in statements('modifiers = {' + source + '}')
+                 if k.startswith('sb_iron_age_weapons')]
+        names = ['sb_iron_age_weapons'] + [f'sb_iron_age_weapons_{m}' for m in range(1, 60)]
+        self.assertCountEqual(names, [k for k, _ in tiers])
+        modifiers = dict(tiers)
+        for month, name in enumerate(names):
+            with self.subTest(month=month):
+                remaining = Decimal(60 - month) / 60
+                offence = round(Decimal('-0.50') * remaining, 4)
+                # The original kill and recovery series rounds the fraction first.
+                casualties = round(Decimal('-0.75') * round(remaining, 3), 4)
+                expected = {
+                    'unit_defense_mult': round(Decimal('-0.40') * remaining, 4),
+                    'unit_offense_mult': offence,
+                    'unit_kill_rate_add': casualties,
+                    'unit_recovery_rate_add': casualties,
+                    'country_military_wages_mult': offence,
+                    'country_military_tech_research_speed_mult': Decimal('-0.25'),
+                }
+                self.assertCountEqual(expected.items(), [(k, Decimal(v)) for k, _, v in modifiers[name] if k != 'icon'])
+
     def test_dynastic_rebel_inherits_supply_progress_before_journal_initialisation(self):
         for inherited_journal in (False,True):
             rt=FrontierRuntime()
