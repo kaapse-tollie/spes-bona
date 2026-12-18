@@ -19,6 +19,8 @@ sb_on_sta_country_formed = {
 	}
 	effect = {
 		set_variable = sb_sta_birth_of_new_nation_fired_var
+		if = { limit = { has_variable = sb_bst_cap_disarmament_pending_var } remove_variable = sb_bst_cap_disarmament_pending_var }
+		if = { limit = { has_variable = sb_bst_cap_disarmament_wait_var } remove_variable = sb_bst_cap_disarmament_wait_var }
 		trigger_event = { id = sb_formation.010 popup = yes }
 	}
 }

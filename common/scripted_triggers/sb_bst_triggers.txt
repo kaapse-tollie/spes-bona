@@ -145,8 +145,33 @@ sb_cap_has_bst_subject_for_disarmament = {
 	sb_cap_is_self_governing_colony = yes
 	c:BST ?= {
 		is_country_alive = yes
-		is_direct_subject_of = root
+		exists = c:CAP
+		is_direct_subject_of = c:CAP
 		is_subject_type = subject_type_puppet
+	}
+}
+
+# The historical reservation survives a temporary inability to start a play.
+sb_cap_has_pending_bst_disarmament = {
+	sb_cap_has_bst_subject_for_disarmament = yes
+	NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
+	c:BST ?= {
+		has_variable = sb_bst_cap_disarmament_pending_var
+		NOT = { has_variable = sb_bst_cap_disarmament_resolved_var }
+		NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
+	}
+}
+
+sb_cap_can_launch_bst_disarmament = {
+	sb_cap_has_pending_bst_disarmament = yes
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	aggressive_diplomatic_plays_permitted = yes
+	NOT = { has_variable = sb_bst_gun_war_launch_lease_var }
+	c:BST ?= {
+		NOT = { has_variable = sb_bst_cap_disarmament_wait_var }
+		is_at_war = no
+		is_active_in_diplomatic_play = no
 	}
 }
 

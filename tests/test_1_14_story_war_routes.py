@@ -2,6 +2,9 @@ from pathlib import Path
 import re
 import unittest
 
+from tests.test_not_grouping import definition, field
+from tests.test_v022b_union_and_federation import SettlementRuntime
+from tests.test_zulu_court_politics import definitions
 from tools import validate
 
 
@@ -66,6 +69,197 @@ def primary_war_goal(play: str) -> str:
     if match is None:
         raise AssertionError("play has no primary war_goal")
     return match.group(1)
+
+
+class GunWar(SettlementRuntime):
+    """Run the shipped monthly, popup and admission branches with a distinct play root."""
+    pending = "sb_bst_cap_disarmament_pending_var"
+    wait = "sb_bst_cap_disarmament_wait_var"
+    dispatch = "sb_bst_cap_disarmament_dispatch_pending_var"
+    popup = "sb_bst_cap_disarmament_popup_open_var"
+    lease = "sb_bst_gun_war_launch_lease_var"
+    resolved = "sb_bst_cap_disarmament_resolved_var"
+    crisis = "sb_bst_cap_annexation_crisis_var"
+    monthly = field(definition("common/on_actions/sb_bst_on_actions.txt", "sb_on_bst_monthly_pulse_country"), "effect")
+    event = definition("events/sb_bst_frontier_events.txt", "sb_bst_frontier.220")
+    choices = [v for k, _, v in event if k == "option"]
+    started = field(definition("common/on_actions/sb_diplomatic_play_on_action_handlers.txt",
+                               "sb_on_spes_bona_diplomatic_play_started"), "effect")
+
+    def __init__(self):
+        super().__init__()
+        self.triggers.update(definitions("common/scripted_triggers/sb_bst_triggers.txt"))
+        self.cap = self.scopes["root"] = self.country_for("CAP", alive=True, is_subject_type="subject_type_dominion")
+        self.bst = self.country_for("BST", alive=True, overlord=self.cap, is_subject_type="subject_type_puppet")
+        self.draws = self.launches = self.defences = 0
+        self.admit = False
+
+    def ref(self, key, scope, prev=None):
+        return self.scopes["root"] if key == "root" else super().ref(key, scope, prev)
+
+    def condition(self, nodes, scope, prev=None):
+        for node in nodes:
+            key, _, value = node
+            if key == "aggressive_diplomatic_plays_permitted":
+                passed = scope.get("permitted", True) == (value == "yes")
+            elif key == "is_diplomatic_play_type":
+                passed = scope["type"] == value
+            else:
+                passed = super().condition([node], scope, prev)
+            if not passed:
+                return False
+        return True
+
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key == "random_list":
+                self.draws += 1
+                self.effect(value[0][2], scope)
+            elif key == "set_variable" and isinstance(value, list) and any(k == "days" for k, _, _ in value):
+                scope["vars"][field(value, "name")] = int(field(value, "days"))
+            elif key == "create_diplomatic_play":
+                self.launches += 1
+                if self.admit:
+                    self.play = dict(type=field(value, "type"), vars={})
+                    self.callback(self.play, scope, self.ref(field(value, "target_country"), scope))
+            elif key == "sb_initialize_bst_gun_war_defence_for_play":
+                self.defences += 1
+            elif key not in ("add_war_goal", "name", "trigger", "default_option", "ai_chance"):
+                super().effect([node], scope, prev)
+
+    def callback(self, play, initiator, target):
+        saved = self.scopes
+        self.scopes = dict(root=play, initiator=initiator, target=target)
+        self.effect([n for n in self.started if "dp_sb_basotho_gun_war" in str(n)], play)
+        self.scopes = saved
+
+    def pulse(self, actor=None):
+        self.scopes["root"] = actor or self.cap
+        self.effect([n for n in self.monthly if "sb_bst_cap_disarmament" in str(n)
+                     or "sb_bst_gun_war" in str(n)], self.scopes["root"])
+
+    def open(self):
+        self.bst["vars"][self.pending] = 1
+        self.pulse()
+        assert self.condition(field(self.event, "trigger"), self.cap)
+        self.effect(field(self.event, "immediate"), self.cap)
+
+
+class GunWarTests(unittest.TestCase):
+    def test_deadline_survives_temporary_wars_plays_and_permission_loss(self):
+        for actor, key in (("cap", "is_at_war"), ("bst", "is_at_war"), ("cap", "is_active_in_diplomatic_play"),
+                           ("bst", "is_active_in_diplomatic_play"), ("cap", "permitted")):
+            with self.subTest(actor=actor, key=key):
+                g = GunWar()
+                g.pulse()
+                self.assertEqual({g.pending: 1, g.wait: 365}, g.bst["vars"])
+                g.pulse()
+                self.assertNotIn("events", g.cap)
+                getattr(g, actor)[key] = key != "permitted"
+                del g.bst["vars"][g.wait]  # Simulate the country timer expiring.
+                g.pulse()
+                self.assertEqual({g.pending: 1}, g.bst["vars"])
+                self.assertNotIn("events", g.cap)
+                del getattr(g, actor)[key]
+                g.pulse()
+                self.assertEqual(14, g.cap["vars"][g.dispatch])
+                g.pulse()
+                self.assertEqual(["sb_bst_frontier.220"], g.cap["events"])
+                self.assertEqual(1, g.draws)
+                del g.cap["vars"][g.dispatch]
+                self.assertFalse(g.condition(field(g.event, "trigger"), g.cap))
+                g.pulse()
+                self.assertEqual(2, len(g.cap["events"]))
+
+    def test_basotho_pulse_retires_the_wait_even_if_the_cape_disappears(self):
+        for loss in ("CAP absent", "government", "overlord"):
+            with self.subTest(loss=loss):
+                g = GunWar()
+                g.pulse()
+                if loss == "CAP absent":
+                    del g.refs["c:CAP"]
+                elif loss == "government":
+                    g.cap["is_subject_type"] = "subject_type_puppet"
+                else:
+                    g.bst["overlord"] = g.country_for("GBR", alive=True)
+                g.pulse(g.bst)
+                self.assertEqual({}, g.bst["vars"])
+                self.assertEqual({}, g.cap["vars"])
+
+    def test_held_offer_cancels_on_independence_formation_crisis_or_resolution(self):
+        for loss in ("independence", "STA", "withdrawn", "Cape crisis", "BST crisis", "resolved"):
+            with self.subTest(loss=loss):
+                g = GunWar()
+                g.open()
+                self.assertEqual({g.popup: 120}, g.cap["vars"])
+                g.pulse()
+                self.assertEqual(["sb_bst_frontier.220"], g.cap["events"])
+                self.assertFalse(g.condition(field(g.event, "cancellation_trigger"), g.cap))
+                if loss == "independence":
+                    del g.bst["overlord"]
+                elif loss == "STA":
+                    g.bst["vars"].clear()
+                    g.refs["c:STA"] = g.refs.pop("c:BST")
+                    g.bst["id"] = "STA"
+                elif loss == "withdrawn":
+                    g.bst["vars"].clear()
+                elif loss == "Cape crisis":
+                    g.cap["vars"][g.crisis] = 1
+                else:
+                    g.bst["vars"][g.crisis if loss == "BST crisis" else g.resolved] = 1
+                self.assertTrue(g.condition(field(g.event, "cancellation_trigger"), g.cap))
+                for choice in g.choices:
+                    self.assertFalse(g.condition(field(choice, "trigger"), g.cap))
+                    g.effect(choice, g.cap)  # Even a stale click must be harmless.
+                self.assertEqual(0, g.launches)
+                self.assertEqual(loss == "resolved", g.resolved in g.bst["vars"])
+                g.cap["vars"].update({g.dispatch: 1, g.lease: 1})
+                g.pulse()
+                self.assertFalse({g.dispatch, g.popup, g.lease} & g.cap["vars"].keys())
+                if loss != "withdrawn":
+                    self.assertNotIn(g.pending, g.bst["vars"])
+
+    def test_failed_launch_retries_without_another_draw_then_refusal_closes_once(self):
+        g = GunWar()
+        g.open()
+        g.effect(g.choices[0], g.cap)
+        self.assertEqual(1, g.launches)
+        self.assertEqual({}, g.cap["vars"])
+        self.assertEqual({g.pending: 1, g.wait: 30}, g.bst["vars"])
+        g.effect(g.choices[1], g.cap)
+        g.pulse()
+        self.assertEqual(["sb_bst_frontier.220"], g.cap["events"])
+        del g.bst["vars"][g.wait]
+        g.pulse()
+        self.assertTrue(g.condition(field(g.event, "trigger"), g.cap))
+        g.effect(field(g.event, "immediate"), g.cap)
+        g.effect(g.choices[1], g.cap)
+        g.pulse()
+        self.assertEqual({g.resolved: 1}, g.bst["vars"])
+        self.assertEqual({}, g.cap["vars"])
+        self.assertEqual((0, 2), (g.draws, len(g.cap["events"])))
+
+    def test_only_exact_leased_play_can_admit_once_with_a_foreign_root(self):
+        g = GunWar()
+        g.open()
+        other = g.country_for("ORA", alive=True)
+        gun = dict(type="dp_sb_basotho_gun_war")
+        g.callback(gun, g.cap, g.bst)  # No launch lease.
+        g.cap["vars"][g.lease] = 1
+        g.callback(gun, g.cap, other)
+        g.callback(dict(type="dp_annex_war"), g.cap, g.bst)
+        self.assertEqual(0, g.defences)
+        del g.cap["vars"][g.lease]
+        g.admit = True
+        g.effect(g.choices[0], g.cap)
+        self.assertIs(g.play, g.bst["vars"]["sb_bst_gun_war_play_scope"])
+        self.assertEqual({g.crisis: 1}, g.cap["vars"])
+        self.assertEqual({g.crisis, g.resolved, "sb_bst_gun_war_play_scope"}, set(g.bst["vars"]))
+        g.callback(g.play, g.cap, g.bst)
+        g.effect(g.choices[0], g.cap)
+        g.pulse()
+        self.assertEqual((1, 1, 1), (g.launches, g.defences, len(g.cap["events"])))
 
 
 class StoryWarRouteTests(unittest.TestCase):

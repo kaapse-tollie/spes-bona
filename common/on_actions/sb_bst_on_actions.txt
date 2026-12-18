@@ -18,17 +18,6 @@ on_diplo_play_back_down = {
 
 sb_on_bst_monthly_pulse_country = {
 	effect = {
-		# A delayed Gun War reservation cannot survive CAP retagging, death, or loss
-		# of the exact BST subject relation.
-		if = {
-			limit = {
-				country_definition = cd:BST
-				has_variable = sb_bst_cap_disarmament_pending_var
-				NOT = { c:CAP ?= { is_country_alive = yes root = { is_direct_subject_of = c:CAP } } }
-			}
-			remove_variable = sb_bst_cap_disarmament_pending_var
-			c:CAP ?= { if = { limit = { has_variable = sb_bst_gun_war_launch_lease_var } remove_variable = sb_bst_gun_war_launch_lease_var } }
-		}
 		if = {
 			limit = {
 				sb_bst_oranje_frontier_actor = yes
@@ -108,20 +97,6 @@ sb_on_bst_monthly_pulse_country = {
 
 		if = {
 			limit = {
-				country_definition = cd:BST
-				is_country_alive = yes
-				is_subject = no
-				owns_entire_state_region = STATE_VRYSTAAT
-				NOT = { has_journal_entry = je_sb_sotho_tswana_nation }
-				NOT = { has_variable = sb_sotho_tswana_nation_completed_var }
-			}
-			add_journal_entry = {
-				type = je_sb_sotho_tswana_nation
-			}
-		}
-
-		if = {
-			limit = {
 				sb_has_boer_or_afrikaner_primary = yes
 				NOT = { has_variable = sb_ora_annexed_bst_var }
 				NOT = { has_variable = sb_settled_drakensberg_var }
@@ -145,27 +120,29 @@ sb_on_bst_monthly_pulse_country = {
 			}
 		}
 
+		# Either survivor can retire the reservation, including CAP after BST forms STA.
 		if = {
 			limit = {
-				country_definition = cd:CAP
-				c:BST ?= {
-					has_variable = sb_bst_cap_disarmament_pending_var
-				}
+				OR = { country_definition = cd:BST country_definition = cd:CAP }
 				OR = {
-					is_at_war = yes
-					NOT = { aggressive_diplomatic_plays_permitted = yes }
-					NOT = { sb_cap_has_bst_subject_for_disarmament = yes }
+					c:BST ?= { has_variable = sb_bst_cap_disarmament_pending_var }
+					has_variable = sb_bst_cap_disarmament_dispatch_pending_var
+					has_variable = sb_bst_cap_disarmament_popup_open_var
+					has_variable = sb_bst_gun_war_launch_lease_var
 				}
+				NOT = { c:CAP ?= { sb_cap_has_pending_bst_disarmament = yes } }
 			}
 			c:BST ?= {
-				remove_variable = sb_bst_cap_disarmament_pending_var
+				if = { limit = { has_variable = sb_bst_cap_disarmament_pending_var } remove_variable = sb_bst_cap_disarmament_pending_var }
+				if = { limit = { has_variable = sb_bst_cap_disarmament_wait_var } remove_variable = sb_bst_cap_disarmament_wait_var }
 			}
 			c:CAP ?= {
+				if = { limit = { has_variable = sb_bst_cap_disarmament_dispatch_pending_var } remove_variable = sb_bst_cap_disarmament_dispatch_pending_var }
+				if = { limit = { has_variable = sb_bst_cap_disarmament_popup_open_var } remove_variable = sb_bst_cap_disarmament_popup_open_var }
 				if = { limit = { has_variable = sb_bst_gun_war_launch_lease_var } remove_variable = sb_bst_gun_war_launch_lease_var }
 			}
 		}
-
-		if = {
+		else_if = {
 			limit = {
 				country_definition = cd:CAP
 				is_at_war = no
@@ -180,14 +157,24 @@ sb_on_bst_monthly_pulse_country = {
 			}
 			c:BST ?= {
 				set_variable = sb_bst_cap_disarmament_pending_var
+				random_list = {
+					1 = { set_variable = { name = sb_bst_cap_disarmament_wait_var days = 365 } }
+					1 = { set_variable = { name = sb_bst_cap_disarmament_wait_var days = 730 } }
+					1 = { set_variable = { name = sb_bst_cap_disarmament_wait_var days = 1095 } }
+					1 = { set_variable = { name = sb_bst_cap_disarmament_wait_var days = 1460 } }
+					1 = { set_variable = { name = sb_bst_cap_disarmament_wait_var days = 1825 } }
+				}
 			}
-			random_list = {
-				1 = { trigger_event = { id = sb_bst_frontier.220 days = 365 popup = yes } }
-				1 = { trigger_event = { id = sb_bst_frontier.220 days = 730 popup = yes } }
-				1 = { trigger_event = { id = sb_bst_frontier.220 days = 1095 popup = yes } }
-				1 = { trigger_event = { id = sb_bst_frontier.220 days = 1460 popup = yes } }
-				1 = { trigger_event = { id = sb_bst_frontier.220 days = 1825 popup = yes } }
+		}
+		else_if = {
+			limit = {
+				country_definition = cd:CAP
+				sb_cap_can_launch_bst_disarmament = yes
+				NOT = { has_variable = sb_bst_cap_disarmament_dispatch_pending_var }
+				NOT = { has_variable = sb_bst_cap_disarmament_popup_open_var }
 			}
+			set_variable = { name = sb_bst_cap_disarmament_dispatch_pending_var days = 14 }
+			trigger_event = { id = sb_bst_frontier.220 popup = yes }
 		}
 	}
 }

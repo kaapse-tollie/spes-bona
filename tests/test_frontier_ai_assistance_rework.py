@@ -551,6 +551,35 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         )
         self.assertNotIn("sb_schedule_trn_frontier_deployment_for_play", abandon)
 
+    def test_gun_war_wait_weights_and_defence_are_bound_to_single_admission(self):
+        from tests.test_not_grouping import definition, field, walk
+
+        monthly = definition("common/on_actions/sb_bst_on_actions.txt", "sb_on_bst_monthly_pulse_country")
+        route = definition("common/scripted_triggers/sb_bst_triggers.txt", "sb_cap_has_bst_subject_for_disarmament")
+        self.assertIn(("is_direct_subject_of", "=", "c:CAP"), field(route, "c:BST"))
+        wait = "sb_bst_cap_disarmament_wait_var"
+        draws = [v for k, _, v in walk(monthly) if k == "random_list" and wait in str(v)]
+        self.assertEqual(1, len(draws))
+        self.assertEqual(
+            [("1", wait, str(days)) for days in (365, 730, 1095, 1460, 1825)],
+            [(weight, field(timer, "name"), field(timer, "days"))
+             for weight, _, branch in draws[0] for k, _, timer in branch if k == "set_variable"],
+        )
+        self.assertEqual([[("id", "=", "sb_bst_frontier.220"), ("popup", "=", "yes")]],
+                         [v for k, _, v in walk(monthly) if k == "trigger_event" and "sb_bst_frontier.220" in str(v)])
+        event = definition("events/sb_bst_frontier_events.txt", "sb_bst_frontier.220")
+        self.assertFalse(any(k == "trigger_event" for k, _, _ in walk(event)))
+        self.assertEqual(["75", "25"], [field(field(v, "ai_chance"), "base") for k, _, v in event if k == "option"])
+        handler = definition("common/on_actions/sb_diplomatic_play_on_action_handlers.txt",
+                             "sb_on_spes_bona_diplomatic_play_started")
+        defence = "sb_initialize_bst_gun_war_defence_for_play"
+        self.assertEqual(1, sum(k == defence for k, _, _ in walk(handler)))
+        admission, = (v for k, _, v in field(handler, "effect") if k == "if" and defence in str(v))
+        self.assertIn(("has_variable", "=", "sb_bst_gun_war_launch_lease_var"), list(walk(field(admission, "limit"))))
+        steps = list(walk(admission))
+        self.assertLess(steps.index(("remove_variable", "=", "sb_bst_gun_war_launch_lease_var")),
+                        steps.index((defence, "=", "yes")))
+
     def test_trn_deployment_uses_only_committed_opponents_in_the_current_play(self):
         schedule = block(
             "common/scripted_effects/sb_frontier_ai_deployment_effects.txt",

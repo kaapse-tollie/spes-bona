@@ -545,12 +545,18 @@ class BirthOfANationTests(unittest.TestCase):
         event = block('events/sb_formation_events.txt', BIRTH)
         dispatch = field(block(FORMED, handler), 'effect')
         self.assertEqual(('set_variable', '=', FIRED), dispatch[0])
+        self.assertEqual('trigger_event', dispatch[-1][0])
         self.assertEqual('yes', field(field(dispatch, 'trigger_event'), 'popup'))
+        pending = 'sb_bst_cap_disarmament_pending_var'
+        wait = 'sb_bst_cap_disarmament_wait_var'
+        active = {'sb_bst_gun_war_play_scope', 'sb_bst_cap_annexation_crisis_var'}
         rt = FlagRuntime()
-        for tag in ('BST', 'STA', 'NGN', 'SAF'):
+        for tag, stale in product(('BST', 'STA', 'NGN', 'SAF'), (set(), {pending}, {wait}, {pending, wait})):
             country = rt.country_for(tag)
+            country['vars'].update(dict.fromkeys(stale | active, 1))
             for _ in range(2):
                 rt.dispatch(FORMED, 'on_country_formed', handler, country)
+            self.assertEqual(active | ({FIRED} if tag == 'STA' else stale), set(country['vars']))
             self.assertEqual(tag == 'STA', FIRED in country['vars'])
             self.assertEqual([BIRTH] if tag == 'STA' else [], country.get('events', []))
             self.assertEqual(tag == 'STA', rt.condition(field(event, 'trigger'), country))

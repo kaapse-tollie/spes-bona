@@ -29,6 +29,8 @@ FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558f
 SOTHO_TSWANA_COMPLETE_EFFECT = "63e70a372911bcccd03643565d7af2cac296c2931868425722d83bc507520520"
 SOTHO_TSWANA_COMPLETE_TRIGGER = "10f443e9961b0a69ecda618fe29b3425da70e9c378d87b234824d58637665a8d"
 SOTHO_TSWANA_RETAINED_FIELDS = "fab0ae82e4ccf971a1b00ebe3f10edf8c8640617c875d566c6b9918efce3ecf6"
+# Basotho victory retains .310 and leaves nationhood to Potential JE activation.
+BST_VICTORY_EFFECT = "1c1a3e3fb905dc6ad7c9b7b83ca6e6e4c5987cf04126e23139827b48fb15b1a9"
 # The policy report replaces the old score chain and retains the other 1.15 fields.
 RETIRED_CONSOLIDATION_FIELDS = "02f86461117848ff1b3e08bd8b3cdbe83f41b29e2f35f0456b39493a411509cb"
 # The retired entry no longer writes a separate consolidation receipt.
@@ -235,6 +237,9 @@ class JournalMigrationTests(unittest.TestCase):
                             elif (record['key'] == 'je_sb_sotho_tswana_nation'
                                   and (expected['kind'], key) == ('complete', 'effect_sha256')):
                                 value = SOTHO_TSWANA_COMPLETE_EFFECT
+                            elif (record['key'] == 'je_sb_bst_ora_frontier'
+                                  and (expected['kind'], key) == ('fail', 'effect_sha256')):
+                                value = BST_VICTORY_EFFECT
                             elif record['key'] == 'je_sb_bechuanaland_corridor':
                                 value = BECHUANALAND_CORRIDOR_OUTCOMES.get((expected['kind'], key), value)
                             elif record['key'] == 'je_sb_zpb_unity':
@@ -265,6 +270,17 @@ class JournalMigrationTests(unittest.TestCase):
                             self.assertEqual(value, digest(fields[field]), (record['key'], expected['kind'], key))
                         elif key in ('header', 'effect_header'):
                             self.assertEqual(value, fields[key])
+
+    def test_sotho_tswana_nation_activates_only_through_its_potential_entry(self):
+        journal = ROOT / 'common/journal_entries/1-07_sb_bst_frontier.txt'
+        for path in (journal, ROOT / 'common/on_actions/sb_bst_on_actions.txt'):
+            source = re.sub(r'#.*', '', path.read_text(encoding='utf-8-sig'))
+            self.assertNotRegex(source, r'\badd_journal_entry\s*=\s*\{[^{}]*\btype\s*=\s*je_sb_sotho_tswana_nation\b')
+        nation = definition(journal, 'je_sb_sotho_tswana_nation')
+        for key in ('is_shown_when_inactive', 'possible'):
+            self.assertIn(('country_definition', '=', 'cd:BST'), next(v for k, _, v in nation if k == key))
+        victory = outcome_nodes(definition(journal, 'je_sb_bst_ora_frontier'), 'fail')
+        self.assertEqual(['sb_bst_frontier.310'], [v for k, _, v in walk(victory) if k == 'id'])
 
     def test_no_legacy_callbacks_and_every_outcome_has_required_shape(self):
         legacy = {'complete', 'fail', 'invalid', 'on_complete', 'on_fail', 'on_invalid', 'on_timeout',

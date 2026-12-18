@@ -107,16 +107,6 @@ je_sb_bst_ora_frontier = {
 						sb_bst_holds_frontier_land = yes
 						NOT = { sb_bst_any_oranje_frontier_land_holder_exists = yes }
 					}
-					if = {
-						limit = {
-							owns_entire_state_region = STATE_VRYSTAAT
-							NOT = { has_journal_entry = je_sb_sotho_tswana_nation }
-							NOT = { has_variable = sb_sotho_tswana_nation_completed_var }
-						}
-						add_journal_entry = {
-							type = je_sb_sotho_tswana_nation
-						}
-					}
 					trigger_event = { id = sb_bst_frontier.310 days = 1 popup = yes }
 				}
 			}

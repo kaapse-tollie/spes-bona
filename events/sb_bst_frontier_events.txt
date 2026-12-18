@@ -334,47 +334,45 @@ sb_bst_frontier.220 = {
 	duration = 3
 
 	trigger = {
-		country_definition = cd:CAP
-		is_at_war = no
-		is_active_in_diplomatic_play = no
-		aggressive_diplomatic_plays_permitted = yes
-		sb_cap_has_bst_subject_for_disarmament = yes
-		NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
-		c:BST ?= {
-			has_variable = sb_bst_cap_disarmament_pending_var
-			NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
-			NOT = { has_variable = sb_bst_cap_disarmament_resolved_var }
-		}
+		has_variable = sb_bst_cap_disarmament_dispatch_pending_var
+		NOT = { has_variable = sb_bst_cap_disarmament_popup_open_var }
+		sb_cap_can_launch_bst_disarmament = yes
 	}
 
-	immediate = { }
+	immediate = {
+		remove_variable = sb_bst_cap_disarmament_dispatch_pending_var
+		# Outlast the three-month choice while bounding a lost popup.
+		set_variable = { name = sb_bst_cap_disarmament_popup_open_var days = 120 }
+	}
+
+	cancellation_trigger = {
+		OR = {
+			NOT = { has_variable = sb_bst_cap_disarmament_popup_open_var }
+			NOT = { sb_cap_has_pending_bst_disarmament = yes }
+		}
+	}
 
 	option = {
 		name = sb_bst_frontier.220.a
 		trigger = {
-			country_definition = cd:CAP
-			is_country_alive = yes
-			is_at_war = no
-			is_active_in_diplomatic_play = no
-			aggressive_diplomatic_plays_permitted = yes
-			sb_cap_has_bst_subject_for_disarmament = yes
-			NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
-			c:BST ?= {
-				is_country_alive = yes
-				is_at_war = no
-				is_active_in_diplomatic_play = no
-				has_variable = sb_bst_cap_disarmament_pending_var
-				NOT = { has_variable = sb_bst_cap_annexation_crisis_var }
-				NOT = { has_variable = sb_bst_cap_disarmament_resolved_var }
-			}
+			has_variable = sb_bst_cap_disarmament_popup_open_var
+			sb_cap_can_launch_bst_disarmament = yes
 		}
 		default_option = yes
-		set_variable = sb_bst_gun_war_launch_lease_var
-		create_diplomatic_play = { type = dp_sb_basotho_gun_war target_country = c:BST }
 		if = {
-			limit = { has_variable = sb_bst_gun_war_launch_lease_var }
-			remove_variable = sb_bst_gun_war_launch_lease_var
-			trigger_event = { id = sb_bst_frontier.220 days = 30 }
+			limit = {
+				has_variable = sb_bst_cap_disarmament_popup_open_var
+				sb_cap_can_launch_bst_disarmament = yes
+			}
+			set_variable = sb_bst_gun_war_launch_lease_var
+			create_diplomatic_play = { type = dp_sb_basotho_gun_war target_country = c:BST }
+			if = {
+				limit = { has_variable = sb_bst_gun_war_launch_lease_var }
+				remove_variable = sb_bst_gun_war_launch_lease_var
+				remove_variable = sb_bst_cap_disarmament_popup_open_var
+				if = { limit = { has_variable = sb_bst_cap_disarmament_dispatch_pending_var } remove_variable = sb_bst_cap_disarmament_dispatch_pending_var }
+				c:BST ?= { set_variable = { name = sb_bst_cap_disarmament_wait_var days = 30 } }
+			}
 		}
 		ai_chance = {
 			base = 75
@@ -391,10 +389,23 @@ sb_bst_frontier.220 = {
 
 	option = {
 		name = sb_bst_frontier.220.b
-		trigger = { country_definition = cd:CAP c:BST ?= { is_country_alive = yes has_variable = sb_bst_cap_disarmament_pending_var NOT = { has_variable = sb_bst_cap_disarmament_resolved_var } } }
-		c:BST ?= {
-			remove_variable = sb_bst_cap_disarmament_pending_var
-			set_variable = sb_bst_cap_disarmament_resolved_var
+		trigger = {
+			has_variable = sb_bst_cap_disarmament_popup_open_var
+			sb_cap_has_pending_bst_disarmament = yes
+		}
+		if = {
+			limit = {
+				has_variable = sb_bst_cap_disarmament_popup_open_var
+				sb_cap_has_pending_bst_disarmament = yes
+			}
+			c:BST ?= {
+				set_variable = sb_bst_cap_disarmament_resolved_var
+				remove_variable = sb_bst_cap_disarmament_pending_var
+				if = { limit = { has_variable = sb_bst_cap_disarmament_wait_var } remove_variable = sb_bst_cap_disarmament_wait_var }
+			}
+			remove_variable = sb_bst_cap_disarmament_popup_open_var
+			if = { limit = { has_variable = sb_bst_cap_disarmament_dispatch_pending_var } remove_variable = sb_bst_cap_disarmament_dispatch_pending_var }
+			if = { limit = { has_variable = sb_bst_gun_war_launch_lease_var } remove_variable = sb_bst_gun_war_launch_lease_var }
 		}
 		ai_chance = {
 			base = 25
