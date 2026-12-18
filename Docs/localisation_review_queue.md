@@ -1283,3 +1283,10 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (single-or-
 |---|---|---|
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidation_diplomatic_plays_blocked_tt` | Scripted-rule tooltip blocking Gaza from starting or joining diplomatic plays while `je_sb_consolidating_gaza` is active. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_opening_activism_surge` | Six-month opening activism-growth surge modifier name (`Fresh Conquest Unrest`, +500% activism growth). |
+
+## Patch 0.23.3 — 18 December 2026
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison` | Narrowly scoped Portuguese AI political strategy preserving African garrisons during fiscal strain or conflict. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison_desc` | Description of `ai_strategy_sb_portuguese_african_garrison`. |

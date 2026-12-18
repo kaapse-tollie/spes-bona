@@ -261,6 +261,34 @@ ai_strategy_sb_xhosa_frontier_defence = {
 	weight = { value = 10000 }
 }
 
+# 0.23.3 live playtest review: check retention of the two Sena battalions
+# and the return to ordinary political strategies when the crisis ends.
+ai_strategy_sb_portuguese_african_garrison = {
+	icon = "gfx/interface/icons/ai_strategy_icons/protect_region.dds"
+	type = political
+
+	wanted_army_size = { value = sb_portuguese_wanted_army_size_add }
+
+	possible = {
+		is_ai = yes
+		is_subject = no
+		country_definition = cd:POR
+		OR = {
+			has_state_in_state_region = STATE_LOURENCO_MARQUES
+			has_state_in_state_region = STATE_ZAMBEZIA
+			has_state_in_state_region = STATE_MOCAMBIQUE
+		}
+		sb_portuguese_wanted_army_size_add > 0
+		OR = {
+			has_journal_entry = je_devorismo
+			is_at_war = yes
+			is_active_in_diplomatic_play = yes
+		}
+	}
+
+	weight = { value = 10000 }
+}
+
 # Bounded support for the Portuguese colonial programme. It raises the desired
 # fleet rather than creating ships, and pressures only Kongo-held North Angola.
 ai_strategy_sb_portuguese_african_planning = {

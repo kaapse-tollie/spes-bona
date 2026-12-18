@@ -9,7 +9,7 @@ from tests.test_boer_leadership import AF, HENDRIK, SCHOEMAN, LeadershipRuntime,
 from tests.test_klip_river_refugees import COURT_EFFECTS, EFFECTS
 from tests.test_natal_zululand_gameplay_contract import object_block
 from tests.test_v022b_pillars_1_to_3 import FrontierB123Runtime, RandRuntime, nested
-from tests.test_zulu_court_politics import GAME, TRIGGERS, definitions
+from tests.test_zulu_court_politics import CourtRuntime, GAME, TRIGGERS, definitions
 from tests.test_zulu_institutions_laws import statements
 
 MIGRATION = definitions(TREK)
@@ -27,7 +27,7 @@ def completion(file, journal):
 
 
 class HistoryTests(unittest.TestCase):
-    def test_portuguese_armies_match_metropolitan_barracks_and_keep_their_hqs(self):
+    def test_portuguese_armies_keep_metropolitan_recruitment_with_sena_in_southern_africa(self):
         path = 'common/history/military_formations/00_military_formations_europe.txt'
 
         def allocations(source):
@@ -41,6 +41,10 @@ class HistoryTests(unittest.TestCase):
                         count = int(fields(unit)['count'])
                         levels[fields(unit)['state_region']] += count
                         size += count
+                if source == path and fields(formation)['name'] == 'Forcas_dos_Rios_de_Sena':
+                    self.assertCountEqual([('s:STATE_BEIRA', '1'), ('s:STATE_ALENTEJO', '1')],
+                                          [(fields(v)['state_region'], fields(v)['count'])
+                                           for k, _, v in formation if k == 'combat_unit'])
                 armies[fields(formation)['name']] = (fields(formation)['hq_region'], size)
             return levels, armies
 
@@ -49,7 +53,28 @@ class HistoryTests(unittest.TestCase):
         if GAME:
             self.assertEqual(allocations(GAME / path)[0], levels)
         self.assertEqual(('sr:region_equatorial_africa', 4), armies['Exercito_de_Angola'])
-        self.assertEqual(('sr:region_east_africa', 2), armies['Forcas_dos_Rios_de_Sena'])
+        self.assertEqual(21, sum(size for _, size in armies.values()))
+        self.assertEqual(('sr:region_southern_africa', 2), armies['Forcas_dos_Rios_de_Sena'])
+
+    def test_portuguese_garrison_only_fills_a_crisis_shortfall(self):
+        strategy = fields(definitions('common/ai_strategies/sb_ai_strategies.txt')[
+            'ai_strategy_sb_portuguese_african_garrison'])
+        name = 'sb_portuguese_wanted_army_size_add'
+        self.assertEqual('political', strategy['type'])
+        self.assertEqual([('value', '=', name)], strategy['wanted_army_size'])
+        self.assertCountEqual([
+            ('is_ai', '=', 'yes'), ('is_subject', '=', 'no'), ('country_definition', '=', 'cd:POR'),
+            ('OR', '=', [('has_state_in_state_region', '=', 'STATE_' + region)
+                         for region in ('LOURENCO_MARQUES', 'ZAMBEZIA', 'MOCAMBIQUE')]),
+            (name, '>', '0'),
+            ('OR', '=', [('has_journal_entry', '=', 'je_devorismo'), ('is_at_war', '=', 'yes'),
+                         ('is_active_in_diplomatic_play', '=', 'yes')]),
+        ], strategy['possible'])
+        bonus = definitions('common/script_values/sb_frontier_force_values.txt')[name]
+        rt = CourtRuntime([])
+        for target, marines in product((0, 18, 19, 20, 21, 40), (0, 1, 3)):
+            inputs = dict(wanted_army_size_script_value=target + marines, wanted_marines_size_script_value=marines)
+            self.assertEqual(max(0, 20 - target), rt.calc(bonus, inputs), (target, marines))
 
     def test_maritz_death_follows_the_original_character(self):
         template = 'ORA_gerrit_maritz'
