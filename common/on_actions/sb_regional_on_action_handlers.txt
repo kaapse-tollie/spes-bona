@@ -80,6 +80,7 @@ sb_on_klip_river_orphan_monthly = {
 		is_country_alive = yes
 		NOT = { country_definition = cd:NAL }
 		OR = {
+			has_variable = sb_klip_owner_tag_var
 			has_variable = sb_klip_river_county_creation_lease_var
 			has_variable = sb_klip_river_county_created_this_attempt_var
 			has_variable = sb_klip_river_secession_delivery_pending_var
@@ -89,11 +90,17 @@ sb_on_klip_river_orphan_monthly = {
 	effect = { sb_klip_river_recover_orphaned_generations = yes }
 }
 
-# Natal cannot run its settlement pulse after losing its last state.
+# Natal cannot run its settlement pulse after losing its last state. Only
+# the admitted counterparty also received the active marker at play start.
 sb_on_klip_river_zulu_exodus_monthly = {
 	trigger = {
-		country_definition = cd:ZUL
 		has_variable = sb_klip_river_punitive_active_var
+		OR = {
+			country_definition = cd:ZUL
+			country_definition = cd:SWZ
+			country_definition = cd:GZA
+			country_definition = cd:NGN
+		}
 		NOT = { c:NAL ?= { is_country_alive = yes } }
 		p:x279045.state.owner = this
 		NOR = {

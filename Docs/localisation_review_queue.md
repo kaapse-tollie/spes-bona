@@ -193,10 +193,10 @@ text explains the internal preservation; the only new key is the modifier name.
 
 | File | Key | Reason |
 |---|---|---|
-| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_060_tt` | Two Vanilla demands replace punitive annexation; event prose remains DP-reviewed. |
-| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_punitive_expedition_desc` | 17 October refusal-path consistency audit: describe Return State and Make Protectorate, replacing obsolete annexation wording. |
-| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_punitive_expedition_tooltip` | 17 October refusal-path consistency audit: name both demands and retain British backing. |
-| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_020_c_tt` | 17 October refusal-path consistency audit: align ZUL's refusal tooltip with NAL's existing two-demand tooltip. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_060_tt` | Updated in `0.23.3` (D1-B) to use dynamic `GetSbKlipOwnerName`/`Adj` (originally 17 October two-demand punitive tooltip; event prose remains DP-reviewed). |
+| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_punitive_expedition_desc` | Updated in `0.23.3` (D1-B) from Zulu to Nguni-held Natal / Nguni kingdom (originally 17 October Return State + Make Protectorate wording). |
+| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_punitive_expedition_tooltip` | Updated in `0.23.3` (D1-B) from Zulu to Nguni-held Natal / Nguni kingdom (retaining both demands and British backing). |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_020_c_tt` | Updated in `0.23.3` (D1-B) to use dynamic `sb_klip_owner_scope` name and adjective (aligned with NAL's two-demand punitive tooltip). |
 
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_zululand_boer_commitment_bar_tooltip` | Boer Commitment sources, threshold, and conditional settlement explanation. |
 | `localization/english/sb_zululand_settlement_l_english.yml` | `sb_zululand_chiefdom_balance_bar_tooltip` | Authority in Zululand live monthly drift breakdown. |
@@ -1288,10 +1288,37 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (single-or-
 
 New/updated `# ### TO REVIEW ###` event and journal namespaces: `sb_natal_interwar.039`, `je_sb_nguni_nation`, `je_sb_sotho_tswana_nation`.
 
+With DP's explicit `D1-B` authorisation, the 11 owner-referencing `sb_klip_river_county.*` namespaces (`.010`, `.020`, `.004`, `.030`, `.050`, `.060`, `.080`, `.081`, `.082`, `.090`, `.091`) replaced hardcoded Zulu names/adjectives with dynamic `sb_klip_owner_scope` / `GetSbKlipOwnerName` / `GetSbKlipOwnerAdj` calls while preserving `# ### REVIEWED ###` and refreshing only those 11 entries in `tools/reviewed_localization_baseline.json` (`.070` and `.075` untouched). Four previously queued non-event Klip River keys also updated in `0.23.3` (`sb_klip_river_county_020_c_tt`, `sb_klip_river_county_060_tt`, `dp_sb_klip_river_punitive_expedition_desc`, `dp_sb_klip_river_punitive_expedition_tooltip`) have their existing entries updated above to keep review-queue rows unique.
+
 | File | Key | Notes |
 |---|---|---|
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison` | Narrowly scoped Portuguese AI political strategy preserving African garrisons during fiscal strain or conflict. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_portuguese_african_garrison_desc` | Description of `ai_strategy_sb_portuguese_african_garrison`. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_zulu_muster` | Klip River northern Natal muster modifier name (unchanged wording, moved under non-event marker). |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_zulu_muster_desc` | Generalised from "Zulu regiments" to "Royal regiments" for ZUL/SWZ/GZA/NGN Klip River owners. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `ai_strategy_sb_klip_river_secession_resistance` | Klip River secession AI resistance strategy name. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `ai_strategy_sb_klip_river_secession_resistance_desc` | Generalised from "The Zulu court" to "The Nguni court". |
+| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_secession` | Klip River Secession diplomatic play name. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_secession_desc` | Generalised from "The Zulu kingdom" to "The Nguni kingdom". |
+| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_secession_tooltip` | Generalised from "The Zulu kingdom" to "The Nguni kingdom". |
+| `localization/english/sb_natal_crisis_l_english.yml` | `dp_sb_klip_river_punitive_expedition` | Natal Punitive Expedition diplomatic play name. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_live_name` | Live Klip River counterparty name custom-loc key. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_live_adj` | Live Klip River counterparty adjective custom-loc key. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_zul_name` | Dead-country fallback name for KwaZulu. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_zul_adj` | Dead-country fallback adjective for KwaZulu. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_swz_name` | Dead-country fallback name for eSwatini. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_swz_adj` | Dead-country fallback adjective for eSwatini. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_gza_name` | Dead-country fallback name for Gaza. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_gza_adj` | Dead-country fallback adjective for Gaza. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_ngn_name` | Dead-country fallback name for KwaNguni. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_owner_ngn_adj` | Dead-country fallback adjective for KwaNguni. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_010_tt` | Updated `.010.a` tooltip to use dynamic `sb_klip_owner_scope`. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_010_b_tt` | Updated `.010.b` tooltip to use dynamic `GetSbKlipOwnerAdj`. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_020_a_tt` | Updated `.020.a` tooltip to use dynamic `sb_klip_owner_scope`. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_020_b_tt` | Updated `.020.b` tooltip to use dynamic `sb_klip_owner_scope` adjective. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_004_a_tt` | Updated `.004.a` tooltip to use dynamic `sb_klip_owner_scope`. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_030_tt` | Updated `.030.a` tooltip to use dynamic `GetSbKlipOwnerName`. |
+| `localization/english/sb_natal_crisis_l_english.yml` | `sb_klip_river_county_050_tt` | Updated `.050.a` tooltip to use dynamic `GetSbKlipOwnerName`/`Adj`. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_uplift_land_border_tt` | Shared strict province land-border (root or subject) tooltip for all 6 brethren uplift decisions. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_xho_frontier_clear_tt` | Xhosa uplift story-safety tooltip (no pending Griqualand East or Cape–Xhosa frontier war delivery). |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplift_mtb_settled_tt` | Matabele uplift prerequisite tooltip (settled in Zambezi after opening trek). |

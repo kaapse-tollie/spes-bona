@@ -179,79 +179,96 @@ sb_desc_firearms_gain_10:0 "Gain #v +10%#! progress toward #bold Adoption of Fir
  KLR_FLAVOR_TEXT:0 "A short-lived Boer republic on the northern Natal frontier, established amid disputes between the Natal Colony, the Zulu kingdom, and the remaining trekker communities."
  Andries_Theodorus:0 "Andries Theodorus"
  klip_river_commando:0 "Klip River Commando"
- sb_klip_river_zulu_muster:0 "Northern Natal Muster"
- sb_klip_river_zulu_muster_desc:0 "Zulu regiments enter the northern Natal campaign with local guides, clear objectives, and firmer coordination between the royal army and its frontier allies."
- ai_strategy_sb_klip_river_secession_resistance:0 "Defend the Klip River Republic"
- ai_strategy_sb_klip_river_secession_resistance_desc:0 "The Zulu court has recognised the Klip River rebellion and will carry the confrontation with Natal Colony through to war."
-
- dp_sb_klip_river_secession:0 "Klip River Secession"
- dp_sb_klip_river_secession_desc:0 "The Zulu kingdom moves against Natal Colony in support of the Boer secession at Klip River."
- dp_sb_klip_river_secession_tooltip:0 "Open the [concept_diplomatic_play] over Klip River County. The Zulu kingdom leads the rebellion; Britain supports Natal Colony."
- dp_sb_klip_river_punitive_expedition:0 "Natal Punitive Expedition"
  # TO REVIEW (non-event/JE keys)
- dp_sb_klip_river_punitive_expedition_desc:0 "Natal Colony demands the return of the Zulu-held part of Natal and a [concept_protectorate] over the Zulu Kingdom after the northern boundary settlement is rejected."
- dp_sb_klip_river_punitive_expedition_tooltip:0 "Open the [concept_diplomatic_play] demanding the return of the Zulu-held part of Natal to Natal Colony and a [concept_protectorate] over the Zulu Kingdom. Britain will support Natal Colony."
+ sb_klip_river_zulu_muster:0 "Northern Natal Muster"
+ sb_klip_river_zulu_muster_desc:0 "Royal regiments enter the northern Natal campaign with local guides, clear objectives, and firmer coordination between the royal army and its frontier allies."
+ ai_strategy_sb_klip_river_secession_resistance:0 "Defend the Klip River Republic"
+ ai_strategy_sb_klip_river_secession_resistance_desc:0 "The Nguni court has recognised the Klip River rebellion and will carry the confrontation with Natal Colony through to war."
+
+ # TO REVIEW (non-event/JE keys)
+ dp_sb_klip_river_secession:0 "Klip River Secession"
+ dp_sb_klip_river_secession_desc:0 "The Nguni kingdom moves against Natal Colony in support of the Boer secession at Klip River."
+ dp_sb_klip_river_secession_tooltip:0 "Open the [concept_diplomatic_play] over Klip River County. The Nguni kingdom leads the rebellion; Britain supports Natal Colony."
+ dp_sb_klip_river_punitive_expedition:0 "Natal Punitive Expedition"
+ dp_sb_klip_river_punitive_expedition_desc:0 "Natal Colony demands the return of the Nguni-held part of Natal and a [concept_protectorate] over the Nguni kingdom after the northern boundary settlement is rejected."
+ dp_sb_klip_river_punitive_expedition_tooltip:0 "Open the [concept_diplomatic_play] demanding the return of the Nguni-held part of Natal to Natal Colony and a [concept_protectorate] over the Nguni kingdom. Britain will support Natal Colony."
+ sb_klip_owner_live_name:0 "[ROOT.Var('sb_klip_owner_scope').GetCountry.GetName]"
+ sb_klip_owner_live_adj:0 "[ROOT.Var('sb_klip_owner_scope').GetCountry.GetAdjective]"
+ sb_klip_owner_zul_name:0 "KwaZulu"
+ sb_klip_owner_zul_adj:0 "Zulu"
+ sb_klip_owner_swz_name:0 "eSwatini"
+ sb_klip_owner_swz_adj:0 "Swazi"
+ sb_klip_owner_gza_name:0 "Gaza"
+ sb_klip_owner_gza_adj:0 "Gaza"
+ sb_klip_owner_ngn_name:0 "KwaNguni"
+ sb_klip_owner_ngn_adj:0 "Nguni"
 
  # ### REVIEWED ###
  sb_klip_river_county.010.t:0 "The Colony's Northern Boundary"
- sb_klip_river_county.010.d:0 "The government at Pietermaritzburg has inherited a frontier that the old Natalia Volksraad never settled. Boer farms along the Klip River stand north of the line claimed by the Colony, while the Zulu court continues to regard the district as its own. Commissioners are ready to demand a final answer."
+ sb_klip_river_county.010.d:0 "The government at Pietermaritzburg has inherited a frontier that the old Natalia Volksraad never settled. Boer farms along the Klip River stand north of the line claimed by the Colony, while the [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] court continues to regard the district as its own. Commissioners are ready to demand a final answer."
  sb_klip_river_county.010.f:0 "'The respective boundaries between the territory of Natal and the Zoolah nation shall be defined...'\n— #italic Treaty between King Mpande and Henry Cloete, 5 October 1843#!"
  sb_klip_river_county.010.a:0 "Send the commissioners north."
  sb_klip_river_county.010.b:0 "Ratify the present boundary."
- sb_klip_river_county_010_tt:0 "[SCOPE.sCountry('sb_klip_zulu_scope').GetName] will answer Natal's demand over #bold Klip River County#!."
- sb_klip_river_county_010_b_tt:0 "We will recognise the present Natal-Zulu boundary."
+ # TO REVIEW (non-event/JE keys)
+ sb_klip_river_county_010_tt:0 "[SCOPE.sCountry('sb_klip_owner_scope').GetName] will answer Natal's demand over #bold Klip River County#!."
+ sb_klip_river_county_010_b_tt:0 "We will recognise the present Natal–[ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] boundary."
 
  # ### REVIEWED ###
  sb_klip_river_county.020.t:0 "The Klip River Question"
- sb_klip_river_county.020.d:0 "Commissioners from the newly established [SCOPE.sCountry('sb_klip_natal_scope').GetName] have asked the royal court to recognise the Mzinyathi as the Colony's northern boundary, placing the Klip River country under British rule. The Boer settlers beyond the Tugela make a rival offer: recognise a republic of their own, and they will stand between Natal and the Zulu heartland. The council must choose between peace with Britain, an alliance with the settlers, or reasserting our authority."
+ sb_klip_river_county.020.d:0 "Commissioners from the newly established [SCOPE.sCountry('sb_klip_natal_scope').GetName] have asked the royal court to recognise the Mzinyathi as the Colony's northern boundary, placing the Klip River country under British rule. The Boer settlers beyond the Tugela make a rival offer: recognise a republic of their own, and they will stand between Natal and the [SCOPE.sCountry('sb_klip_owner_scope').GetAdjective] heartland. The council must choose between peace with Britain, an alliance with the settlers, or reasserting our authority."
  sb_klip_river_county.020.f:0 "The Klip River affair became a three-sided contest in which the Zulu court, Boer settlers and the new British administration each tried to turn an uncertain frontier to its own advantage.\n— After Michał Leśniewski, #italic Chronology of the Klip River Affair of 1847#!"
  sb_klip_river_county.020.a:0 "Recognise the Mzinyathi boundary."
  sb_klip_river_county.020.b:0 "Recognise the Klip River Republic."
  sb_klip_river_county.020.c:0 "We will not bow to any settlers."
 
- sb_klip_river_county_020_a_tt:0 "#bold Klip River County#! will pass to [SCOPE.sCountry('sb_klip_natal_scope').GetName]. [SCOPE.sCountry('sb_klip_zulu_scope').GetName] will receive a #v 25-year#! [concept_truce] with Natal and Britain."
+ # TO REVIEW (non-event/JE keys)
+ sb_klip_river_county_020_a_tt:0 "#bold Klip River County#! will pass to [SCOPE.sCountry('sb_klip_natal_scope').GetName]. [SCOPE.sCountry('sb_klip_owner_scope').GetName] will receive a #v 25-year#! [concept_truce] with Natal and Britain."
  # TO REVIEW (non-event/JE keys)
  sb_klip_river_county_020_a_dynasty_tt:0 "[ROOT.GetCountry.GetName] loses #n 5#! Prerogative. [ROOT.GetCountry.GetRuler.GetFullName] gains the [GetCharacterTrait('cautious').GetName] [concept_character_trait] if not already Cautious, contributing #p +0.5#! monthly Prerogative."
 
- sb_klip_river_county_020_b_tt:0 "Boer separatists will establish #bold $KLR$#! with Zulu support. [SCOPE.sCountry('sb_klip_natal_scope').GetName] will attempt to suppress the new republic in a [concept_diplomatic_play]."
+ # TO REVIEW (non-event/JE keys)
+ sb_klip_river_county_020_b_tt:0 "Boer separatists will establish #bold $KLR$#! with [SCOPE.sCountry('sb_klip_owner_scope').GetAdjective] support. [SCOPE.sCountry('sb_klip_natal_scope').GetName] will attempt to suppress the new republic in a [concept_diplomatic_play]."
  # TO REVIEW (non-event/JE keys)
  sb_klip_river_county_020_b_dynasty_tt:0 "[ROOT.GetCountry.GetName] gains #p +5#! Prerogative. [ROOT.GetCountry.GetRuler.GetFullName] gains the [GetCharacterTrait('tactful').GetName] [concept_character_trait] if not already Tactful."
 
  # TO REVIEW (non-event/JE keys)
- sb_klip_river_county_020_c_tt:0 "#n [SCOPE.sCountry('sb_klip_natal_scope').GetName] will begin a punitive [concept_diplomatic_play] demanding the return of the Zulu-held part of Natal and a [concept_protectorate] over [SCOPE.sCountry('sb_klip_zulu_scope').GetName].#!"
+ sb_klip_river_county_020_c_tt:0 "#n [SCOPE.sCountry('sb_klip_natal_scope').GetName] will begin a punitive [concept_diplomatic_play] demanding the return of the [SCOPE.sCountry('sb_klip_owner_scope').GetAdjective]-held part of Natal and a [concept_protectorate] over [SCOPE.sCountry('sb_klip_owner_scope').GetName].#!"
 
  # TO REVIEW (non-event/JE keys)
  sb_klip_river_county_020_c_dynasty_tt:0 "[ROOT.GetCountry.GetName] gains #p +15#! Prerogative. [ROOT.GetCountry.GetRuler.GetFullName] gains the [GetCharacterTrait('ambitious').GetName] [concept_character_trait] if not already Ambitious."
 
  # ### REVIEWED ###
  sb_klip_river_county.004.t:0 "A Republic on the Klip"
- sb_klip_river_county.004.d:0 "The Boer settlers of the Klip River country have cast off the authority of Pietermaritzburg and proclaimed a republic under Andries Theodorus Spies. The Zulu court has recognised their cause and called the Zulu regiments to arms. Spies now appeals to the Volksraad for aid, promising that a restored Natalia will accept Bloemfontein's protection if the British are driven from the coast. The question is whether Boer fellowship is worth war with London."
+ sb_klip_river_county.004.d:0 "The Boer settlers of the Klip River country have cast off the authority of Pietermaritzburg and proclaimed a republic under Andries Theodorus Spies. The [SCOPE.sCountry('sb_klip_owner_scope').GetAdjective] court has recognised their cause and called the [SCOPE.sCountry('sb_klip_owner_scope').GetAdjective] regiments to arms. Spies now appeals to the Volksraad for aid, promising that a restored Natalia will accept Bloemfontein's protection if the British are driven from the coast. The question is whether Boer fellowship is worth war with London."
  sb_klip_river_county.004.f:0 "Andries Theodorus Spies addressed a proclamation to the 'Emigrants and Countrymen over Tugela' as British troops entered the Klip River country.\n— #italic 4 December 1847#!"
  sb_klip_river_county.004.a:0 "Stand with the Klip River Republic."
  sb_klip_river_county.004.b:0 "We will not fight Britain for Natal."
- sb_klip_river_county_004_a_tt:0 "[ROOT.GetCountry.GetName] will support [SCOPE.sCountry('sb_klip_county_scope').GetName] and the Zulu Kingdom against [SCOPE.sCountry('sb_klip_natal_scope').GetName] and Britain. If the coalition prevails, a reduced Natalia will become a [concept_protectorate] of [ROOT.GetCountry.GetName]."
+ # TO REVIEW (non-event/JE keys)
+ sb_klip_river_county_004_a_tt:0 "[ROOT.GetCountry.GetName] will support [SCOPE.sCountry('sb_klip_county_scope').GetName] and [SCOPE.sCountry('sb_klip_owner_scope').GetName] against [SCOPE.sCountry('sb_klip_natal_scope').GetName] and Britain. If the coalition prevails, a reduced Natalia will become a [concept_protectorate] of [ROOT.GetCountry.GetName]."
 
  # ### REVIEWED ###
  sb_klip_river_county.030.t:0 "The Mzinyathi Boundary"
- sb_klip_river_county.030.d:0 "The Zulu court has agreed to recognise the Mzinyathi as the northern boundary of the new British colony. The Klip River country will pass under the administration of Pietermaritzburg, and the agreement promises peace along Natal's northern frontier. For the Boer settlers beyond the Tugela, however, the settlement extinguishes the last hope of remaining outside British rule. Many are already preparing to cross the Drakensberg."
+ sb_klip_river_county.030.d:0 "The [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] court has agreed to recognise the Mzinyathi as the northern boundary of the new British colony. The Klip River country will pass under the administration of Pietermaritzburg, and the agreement promises peace along Natal's northern frontier. For the Boer settlers beyond the Tugela, however, the settlement extinguishes the last hope of remaining outside British rule. Many are already preparing to cross the Drakensberg."
  sb_klip_river_county.030.f:0 "'There shall be hence-forward and for ever peace and friendship.'\n— #italic Treaty between King Mpande and Henry Cloete, 5 October 1843#!"
  sb_klip_river_county.030.a:0 "Extend Natal to the Mzinyathi."
- sb_klip_river_county_030_tt:0 "Natal receives #bold Klip River County#!. Natal and Britain will sign a #v 25-year#! [concept_truce] with the Zulu Kingdom."
+ # TO REVIEW (non-event/JE keys)
+ sb_klip_river_county_030_tt:0 "Natal receives #bold Klip River County#!. Natal and Britain will sign a #v 25-year#! [concept_truce] with [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')]."
 
  # ### REVIEWED ###
  sb_klip_river_county.050.t:0 "The Klip River Insurrection"
- sb_klip_river_county.050.d:0 "The Klip River settlers have repudiated the authority of Pietermaritzburg and established an independent Boer government under Andries Theodorus Spies. The Zulu court has recognised their cause and called the Zulu regiments to arms. What began as a dispute over Natal's northern boundary has become a war for the colony: together, the insurgents and their Zulu allies intend to drive out the British administration and restore a Boer and Zulu control of the region."
+ sb_klip_river_county.050.d:0 "The Klip River settlers have repudiated the authority of Pietermaritzburg and established an independent Boer government under Andries Theodorus Spies. The [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] court has recognised their cause and called the [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] regiments to arms. What began as a dispute over Natal's northern boundary has become a war for the colony: together, the insurgents and their [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] allies intend to drive out the British administration and restore Boer and [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] control of the region."
  sb_klip_river_county.050.f:0 "Natal's officers warned that the colony possessed too few troops to take the offensive against the Zulu Kingdom, still less against the Zulu and Boer settlers together.\n— After E. F. Boys, #italic Opinion on the Military Situation in Natal, 16 July 1847#!"
  sb_klip_river_county.050.a:0 "The Empire will hold Natal."
- sb_klip_river_county_050_tt:0 "The Zulu Kingdom will begin an #bold Annexation#! [concept_diplomatic_play] against [ROOT.GetCountry.GetName] in support of $KLR$. Britain will support Natal; if Oranje has pledged aid to the boer cause, it will join the Zulu side."
+ # TO REVIEW (non-event/JE keys)
+ sb_klip_river_county_050_tt:0 "[ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')] will begin an #bold Annexation#! [concept_diplomatic_play] against [ROOT.GetCountry.GetName] in support of $KLR$. Britain will support Natal; if Oranje has pledged aid to the Boer cause, it will join the [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] side."
 
  # ### REVIEWED ###
  sb_klip_river_county.060.t:0 "The Security of Natal"
- sb_klip_river_county.060.d:0 "The Zulu court has rejected the proposed Mzinyathi boundary and refuses to cede the Klip River country. The Executive Council now declares that no agreement can secure Natal while the Zulu Kingdom retains the power to reopen the frontier at will. What began as a dispute over one district will be presented to Britain as proof that lasting peace requires the conquest of the county and subjugation of Zululand."
+ sb_klip_river_county.060.d:0 "The [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] court has rejected the proposed Mzinyathi boundary and refuses to cede the Klip River country. The Executive Council now declares that no agreement can secure Natal while [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')] retains the power to reopen the frontier at will. What began as a dispute over one district will be presented to Britain as proof that lasting peace requires the conquest of the county and subjugation of [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')]."
  sb_klip_river_county.060.f:0 "'He has practised, and is practising, the grossest deceit towards the British Government.'\n— William Harding, #italic on the Klip River affair, 1847#!"
- sb_klip_river_county.060.a:0 "Bring the Zulu's to heel."
+ sb_klip_river_county.060.a:0 "Bring [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')] to heel."
  # TO REVIEW (non-event/JE keys)
- sb_klip_river_county_060_tt:0 "[ROOT.GetCountry.GetName] will begin a punitive [concept_diplomatic_play] demanding the return of the Zulu-held part of Natal and a [concept_protectorate] over [SCOPE.sCountry('sb_klip_zulu_scope').GetName]."
+ sb_klip_river_county_060_tt:0 "[ROOT.GetCountry.GetName] will begin a punitive [concept_diplomatic_play] demanding the return of the [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')]-held part of Natal and a [concept_protectorate] over [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')]."
 
  # ### REVIEWED ###
  sb_klip_river_county.070.t:0 "Beyond British Rule"
@@ -267,31 +284,31 @@ sb_desc_firearms_gain_10:0 "Gain #v +10%#! progress toward #bold Adoption of Fir
 
  # ### REVIEWED ###
  sb_klip_river_county.080.t:0 "The Crown Follows North"
- sb_klip_river_county.080.d:0 "The Zulu court's refusal to cede the Klip river territory has ended with their subjugation under the British Empire. However, to the Colony's remaining Boer families, the victory offers no cause for celebration: the government they once fled in the distant Cape now rules the boundary territories they inhabit, and so once more wagons are already turning towards the Drakensberg."
+ sb_klip_river_county.080.d:0 "The [ROOT.GetCountry.GetCustom('GetSbKlipOwnerAdj')] court's refusal to cede the Klip river territory has ended with their subjugation under the British Empire. However, to the Colony's remaining Boer families, the victory offers no cause for celebration: the government they once fled in the distant Cape now rules the boundary territories they inhabit, and so once more wagons are already turning towards the Drakensberg."
  sb_klip_river_county.080.f:0 "'They would go further and still further away when our rule followed them.'\n— Anthony Trollope, #italic South Africa, 1878#!"
- sb_klip_river_county.080.a:0 "Britania shall bring order to Zululand."
+ sb_klip_river_county.080.a:0 "Britannia shall bring order to [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')]."
 
  # ### REVIEWED ###
  sb_klip_river_county.081.t:0 "The Empire Remains"
- sb_klip_river_county.081.d:0 "The war with the Zulu Kingdom has ended without a victor, and neither side has altered the frontier. For Natal's Boer families, however, the peace settles a more important question: British rule has survived, the Volksraad will not return, and Natalia will not be restored. Those unwilling to remain beneath London's rule are yoking their oxen and turning towards the Drakensberg."
+ sb_klip_river_county.081.d:0 "The war with [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')] has ended without a victor, and neither side has altered the frontier. For Natal's Boer families, however, the peace settles a more important question: British rule has survived, the Volksraad will not return, and Natalia will not be restored. Those unwilling to remain beneath London's rule are yoking their oxen and turning towards the Drakensberg."
  sb_klip_river_county.081.f:0 "'The continued emigration of the Boers... has been going on ever since it was taken possession of in 1842 by Her Majesty's troops.'\n— Stanger, Shepstone and Gibb, #italic Report on Natal, 28 December 1847#!"
  sb_klip_river_county.081.a:0 "So long..."
 
  # ### REVIEWED ###
  sb_klip_river_county.082.t:0 "The Wagons from Natal"
- sb_klip_river_county.082.d:0 "The Zulu victory has overthrown British rule in Natal, and no Boer republic has risen in its place. Unwilling to submit to Zulu rule, the remaining Boer families have crossed the Drakensberg with what livestock and possessions they could save. They now ask [ROOT.GetCountry.GetName] for land and protection."
+ sb_klip_river_county.082.d:0 "The [SCOPE.sCountry('sb_klip_owner_scope').GetAdjective] victory has overthrown British rule in Natal, and no Boer republic has risen in its place. Unwilling to submit to [SCOPE.sCountry('sb_klip_owner_scope').GetAdjective] rule, the remaining Boer families have crossed the Drakensberg with what livestock and possessions they could save. They now ask [ROOT.GetCountry.GetName] for land and protection."
  sb_klip_river_county.082.f:0 "'We had a time of hardship... All was gone.'\n— Daniel Pieter Bezuidenhout, #italic The Pioneer's Narrative#!"
  sb_klip_river_county.082.a:0 "Give them land among us."
 
  # ### REVIEWED ###
  sb_klip_river_county.090.t:0 "The Crown Beyond the Tugela"
- sb_klip_river_county.090.d:0 "British and colonial forces have crushed the Klip River Republic and defeated the Zulu Kingdom that came to its aid. The separatist government is dissolved, Zululand has been annexed, and Pietermaritzburg now governs the country beyond the Tugela. For the Boer families who took up arms to escape British rule, defeat leaves only submission or another trek across the Drakensberg."
+ sb_klip_river_county.090.d:0 "British and colonial forces have crushed the Klip River Republic and defeated [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')], which came to its aid. The separatist government is dissolved, [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')] has been annexed, and Pietermaritzburg now governs the country beyond the Tugela. For the Boer families who took up arms to escape British rule, defeat leaves only submission or another trek across the Drakensberg."
  sb_klip_river_county.090.f:0 "'In this way Natal was nearly cleared of Dutchmen in the year 1848.'\n— Anthony Trollope, #italic South Africa, 1878#!"
  sb_klip_river_county.090.a:0 "Those who will not submit may trek."
 
  # ### REVIEWED ###
  sb_klip_river_county.091.t:0 "The Klip River Republic Falls"
- sb_klip_river_county.091.d:0 "Colonial forces have broken the Klip River Republic and restored the county to the authority of Pietermaritzburg. The Zulu Kingdom has made a separate peace and survives beyond the Mzinyathi, but its intervention has not saved its Boer ally. Faced once more with British rule, the remaining settlers are abandoning their farms and preparing for the Drakensberg passes."
+ sb_klip_river_county.091.d:0 "Colonial forces have broken the Klip River Republic and restored the county to the authority of Pietermaritzburg. [ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')] has made a separate peace and survives beyond the Mzinyathi, but its intervention has not saved its Boer ally. Faced once more with British rule, the remaining settlers are abandoning their farms and preparing for the Drakensberg passes."
  sb_klip_river_county.091.f:0 "'The Dutch Boers on the Klip River ... are trekking across the Quattelamba or Drakenberg range of mountains to their friends on the other side.'\n— Sir John Hall, #italic Letter from Grahamstown, 10 January 1848#!"
  sb_klip_river_county.091.a:0 "There will be no republic on the Klip."
 

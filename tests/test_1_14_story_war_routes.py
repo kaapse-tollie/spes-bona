@@ -1126,8 +1126,9 @@ class StoryWarRouteTests(unittest.TestCase):
             "sb_klip_river_punitive_launch_lease_var",
             "name = sb_klip_river_secession_play_scope value = root",
             "name = sb_klip_river_punitive_play_scope value = root",
-            "holder = c:ZUL",
-            "target_country = c:NAL",
+            "holder = scope:target target_country = c:NAL",
+            "target_country = scope:initiator type = make_protectorate",
+            "c:NAL.var:sb_klip_owner_scope ?= this",
         ):
             self.assertIn(token, configure)
 
@@ -1139,9 +1140,8 @@ class StoryWarRouteTests(unittest.TestCase):
             "var:sb_klip_river_punitive_play_scope = scope:diplomatic_play",
             enforced,
         )
-        self.assertGreaterEqual(
-            back_down.count("var:sb_klip_river_secession_play_scope = root"), 2
-        )
+        self.assertEqual(2, len(re.findall(r"var:sb_klip_river_secession_play_scope \??= root", back_down)))
+        self.assertIn("scope:actor ?= { c:NAL.var:sb_klip_owner_scope ?= this }", back_down)
         self.assertEqual(
             back_down.count("var:sb_klip_river_punitive_play_scope = root"), 1
         )
@@ -1184,13 +1184,13 @@ class StoryWarRouteTests(unittest.TestCase):
 
         self.assertIn("target_state = scope:sb_klip_river_punitive_frozen_state", configure)
         self.assertIn("var:sb_klip_river_secession_frozen_state_scope ?= { owner", text(effects_path))
-        # Return State may merge/delete the old ZUL state object. Read provinces
+        # Return State may merge/delete the sponsor's state object. Read provinces
         # and the real subject relationship instead of that object's later owner.
         fulfilled = object_block(triggers_path, "sb_klip_river_punitive_demands_fulfilled")
         frontier = "sb_klip_river_natal_holds_frontier"
-        protectorate = "sb_klip_river_allied_zulu_protectorate"
+        protectorate = "sb_klip_river_is_allied_protectorate"
         self.assertIn(frontier + " = yes", fulfilled)
-        self.assertIn(protectorate + " = yes", fulfilled)
+        self.assertIn("var:sb_klip_owner_scope ?= { " + protectorate + " = yes }", fulfilled)
         self.assertIn("p:xBBCA32.state.owner = c:NAL", object_block(triggers_path, frontier))
         self.assertIn("is_direct_subject_of = c:NAL", object_block(triggers_path, protectorate))
         self.assertIn("is_subject_type = subject_type_protectorate", object_block(triggers_path, protectorate))

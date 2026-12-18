@@ -54,14 +54,29 @@ def script_value(value, state, actor, previous=None):
     return Decimal(value)
 
 
-def world():
-    return {'flags': {ACTIVE, ROUTE}, 'foreign_flags': {'GBR': set(), 'ZUL': {ACTIVE}},
+OWNER = 'sb_klip_owner_scope'
+SETTLEMENT = 'sb_klip_river_secession_settlement_pending_var'
+
+
+def world(sponsor='ZUL'):
+    return {'flags': set(), 'foreign_flags': {'GBR': set(), 'ZUL': set(), sponsor: set()},
+            'sponsor': sponsor, 'scopes': {},
             'date': '1850.6.6',
             'play_exists': True, 'subject_type': None, 'overlord': None,
             'natal_alive': True, 'natal_overlord': 'GBR', 'events': [],
-            'owners': {'xBBCA32': 'ZUL', 'xDE0EDE': 'NAL', 'x552449': 'NAL',
+            'owners': {'xBBCA32': sponsor, 'xDE0EDE': 'NAL', 'x552449': 'NAL',
                        'x279045': 'NAL'}, 'zulu_alive': True, 'zululand_owner': 'ZUL',
             'war': True, 'play': True}
+
+
+def punitive_world(sponsor='ZUL'):
+    state = world(sponsor)
+    state['flags'].update({ACTIVE, OWNER, 'sb_klip_owner_tag_var'})
+    if sponsor == 'ZUL':
+        state['flags'].add(ROUTE)
+    state['foreign_flags'][sponsor].add(ACTIVE)
+    variables(state, 'NAL')[OWNER] = sponsor
+    return state
 
 
 def subjugate(state, overlord='NAL'):
@@ -80,11 +95,23 @@ def trigger(name, state, actor='NAL', root='NAL'):
     return evaluate(expression(object_block(path, name)), state, actor, root)
 
 
+def reference(state, key, actor):
+    if key == 'this':
+        return actor
+    if key.startswith('c:'):
+        tag, _, tail = key[2:].partition('.')
+        return reference(state, tail, tag) if tail else tag
+    if key.startswith('scope:'):
+        return state['scopes'].get(key[6:])
+    assert key.startswith('var:'), key
+    return variables(state, actor).get(key[4:])
+
+
 def evaluate(nodes, state, actor='NAL', root='NAL'):
     def check(key, value):
         if key == 'OR':
             return any(evaluate([node], state, actor, root) for node in value)
-        if key == 'NOT':
+        if key in ('NOT', 'NOR'):
             return not any(evaluate([node], state, actor, root) for node in value)
         if key == 'AND':
             return evaluate(value, state, actor, root)
@@ -99,10 +126,15 @@ def evaluate(nodes, state, actor='NAL', root='NAL'):
             return state.get('hamu_founding', False) == (value == 'yes')
         if key.startswith('sb_'):
             return trigger(key, state, actor, root) == (value == 'yes')
-        if key.startswith('c:'):
-            return evaluate(value, state, key[2:], root)
+        if key.endswith(' >'):
+            return script_value(key[:-2], state, actor) > script_value(value, state, actor)
+        if key.startswith(('c:', 'var:', 'scope:')):
+            target = reference(state, key, actor)
+            if isinstance(value, list):
+                return target is not None and evaluate(value, state, target, root)
+            return target is not None and target == reference(state, value, actor)
         if key.startswith('p:'):
-            return state['owners'][key[2:].split('.')[0]] == value[2:]
+            return state['owners'][key[2:].split('.')[0]] == reference(state, value, actor)
         if key == 'country_definition':
             return value == 'cd:' + actor
         if key == 'has_global_variable':
@@ -111,8 +143,6 @@ def evaluate(nodes, state, actor='NAL', root='NAL'):
             return value in state.get('global_lists', {})
         if key == 'has_variable':
             return value in country_flags(state, actor)
-        if key.endswith(' >'):
-            return script_value(key[:-2], state, actor) > script_value(value, state, actor)
         if key == 'exists':
             if value == 'c:NAL':
                 return state['natal_alive']
@@ -120,7 +150,7 @@ def evaluate(nodes, state, actor='NAL', root='NAL'):
                 return value[11:] in state.get('globals', {})
             assert value == 'var:sb_klip_river_punitive_play_scope'
             return state['play_exists']
-        parents = {'NAL': state['natal_overlord'], 'ZUL': state['overlord']}
+        parents = {'NAL': state['natal_overlord'], state['sponsor']: state['overlord']}
         if key in ('is_direct_subject_of', 'is_subject_of'):
             expected = root if value.lower() == 'root' else value[2:]
             parent = parents.get(actor)
@@ -132,7 +162,7 @@ def evaluate(nodes, state, actor='NAL', root='NAL'):
                 parent = parents.get(parent)
             return False
         if key == 'is_subject_type':
-            return actor == 'ZUL' and state['subject_type'] == value
+            return actor == state['sponsor'] and state['subject_type'] == value
         if key == 'has_modifier':
             if isinstance(actor, dict):
                 return value in actor['modifiers']
@@ -191,8 +221,12 @@ def run_effect(name, state, actor='NAL', root='NAL', nodes=None, arguments=None,
                 if not taken and evaluate(condition, state, current, root):
                     execute([(k, v) for k, v in value if k != 'limit'], current, previous)
                     taken = True
-            elif key.startswith('c:'):
-                execute(value, key[2:], current)
+            elif key.startswith(('c:', 'var:', 'scope:')):
+                target = reference(state, key, current)
+                if target is not None:
+                    execute(value, target, current)
+            elif key == 'save_temporary_scope_as':
+                state['scopes'][value] = current
             elif key == 'owner':
                 execute(value, current['owner'], current)
             elif key == 'hidden_effect':
@@ -255,7 +289,7 @@ def run_effect(name, state, actor='NAL', root='NAL', nodes=None, arguments=None,
             elif key == 'clear_global_variable_list':
                 state.get('global_lists', {}).pop(value, None)
             elif key == 'transfer_subject':
-                assert value == 'c:ZUL'
+                assert reference(state, value, current) == state['sponsor']
                 if state.get('transfer_succeeds', True):
                     state['overlord'] = current
             elif key == 'change_subject_type':
@@ -306,18 +340,32 @@ class KlipPunitiveProtectorateTests(unittest.TestCase):
         punitive = nested_blocks(configure, 'else_if')[0]
         goals = [dict(expression(b)) for b in nested_blocks(punitive, 'add_war_goal')]
         natal = next(g for g in goals if g['holder'] == 'c:NAL')
-        self.assertEqual(('return_state', 'c:ZUL', 's:STATE_NATAL.region_state:ZUL', 'yes'),
+        self.assertIn('p:xBBCA32.state = { save_temporary_scope_as = sb_klip_river_punitive_owner_state }', punitive)
+        self.assertEqual(('return_state', 'scope:target', 'scope:sb_klip_river_punitive_owner_state', 'yes'),
                          tuple(natal[k] for k in ('type', 'target_country', 'target_state', 'primary_demand')))
-        counter = next(g for g in goals if g['holder'] == 'c:ZUL')
+        counter = next(g for g in goals if g['holder'] == 'scope:target')
         self.assertEqual('c:NAL', counter['target_country'])
         self.assertEqual('scope:sb_klip_river_punitive_frozen_state', counter['target_state'])
         self.assertNotIn('primary_demand', counter)
         self.assertIn('add_initiator_backers = { c:GBR }', punitive)
         self.assertNotIn('archive', punitive)
 
+    def test_only_a_zulu_protectorate_gets_the_zululand_government_choice(self):
+        for sponsor in ('ZUL', 'SWZ', 'GZA', 'NGN'):
+            state = punitive_world(sponsor)
+            state['owners']['xBBCA32'] = 'NAL'
+            subjugate(state)
+            run_effect('sb_klip_river_reconcile_punitive_settlement', state, root='foreign play')
+            self.assertIn(VICTORY, state['flags'])
+            self.assertNotIn(ACTIVE, state['foreign_flags'][sponsor])
+            notices = [event for event, _, _ in state['events']]
+            self.assertEqual(sponsor == 'ZUL', 'sb_natal_interwar.030' in notices)
+            self.assertIn('sb_klip_river_county.080', notices)
+            self.assertEqual(sponsor == 'ZUL', trigger('sb_natal_zulu_settlement_ready', state))
+
     def test_each_timer_order_requires_both_results_and_rechecks_reversal(self):
         for order in (('territory', 'protectorate'), ('protectorate', 'territory')):
-            state = world()
+            state = punitive_world()
             for index, demand in enumerate(order):
                 self.assertEqual('pending', selected_outcome(state))
                 self.assertFalse(trigger('sb_natal_zulu_settlement_ready', state))
@@ -341,7 +389,7 @@ class KlipPunitiveProtectorateTests(unittest.TestCase):
 
     def test_partial_terminal_results_never_become_success(self):
         for returned, protectorate in ((False, False), (True, False), (False, True)):
-            state = world()
+            state = punitive_world()
             if protectorate:
                 subjugate(state)
             if returned:
@@ -356,7 +404,7 @@ class KlipPunitiveProtectorateTests(unittest.TestCase):
                 final['flags'].discard(ACTIVE)
                 self.assertFalse(trigger('sb_natal_zulu_settlement_ready', final))
         evidence = object_block(EFFECTS, 'sb_klip_river_record_punitive_final_evidence')
-        state = world()
+        state = punitive_world()
         state['owners']['x279045'] = 'ZUL'
         defeat = nested_blocks(evidence, 'else_if')[0]
         self.assertTrue(evaluate(dict(expression(defeat))['limit'], state))
@@ -399,7 +447,7 @@ class KlipPunitiveProtectorateTests(unittest.TestCase):
     def test_british_goal_is_victory_but_does_not_open_natal_government_early(self):
         for ended in (False, True):
             with self.subTest(ended=ended):
-                state = world()
+                state = punitive_world()
                 state['owners']['xBBCA32'] = 'NAL'
                 subjugate(state, 'GBR')
                 if ended:
@@ -416,7 +464,7 @@ class KlipPunitiveProtectorateTests(unittest.TestCase):
         for monthly_first in (False, True):
             for choice in ('direct_natal_administration', 'thirteen_chiefdoms', 'subordinate_crown'):
                 with self.subTest(monthly_first=monthly_first, choice=choice):
-                    state = world()
+                    state = punitive_world()
                     state['flags'].add(ENDED)
                     state['owners']['xBBCA32'] = 'NAL'
                     subjugate(state, 'GBR')
@@ -442,7 +490,7 @@ class KlipPunitiveProtectorateTests(unittest.TestCase):
     def test_british_victory_requires_the_real_territory_and_subject_relationship(self):
         for missing in ('territory', 'protectorate', 'british_natal', 'allied_overlord'):
             with self.subTest(missing=missing):
-                state = world()
+                state = punitive_world()
                 state['flags'].add(ENDED)
                 state['owners']['xBBCA32'] = 'NAL'
                 subjugate(state, 'GBR')

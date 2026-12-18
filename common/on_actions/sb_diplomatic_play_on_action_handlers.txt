@@ -410,6 +410,10 @@ sb_on_spes_bona_diplomatic_play_started = {
 		# own markers and are excluded rather than inferred later by absence alone.
 		if = {
 			limit = {
+				NOR = {
+					is_diplomatic_play_type = dp_sb_klip_river_secession
+					is_diplomatic_play_type = dp_sb_klip_river_punitive_expedition
+				}
 				OR = { scope:initiator ?= { country_definition = cd:ZUL } scope:target ?= { country_definition = cd:ZUL } }
 				c:ZUL ?= {
 					is_country_alive = yes
@@ -1094,7 +1098,7 @@ sb_on_spes_bona_wargoal_enforced_by_timer = {
 			set_global_variable = { name = sb_natal_story_timed_winner_global_var value = scope:actor }
 			scope:actor = { trigger_event = { id = sb_natal_crisis.097 days = 1 } }
 		}
-		sb_klip_river_handle_wargoal_enforced = yes
+		scope:actor ?= { sb_klip_river_handle_wargoal_enforced = yes }
 		sb_bechuanaland_track_crisis_wargoal_enforcement = yes
 	}
 }
@@ -1103,7 +1107,7 @@ sb_on_spes_bona_wargoal_enforced = {
 	effect = {
 		# Klip's punitive path checks both actual demands; other story routes
 		# retain their provisional enforcement records and terminal resolvers.
-		sb_klip_river_handle_wargoal_enforced = yes
+		scope:actor ?= { sb_klip_river_handle_wargoal_enforced = yes }
 		sb_bechuanaland_track_crisis_wargoal_enforcement = yes
 		sb_bechuanaland_track_kimberley_warren_enforcement = yes
 		# Timer and assent callbacks are provisional. The terminal resolver also

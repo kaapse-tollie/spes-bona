@@ -96,7 +96,10 @@ sb_shelter_punitive_andries = {
 		set_global_variable = { name = sb_klip_sheltered_andries value = this }
 		if = { limit = { c:CAP ?= { is_country_alive = yes } } transfer_character = c:CAP }
 		else_if = { limit = { c:GBR ?= { is_country_alive = yes } } transfer_character = c:GBR }
-		else = { transfer_character = c:ZUL }
+		else_if = {
+			limit = { c:NAL.var:sb_klip_owner_scope ?= { is_country_alive = yes } }
+			transfer_character = c:NAL.var:sb_klip_owner_scope
+		}
 	}
 }
 
@@ -150,13 +153,16 @@ sb_acknowledge_klip_host_arrival = {
 
 # TRN scope. The political handoff is independent of the households' chosen host.
 sb_receive_klip_boer_return = {
-	# Older saves kept the ordinary departure on NAL and the punitive distribution on ZUL.
+	# The distribution receipt survives the loss of Natal and its owner reference.
 	if = {
 		limit = {
 			NOT = { has_global_variable = sb_klip_boers_departed }
 			OR = {
 				c:NAL ?= { has_variable = sb_klip_river_boer_flight_started_var }
 				c:ZUL ?= { has_variable = sb_klip_river_boer_population_moved_var }
+				c:SWZ ?= { has_variable = sb_klip_river_boer_population_moved_var }
+				c:GZA ?= { has_variable = sb_klip_river_boer_population_moved_var }
+				c:NGN ?= { has_variable = sb_klip_river_boer_population_moved_var }
 			}
 		}
 		set_global_variable = sb_klip_boers_departed
@@ -183,7 +189,8 @@ sb_receive_klip_boer_return = {
 				has_template = TRN_andries_pretorius
 				sb_active_boer_politician = yes
 				OR = {
-					owner ?= c:NAL owner ?= c:ZUL owner ?= c:ORA
+					owner ?= c:NAL owner ?= c:ORA
+					owner ?= { OR = { c:NAL.var:sb_klip_owner_scope ?= this has_variable = sb_klip_river_boer_population_moved_var } }
 					owner ?= c:TRN owner ?= c:ZPB owner ?= c:LYD
 					global_var:sb_klip_sheltered_andries ?= this
 				}

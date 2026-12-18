@@ -6,6 +6,9 @@ require fresh-game testing. It deliberately reads references from runtime script
 import re
 import unittest
 
+from tests.test_klip_river_colonial_delivery import Commission, EVENTS, GATES, OWNER, SITE, SPONSORS
+from tests.test_v022b_pillars_1_to_3 import direct, nested
+from tests.test_zulu_frontier_followup import block, field
 from tests.test_natal_zululand_gameplay_contract import (
     object_block, object_block_from_source, nested_blocks, named_option,
 )
@@ -33,16 +36,88 @@ def entry_captures(effect, current):
 
 
 class KlipRiverScopeContextTests(unittest.TestCase):
-    def test_zulu_response_creates_from_natal_owned_provinces(self):
+    def test_owner_change_even_to_another_sponsor_invalidates_both_held_choices(self):
+        for tag in SPONSORS:
+            for number in (20, 30):
+                for option in direct(EVENTS[number], 'option'):
+                    rt = Commission(tag)
+                    rt.effect(field(EVENTS[10], 'immediate'), rt.natal)
+                    self.assertIs(rt.sponsor, rt.natal['vars'][OWNER])
+                    actor = rt.sponsor if number == 20 else rt.natal
+                    rt.scopes = {'root': actor}
+                    self.assertTrue(rt.condition(field(EVENTS[number], 'trigger'), actor))
+                    rt.effect(field(EVENTS[number], 'immediate'), actor)
+                    court = [('sb_court_prepare_frontier_choice', 'ZUL')] if tag == 'ZUL' and number == 20 else []
+                    self.assertEqual(court, rt.calls)
+                    rt.calls.clear()
+                    answer = field(option, 'hidden_effect')
+                    rt.owners[SITE] = rt.country_for('SWZ' if tag != 'SWZ' else 'NGN', alive=True)
+                    if number == 20:
+                        self.assertFalse(rt.condition(field(EVENTS[20], 'trigger'), actor))
+                    rt.effect(answer, actor)
+                    self.assertEqual([], rt.calls)
+                    self.assertEqual(['sb_klip_river_county.075'], rt.natal['events'])
+
+    def test_live_responses_keep_court_and_dingane_effects_in_zul(self):
+        for tag in SPONSORS:
+            for index, option in enumerate(direct(EVENTS[20], 'option')):
+                rt = Commission(tag)
+                rt.effect(field(EVENTS[10], 'immediate'), rt.natal)
+                rt.scopes = {'root': rt.sponsor}
+                rt.effect(field(EVENTS[20], 'immediate'), rt.sponsor)
+                rt.effect(field(option, 'hidden_effect'), rt.sponsor)
+                court_calls = [k for k, _ in rt.calls if k.startswith('sb_court_')]
+                action = ('klip_cession', 'klip_broker', 'frontier_support')[index]
+                self.assertEqual(['sb_court_prepare_frontier_choice', 'sb_court_' + action]
+                                 if tag == 'ZUL' else [], court_calls)
+                dingane, = [v for v in nested(field(option, 'ai_chance'), 'trigger') if 'ZUL_dingane' in str(v)]
+                rt.sponsor['ruler'] = {'template': 'ZUL_dingane', 'traits': {'honorable'}}
+                self.assertEqual(tag == 'ZUL', rt.condition(dingane, rt.sponsor))
+                rt.refs['s:STATE_EAST_TRANSVAAL'] = {}
+                rt.refs['region_state:ZUL'] = rt.sponsor
+                self.assertEqual(tag == 'ZUL', rt.condition(GATES['sb_klip_river_zulu_war_advantage'], rt.sponsor))
+                if index == 0:
+                    self.assertEqual(['sb_klip_river_county.030'], rt.natal['events'])
+                    rt.scopes = {'root': rt.natal}
+                    rt.effect(field(EVENTS[30], 'immediate'), rt.natal)
+                    rt.effect(field(field(EVENTS[30], 'option'), 'hidden_effect'), rt.natal)
+                    self.assertIn(('sb_klip_river_accept_zulu_cession', 'NAL'), rt.calls)
+                else:
+                    helper = 'create_county' if index == 1 else 'queue_punitive_delivery'
+                    self.assertIn(('sb_klip_river_' + helper, 'NAL'), rt.calls)
+
+    def test_reduced_natalia_returns_only_the_belligerents_shares_to_the_saved_sponsor(self):
+        reduced = block(EFFECTS, 'sb_klip_river_finalize_reduced_natalia')
+        for tag in SPONSORS:
+            rt = Commission(tag)
+            rt.scopes = {'root': {'id': 'foreign_play'}}
+            rt.county['vars'][OWNER] = rt.sponsor
+            rt.effect([reduced[0]], rt.county)
+            third = rt.country_for('FRA', alive=True)
+            for region, partitions, expected in (
+                ('NATAL', [(rt.natal, 10), (rt.county, 3)], [tag] * 10 + ['KLR'] * 3),
+                ('NATAL', [(rt.natal, 9), (third, 1), (rt.county, 3)], [tag] * 9 + ['FRA'] + ['KLR'] * 3),
+                ('ZULULAND', [(rt.natal, 1), (rt.county, 1), (third, 2)], [tag, tag, 'FRA', 'FRA']),
+            ):
+                loop = field(field(reduced, 's:STATE_' + region), 'every_scope_state')
+                owners = []
+                for owner, count in partitions:
+                    state = {'owner': owner}
+                    if rt.condition(field(loop, 'limit'), state):
+                        owner = rt.ref(field(loop, 'set_state_owner'), state)
+                    owners.extend([owner['id']] * count)
+                self.assertEqual(expected, owners, (tag, region))
+
+    def test_sponsor_response_creates_from_natal_owned_provinces(self):
         option = named_option(object_block('events/sb_klip_river_county_events.txt',
                                           'sb_klip_river_county.020'),
                               'sb_klip_river_county.020.b')
-        self.assertRegex(option, r'c:NAL\s*\?=\s*\{\s*sb_klip_river_create_county = yes')
+        self.assertRegex(option, r'scope:sb_klip_natal_scope\s*=\s*\{\s*sb_klip_river_create_county = yes')
         create = object_block(EFFECTS, 'sb_klip_river_create_county')
         gate = object_block_from_source(create, 'limit')
         refs = re.findall(r'p:(xDE0EDE|x552449)\.state.owner = (\S+)', gate)
         self.assertEqual(2, len(refs))
-        for event_root in ('ZUL', 'NAL', 'diplomatic_play_123'):
+        for event_root in ('ZUL', 'SWZ', 'GZA', 'NGN', 'NAL', 'diplomatic_play_123'):
             with self.subTest(root=event_root):
                 owners = {p: resolve(ref, 'NAL', event_root, entry_captures(create, 'NAL'))
                           for p, ref in refs}
@@ -54,7 +129,7 @@ class KlipRiverScopeContextTests(unittest.TestCase):
         refs = re.findall(r'country = (\S+) provinces = \{ (xDE0EDE|x552449) \}', rollback)
         self.assertEqual(2, len(refs))
         for current in ('NAL', 'former_NAL_now_SAF'):
-            for event_root in ('ZUL', 'diplomatic_play_123'):
+            for event_root in ('ZUL', 'SWZ', 'GZA', 'NGN', 'diplomatic_play_123'):
                 with self.subTest(current=current, root=event_root):
                     for ref, province in refs:
                         self.assertEqual(current, resolve(ref, current, event_root,
@@ -69,7 +144,7 @@ class KlipRiverScopeContextTests(unittest.TestCase):
                 self.assertIn(f'\n\t\t\tsave_scope_as = sb_klip_river_{route}_receipt_scope', queue)
                 bound = object_block(TRIGGERS, f'sb_klip_river_{route}_bound_delivery_receipt')
                 self.assertIn(f'this = scope:sb_klip_river_{route}_receipt_scope', bound)
-                for event_root in ('NAL', 'ZUL', 'diplomatic_play_123'):
+                for event_root in ('NAL', 'ZUL', 'SWZ', 'GZA', 'NGN', 'diplomatic_play_123'):
                     captures = {f'sb_klip_river_{route}_receipt_scope': 'NAL'}
                     self.assertEqual('NAL', resolve(f'scope:sb_klip_river_{route}_receipt_scope',
                                                    'NAL', event_root, captures))
@@ -106,7 +181,7 @@ class KlipRiverScopeContextTests(unittest.TestCase):
         secession = object_block(TRIGGERS, 'sb_klip_river_secession_preflight')
         self.assertIn('any_diplomatic_play = { sb_klip_river_is_secession_against_natal = yes }', secession)
         punitive = object_block(TRIGGERS, 'sb_klip_river_punitive_preflight')
-        self.assertIn('initiator = c:NAL target = c:ZUL', punitive)
+        self.assertIn('initiator = c:NAL target = c:NAL.var:sb_klip_owner_scope', punitive)
 
     def test_failed_initial_creation_gate_has_a_terminal_fallback(self):
         create = object_block(EFFECTS, 'sb_klip_river_create_county')

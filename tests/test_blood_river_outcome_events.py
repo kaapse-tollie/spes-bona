@@ -343,8 +343,9 @@ class BloodRiverOutcomeEvents(unittest.TestCase):
         adapter = fields(statements(find_object(source, 'sb_on_spes_bona_wargoal_enforced_by_timer')))['effect']
         rt.scopes.update(root=holder, actor=holder, target=opponent, diplomatic_play=play)
         # The other two handlers govern separate frontier wars.
-        rt.effect([node for node in adapter if node[0] not in (
-            'sb_klip_river_handle_wargoal_enforced', 'sb_bechuanaland_track_crisis_wargoal_enforcement')], holder)
+        adapter.remove(('scope:actor', '?=', [('sb_klip_river_handle_wargoal_enforced', '=', 'yes')]))
+        adapter.remove(('sb_bechuanaland_track_crisis_wargoal_enforcement', '=', 'yes'))
+        rt.effect(adapter, holder)
 
     def deliver_timed_peace(self, rt, holder):
         event = fields(statements(find_object(EVENT_TEXT, 'sb_natal_crisis.097')))

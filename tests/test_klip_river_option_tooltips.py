@@ -4,7 +4,10 @@ import unittest
 from tests.test_natal_zululand_gameplay_contract import (
     object_block, object_block_from_source, nested_blocks,
 )
-from tests.test_klip_river_colonial_delivery import expression
+from tests.test_klip_river_colonial_delivery import Commission, EVENTS as CHAIN, OWNER, SPONSORS, expression
+from tests.test_v022b_pillars_1_to_3 import direct
+from tests.test_zulu_frontier_followup import block, field
+from tests.test_natal_zululand_gameplay_contract import text
 
 EFFECTS = 'common/scripted_effects/sb_klip_river_county_effects.txt'
 EVENTS = 'events/sb_klip_river_county_events.txt'
@@ -36,14 +39,36 @@ def run_marker_effects(nodes, flags, day):
             else:
                 fields = dict(value)
                 flags[fields['name']] = day + int(fields['days'])
-        elif key.startswith('c:'):
-            # Country scopes only rebuild localization in these immediate blocks.
-            continue
+        elif key == 'var:sb_klip_owner_scope':
+            assert all(k == 'save_scope_as' for k, _ in value)
         else:
             raise AssertionError((key, value))
 
 
 class KlipRiverOptionTooltipTests(unittest.TestCase):
+    def test_annexation_notice_keeps_the_original_name_when_the_sponsor_disappears(self):
+        source = text('localization/english/sb_natal_crisis_l_english.yml')
+        description = next(line for line in source.splitlines() if 'sb_klip_river_county.090.d:' in line)
+        self.assertEqual(2, description.count("ROOT.GetCountry.GetCustom('GetSbKlipOwnerName')"))
+        self.assertNotIn('SCOPE.', description)
+        for getter, suffix in (('Name', 'name'), ('Adj', 'adj')):
+            custom = block('common/customizable_localization/sb_klip_river_custom_loc.txt', 'GetSbKlipOwner' + getter)
+            choices = direct(custom, 'text')
+            for index, tag in enumerate(SPONSORS, 1):
+                rt = Commission(tag)
+                rt.effect(field(CHAIN[10], 'immediate'), rt.natal)
+                self.assertEqual(index, rt.natal['vars']['sb_klip_owner_tag_var'])
+                for status, expected in (('alive', 'live'), ('dead', tag.lower()), ('missing', tag.lower()), ('legacy', 'zul')):
+                    rt.sponsor['alive'] = status == 'alive'
+                    if status == 'missing':
+                        del rt.natal['vars'][OWNER]
+                    if status == 'legacy':
+                        del rt.natal['vars']['sb_klip_owner_tag_var']
+                    selected = next(field(choice, 'localization_key') for choice in choices
+                                    if all(rt.condition(gate, rt.natal) for gate in direct(choice, 'trigger')))
+                    self.assertEqual(f'sb_klip_owner_{expected}_{suffix}', selected, (tag, status))
+                    self.assertIn(selected + ':0 "', source)
+
     def test_each_followup_has_one_original_option_with_its_tooltip(self):
         for route, number in (('secession', '050'), ('punitive', '060')):
             with self.subTest(route=route):
@@ -101,7 +126,9 @@ class KlipRiverOptionTooltipTests(unittest.TestCase):
         event = object_block(EVENTS, 'sb_klip_river_county.060')
         immediate = object_block_from_source(event, 'immediate')
         for source in (queue, immediate):
-            self.assertIn('c:ZUL ?= { save_scope_as = sb_klip_zulu_scope }', source)
+            owner = object_block_from_source(source, 'var:sb_klip_owner_scope ?')
+            self.assertEqual([('save_scope_as', 'sb_klip_owner_scope'), ('save_scope_as', 'sb_klip_zulu_scope')],
+                             expression(owner))
             self.assertNotIn('container:', source)
 
 

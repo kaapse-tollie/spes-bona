@@ -650,7 +650,7 @@ dp_sb_xhosa_war_9 = {
 	on_war_end = {}
 }
 
-# Event-opened Klip River annexation dispute. ZUL leads the rebellion with an
+# Event-opened Klip River annexation dispute. The Nguni sponsor leads with an
 # annexation demand; the settlement effect subsequently establishes reduced NAL.
 dp_sb_klip_river_secession = {
 	war_goal = annex_country
@@ -666,7 +666,12 @@ dp_sb_klip_river_secession = {
 	selectable_in_lens = { always = no }
 
 	possible = {
-		country_definition = cd:ZUL
+		OR = {
+			country_definition = cd:ZUL
+			country_definition = cd:SWZ
+			country_definition = cd:GZA
+			country_definition = cd:NGN
+		}
 		has_variable = sb_klip_river_secession_active_var
 		scope:target_country = {
 			country_definition = cd:NAL
@@ -696,7 +701,12 @@ dp_sb_klip_river_punitive_expedition = {
 		country_definition = cd:NAL
 		has_variable = sb_klip_river_punitive_active_var
 		scope:target_country = {
-			country_definition = cd:ZUL
+			OR = {
+				country_definition = cd:ZUL
+				country_definition = cd:SWZ
+				country_definition = cd:GZA
+				country_definition = cd:NGN
+			}
 			has_variable = sb_klip_river_punitive_active_var
 		}
 	}

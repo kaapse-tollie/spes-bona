@@ -234,7 +234,8 @@ class SwaziOutcomes(unittest.TestCase):
         timer_source=find_object(source,'sb_on_spes_bona_wargoal_enforced_by_timer')
         timer=fields(statements(timer_source))['effect']
         self.assertEqual('enforced_by_timer',fields(timer)['save_temporary_scope_as'])
-        self.assertEqual({'save_temporary_scope_as','if','sb_klip_river_handle_wargoal_enforced','sb_bechuanaland_track_crisis_wargoal_enforcement'},set(fields(timer)))
+        self.assertEqual({'save_temporary_scope_as','if','scope:actor','sb_bechuanaland_track_crisis_wargoal_enforcement'},set(fields(timer)))
+        self.assertIn(('scope:actor','?=',[('sb_klip_river_handle_wargoal_enforced','=','yes')]),timer)
         self.assertNotIn('sb_zulu_swazi_',timer_source)
 
 if __name__=='__main__':unittest.main()

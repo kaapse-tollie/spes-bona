@@ -1,7 +1,7 @@
 ﻿namespace = sb_klip_river_county
 
 # Hidden delay endpoint. Invalid borders fall back to the normal Boer flight;
-# wars merely leave the question ready for the next peaceful monthly pulse.
+# wars, plays and Gaza consolidation leave it ready for the monthly retry.
 sb_klip_river_county.001 = {
 	type = country_event
 	hidden = yes
@@ -48,15 +48,33 @@ sb_klip_river_county.010 = {
 	trigger = {
 		country_definition = cd:NAL
 		has_variable = sb_klip_river_county_pending_var
+		has_variable = sb_klip_river_county_ready_var
+		NOT = { has_variable = sb_klip_river_boer_departure_pending_var }
 		sb_klip_river_county_ready_for_commission = yes
 	}
 
 	immediate = {
-		if = {
-			limit = { has_variable = sb_klip_river_county_ready_var }
-			remove_variable = sb_klip_river_county_ready_var
+		remove_variable = sb_klip_river_county_ready_var
+		p:xBBCA32.state.owner = {
+			save_scope_as = sb_klip_owner_scope
+			# Compatibility with the existing .010, .020 and .060 tooltips.
+			save_scope_as = sb_klip_zulu_scope
 		}
-		c:ZUL ?= { save_scope_as = sb_klip_zulu_scope }
+		set_variable = { name = sb_klip_owner_scope value = scope:sb_klip_owner_scope }
+		# The country reference can disappear before Natal receives its result.
+		if = {
+			limit = { c:ZUL ?= scope:sb_klip_owner_scope }
+			set_variable = { name = sb_klip_owner_tag_var value = 1 }
+		}
+		else_if = {
+			limit = { c:SWZ ?= scope:sb_klip_owner_scope }
+			set_variable = { name = sb_klip_owner_tag_var value = 2 }
+		}
+		else_if = {
+			limit = { c:GZA ?= scope:sb_klip_owner_scope }
+			set_variable = { name = sb_klip_owner_tag_var value = 3 }
+		}
+		else = { set_variable = { name = sb_klip_owner_tag_var value = 4 } }
 		c:GBR ?= { save_scope_as = sb_klip_britain_scope }
 	}
 
@@ -65,42 +83,45 @@ sb_klip_river_county.010 = {
 		default_option = yes
 		custom_tooltip = sb_klip_river_county_010_tt
 		hidden_effect = {
-			c:ZUL ?= { trigger_event = { id = sb_klip_river_county.020 days = 2 popup = yes } }
+			if = {
+				limit = { sb_klip_river_commission_current = yes }
+				scope:sb_klip_owner_scope = { trigger_event = { id = sb_klip_river_county.020 days = 2 popup = yes } }
+			}
+			else = { sb_klip_river_prepare_standard_boer_flight = yes }
 		}
 		ai_chance = {
 			base = 70
-			modifier = { trigger = { c:ZUL ?= { relations:root >= relations_threshold:cordial } } add = -10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root >= relations_threshold:amicable } } add = -10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root >= relations_threshold:friendly } } add = -10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root <= relations_threshold:poor } } add = 10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root <= relations_threshold:cold } } add = 10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root <= relations_threshold:hostile } } add = 10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root >= relations_threshold:cordial } } add = -10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root >= relations_threshold:amicable } } add = -10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root >= relations_threshold:friendly } } add = -10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root <= relations_threshold:poor } } add = 10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root <= relations_threshold:cold } } add = 10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root <= relations_threshold:hostile } } add = 10 }
 		}
 	}
 
 	option = {
 		name = sb_klip_river_county.010.b
 		custom_tooltip = sb_klip_river_county_010_b_tt
-		change_relations = {
-			country = c:ZUL
-			value = 25
+		if = {
+			limit = { sb_klip_river_commission_current = yes }
+			change_relations = { country = scope:sb_klip_owner_scope value = 25 }
+			hidden_effect = { sb_klip_river_prepare_ratified_border_boer_flight = yes }
 		}
-		hidden_effect = {
-			sb_klip_river_prepare_ratified_border_boer_flight = yes
-		}
+		else = { hidden_effect = { sb_klip_river_prepare_standard_boer_flight = yes } }
 		ai_chance = {
 			base = 30
-			modifier = { trigger = { c:ZUL ?= { relations:root >= relations_threshold:cordial } } add = 10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root >= relations_threshold:amicable } } add = 10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root >= relations_threshold:friendly } } add = 10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root <= relations_threshold:poor } } add = -10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root <= relations_threshold:cold } } add = -10 }
-			modifier = { trigger = { c:ZUL ?= { relations:root <= relations_threshold:hostile } } add = -10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root >= relations_threshold:cordial } } add = 10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root >= relations_threshold:amicable } } add = 10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root >= relations_threshold:friendly } } add = 10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root <= relations_threshold:poor } } add = -10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root <= relations_threshold:cold } } add = -10 }
+			modifier = { trigger = { scope:sb_klip_owner_scope ?= { relations:root <= relations_threshold:hostile } } add = -10 }
 			modifier = {
 				trigger = {
 					sb_frontier_ai_behavior_strict_historical = yes
 					is_ai = yes
-					c:ZUL ?= { is_country_alive = yes is_ai = yes }
+					scope:sb_klip_owner_scope ?= { is_country_alive = yes is_ai = yes }
 					c:GBR ?= { is_country_alive = yes is_ai = yes }
 				}
 				add = -1000
@@ -123,17 +144,23 @@ sb_klip_river_county.020 = {
 	duration = 3
 
 	trigger = {
-		country_definition = cd:ZUL
-		is_country_alive = yes
+		c:NAL.var:sb_klip_owner_scope ?= this
+		sb_is_klip_river_nguni_owner = yes
+		p:xBBCA32.state.owner ?= this
 		c:NAL ?= {
 			is_country_alive = yes
 			has_variable = sb_klip_river_county_pending_var
+			NOT = { has_variable = sb_klip_river_boer_departure_pending_var }
 		}
 	}
 
 	immediate = {
-		sb_court_prepare_frontier_choice = yes
+		save_scope_as = sb_klip_owner_scope
 		save_scope_as = sb_klip_zulu_scope
+		if = {
+			limit = { sb_klip_river_zulu_court = yes }
+			sb_court_prepare_frontier_choice = yes
+		}
 		c:NAL ?= { save_scope_as = sb_klip_natal_scope }
 		c:GBR ?= { save_scope_as = sb_klip_britain_scope }
 		c:ORA ?= {
@@ -145,12 +172,19 @@ sb_klip_river_county.020 = {
 		name = sb_klip_river_county.020.a
 		default_option = yes
 		custom_tooltip = sb_klip_river_county_020_a_tt
-		custom_tooltip = sb_court_klip_cession_tt
-		if = { limit = { exists = scope:sb_court_frontier_ally } custom_tooltip = sb_court_frontier_ally_named_tt }
-		if = { limit = { exists = scope:sb_court_frontier_successor } custom_tooltip = sb_court_frontier_successor_named_tt }
+		if = {
+			limit = { sb_klip_river_zulu_court = yes }
+			custom_tooltip = sb_court_klip_cession_tt
+			if = { limit = { exists = scope:sb_court_frontier_ally } custom_tooltip = sb_court_frontier_ally_named_tt }
+			if = { limit = { exists = scope:sb_court_frontier_successor } custom_tooltip = sb_court_frontier_successor_named_tt }
+		}
 		hidden_effect = {
-			sb_court_klip_cession = yes
-				c:NAL ?= { trigger_event = { id = sb_klip_river_county.030 days = 2 popup = yes } }
+			if = {
+				limit = { sb_klip_river_owner_can_answer = yes }
+				if = { limit = { sb_klip_river_zulu_court = yes } sb_court_klip_cession = yes }
+				scope:sb_klip_natal_scope = { trigger_event = { id = sb_klip_river_county.030 days = 2 popup = yes } }
+			}
+			else = { scope:sb_klip_natal_scope ?= { sb_klip_river_prepare_standard_boer_flight = yes } }
 		}
 		ai_chance = {
 			base = 60
@@ -163,8 +197,10 @@ sb_klip_river_county.020 = {
 				}
 				add = 1000
 			}
-			modifier = { trigger = { has_journal_entry = je_sb_zulu_kingdom } add = 15 }
-			modifier = { trigger = { NOT = { has_journal_entry = je_sb_zulu_kingdom } } add = -15 }
+			modifier = { trigger = { sb_klip_river_zulu_court = no c:NAL ?= { relations:root >= relations_threshold:cordial } } add = 15 }
+			modifier = { trigger = { sb_klip_river_zulu_court = no exists = c:NAL army_power_projection < c:NAL.army_power_projection } add = 15 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes has_journal_entry = je_sb_zulu_kingdom } add = 15 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes NOT = { has_journal_entry = je_sb_zulu_kingdom } } add = -15 }
 			modifier = { trigger = { has_variable = sb_firearms_modernized_var } add = -30 }
 			modifier = {
 				trigger = {
@@ -182,7 +218,7 @@ sb_klip_river_county.020 = {
 				}
 				add = -15
 			}
-			modifier = { trigger = { ruler ?= { has_template = ZUL_dingane } } add = -15 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes ruler ?= { has_template = ZUL_dingane } } add = -15 }
 			modifier = { trigger = { sb_zulu_controls_initial_swaziland = yes } add = -15 }
 		}
 	}
@@ -190,11 +226,18 @@ sb_klip_river_county.020 = {
 	option = {
 		name = sb_klip_river_county.020.b
 		custom_tooltip = sb_klip_river_county_020_b_tt
-		custom_tooltip = sb_court_klip_broker_tt
-		if = { limit = { exists = scope:sb_court_frontier_broker } custom_tooltip = sb_court_frontier_broker_named_tt }
+		if = {
+			limit = { sb_klip_river_zulu_court = yes }
+			custom_tooltip = sb_court_klip_broker_tt
+			if = { limit = { exists = scope:sb_court_frontier_broker } custom_tooltip = sb_court_frontier_broker_named_tt }
+		}
 		hidden_effect = {
-			sb_court_klip_broker = yes
-			c:NAL ?= { sb_klip_river_create_county = yes }
+			if = {
+				limit = { sb_klip_river_owner_can_answer = yes }
+				if = { limit = { sb_klip_river_zulu_court = yes } sb_court_klip_broker = yes }
+				scope:sb_klip_natal_scope = { sb_klip_river_create_county = yes }
+			}
+			else = { scope:sb_klip_natal_scope ?= { sb_klip_river_prepare_standard_boer_flight = yes } }
 		}
 		ai_chance = {
 			base = 30
@@ -207,8 +250,10 @@ sb_klip_river_county.020 = {
 				}
 				add = -1000
 			}
-			modifier = { trigger = { has_journal_entry = je_sb_zulu_kingdom } add = -10 }
-			modifier = { trigger = { NOT = { has_journal_entry = je_sb_zulu_kingdom } } add = 10 }
+			modifier = { trigger = { sb_klip_river_zulu_court = no c:NAL ?= { relations:root <= relations_threshold:poor } } add = 10 }
+			modifier = { trigger = { sb_klip_river_zulu_court = no exists = c:NAL army_power_projection > c:NAL.army_power_projection } add = 10 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes has_journal_entry = je_sb_zulu_kingdom } add = -10 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes NOT = { has_journal_entry = je_sb_zulu_kingdom } } add = 10 }
 			modifier = { trigger = { has_variable = sb_firearms_modernized_var } add = 20 }
 			modifier = {
 				trigger = {
@@ -226,7 +271,7 @@ sb_klip_river_county.020 = {
 				}
 				add = 10
 			}
-			modifier = { trigger = { ruler ?= { has_template = ZUL_dingane } } add = 10 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes ruler ?= { has_template = ZUL_dingane } } add = 10 }
 			modifier = { trigger = { sb_zulu_controls_initial_swaziland = yes } add = 10 }
 		}
 	}
@@ -234,11 +279,18 @@ sb_klip_river_county.020 = {
 	option = {
 		name = sb_klip_river_county.020.c
 		custom_tooltip = sb_klip_river_county_020_c_tt
-		custom_tooltip = sb_court_frontier_support_tt
-		if = { limit = { exists = scope:sb_court_frontier_neutral } custom_tooltip = sb_court_frontier_neutral_named_tt }
+		if = {
+			limit = { sb_klip_river_zulu_court = yes }
+			custom_tooltip = sb_court_frontier_support_tt
+			if = { limit = { exists = scope:sb_court_frontier_neutral } custom_tooltip = sb_court_frontier_neutral_named_tt }
+		}
 		hidden_effect = {
-			sb_court_frontier_support = yes
-				c:NAL ?= { sb_klip_river_queue_punitive_delivery = yes }
+			if = {
+				limit = { sb_klip_river_owner_can_answer = yes }
+				if = { limit = { sb_klip_river_zulu_court = yes } sb_court_frontier_support = yes }
+				scope:sb_klip_natal_scope = { sb_klip_river_queue_punitive_delivery = yes }
+			}
+			else = { scope:sb_klip_natal_scope ?= { sb_klip_river_prepare_standard_boer_flight = yes } }
 		}
 		ai_chance = {
 			base = 10
@@ -251,8 +303,10 @@ sb_klip_river_county.020 = {
 				}
 				add = -1000
 			}
-			modifier = { trigger = { has_journal_entry = je_sb_zulu_kingdom } add = -5 }
-			modifier = { trigger = { NOT = { has_journal_entry = je_sb_zulu_kingdom } } add = 5 }
+			modifier = { trigger = { sb_klip_river_zulu_court = no c:NAL ?= { relations:root <= relations_threshold:poor } } add = 5 }
+			modifier = { trigger = { sb_klip_river_zulu_court = no exists = c:NAL army_power_projection > c:NAL.army_power_projection } add = 5 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes has_journal_entry = je_sb_zulu_kingdom } add = -5 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes NOT = { has_journal_entry = je_sb_zulu_kingdom } } add = 5 }
 			modifier = { trigger = { has_variable = sb_firearms_modernized_var } add = 10 }
 			modifier = {
 				trigger = {
@@ -270,7 +324,7 @@ sb_klip_river_county.020 = {
 				}
 				add = 5
 			}
-			modifier = { trigger = { ruler ?= { has_template = ZUL_dingane } } add = 5 }
+			modifier = { trigger = { sb_klip_river_zulu_court = yes ruler ?= { has_template = ZUL_dingane } } add = 5 }
 			modifier = { trigger = { sb_zulu_controls_initial_swaziland = yes } add = 5 }
 		}
 	}
@@ -294,7 +348,7 @@ sb_klip_river_county.004 = {
 	immediate = {
 		c:NAL ?= { save_scope_as = sb_klip_natal_scope }
 		c:KLR ?= { save_scope_as = sb_klip_county_scope }
-		c:ZUL ?= { save_scope_as = sb_klip_zulu_scope }
+		c:NAL.var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope }
 	}
 
 	option = {
@@ -353,16 +407,22 @@ sb_klip_river_county.030 = {
 	trigger = {
 		country_definition = cd:NAL
 		has_variable = sb_klip_river_county_pending_var
-		c:ZUL ?= { is_country_alive = yes }
+		NOT = { has_variable = sb_klip_river_county_resolved_var }
 	}
 
-	immediate = { c:ZUL ?= { save_scope_as = sb_klip_zulu_scope } }
+	immediate = { var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope } }
 
 	option = {
 		name = sb_klip_river_county.030.a
 		default_option = yes
 		custom_tooltip = sb_klip_river_county_030_tt
-		hidden_effect = { sb_klip_river_accept_zulu_cession = yes }
+		hidden_effect = {
+			if = {
+				limit = { sb_klip_river_commission_current = yes }
+				sb_klip_river_accept_zulu_cession = yes
+			}
+			else = { sb_klip_river_prepare_standard_boer_flight = yes }
+		}
 		ai_chance = { base = 100 }
 	}
 }
@@ -383,7 +443,7 @@ sb_klip_river_county.050 = {
 		# Replace the short dispatch timeout with a reservation until answered.
 		if = { limit = { has_variable = sb_klip_river_secession_delivery_queued_var } remove_variable = sb_klip_river_secession_delivery_queued_var }
 		set_variable = sb_klip_river_secession_delivery_queued_var
-		c:ZUL ?= { save_scope_as = sb_klip_zulu_scope }
+		var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope }
 	}
 	option = {
 		name = sb_klip_river_county.050.a
@@ -419,7 +479,10 @@ sb_klip_river_county.060 = {
 		# Replace the short dispatch timeout with a reservation until answered.
 		if = { limit = { has_variable = sb_klip_river_punitive_delivery_queued_var } remove_variable = sb_klip_river_punitive_delivery_queued_var }
 		set_variable = sb_klip_river_punitive_delivery_queued_var
-		c:ZUL ?= { save_scope_as = sb_klip_zulu_scope }
+		var:sb_klip_owner_scope ?= {
+			save_scope_as = sb_klip_owner_scope
+			save_scope_as = sb_klip_zulu_scope
+		}
 	}
 	option = {
 		name = sb_klip_river_county.060.a
@@ -456,6 +519,7 @@ sb_klip_river_county.070 = {
 		has_variable = sb_klip_river_boer_departure_pending_var
 		NOT = { has_variable = sb_klip_river_boer_flight_started_var }
 	}
+	immediate = { var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope } }
 	option = {
 		name = sb_klip_river_county.070.a
 		default_option = yes
@@ -481,6 +545,7 @@ sb_klip_river_county.075 = {
 		has_variable = sb_klip_river_boer_departure_pending_var
 		NOT = { has_variable = sb_klip_river_boer_flight_started_var }
 	}
+	immediate = { var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope } }
 	option = {
 		name = sb_klip_river_county.075.a
 		default_option = yes
@@ -501,7 +566,11 @@ sb_klip_river_county.080 = {
 	icon = "gfx/interface/icons/event_icons/event_military.dds"
 	duration = 3
 	trigger = { country_definition = cd:NAL is_country_alive = yes has_variable = sb_klip_river_county_resolved_var has_variable = sb_klip_river_punitive_outcome_delivery_pending_var has_variable = sb_klip_river_final_evidence_1_var }
-	immediate = { if = { limit = { has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } remove_variable = sb_klip_river_punitive_outcome_delivery_queued_var } }
+	immediate = {
+		var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope }
+		if = { limit = { has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } remove_variable = sb_klip_river_punitive_outcome_delivery_queued_var }
+		set_variable = sb_klip_river_punitive_outcome_delivery_queued_var
+	}
 	option = { name = sb_klip_river_county.080.a default_option = yes custom_tooltip = sb_natal_refugee_boer_pop_move_tt hidden_effect = { sb_klip_river_execute_standard_boer_flight = yes } ai_chance = { base = 100 } }
 }
 
@@ -516,10 +585,15 @@ sb_klip_river_county.081 = {
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 	duration = 3
 	trigger = { country_definition = cd:NAL is_country_alive = yes has_variable = sb_klip_river_county_resolved_var has_variable = sb_klip_river_punitive_outcome_delivery_pending_var OR = { has_variable = sb_klip_river_final_evidence_0_var has_variable = sb_klip_river_final_evidence_2_var } }
-	immediate = { if = { limit = { has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } remove_variable = sb_klip_river_punitive_outcome_delivery_queued_var } }
+	immediate = {
+		var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope }
+		if = { limit = { has_variable = sb_klip_river_punitive_outcome_delivery_queued_var } remove_variable = sb_klip_river_punitive_outcome_delivery_queued_var }
+		set_variable = sb_klip_river_punitive_outcome_delivery_queued_var
+	}
 	option = { name = sb_klip_river_county.081.a default_option = yes custom_tooltip = sb_natal_refugee_boer_pop_move_tt hidden_effect = { sb_klip_river_execute_standard_boer_flight = yes } ai_chance = { base = 100 } }
 }
 
+# The victor saves sb_klip_owner_scope before dispatch. Natal may already be gone.
 sb_klip_river_county.082 = {
 	type = country_event
 	placement = root
@@ -557,6 +631,7 @@ sb_klip_river_county.090 = {
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 	duration = 3
 	trigger = { country_definition = cd:NAL has_variable = sb_klip_river_county_resolved_var }
+	immediate = { var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope } }
 	option = {
 		name = sb_klip_river_county.090.a
 		default_option = yes
@@ -583,6 +658,7 @@ sb_klip_river_county.091 = {
 		has_variable = sb_klip_river_county_annexed_var
 		NOT = { has_variable = sb_klip_river_boer_flight_started_var }
 	}
+	immediate = { var:sb_klip_owner_scope ?= { save_scope_as = sb_klip_owner_scope } }
 	option = {
 		name = sb_klip_river_county.091.a
 		default_option = yes

@@ -1,0 +1,27 @@
+﻿# Called on Natal. The live keys read ROOT.Var('sb_klip_owner_scope').
+GetSbKlipOwnerName = {
+	type = country
+	text = {
+		trigger = { var:sb_klip_owner_scope ?= { is_country_alive = yes } }
+		localization_key = sb_klip_owner_live_name
+	}
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 1 } localization_key = sb_klip_owner_zul_name }
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 2 } localization_key = sb_klip_owner_swz_name }
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 3 } localization_key = sb_klip_owner_gza_name }
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 4 } localization_key = sb_klip_owner_ngn_name }
+	# Pre-0.23.3 commissions could only name ZUL.
+	text = { localization_key = sb_klip_owner_zul_name }
+}
+
+GetSbKlipOwnerAdj = {
+	type = country
+	text = {
+		trigger = { var:sb_klip_owner_scope ?= { is_country_alive = yes } }
+		localization_key = sb_klip_owner_live_adj
+	}
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 1 } localization_key = sb_klip_owner_zul_adj }
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 2 } localization_key = sb_klip_owner_swz_adj }
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 3 } localization_key = sb_klip_owner_gza_adj }
+	text = { trigger = { var:sb_klip_owner_tag_var ?= 4 } localization_key = sb_klip_owner_ngn_adj }
+	text = { localization_key = sb_klip_owner_zul_adj }
+}

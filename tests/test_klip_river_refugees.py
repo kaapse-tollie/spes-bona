@@ -17,13 +17,13 @@ POLITICS = definitions('common/scripted_triggers/sb_martinus_confederation_trigg
 
 
 class RefugeeRuntime(CourtRuntime):
-    def __init__(self, eligible, size=6000):
+    def __init__(self, eligible, size=6000, sponsor='ZUL'):
         super().__init__([])
         self.countries = {}
         self.arrivals = Counter()
         self.events = []
         self.plays = []
-        for tag in (*TAGS, 'NAL', 'ZUL', 'GBR'):
+        for tag in (*TAGS, 'NAL', sponsor, 'GBR'):
             state = {'id': tag, 'pops': []}
             self.countries[tag] = {
                 'id': tag, 'alive': tag in eligible or tag not in TAGS,
@@ -31,7 +31,7 @@ class RefugeeRuntime(CourtRuntime):
             }
         self.scopes['root'] = self.countries['GBR']
         self.port_owner = self.countries['NAL']
-        for tag in ('NAL', 'ZUL'):
+        for tag in ('NAL', sponsor):
             self.add_pop(tag, size)
             self.add_pop(tag, 5000, culture='cu:zulu')
 
@@ -228,32 +228,37 @@ class KlipRiverRefugeeTests(unittest.TestCase):
                     self.assertIs(world.countries['ZPB'] if host_survives else home, leader['owner'])
                     self.assertEqual([('sb_klip_river_county.082', 'ZPB', 1)] if host_survives else [], world.events)
 
-    def test_zulu_monthly_departure_when_natal_loses_its_last_state(self):
+    def test_sponsor_monthly_departure_when_natal_loses_its_last_state(self):
         name = 'sb_on_klip_river_zulu_exodus_monthly'
         handler = dict((k, v) for k, _, v in statements(object_block(
             'common/on_actions/sb_regional_on_action_handlers.txt', name)))
-        world = RefugeeRuntime(('TRN', 'ORA'), size=10000)
-        zulu, natal = world.countries['ZUL'], world.countries['NAL']
-        active = 'sb_klip_river_punitive_active_var'
-        punitive = {'type': 'dp_sb_klip_river_punitive_expedition'}
-        unrelated = {'type': 'dp_conquer_state'}
-        zulu['vars'][active] = 1
-        zulu['vars']['sb_klip_river_refugee_receiver_trn_var'] = 1
-        world.port_owner = zulu
-        self.assertFalse(world.condition(handler['trigger'], zulu))  # Living Natal handles its own settlement.
-        natal['alive'] = False
-        world.plays = [punitive]
-        self.assertFalse(world.condition(handler['trigger'], zulu))
-        world.plays = [unrelated]
-        zulu['wars'] = [{'diplomatic_play': punitive}]
-        self.assertFalse(world.condition(handler['trigger'], zulu))
-        zulu['wars'] = [{'diplomatic_play': unrelated}]
-        world.port_owner = world.countries['GBR']
-        self.assertFalse(world.condition(handler['trigger'], zulu))
-        world.port_owner = zulu
-        self.assertTrue(world.condition(handler['trigger'], zulu))
-        world.effect(handler['effect'], zulu)
-        self.assertFalse(world.condition(handler['trigger'], zulu))
-        self.assertEqual((8550, 950, 0, 0), world.totals('ZUL'))
-        self.assertEqual((0, 0, 0, 0), world.totals('NAL'))
-        self.assertEqual([('sb_klip_river_county.082', 'TRN', 1)], world.events)
+        for tag in ('ZUL', 'SWZ', 'GZA', 'NGN'):
+            world = RefugeeRuntime(('TRN', 'ORA'), size=10000, sponsor=tag)
+            sponsor, natal = world.countries[tag], world.countries['NAL']
+            active = 'sb_klip_river_punitive_active_var'
+            punitive = {'type': 'dp_sb_klip_river_punitive_expedition'}
+            unrelated = {'type': 'dp_conquer_state'}
+            sponsor['vars'][active] = 1
+            sponsor['vars']['sb_klip_river_refugee_receiver_trn_var'] = 1
+            world.port_owner = sponsor
+            self.assertFalse(world.condition(handler['trigger'], sponsor))  # Living Natal handles its own settlement.
+            natal['alive'] = False
+            world.plays = [punitive]
+            self.assertFalse(world.condition(handler['trigger'], sponsor))
+            world.plays = [unrelated]
+            sponsor['wars'] = [{'diplomatic_play': punitive}]
+            self.assertFalse(world.condition(handler['trigger'], sponsor))
+            sponsor['wars'] = [{'diplomatic_play': unrelated}]
+            world.port_owner = world.countries['GBR']
+            self.assertFalse(world.condition(handler['trigger'], sponsor))
+            world.port_owner = sponsor
+            self.assertTrue(world.condition(handler['trigger'], sponsor))
+            del sponsor['vars'][active]
+            self.assertFalse(world.condition(handler['trigger'], sponsor))
+            sponsor['vars'][active] = 1
+            world.effect(handler['effect'], sponsor)
+            self.assertIs(sponsor, world.scopes['sb_klip_owner_scope'])
+            self.assertFalse(world.condition(handler['trigger'], sponsor))
+            self.assertEqual((8550, 950, 0, 0), world.totals(tag))
+            self.assertEqual((0, 0, 0, 0), world.totals('NAL'))
+            self.assertEqual([('sb_klip_river_county.082', 'TRN', 1)], world.events)

@@ -1,5 +1,17 @@
 ﻿# Klip River County boundary-chain gates.
 
+sb_is_klip_river_nguni_owner = {
+	is_country_alive = yes
+	is_subject = no
+	NOT = { is_country_type = decentralized }
+	OR = {
+		country_definition = cd:ZUL
+		country_definition = cd:SWZ
+		country_definition = cd:GZA
+		country_definition = cd:NGN
+	}
+}
+
 sb_klip_river_county_setup_valid = {
 	country_definition = cd:NAL
 	is_country_alive = yes
@@ -8,21 +20,39 @@ sb_klip_river_county_setup_valid = {
 	is_subject_of = c:GBR
 	p:xDE0EDE.state.owner = c:NAL
 	p:x552449.state.owner = c:NAL
-	c:ZUL ?= {
-		is_country_alive = yes
-		is_subject = no
-		p:xBBCA32.state.owner = this
-	}
+	p:xBBCA32.state.owner ?= { sb_is_klip_river_nguni_owner = yes }
 }
 
 sb_klip_river_county_ready_for_commission = {
 	sb_klip_river_county_setup_valid = yes
 	is_at_war = no
 	is_active_in_diplomatic_play = no
-	c:ZUL ?= {
+	p:xBBCA32.state.owner ?= {
 		is_at_war = no
 		is_active_in_diplomatic_play = no
+		NOT = { has_journal_entry = je_sb_consolidating_gaza }
 	}
+}
+
+# Natal scope. Even another eligible owner cannot inherit an open offer.
+sb_klip_river_commission_current = {
+	has_variable = sb_klip_river_county_pending_var
+	NOT = { has_variable = sb_klip_river_county_resolved_var }
+	NOT = { has_variable = sb_klip_river_boer_departure_pending_var }
+	sb_klip_river_county_setup_valid = yes
+	exists = scope:sb_klip_owner_scope
+	var:sb_klip_owner_scope ?= scope:sb_klip_owner_scope
+	p:xBBCA32.state.owner ?= scope:sb_klip_owner_scope
+}
+
+sb_klip_river_owner_can_answer = {
+	c:NAL.var:sb_klip_owner_scope ?= this
+	scope:sb_klip_natal_scope ?= { sb_klip_river_commission_current = yes }
+}
+
+sb_klip_river_zulu_court = {
+	c:ZUL ?= this
+	sb_institutions_profile_country = yes
 }
 
 sb_klip_river_ora_can_receive_appeal = {
@@ -40,10 +70,12 @@ sb_klip_river_ora_can_answer_appeal = {
 	c:NAL ?= {
 		has_variable = sb_klip_river_ora_appeal_pending_var
 		has_variable = sb_klip_river_secession_delivery_pending_var
+		var:sb_klip_owner_scope ?= { sb_is_klip_river_nguni_owner = yes }
 	}
 }
 
 sb_klip_river_zulu_war_advantage = {
+	c:ZUL ?= this
 	ruler ?= {
 		has_template = ZUL_dingane
 		has_trait = honorable
@@ -52,19 +84,21 @@ sb_klip_river_zulu_war_advantage = {
 }
 
 sb_zulu_controls_initial_swaziland = {
-	p:xA30505.state.owner = c:ZUL
-	p:x90A090.state.owner = c:ZUL
-	p:x884936.state.owner = c:ZUL
-	p:x73CDE8.state.owner = c:ZUL
-	p:x25A652.state.owner = c:ZUL
-	p:x50A011.state.owner = c:ZUL
-	p:x452304.state.owner = c:ZUL
+	c:ZUL ?= this
+	p:xA30505.state.owner = this
+	p:x90A090.state.owner = this
+	p:x884936.state.owner = this
+	p:x73CDE8.state.owner = this
+	p:x25A652.state.owner = this
+	p:x50A011.state.owner = this
+	p:x452304.state.owner = this
 }
 
 # Diplomatic play scope. Britain's automatic intervention can make Natal a target ally.
 sb_klip_river_is_secession_against_natal = {
 	is_diplomatic_play_type = dp_sb_klip_river_secession
-	initiator_is = c:ZUL
+	exists = c:NAL.var:sb_klip_owner_scope
+	initiator_is = c:NAL.var:sb_klip_owner_scope
 	OR = {
 		target_is = c:NAL
 		AND = {
@@ -72,7 +106,24 @@ sb_klip_river_is_secession_against_natal = {
 			any_scope_target_ally = { this = c:NAL is_direct_subject_of = c:GBR }
 		}
 	}
-	c:ZUL = { play_participant_has_war_goal_of_type_against = { type = annex_country target = c:NAL } }
+	c:NAL.var:sb_klip_owner_scope = { play_participant_has_war_goal_of_type_against = { type = annex_country target = c:NAL } }
+}
+
+sb_klip_river_county_intact = {
+	is_country_alive = yes
+	p:xBBCA32.state.owner = this
+	p:xDE0EDE.state.owner = this
+	p:x552449.state.owner = this
+}
+
+# If Natal has lost its last state, only KLR can identify the admitted play.
+sb_klip_river_secession_without_natal = {
+	is_diplomatic_play_type = dp_sb_klip_river_secession
+	NOT = { c:NAL ?= { is_country_alive = yes } }
+	c:KLR ?= {
+		has_variable = sb_klip_river_secession_active_var
+		var:sb_klip_river_secession_play_scope ?= root
+	}
 }
 
 # Exact pre-create checks. Receipts and launchers both call these because an option can be held.
@@ -87,17 +138,13 @@ sb_klip_river_secession_preflight = {
 	NOT = { has_variable = sb_klip_river_ora_appeal_pending_var }
 	p:x279045.state.owner = c:NAL
 	c:KLR ?= {
-		is_country_alive = yes
+		sb_klip_river_county_intact = yes
 		is_at_war = no
 		is_active_in_diplomatic_play = no
-		p:xBBCA32.state.owner = this
-		p:xDE0EDE.state.owner = this
-		p:x552449.state.owner = this
 		NOT = { has_war_with = c:NAL }
 	}
-	c:ZUL ?= {
-		is_country_alive = yes
-		is_subject = no
+	var:sb_klip_owner_scope ?= {
+		sb_is_klip_river_nguni_owner = yes
 		aggressive_diplomatic_plays_permitted = yes
 		is_at_war = no
 		is_active_in_diplomatic_play = no
@@ -114,16 +161,15 @@ sb_klip_river_punitive_preflight = {
 	is_active_in_diplomatic_play = no
 	NOT = { has_variable = sb_klip_river_punitive_play_scope }
 	exists = s:STATE_NATAL.region_state:NAL
-	exists = s:STATE_NATAL.region_state:ZUL
 	p:x279045.state.owner = c:NAL
-	c:ZUL ?= {
-		is_country_alive = yes
-		is_subject = no
+	var:sb_klip_owner_scope ?= {
+		sb_is_klip_river_nguni_owner = yes
+		p:xBBCA32.state.owner ?= this
 		aggressive_diplomatic_plays_permitted = yes
 		is_at_war = no
 		is_active_in_diplomatic_play = no
 		NOT = { has_war_with = c:NAL }
-		NOT = { any_diplomatic_play = { initiator = c:NAL target = c:ZUL is_diplomatic_play_type = dp_sb_klip_river_punitive_expedition } }
+		NOT = { any_diplomatic_play = { initiator = c:NAL target = c:NAL.var:sb_klip_owner_scope is_diplomatic_play_type = dp_sb_klip_river_punitive_expedition } }
 	}
 }
 
@@ -133,6 +179,8 @@ sb_klip_river_punitive_preflight = {
 sb_klip_river_secession_bound_delivery_receipt = {
 	exists = scope:sb_klip_river_secession_receipt_scope
 	this = scope:sb_klip_river_secession_receipt_scope
+	exists = scope:sb_klip_owner_scope
+	var:sb_klip_owner_scope ?= scope:sb_klip_owner_scope
 	country_definition = cd:NAL
 	is_country_alive = yes
 	has_variable = sb_klip_river_secession_delivery_pending_var
@@ -142,6 +190,8 @@ sb_klip_river_secession_bound_delivery_receipt = {
 sb_klip_river_punitive_bound_delivery_receipt = {
 	exists = scope:sb_klip_river_punitive_receipt_scope
 	this = scope:sb_klip_river_punitive_receipt_scope
+	exists = scope:sb_klip_owner_scope
+	var:sb_klip_owner_scope ?= scope:sb_klip_owner_scope
 	country_definition = cd:NAL
 	is_country_alive = yes
 	has_variable = sb_klip_river_punitive_delivery_pending_var
@@ -154,8 +204,8 @@ sb_klip_river_secession_delivery_currently_permanently_invalid = {
 	country_definition = cd:NAL
 	OR = {
 		NOT = { p:x279045.state.owner = c:NAL }
-		NOT = { c:KLR ?= { is_country_alive = yes is_subject = no p:xBBCA32.state.owner = this p:xDE0EDE.state.owner = this p:x552449.state.owner = this } }
-		NOT = { c:ZUL ?= { is_country_alive = yes is_subject = no aggressive_diplomatic_plays_permitted = yes } }
+		NOT = { c:KLR ?= { sb_klip_river_county_intact = yes is_subject = no } }
+		NOT = { var:sb_klip_owner_scope ?= { sb_is_klip_river_nguni_owner = yes aggressive_diplomatic_plays_permitted = yes } }
 	}
 }
 
@@ -164,11 +214,11 @@ sb_klip_river_punitive_delivery_currently_permanently_invalid = {
 	OR = {
 		NOT = { exists = s:STATE_NATAL.region_state:NAL }
 		NOT = { p:x279045.state.owner = c:NAL }
-		NOT = { c:ZUL ?= { is_country_alive = yes is_subject = no aggressive_diplomatic_plays_permitted = yes } }
+		NOT = { var:sb_klip_owner_scope ?= { sb_is_klip_river_nguni_owner = yes p:xBBCA32.state.owner ?= this aggressive_diplomatic_plays_permitted = yes } }
 	}
 }
 
-# Province ownership survives split-state merging; a saved ZUL state may not.
+# Province ownership survives split-state merging.
 sb_klip_river_natal_holds_frontier = {
 	p:xBBCA32.state.owner = c:NAL
 	p:xDE0EDE.state.owner = c:NAL
@@ -181,28 +231,34 @@ sb_klip_river_natal_recovered_county = {
 	sb_klip_river_natal_holds_frontier = yes
 }
 
-sb_klip_river_allied_zulu_protectorate = {
-	c:ZUL ?= {
-		is_country_alive = yes
-		is_subject_type = subject_type_protectorate
-		# Britain can hold the enforced goal before handing its protectorate to Natal.
-		OR = {
-			AND = { exists = c:NAL is_direct_subject_of = c:NAL }
-			AND = {
-				is_direct_subject_of = c:GBR
-				c:NAL ?= { is_subject_of = c:GBR }
-			}
+sb_klip_river_is_allied_protectorate = {
+	is_country_alive = yes
+	is_subject_type = subject_type_protectorate
+	# Britain can hold the enforced goal before handing its protectorate to Natal.
+	OR = {
+		AND = { exists = c:NAL is_direct_subject_of = c:NAL }
+		AND = {
+			is_direct_subject_of = c:GBR
+			c:NAL ?= { is_subject_of = c:GBR }
 		}
 	}
 }
 
 sb_klip_river_secession_demands_fulfilled = {
 	sb_klip_river_natal_recovered_county = yes
-	sb_klip_river_allied_zulu_protectorate = yes
+	var:sb_klip_river_secession_settlement_pending_var ?= { sb_klip_river_is_allied_protectorate = yes }
 }
 
 sb_klip_river_punitive_demands_fulfilled = {
 	country_definition = cd:NAL
 	sb_klip_river_natal_holds_frontier = yes
-	sb_klip_river_allied_zulu_protectorate = yes
+	OR = {
+		var:sb_klip_owner_scope ?= { sb_klip_river_is_allied_protectorate = yes }
+		# Natal's separate Zululand choice can arrive after the refugee notice.
+		AND = {
+			has_variable = sb_natal_klip_river_settlement_var
+			NOT = { has_variable = sb_klip_owner_tag_var }
+			c:ZUL ?= { sb_klip_river_is_allied_protectorate = yes }
+		}
+	}
 }

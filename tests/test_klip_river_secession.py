@@ -16,7 +16,15 @@ APPEAL = PREFIX + 'ora_appeal_pending_var'
 PLEDGE = PREFIX + 'ora_backed_var'
 PENDING = PREFIX + 'secession_delivery_pending_var'
 LEASE = PREFIX + 'secession_launch_lease_var'
-SETTLEMENT = PREFIX + 'secession_settlement_pending_var'
+SETTLEMENT = settlement.SETTLEMENT
+OWNER = settlement.OWNER
+SPONSORS = ('ZUL', 'SWZ', 'GZA', 'NGN')
+
+
+def settlement_world(sponsor='ZUL'):
+    state = settlement.world(sponsor)
+    settlement.variables(state, 'NAL')[SETTLEMENT] = sponsor
+    return state
 
 
 def script(path, name):
@@ -29,9 +37,11 @@ def natal_monthly_settlement(state):
 
 
 class Secession(LaunchContext):
-    def __init__(self):
-        self.root = 'ZUL'
-        self.variables = {tag: {} for tag in ('ZUL', 'NAL', 'GBR', 'KLR', 'ORA')}
+    def __init__(self, sponsor='ZUL'):
+        self.sponsor = self.root = sponsor
+        self.variables = {tag: {} for tag in (*SPONSORS, 'NAL', 'GBR', 'KLR', 'ORA')}
+        self.variables['NAL'][OWNER] = sponsor
+        self.owners = {'x279045': 'NAL', 'xBBCA32': 'KLR', 'xDE0EDE': 'KLR', 'x552449': 'KLR'}
         self.overlords = {'NAL': 'GBR'}
         self.natal_can_protect_zul = True
         self.wars = {tag: set() for tag in self.variables}
@@ -40,9 +50,17 @@ class Secession(LaunchContext):
         self.truces = set()
         self.events = []
 
+    def reference(self, name, actor):
+        if '.var:' in name:
+            tag, key = name.split('.', 1)
+            return self.reference(key, super().reference(tag, actor))
+        return super().reference(name, actor)
+
     def evaluate(self, nodes, actor):
         for key, op, value in nodes:
-            if key.startswith(PREFIX):
+            if key == 'sb_institutions_profile_country':
+                result = value == 'yes'
+            elif key.startswith(PREFIX) or key == 'sb_is_klip_river_nguni_owner':
                 result = self.evaluate(script(TRIGGERS, key), actor) == (value == 'yes')
             elif key in ('initiator_is', 'target_is'):
                 result = actor[key.removesuffix('_is')] == self.reference(value, actor)
@@ -57,14 +75,18 @@ class Secession(LaunchContext):
             elif key in ('is_direct_subject_of', 'is_subject_of'):
                 result = self.overlords.get(actor) == self.reference(value, actor)
             elif key == 'can_have_as_subject':
-                assert actor == 'NAL' and field(value, 'who') == 'c:ZUL'
+                assert actor == 'NAL' and self.reference(field(value, 'who'), actor) == self.sponsor
                 assert field(value, 'type') == 'subject_type_protectorate'
                 result = self.natal_can_protect_zul
             elif key == 'this':
                 result = actor == self.reference(value, actor)
             elif key.endswith('.state.owner'):
-                owner = 'NAL' if key.startswith('p:x279045.') else 'KLR'
-                result = owner == self.reference(value, actor)
+                owner = self.owners[key[2:].split('.')[0]]
+                result = self.evaluate(value, owner) if isinstance(value, list) else owner == self.reference(value, actor)
+            elif key == 'is_country_alive':
+                result = (actor in self.variables) == (value == 'yes')
+            elif key == 'is_country_type':
+                result = value == 'unrecognized'
             elif key == 'is_ai':
                 result = value == 'no'
             else:
@@ -86,8 +108,10 @@ class Secession(LaunchContext):
                 if not taken and (key == 'else' or self.evaluate(field(value, 'limit'), actor)):
                     self.apply([n for n in value if n[0] != 'limit'], actor)
                     taken = True
-            elif key.startswith(('c:', 'scope:')):
-                self.apply(value, self.reference(key, actor))
+            elif key.startswith(('c:', 'scope:', 'var:')):
+                target = self.reference(key, actor)
+                if target is not None:
+                    self.apply(value, target)
             elif key == 'set_variable':
                 if isinstance(value, str):
                     self.variables[actor][value] = True
@@ -123,6 +147,7 @@ class Secession(LaunchContext):
                     actor['primary_goals'].add(goal)
             elif key == PREFIX + 'create_county':
                 # Start at verified creation. Province splitting and the muster have separate tests.
+                self.owners.update(xBBCA32='KLR', xDE0EDE='KLR', x552449='KLR')
                 creation = object_block(EFFECTS, key)
                 success = statements(shortest_named_block_containing(creation, 'if', 'effect_starting_politics_conservative'))
                 county_setup = next(i for i, entry in enumerate(success) if entry[0] == 'c:KLR')
@@ -133,7 +158,10 @@ class Secession(LaunchContext):
     def recognise_county(self):
         event = object_block(EVENTS, 'sb_klip_river_county.020')
         option = named_option(event, 'sb_klip_river_county.020.b')
-        self.apply(field(statements(option), 'hidden_effect'), 'ZUL')
+        self.variables['NAL'].update(sb_natalia_british_colony_resolved_var=True, sb_klip_river_county_pending_var=True)
+        self.scopes.update(sb_klip_natal_scope='NAL', sb_klip_owner_scope=self.sponsor)
+        self.owners.update(xBBCA32=self.sponsor, xDE0EDE='NAL', x552449='NAL')
+        self.apply(field(statements(option), 'hidden_effect'), self.sponsor)
 
     def answer(self, support):
         self.root = 'ORA'
@@ -145,17 +173,39 @@ class Secession(LaunchContext):
         self.apply(field(statements(event), 'after'), 'ORA')
 
     def opening(self, leader):
-        play = dict(type='dp_sb_klip_river_secession', initiator='ZUL', target=leader, initiator_allies=set(),
-                    target_allies={'NAL'} if leader == 'GBR' else set(), goals=[('ZUL', 'annex_country', 'NAL')],
-                    primary_goals={('ZUL', 'annex_country', 'NAL')})
+        play = dict(type='dp_sb_klip_river_secession', initiator=self.sponsor, target=leader, initiator_allies=set(),
+                    target_allies={'NAL'} if leader == 'GBR' else set(), goals=[(self.sponsor, 'annex_country', 'NAL')],
+                    primary_goals={(self.sponsor, 'annex_country', 'NAL')})
         self.plays.append(play)
         self.root = play
-        self.scopes.update(initiator='ZUL', target=leader)
-        self.variables['ZUL'][LEASE] = True
+        self.scopes.update(initiator=self.sponsor, target=leader)
+        self.variables[self.sponsor][LEASE] = True
         return play
 
 
 class KlipRiverSecessionTests(unittest.TestCase):
+    def test_play_binds_the_actual_sponsor_through_late_british_handoff(self):
+        configure = field(script(EFFECTS, PREFIX + 'configure_started_play'), 'if')
+        for tag in SPONSORS:
+            world = Secession(tag)
+            world.recognise_county()
+            world.answer(False)
+            play = world.opening('GBR')
+            world.apply([('if', '=', configure)], play)
+            self.assertEqual(tag, world.variables['KLR'][OWNER])
+            self.assertIs(play, world.variables['KLR'][PREFIX + 'secession_play_scope'])
+            self.assertEqual(tag, world.variables['NAL'][SETTLEMENT])
+            self.assertIn(('NAL', 'make_protectorate', tag), play['primary_goals'])
+            state = settlement_world(tag)
+            state.update(flags={SETTLEMENT}, war=False, play=False)
+            state['owners']['xBBCA32'] = 'NAL'
+            settlement.subjugate(state, 'GBR')
+            natal_monthly_settlement(state)
+            self.assertEqual('NAL', state['overlord'])
+            self.assertNotIn(SETTLEMENT, state['flags'])
+            expected = ['sb_natal_interwar.030'] if tag == 'ZUL' else []
+            self.assertEqual(expected, [event for event, _, _ in state['events']])
+
     def test_appeal_controls_ora_but_klip_always_joins(self):
         configure = field(script(EFFECTS, PREFIX + 'configure_started_play'), 'if')
         settlement = object_block(EFFECTS, PREFIX + 'finalize_reduced_natalia')
@@ -218,7 +268,7 @@ class KlipRiverSecessionTests(unittest.TestCase):
         for holder in ('NAL', 'GBR', 'FRA', None):
             for county in ('annexed', 'independent', 'missing_province', 'survives_elsewhere'):
                 with self.subTest(holder=holder, county=county):
-                    state = settlement.world()
+                    state = settlement_world()
                     active = PREFIX + 'secession_active_var'
                     state['flags'] = {active, SETTLEMENT}
                     state['county_alive'] = county in ('independent', 'survives_elsewhere')
@@ -243,7 +293,7 @@ class KlipRiverSecessionTests(unittest.TestCase):
     def test_british_handoff_waits_for_klip_and_a_partial_peace_cannot_claim_a_later_conquest(self):
         british = object_block(settlement.ZUL, 'sb_zululand_under_british_postwar_control')
         natal_gate = dict(settlement.expression(british))['c:NAL']
-        state = settlement.world()
+        state = settlement_world()
         state['flags'] = {SETTLEMENT, 'sb_natalia_british_colony_resolved_var'}
         settlement.subjugate(state, 'GBR')
         state.update(county_alive=True, war=False, play=False)
@@ -257,7 +307,7 @@ class KlipRiverSecessionTests(unittest.TestCase):
         self.assertEqual([], state['events'])
 
     def test_exact_war_end_and_late_peace_terms_reach_the_same_natal_event(self):
-        end = field(script(EFFECTS, PREFIX + 'handle_war_end'), 'if')
+        end = field(script(EFFECTS, PREFIX + 'handle_war_end'), 'else_if')
         world = Secession()
         play = world.opening('GBR')
         world.variables['NAL'].update({PREFIX + 'secession_play_scope': play, PREFIX + 'secession_active_var': True})
@@ -272,7 +322,7 @@ class KlipRiverSecessionTests(unittest.TestCase):
         reconcile = PREFIX + 'reconcile_secession_settlement'
         end_call = next(nodes for key, _, nodes in end if key == 'c:NAL' and nodes[0][0] == reconcile)
         for last in ('county', 'protectorate', 'neither'):
-            state = settlement.world()
+            state = settlement_world()
             state['flags'] = {SETTLEMENT}
             state['county_alive'] = last == 'county'
             state['owners']['xBBCA32'] = 'KLR' if state['county_alive'] else 'NAL'
@@ -290,7 +340,7 @@ class KlipRiverSecessionTests(unittest.TestCase):
             self.assertEqual([('sb_natal_interwar.030', 'NAL')], [(e[0], e[1]) for e in state['events']])
 
     def test_a_delayed_british_transfer_keeps_the_earned_settlement(self):
-        state = settlement.world()
+        state = settlement_world()
         state['flags'] = {SETTLEMENT}
         state['owners']['xBBCA32'] = 'NAL'
         settlement.subjugate(state, 'GBR')
@@ -362,7 +412,7 @@ class KlipRiverSecessionTests(unittest.TestCase):
         world.variables['ZUL'][LEASE] = True
         self.assertFalse(world.evaluate(launch, 'NAL'))
 
-        defence = field(field(script(EFFECTS, PREFIX + 'handle_backdown'), 'if'), 'limit')
+        defence = field(field(script(EFFECTS, PREFIX + 'handle_backdown'), 'else_if'), 'limit')
         play = world.opening('GBR')
         world.variables['NAL'][PREFIX + 'secession_play_scope'] = play
         world.scopes['actor'] = 'GBR'

@@ -596,7 +596,7 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             "common/scripted_triggers/sb_klip_river_county_triggers.txt",
             "sb_klip_river_county_setup_valid",
         )
-        self.assertIn("p:xBBCA32.state.owner = this", setup)
+        self.assertIn("p:xBBCA32.state.owner ?= { sb_is_klip_river_nguni_owner = yes }", setup)
         self.assertNotIn("xE1E455", setup)
 
         effects_path = "common/scripted_effects/sb_klip_river_county_effects.txt"
@@ -633,18 +633,16 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             if "sb_frontier_ai_behavior_strict_historical = yes" in candidate
         ]
         self.assertEqual(1, len(strict_weights))
-        for token in ("is_ai = yes", "c:ZUL ?=", "c:GBR ?="):
+        for token in ("is_ai = yes", "scope:sb_klip_owner_scope ?=", "c:GBR ?="):
             self.assertIn(token, strict_weights[0])
 
         reduced = block(effects_path, "sb_klip_river_finalize_reduced_natalia")
         zululand = block_from_source(reduced, "s:STATE_ZULULAND", "reduced Natalia")
-        transfers = [
-            candidate
-            for candidate in nested_blocks(zululand, "set_owner_of_provinces")
-            if "country = c:ZUL" in candidate
-        ]
-        self.assertEqual(1, len(transfers))
-        self.assertEqual(ZULULAND_PROVINCES, validate.object_values(transfers[0], "provinces"))
+        region = block("map_data/state_regions/04_subsaharan_africa.txt", "STATE_ZULULAND")
+        self.assertEqual(ZULULAND_PROVINCES, validate.object_values(region, "provinces"))
+        transfer, = nested_blocks(zululand, "every_scope_state")
+        self.assertIn("limit = { OR = { c:NAL ?= owner c:KLR ?= owner } }", transfer)
+        self.assertIn("set_state_owner = scope:sb_klip_owner_scope", transfer)
         self.assertNotIn("country = c:KLR", zululand)
         self.assertNotIn("region_state:NAL", reduced)
 

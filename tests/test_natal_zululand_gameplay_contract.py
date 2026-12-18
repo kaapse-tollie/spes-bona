@@ -2,6 +2,7 @@ from pathlib import Path
 import re
 import unittest
 
+from tests.test_zulu_institutions_laws import statements
 from tools import validate
 
 
@@ -442,8 +443,19 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
         reduced_zululand = object_block_from_source(
             reduced, "s:STATE_ZULULAND", effects_path
         )
-        self.assertEqual(KLR_NATAL_PROVINCES, owner_provinces(reduced_natal, "KLR"))
-        self.assertIn("xE1E455", owner_provinces(reduced_zululand, "ZUL"))
+        self.assertIn("var:sb_klip_owner_scope = { save_scope_as = sb_klip_owner_scope }", reduced)
+        region = object_block("map_data/state_regions/04_subsaharan_africa.txt", "STATE_NATAL")
+        natal_provinces = validate.object_values(region, "provinces")
+        self.assertEqual(KLR_NATAL_PROVINCES | NATALIA_CORE | {"x279045"}, natal_provinces)
+        self.assertEqual(10, len(natal_provinces - KLR_NATAL_PROVINCES))
+        natal_only = [("c:NAL", "?=", "owner")]
+        both_parties = [("OR", "=", natal_only + [("c:KLR", "?=", "owner")])]
+        for region, owners in ((reduced_natal, natal_only), (reduced_zululand, both_parties)):
+            self.assertEqual([("every_scope_state", "=", [
+                ("limit", "=", owners), ("set_state_owner", "=", "scope:sb_klip_owner_scope"),
+            ])], statements(region))
+        self.assertEqual(2, reduced.count("set_state_owner"))
+        self.assertNotIn("set_owner_of_provinces", reduced)
         self.assertNotIn("country = c:KLR", reduced_zululand)
         self.assertNotIn("change_tag = NAL", reduced)
         self.assertNotIn("sb_british_natal_ultimatum_var", reduced)
@@ -771,8 +783,9 @@ class NatalZululandGameplayContractTests(unittest.TestCase):
 
         self.assertEqual(2, cession.count("create_bidirectional_truce"))
         self.assertEqual(2, cession.count("months = 300"))
-        self.assertIn("country = c:ZUL", cession)
-        self.assertIn("c:ZUL ?=", cession)
+        self.assertIn("country = var:sb_klip_owner_scope", cession)
+        self.assertIn("var:sb_klip_owner_scope ?= { is_country_alive = yes }", cession)
+        self.assertIn("var:sb_klip_owner_scope = {", cession)
         self.assertIn("country = c:GBR", cession)
 
     def test_british_natal_setup_adopts_freedom_of_conscience_and_refreshes_name(self):
