@@ -1431,4 +1431,4 @@ The journal entry `je_sb_gaza_succession` and events `sb_gaza_succession.090`, `
 
 | File | Key | Notes |
 |---|---|---|
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_can_pay_tt` | Default, reserve and player borrowing requirements for the muster and three paid incident choices. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_can_pay_tt` | Default and payment capacity tooltip for the muster and three paid incident choices. |
