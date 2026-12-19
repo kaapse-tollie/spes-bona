@@ -10,76 +10,32 @@ sb_frontier_ai_wars.010 = {
 	type = country_event
 	hidden = yes
 
-	# Not needed called externally
-	# trigger = {
-	# 	country_definition = cd:ORA
-	# 	is_ai = yes
-	# 	is_country_alive = yes
-	# 	is_subject = no
-	# 	is_at_war = no
-	# 	is_active_in_diplomatic_play = no
-	# 	aggressive_diplomatic_plays_permitted = yes
-	# 	sb_frontier_ai_scripting_enabled = yes
-	# 	c:PHL ?= {
-	# 		is_country_alive = yes
-	# 		is_ai = yes
-	# 		is_subject = no
-	# 		is_at_war = no
-	# 		is_active_in_diplomatic_play = no
-	# 		aggressive_diplomatic_plays_permitted = yes
-	# 	}
-	# }
+	trigger = {
+		country_definition = cd:ORA
+		sb_dated_frontier_side_available = yes
+		aggressive_diplomatic_plays_permitted = yes
+		sb_frontier_ai_scripting_enabled = yes
+		NOT = { has_variable = sb_ora_phl_scripted_war_resolved_var }
+		game_date >= 1840.1.1
+		c:PHL ?= {
+			sb_dated_frontier_side_available = yes
+			aggressive_diplomatic_plays_permitted = yes
+			any_scope_state = { state_region = s:STATE_VRYSTAAT }
+		}
+	}
 
 	immediate = {
-		if = {
-			limit = { sb_frontier_ai_behavior_dynamic_historical = yes }
-			random_list = {
-				95 = {
-					add_modifier = {
-						name = sb_laager_defence_ai
-						months = 15
-					}
-				}
-				5 = { }
-			}
-		}
-		else_if = {
-			limit = { sb_frontier_ai_behavior_strict_historical = yes }
-			add_modifier = {
-				name = sb_laager_defence_ai
-				months = 15
-			}
+		set_variable = sb_ora_phl_launch_lease_var
+		create_diplomatic_play = {
+			type = dp_return_state
+			target_country = c:PHL
+			target_state = s:STATE_VRYSTAAT.region_state:PHL
+			add_war_goal = { holder = root target_country = c:PHL type = humiliation }
 		}
 		if = {
-			limit = { sb_ai_trn_available_for_ora_scripted_play = yes }
-			create_diplomatic_play = {
-				type = dp_return_state
-				target_country = c:PHL
-				target_state = s:STATE_VRYSTAAT.region_state:PHL
-
-				add_initiator_backers = { c:TRN }
-
-				add_war_goal = {
-					holder = root
-					target_country = c:PHL
-					type = humiliation
-				}
-			}
+			limit = { has_variable = sb_ora_phl_launch_lease_var }
+			remove_variable = sb_ora_phl_launch_lease_var
 		}
-		else = {
-			create_diplomatic_play = {
-				type = dp_return_state
-				target_country = c:PHL
-				target_state = s:STATE_VRYSTAAT.region_state:PHL
-
-				add_war_goal = {
-					holder = root
-					target_country = c:PHL
-					type = humiliation
-				}
-			}
-		}
-		set_variable = sb_ora_phl_scripted_war_resolved_var
 	}
 }
 
@@ -87,103 +43,34 @@ sb_frontier_ai_wars.020 = {
 	type = country_event
 	hidden = yes
 
-	# Not needed, triggered externally
-	# trigger = {
-	# 	country_definition = cd:ORA
-	# 	is_ai = yes
-	# 	is_country_alive = yes
-	# 	is_subject = no
-	# 	is_at_war = no
-	# 	is_active_in_diplomatic_play = no
-	# 	aggressive_diplomatic_plays_permitted = yes
-	# 	sb_frontier_ai_scripting_enabled = yes
-	# 	c:BST ?= {
-	# 		is_country_alive = yes
-	# 		is_ai = yes
-	# 		is_subject = no
-	# 		is_at_war = no
-	# 		is_active_in_diplomatic_play = no
-	# 	}
-	# 	sb_ai_bst_available_for_ora_return_play = yes
-	# }
+	trigger = {
+		country_definition = cd:ORA
+		sb_dated_frontier_side_available = yes
+		aggressive_diplomatic_plays_permitted = yes
+		sb_frontier_ai_scripting_enabled = yes
+		NOT = { has_variable = sb_ora_bst_scripted_war_1848_resolved_var }
+		game_date >= 1847.6.1
+		exists = c:BST
+		sb_ai_bst_available_for_ora_return_play = yes
+	}
 
 	immediate = {
-		c:BST ?= { sb_bst_kill_non_moshoeshoe_ai_generals = yes }
-		if = {
-			limit = {
-				sb_frontier_ai_behavior_dynamic_historical = yes
-			}
-			random_list = {
-				20 = {
-					c:BST ?= {
-						add_modifier = {
-							name = sb_bst_scripted_frontier_edge
-							months = 12
-						}
-						sb_boost_firearms_progress_50 = yes
-					}
-					add_modifier = {
-						name = sb_ora_bst_surprise_disarray
-						months = 12
-					}
-				}
-				80 = {
-					add_modifier = {
-						name = sb_laager_defence_ai
-						months = 15
-					}
-				}
+		set_variable = sb_ora_bst_1848_launch_lease_var
+		create_diplomatic_play = {
+			type = dp_return_state
+			target_country = c:BST
+			target_state = s:STATE_VRYSTAAT.region_state:BST
+			add_war_goal = { holder = root target_country = c:BST type = humiliation }
+			add_war_goal = {
+				holder = c:BST
+				target_state = s:STATE_VRYSTAAT.region_state:ORA
+				type = return_state
 			}
 		}
 		if = {
-			limit = {
-				sb_frontier_ai_behavior_strict_historical = yes
-			}
-			add_modifier = {
-				name = sb_laager_defence_ai
-				months = 15
-			}
+			limit = { has_variable = sb_ora_bst_1848_launch_lease_var }
+			remove_variable = sb_ora_bst_1848_launch_lease_var
 		}
-		if = {
-			limit = { sb_ai_trn_available_for_ora_scripted_play = yes }
-			create_diplomatic_play = {
-				type = dp_return_state
-				target_country = c:BST
-				target_state = s:STATE_VRYSTAAT.region_state:BST
-
-				add_initiator_backers = { c:TRN }
-
-				add_war_goal = {
-					holder = root
-					target_country = c:BST
-					type = humiliation
-				}
-				add_war_goal = {
-					holder = c:BST
-					target_state = s:STATE_VRYSTAAT.region_state:ORA
-					type = return_state
-				}
-			}
-		}
-		else = {
-			create_diplomatic_play = {
-				type = dp_return_state
-				target_country = c:BST
-				target_state = s:STATE_VRYSTAAT.region_state:BST
-
-				add_war_goal = {
-					holder = root
-					target_country = c:BST
-					type = humiliation
-				}
-				add_war_goal = {
-					holder = c:BST
-					target_state = s:STATE_VRYSTAAT.region_state:ORA
-					type = return_state
-				}
-			}
-		}
-		set_variable = sb_ora_bst_scripted_war_1848_resolved_var
 	}
 }
 
@@ -191,37 +78,33 @@ sb_frontier_ai_wars.025 = {
 	type = country_event
 	hidden = yes
 
-	immediate = {
-		if = {
-			limit = { sb_frontier_ai_behavior_dynamic_historical = yes }
-			random_list = {
-				90 = {
-					add_modifier = {
-						name = sb_bst_scripted_frontier_edge
-						months = 12
-					}
-				}
-				10 = {
-					c:TRN ?= {
-						add_modifier = {
-							name = sb_laager_defence_ai
-							months = 15
-						}
-					}
-				}
-			}
+	trigger = {
+		country_definition = cd:BST
+		sb_dated_frontier_side_available = yes
+		aggressive_diplomatic_plays_permitted = yes
+		sb_frontier_ai_scripting_enabled = yes
+		NOT = { has_variable = sb_bst_trn_scripted_war_1848_resolved_var }
+		game_date >= 1850.1.1
+		owns_entire_state_region = STATE_VRYSTAAT
+		NOT = { c:ORA ?= { is_country_alive = yes } }
+		c:TRN ?= {
+			sb_dated_frontier_side_available = yes
+			aggressive_diplomatic_plays_permitted = yes
+			any_scope_state = { state_region = s:STATE_TRANSVAAL }
 		}
+	}
+
+	immediate = {
+		set_variable = sb_bst_trn_launch_lease_var
 		create_diplomatic_play = {
 			type = dp_annex_war
 			target_country = c:TRN
-
-			add_war_goal = {
-				holder = c:TRN
-				target_country = root
-				type = annex_country
-			}
+			add_war_goal = { holder = c:TRN target_country = root type = annex_country }
 		}
-		set_variable = sb_bst_trn_scripted_war_1848_resolved_var
+		if = {
+			limit = { has_variable = sb_bst_trn_launch_lease_var }
+			remove_variable = sb_bst_trn_launch_lease_var
+		}
 	}
 }
 
@@ -229,37 +112,35 @@ sb_frontier_ai_wars.026 = {
 	type = country_event
 	hidden = yes
 
-	immediate = {
-		if = {
-			limit = { sb_frontier_ai_behavior_dynamic_historical = yes }
-			random_list = {
-				90 = {
-					add_modifier = {
-						name = sb_bst_scripted_frontier_edge
-						months = 12
-					}
-				}
-				10 = {
-					c:ZPB ?= {
-						add_modifier = {
-							name = sb_laager_defence_ai
-							months = 15
-						}
-					}
-				}
-			}
+	trigger = {
+		country_definition = cd:BST
+		sb_dated_frontier_side_available = yes
+		aggressive_diplomatic_plays_permitted = yes
+		sb_frontier_ai_scripting_enabled = yes
+		NOT = { has_variable = sb_bst_zpb_scripted_war_1855_resolved_var }
+		game_date >= 1855.1.1
+		owns_entire_state_region = STATE_VRYSTAAT
+		any_scope_state = { state_region = s:STATE_TRANSVAAL }
+		NOT = { c:ORA ?= { is_country_alive = yes } }
+		NOT = { c:TRN ?= { is_country_alive = yes } }
+		c:ZPB ?= {
+			sb_dated_frontier_side_available = yes
+			aggressive_diplomatic_plays_permitted = yes
+			any_scope_state = { state_region = s:STATE_NORTHERN_TRANSVAAL }
 		}
+	}
+
+	immediate = {
+		set_variable = sb_bst_zpb_launch_lease_var
 		create_diplomatic_play = {
 			type = dp_annex_war
 			target_country = c:ZPB
-
-			add_war_goal = {
-				holder = c:ZPB
-				target_country = root
-				type = annex_country
-			}
+			add_war_goal = { holder = c:ZPB target_country = root type = annex_country }
 		}
-		set_variable = sb_bst_zpb_scripted_war_1855_resolved_var
+		if = {
+			limit = { has_variable = sb_bst_zpb_launch_lease_var }
+			remove_variable = sb_bst_zpb_launch_lease_var
+		}
 	}
 }
 
@@ -269,26 +150,14 @@ sb_frontier_ai_wars.030 = {
 
 	trigger = {
 		country_definition = cd:ORA
-		is_ai = yes
-		is_country_alive = yes
-		is_subject = no
-		is_at_war = no
-		is_active_in_diplomatic_play = no
+		sb_dated_frontier_side_available = yes
 		aggressive_diplomatic_plays_permitted = yes
 		sb_frontier_ai_scripting_enabled = yes
 		NOT = { has_variable = sb_ora_bst_scripted_war_1856_resolved_var }
 		game_date >= 1856.8.4
-		c:PHL ?= {
-			is_country_alive = no
-		}
+		c:PHL ?= { is_country_alive = no }
 		s:STATE_VRYSTAAT.region_state:ORA ?= { owner = c:ORA }
-		c:BST ?= {
-			is_country_alive = yes
-			is_ai = yes
-			is_subject = no
-			is_at_war = no
-			is_active_in_diplomatic_play = no
-		}
+		c:BST ?= { sb_dated_frontier_side_available = yes }
 	}
 
 	immediate = {
@@ -297,11 +166,9 @@ sb_frontier_ai_wars.030 = {
 		if = {
 			limit = { has_variable = sb_ora_bst_1856_launch_lease_var }
 			remove_variable = sb_ora_bst_1856_launch_lease_var
-			sb_cleanup_ora_bst_1856_play_support = yes
-		}
-
 		}
 	}
+}
 
 sb_frontier_ai_wars.040 = {
 	type = country_event

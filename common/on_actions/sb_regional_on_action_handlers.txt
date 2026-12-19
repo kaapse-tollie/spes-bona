@@ -354,6 +354,15 @@ sb_on_boer_restraint_yearly_repair = {
 	effect = { sb_refresh_british_cape_boer_restraint = yes }
 }
 
+# Catch control changes and mid-war call-ins without a join notification.
+sb_on_ai_history_monthly_pulse_country = {
+	trigger = {
+		OR = { is_active_in_diplomatic_play = yes is_at_war = yes }
+		sb_country_in_committed_player_conflict = yes
+	}
+	effect = { sb_check_country_ai_history = yes }
+}
+
 sb_on_frontier_force_monthly_pulse_country = {
 	trigger = {
 		OR = {

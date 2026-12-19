@@ -5,23 +5,7 @@ sb_on_spes_bona_diplomatic_play_started = {
 		sb_sync_swz_east_transvaal_claim_state = yes
 		if = { limit = { is_diplomatic_play_type = dp_revolution } sb_court_bind_reunion_play = yes }
 		sb_withdraw_ai_frontier_goods_exports_to_boers = yes
-		sb_restore_ai_frontier_force_floors_for_play = yes
-		# Bind/configure the one scripted 1856 Oranje-Basotho annexation play.
-		if = {
-			limit = {
-				is_diplomatic_play_type = dp_annex_war
-				scope:initiator ?= { country_definition = cd:ORA has_variable = sb_ora_bst_1856_launch_lease_var }
-				scope:target ?= { country_definition = cd:BST is_country_alive = yes }
-				s:STATE_VRYSTAAT.region_state:ORA ?= { owner = c:ORA }
-			}
-			scope:initiator = { sb_prepare_ora_bst_1856_play_support = yes }
-			add_war_goal = { holder = scope:target target_state = s:STATE_VRYSTAAT.region_state:ORA type = return_state }
-			scope:initiator = {
-				set_variable = sb_ora_bst_scripted_war_1856_resolved_var
-				set_variable = { name = sb_ora_bst_1856_play_scope value = root }
-				remove_variable = sb_ora_bst_1856_launch_lease_var
-			}
-		}
+		sb_prepare_dated_frontier_play_support = yes
 		sb_refresh_british_cape_boer_restraint = yes
 		# Configure only the exact live TRN-ZPB root that consumed its lease.
 		sb_configure_started_trn_zpb_crackdown_play = yes
@@ -273,7 +257,6 @@ sb_on_spes_bona_diplomatic_play_started = {
 			# outcome is deterministic before war and cannot reroll on later joins.
 			scope:initiator = { trigger_event = { id = sb_natal_crisis.019 } }
 			sb_join_trn_to_active_natal_war = yes
-			sb_reconcile_blood_river_assistance_for_play = yes
 		}
 		if = {
 			limit = {
@@ -461,43 +444,61 @@ sb_on_spes_bona_diplomatic_play_started = {
 		sb_natal_configure_started_zulu_secession_play = yes
 		sb_bechuanaland_configure_started_story_play = yes
 		sb_handle_natalia_player_support_join = yes
-		sb_route_swazi_defensive_muster_for_play = yes
-		sb_reconcile_bst_gun_war_defence_for_play = yes
+		sb_check_ai_history_membership = yes
+		sb_restore_ai_frontier_force_floors_for_play = yes
 	}
 }
 
 sb_on_spes_bona_diplo_play_join_side = {
 	effect = {
-		# Re-run only membership-sensitive support, restraint, and muster routing.
+		if = { limit = { scope:actor ?= { is_player = yes } } set_variable = sb_ai_history_player_involved_var }
+		sb_check_ai_history_membership = yes
+		sb_schedule_ai_history_recheck = yes
 		sb_withdraw_ai_frontier_goods_exports_to_boers = yes
 		sb_restore_ai_frontier_force_floors_for_play = yes
 		sb_refresh_british_cape_boer_restraint = yes
 		sb_handle_natalia_player_support_join = yes
-		sb_reconcile_blood_river_assistance_for_play = yes
-		sb_route_swazi_defensive_muster_for_play = yes
-		sb_reconcile_bst_gun_war_defence_for_play = yes
+	}
+}
+
+sb_on_ai_history_membership_changed = {
+	effect = {
+		# On accepted sways the two parties are actor and recipient. On protection
+		# and backstabbing the actor is the entering or departing participant.
+		if = {
+			limit = { OR = { scope:actor ?= { is_player = yes } scope:recipient ?= { is_player = yes } } }
+			set_variable = sb_ai_history_player_involved_var
+		}
+		sb_check_ai_history_membership = yes
+		sb_schedule_ai_history_recheck = yes
+	}
+}
+
+sb_on_ai_history_recheck = {
+	trigger = { scope:sb_ai_history_recheck_play ?= { has_variable = sb_ai_history_recheck_pending_var } }
+	effect = {
+		scope:sb_ai_history_recheck_play = {
+			remove_variable = sb_ai_history_recheck_pending_var
+			sb_check_ai_history_membership = yes
+		}
 	}
 }
 
 sb_on_spes_bona_diplo_play_abandon_side = {
 	effect = {
-		# Membership has changed but the play still exists. Re-evaluate only the
-		# packages whose owner rule depends on the current committed sides.
-		sb_reconcile_blood_river_assistance_for_play = yes
-		sb_route_swazi_defensive_muster_for_play = yes
-		sb_reconcile_bst_gun_war_defence_for_play = yes
+		if = { limit = { scope:actor ?= { is_player = yes } } set_variable = sb_ai_history_player_involved_var }
+		sb_check_ai_history_membership = yes
 		sb_cleanup_trn_frontier_deployment_train_for_play = yes
 	}
 }
 
 sb_on_spes_bona_diplo_play_war_start = {
 	effect = {
+		sb_check_ai_history_membership = yes
+		sb_schedule_ai_history_recheck = yes
 		sb_restore_ai_frontier_force_floors_for_play = yes
 		sb_mobilize_ai_frontier_historical_formations_for_play = yes
 		sb_schedule_trn_frontier_deployment_for_play = yes
-		sb_reconcile_blood_river_assistance_for_play = yes
-		sb_route_swazi_defensive_muster_for_play = yes
-		sb_reconcile_bst_gun_war_defence_for_play = yes
 	}
 }
 
@@ -691,12 +692,13 @@ sb_on_spes_bona_diplo_play_back_down = {
 			sb_griqualand_west_close_routed_play = yes
 			sb_griqualand_clear_launch_leases = yes
 		}
+		if = { limit = { has_variable = sb_ai_history_recheck_pending_var } remove_variable = sb_ai_history_recheck_pending_var }
+		sb_cleanup_dated_frontier_play_support = yes
 		sb_klip_river_handle_backdown = yes
 		sb_bechuanaland_handle_crisis_backdown = yes
 
 		if = {
 			limit = { root = { is_diplomatic_play_type = dp_annex_war initiator = c:ORA target = c:BST } c:ORA ?= { has_variable = sb_ora_bst_1856_play_scope var:sb_ora_bst_1856_play_scope = root } }
-			sb_cleanup_ora_bst_1856_play_support = yes
 			c:ORA = { remove_variable = sb_ora_bst_1856_play_scope }
 		}
 		if = {
@@ -1023,6 +1025,8 @@ sb_on_spes_bona_war_end = {
 			}
 			c:MTB ?= { if = { limit = { has_variable = sb_great_trek_opening_launch_lease_var } remove_variable = sb_great_trek_opening_launch_lease_var } }
 		}
+		if = { limit = { has_variable = sb_ai_history_recheck_pending_var } remove_variable = sb_ai_history_recheck_pending_var }
+		sb_cleanup_dated_frontier_play_support = yes
 		sb_klip_river_handle_war_end = yes
 		sb_bechuanaland_resolve_crisis_war_at_end = yes
 
@@ -1030,7 +1034,6 @@ sb_on_spes_bona_war_end = {
 		# paths clear them again so failed/backed-down plays cannot poison a retry.
 		if = {
 			limit = { root = { is_diplomatic_play_type = dp_annex_war initiator = c:ORA target = c:BST } c:ORA ?= { has_variable = sb_ora_bst_1856_play_scope var:sb_ora_bst_1856_play_scope = root } }
-			sb_cleanup_ora_bst_1856_play_support = yes
 			c:ORA = { remove_variable = sb_ora_bst_1856_play_scope }
 		}
 		if = {

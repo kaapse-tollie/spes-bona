@@ -46,7 +46,7 @@ class MusterBehaviour(unittest.TestCase):
                 self.assertEqual(wanted,tuple(sum(b['level'] for b in st['buildings'] if b['type']==kind)
                     for kind in ('building_barrack','building_conscription_center')))
                 self.assertNotIn('sb_court_muster_active_var',side['vars'])
-                self.assertEqual({PROVISIONS} if side is rt.country else {AI_SUPPLY},war_modifiers(side))
+                self.assertEqual({PROVISIONS},war_modifiers(side))
             self.assertFalse(hasattr(rt,'demolitions'))
             self.assertFalse(hasattr(rt,'pop_moves'))
             rt.run('sb_court_record_dynastic_end');rt.run('sb_court_resolve_dynastic_win')
@@ -67,8 +67,19 @@ class MusterBehaviour(unittest.TestCase):
             for side in (rt.country,rebels):
                 self.assertIn('sb_court_dynastic_scripted_muster_var',side['vars'])
                 self.assertIn('sb_court_muster_active_var',side['vars'])
-                self.assertEqual({PROVISIONS,SUSPENSION} if side is rt.country else {AI_MUSTER},war_modifiers(side))
+                self.assertEqual({PROVISIONS,SUSPENSION},war_modifiers(side))
             self.assertFalse(rt.scopes['root'].get('modifiers'))
+
+    def test_ai_muster_retains_levy_block_when_a_player_takes_over(self):
+        rt,_,_,left,right=self.case()
+        rt.country['player']=False
+        rt.country['states']=[left];_,rebels=split(rt,native_rebel_states=[right])
+        for side in (rt.country,rebels):
+            self.assertEqual({AI_MUSTER},war_modifiers(side))
+        rebels['player']=True
+        for side in (rt.country,rebels):
+            rt.run('sb_court_reconcile_dynastic_supply',side)
+            self.assertEqual({PROVISIONS,SUSPENSION},war_modifiers(side))
 
     def test_old_muster_and_control_changes_keep_exactly_one_conscription_block(self):
         rt,_,_,left,right=self.case()
@@ -79,7 +90,7 @@ class MusterBehaviour(unittest.TestCase):
             for side in (rt.country,rebels):
                 side['player']=side is human
                 rt.run('sb_court_reconcile_dynastic_record',side)
-                expected={PROVISIONS,SUSPENSION} if side is human else {AI_MUSTER}
+                expected={PROVISIONS,SUSPENSION}
                 self.assertEqual(expected,war_modifiers(side))
         rt.run('sb_court_record_dynastic_end')
         for side in (rt.country,rebels):
@@ -161,7 +172,7 @@ class MusterBehaviour(unittest.TestCase):
             self.assertFalse(war_modifiers(rt.country))
             rt.country['states']=[left];_,rebels=split(rt,native_rebel_states=[right])
             self.assertEqual({PROVISIONS,SUSPENSION},war_modifiers(rt.country))
-            self.assertEqual({AI_MUSTER},war_modifiers(rebels))
+            self.assertEqual({PROVISIONS,SUSPENSION},war_modifiers(rebels))
             self.assertFalse(war_modifiers(rt.scopes['root']))
             # Explicit native disappearance, before a winner callback: the common
             # reconciliation path must remove relief from both stored participants.

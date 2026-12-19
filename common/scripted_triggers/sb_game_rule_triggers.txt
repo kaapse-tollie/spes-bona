@@ -49,64 +49,140 @@ sb_frontier_player_challenge_disabled = {
 	has_game_rule = sb_frontier_player_challenge_disabled
 }
 
-# Diplomatic-play scope. Merely being "involved" exposes interested countries
-# that have not joined either side, so both the recipient and its player enemy
-# must be committed participants in this specific play.
-sb_frontier_play_has_committed_player_enemy = {
-	any_scope_play_involved = {
-		is_player = yes
-		is_diplomatic_play_committed_participant = yes
-		is_diplomatic_play_enemy_of = $RECIPIENT$
-	}
-}
-
-# Diplomatic-play scope. Player-facing routing takes precedence and has no
-# AI-History fallback when Player Challenge is disabled.
-sb_frontier_play_artificial_assistance_enabled = {
-	$RECIPIENT$ ?= {
-		is_ai = yes
-		is_country_alive = yes
-	}
-	any_scope_play_involved = {
-		this = $RECIPIENT$
-		is_diplomatic_play_committed_participant = yes
-	}
+# Play scope. Interested countries have no side. Once war begins the live
+# participant list is authoritative, including reinforcements and withdrawals.
+sb_play_has_committed_player = {
 	OR = {
 		AND = {
-			sb_frontier_play_has_committed_player_enemy = { RECIPIENT = $RECIPIENT$ }
-			sb_frontier_player_challenge_enabled = yes
+			is_war = yes
+			war ?= { any_war_participant = { is_player = yes } }
 		}
 		AND = {
-			NOT = {
-				sb_frontier_play_has_committed_player_enemy = { RECIPIENT = $RECIPIENT$ }
+			is_war = no
+			OR = {
+				initiator ?= { is_player = yes }
+				target ?= { is_player = yes }
+				any_scope_initiator_ally = { is_player = yes }
+				any_scope_target_ally = { is_player = yes }
 			}
+		}
+	}
+}
+
+sb_play_has_committed_country = {
+	OR = {
+		AND = {
+			is_war = yes
+			war ?= { is_war_participant = $COUNTRY$ }
+		}
+		AND = {
+			is_war = no
+			OR = {
+				initiator = $COUNTRY$
+				target = $COUNTRY$
+				any_scope_initiator_ally = { this = $COUNTRY$ }
+				any_scope_target_ally = { this = $COUNTRY$ }
+			}
+		}
+	}
+}
+
+# Disqualification belongs to the play even when the player later leaves it.
+sb_play_allows_ai_history = {
+	NOT = { has_variable = sb_ai_history_player_involved_var }
+	sb_play_has_committed_player = no
+}
+
+# Country scope, including calls from a different play's callback. A concurrent
+# war suppresses country-wide benefits without disqualifying the AI-only play.
+sb_country_in_committed_player_conflict = {
+	save_temporary_scope_as = sb_history_recipient
+	OR = {
+		any_scope_war = { any_war_participant = { is_player = yes } }
+		any_diplomatic_play = {
+			is_war = no
+			sb_play_has_committed_country = { COUNTRY = scope:sb_history_recipient }
+			sb_play_has_committed_player = yes
+		}
+	}
+}
+
+# Player Challenge requires an actual enemy in this play, never a friendly backer.
+sb_frontier_play_has_committed_player_enemy = {
+	OR = {
+		AND = {
+			is_war = yes
+			war ?= {
+				is_war_participant = $RECIPIENT$
+				any_war_participant = { is_player = yes has_war_with = $RECIPIENT$ }
+			}
+		}
+		AND = {
+			is_war = no
+			OR = {
+				AND = {
+					OR = { initiator = $RECIPIENT$ any_scope_initiator_ally = { this = $RECIPIENT$ } }
+					OR = { target ?= { is_player = yes } any_scope_target_ally = { is_player = yes } }
+				}
+				AND = {
+					OR = { target = $RECIPIENT$ any_scope_target_ally = { this = $RECIPIENT$ } }
+					OR = { initiator ?= { is_player = yes } any_scope_initiator_ally = { is_player = yes } }
+				}
+			}
+		}
+	}
+}
+
+sb_frontier_play_artificial_assistance_enabled = {
+	exists = $RECIPIENT$
+	$RECIPIENT$ ?= { is_ai = yes is_country_alive = yes }
+	sb_play_has_committed_country = { COUNTRY = $RECIPIENT$ }
+	OR = {
+		AND = {
+			sb_frontier_player_challenge_enabled = yes
+			sb_frontier_play_has_committed_player_enemy = { RECIPIENT = $RECIPIENT$ }
+		}
+		AND = {
+			# Permanent barracks cannot be withdrawn if a player joins during negotiations.
+			is_war = yes
 			sb_frontier_ai_scripting_enabled = yes
+			sb_play_allows_ai_history = yes
+			$RECIPIENT$ = { sb_country_in_committed_player_conflict = no }
 		}
 	}
 }
 
-# Diplomatic-play scope. Recheck the same opponents on each delayed deployment.
+# The delayed deployment train is exclusively an AI-History intervention.
 sb_trn_frontier_deployment_eligible = {
+	sb_play_allows_ai_history = yes
 	sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = c:TRN }
-	any_scope_play_involved = {
-		OR = {
-			country_definition = cd:PHL
-			country_definition = cd:BST
-			country_definition = cd:SWZ
-			country_definition = cd:ZUL
+	war ?= {
+		any_war_participant = {
+			OR = {
+				country_definition = cd:PHL
+				country_definition = cd:BST
+				country_definition = cd:SWZ
+				country_definition = cd:ZUL
+			}
+			has_war_with = c:TRN
 		}
-		is_diplomatic_play_committed_participant = yes
-		is_diplomatic_play_enemy_of = c:TRN
 	}
 }
 
-# Country scope watchdog for permanent force floors.
-# It succeeds when at least one play in which ROOT is a committed participant
-# independently qualifies under the two-rule matrix.
+# Country watchdog. A war can outlive the country's active play list.
 sb_frontier_artificial_assistance_enabled = {
 	is_ai = yes
-	any_diplomatic_play = {
-		sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = ROOT }
+	save_temporary_scope_as = sb_frontier_floor_recipient
+	OR = {
+		any_diplomatic_play = {
+			is_war = no
+			sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = scope:sb_frontier_floor_recipient }
+		}
+		any_scope_war = {
+			diplomatic_play ?= {
+				sb_frontier_play_artificial_assistance_enabled = { RECIPIENT = scope:sb_frontier_floor_recipient }
+			}
+		}
 	}
 }
 
@@ -120,23 +196,25 @@ sb_mtb_native_host_assistance_enabled = {
 	c:ORA ?= { is_country_alive = yes is_player = yes }
 }
 
-# Country scope for the secession coalition before its diplomatic play exists.
-# NAL and GBR are the known opposing side, so the two assistance rules can be
-# routed explicitly before a diplomatic-play scope is available.
+# Country scope after all scripted Klip River backers have joined.
 sb_klip_river_coalition_player_challenge_enabled = {
 	is_ai = yes
-	OR = {
-		c:NAL ?= { is_country_alive = yes is_player = yes }
-		c:GBR ?= { is_country_alive = yes is_player = yes }
-	}
 	sb_frontier_player_challenge_enabled = yes
+	save_temporary_scope_as = sb_klip_recipient
+	scope:sb_klip_assistance_play ?= {
+		sb_frontier_play_has_committed_player_enemy = { RECIPIENT = scope:sb_klip_recipient }
+	}
 }
 
 sb_klip_river_coalition_ai_history_enabled = {
 	is_ai = yes
-	c:NAL ?= { is_country_alive = yes is_ai = yes }
-	c:GBR ?= { is_country_alive = yes is_ai = yes }
 	sb_frontier_ai_scripting_enabled = yes
+	sb_country_in_committed_player_conflict = no
+	save_temporary_scope_as = sb_klip_recipient
+	scope:sb_klip_assistance_play ?= {
+		sb_play_allows_ai_history = yes
+		sb_play_has_committed_country = { COUNTRY = scope:sb_klip_recipient }
+	}
 }
 
 sb_klip_river_coalition_assistance_enabled = {
@@ -146,23 +224,8 @@ sb_klip_river_coalition_assistance_enabled = {
 	}
 }
 
-# Country scope for the punitive expedition before its diplomatic play exists.
 sb_klip_river_punitive_assistance_enabled = {
-	is_ai = yes
-	OR = {
-		AND = {
-			OR = {
-				c:NAL ?= { is_country_alive = yes is_player = yes }
-				c:GBR ?= { is_country_alive = yes is_player = yes }
-			}
-			sb_frontier_player_challenge_enabled = yes
-		}
-		AND = {
-			c:NAL ?= { is_country_alive = yes is_ai = yes }
-			c:GBR ?= { is_country_alive = yes is_ai = yes }
-			sb_frontier_ai_scripting_enabled = yes
-		}
-	}
+	sb_klip_river_coalition_assistance_enabled = yes
 }
 
 sb_frontier_ai_force_floor_eligible = {

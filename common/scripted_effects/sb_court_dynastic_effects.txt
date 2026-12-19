@@ -798,7 +798,8 @@ sb_court_reconcile_dynastic_record = {
  sb_court_reconcile_dynastic_supply = yes
 }
 
-# Recheck control on each actual faction. Keep replacement levies covered during a switch.
+# The rebel country holds the reunion play. Check both records because either
+# faction may be current, and control can change before the play is bound.
 sb_court_reconcile_dynastic_supply = {
  if = {
   limit = {
@@ -808,7 +809,22 @@ sb_court_reconcile_dynastic_supply = {
    NOT = { has_variable = sb_court_dynastic_ended_var }
   }
   if = {
-   limit = { is_ai = yes }
+   limit = {
+    OR = {
+     is_player = yes
+     var:sb_court_dynastic_opponent_scope = { is_player = yes }
+     var:sb_court_reunion_play_scope ?= { sb_play_allows_ai_history = no }
+     var:sb_court_dynastic_opponent_scope.var:sb_court_reunion_play_scope ?= { sb_play_allows_ai_history = no }
+    }
+   }
+   set_variable = sb_court_dynastic_player_involved_var
+   var:sb_court_dynastic_opponent_scope = { set_variable = sb_court_dynastic_player_involved_var }
+  }
+  if = {
+   limit = {
+    NOT = { has_variable = sb_court_dynastic_player_involved_var }
+    sb_country_in_committed_player_conflict = no
+   }
    if = { limit = { has_modifier = sb_court_wartime_provisions } remove_modifier = sb_court_wartime_provisions }
    if = {
     limit = { has_variable = sb_court_muster_active_var }
@@ -898,6 +914,7 @@ sb_court_clear_dynastic_record = {
  remove_variable = sb_court_dynastic_movement_scope
  remove_variable = sb_court_dynastic_preparing_war_scope
  remove_variable = sb_court_dynastic_war_scope
+ remove_variable = sb_court_dynastic_player_involved_var
  remove_variable = sb_court_dynastic_original_country_scope
  remove_variable = sb_court_dynastic_opponent_scope
  remove_variable = sb_court_dynastic_candidate_scope

@@ -103,15 +103,8 @@ sb_natal_crisis.019 = {
 				limit = {
 					is_ai = yes
 					sb_frontier_player_challenge_enabled = yes
-					OR = {
-						c:ORA ?= {
-							is_country_alive = yes
-							is_player = yes
-						}
-						c:TRN ?= {
-							is_country_alive = yes
-							is_player = yes
-						}
+					var:sb_natal_story_play_scope ?= {
+						sb_frontier_play_has_committed_player_enemy = { RECIPIENT = c:ZUL }
 					}
 				}
 				sb_apply_zul_blood_river_readiness = yes
@@ -123,20 +116,12 @@ sb_natal_crisis.019 = {
 						is_country_alive = yes
 						is_ai = yes
 					}
-					OR = {
-						NOT = { exists = c:TRN }
-						c:TRN ?= {
-							is_ai = yes
-						}
-					}
+					var:sb_natal_story_play_scope ?= { sb_play_allows_ai_history = yes }
+					sb_country_in_committed_player_conflict = no
 					sb_frontier_ai_behavior_dynamic_historical = yes
 				}
 				random_list = { # Dynamic-Historical Blood River result
 					30 = { # support ZUL
-						set_variable = {
-							name = sb_zul_blood_river_positive_roll_var
-							months = 24
-						}
 						sb_apply_zul_blood_river_dynamic_support = yes
 						if = {
 							limit = {
@@ -188,12 +173,8 @@ sb_natal_crisis.019 = {
 						is_country_alive = yes
 						is_ai = yes
 					}
-					OR = {
-						NOT = { exists = c:TRN }
-						c:TRN ?= {
-							is_ai = yes
-						}
-					}
+					var:sb_natal_story_play_scope ?= { sb_play_allows_ai_history = yes }
+					sb_country_in_committed_player_conflict = no
 					sb_frontier_ai_behavior_strict_historical = yes
 				}
 				set_variable = {

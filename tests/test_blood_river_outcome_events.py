@@ -256,13 +256,16 @@ class BloodRiverOutcomeEvents(unittest.TestCase):
                 rt.effect(reconcile, rt.play)
                 self.assertEqual([('ZUL', support, '15')], rt.modifier_grants)
                 rt.play['player_enemies'] = {'c:ZUL'}
+                # The shared membership callback records the join before routing this package.
+                rt.play['vars']['sb_ai_history_player_involved_var'] = 1
                 rt.effect(reconcile, rt.play)
                 self.assertNotIn(support, zul['modifiers'])
                 self.assertEqual(challenge, 'sb_blood_river_zulu_relief_mobilization' in zul['modifiers'])
                 rt.play['player_enemies'].clear()
                 rt.effect(reconcile, rt.play)
-                self.assertIn(support, zul['modifiers'])
-                self.assertEqual(2, rt.modifier_grants.count(('ZUL', support, '15')))
+                self.assertNotIn(support, zul['modifiers'])
+                self.assertNotIn('sb_blood_river_zulu_relief_mobilization', zul['modifiers'])
+                self.assertEqual(1, rt.modifier_grants.count(('ZUL', support, '15')))
                 self.assertEqual([[30, 70]], rt.choices)
                 self.assertEqual(50, zul['vars']['sb_prerogative_var'])
                 for _ in range(2):

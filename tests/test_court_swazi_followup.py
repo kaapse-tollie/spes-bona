@@ -90,8 +90,14 @@ class PopularityDraws(unittest.TestCase):
 
 
 class FrontierRuntime(EventRuntime):
+    collections = {
+        'any_scope_play_involved': 'involved', 'any_scope_initiator_ally': 'initiator_allies',
+        'any_scope_target_ally': 'target_allies', 'any_war_participant': 'participants',
+        'any_scope_war': 'wars', 'any_diplomatic_play': 'plays',
+    }
+
     def ref(self, key, scope, prev=None):
-        if key == 'root':
+        if key in ('root', 'ROOT'):
             return self.scopes['root']
         if key == 'c:' + self.country['id']:
             return self.country
@@ -102,12 +108,17 @@ class FrontierRuntime(EventRuntime):
         for key, op, value in nodes:
             if key in RULES:
                 body = with_parameters(RULES[key], value) if isinstance(value, list) else RULES[key]
-                results.append(self.condition(body, scope, prev))
+                results.append(self.condition(body, scope, prev) == (value != 'no'))
+            elif key == 'save_temporary_scope_as':
+                self.scopes[value] = scope
             elif key == 'has_game_rule':
                 results.append(value in self.country.get('rules', set()))
-            elif key == 'any_scope_play_involved':
-                results.append(any(self.condition(value, actor, scope) for actor in scope['involved']))
-            elif key == 'is_diplomatic_play_enemy_of':
+            elif key in self.collections:
+                results.append(any(self.condition(value, actor, scope)
+                                   for actor in scope.get(self.collections[key], [])))
+            elif key == 'is_war_participant':
+                results.append(any(actor is self.ref(value, scope, prev) for actor in scope['participants']))
+            elif key in ('is_diplomatic_play_enemy_of', 'has_war_with'):
                 results.append(scope.get('enemy') is self.ref(value, scope, prev))
             elif key == 'is_building_type':
                 results.append(scope['type'] == value)
@@ -132,6 +143,8 @@ class FrontierRuntime(EventRuntime):
             key, op, value = node
             if key in FORCES:
                 self.effect(FORCES[key], scope, prev)
+            elif key == 'save_temporary_scope_as':
+                self.scopes[value] = scope
             elif key == 'create_military_formation':
                 units = [{'manpower': 1} for k, _, v in value if k == 'combat_unit'
                          for _ in range(int(fields(v)['count']))]
@@ -217,7 +230,8 @@ class MobilisationAndWarnings(unittest.TestCase):
         country.update(id='ORA', alive=True, is_ai=True, is_player=False, is_at_war=True,
                        is_diplomatic_play_committed_participant=True)
         zul = dict(id='ZUL', vars={}, enemy=country, is_diplomatic_play_committed_participant=True)
-        play = dict(type='dp_sb_natal_crisis', initiator=zul, target=country, is_war=True, involved=[zul, country])
+        play = dict(type='dp_sb_natal_crisis', initiator=zul, target=country, is_war=True, vars={},
+                    involved=[zul, country], war=dict(participants=[zul, country]))
         rt.global_vars['sb_natal_story_war_active_global_var'] = 1
         zul['vars']['sb_natal_story_play_scope'] = play
         country['vars'].update(sb_natal_war_active_var=1, sb_natal_story_play_scope=play)
@@ -283,19 +297,32 @@ class MobilisationAndWarnings(unittest.TestCase):
                    is_diplomatic_play_committed_participant=True, formations=[army])
         opponents = [dict(id=tag, enemy=trn, is_diplomatic_play_committed_participant=True)
                      for tag in ('PHL', 'BST', 'SWZ', 'ZUL')]
-        play = dict(is_war=True, vars={'sb_trn_frontier_deployment_train_active_var': 1}, involved=[trn])
+        play = dict(is_war=True, vars={'sb_trn_frontier_deployment_train_active_var': 1},
+                    involved=[trn], war=dict(participants=[trn]))
         rt.scopes.update(root=trn, sb_trn_frontier_deployment_play_scope=play)
         self.assertFalse(rt.condition(event['trigger'], trn))
         for actor in opponents:
-            play['involved'] = [trn, actor]
+            play['involved'] = play['war']['participants'] = [trn, actor]
             self.assertTrue(rt.condition(event['trigger'], trn))
             actor['is_diplomatic_play_committed_participant'] = False
+            play['war']['participants'] = [trn]
             self.assertFalse(rt.condition(event['trigger'], trn))
             actor['is_diplomatic_play_committed_participant'] = True
-        play['involved'] = [trn, *opponents]
+        play['involved'] = play['war']['participants'] = [trn, *opponents]
         opponents[0]['is_player'] = True
         self.assertFalse(rt.condition(event['trigger'], trn))
         trn['rules'] = {'sb_frontier_player_challenge_enabled'}
+        self.assertFalse(rt.condition(event['trigger'], trn))
+        opponents[0]['is_player'] = False
+        play['war']['participants'].append(dict(id='GZA', is_player=True))  # Friendly backer.
+        self.assertFalse(rt.condition(event['trigger'], trn))
+        play['war']['participants'].pop()
+        play['vars']['sb_ai_history_player_involved_var'] = 1
+        self.assertFalse(rt.condition(event['trigger'], trn))
+        play['vars'].pop('sb_ai_history_player_involved_var')
+        trn['wars'] = [dict(participants=[trn, dict(id='GZA', is_player=True)])]
+        self.assertFalse(rt.condition(event['trigger'], trn))
+        trn['wars'].clear()
         for _ in range(2):
             self.assertTrue(rt.condition(event['trigger'], trn))
             rt.effect(event['immediate'], trn)

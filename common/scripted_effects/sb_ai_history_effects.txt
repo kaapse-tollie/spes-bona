@@ -1,0 +1,88 @@
+﻿# Play scope throughout. The monthly watchdog and concurrent checks can have
+# a country or an entirely different diplomatic play as root.
+sb_reconcile_ai_history_for_play = {
+	if = {
+		limit = { sb_play_has_committed_player = yes }
+		set_variable = sb_ai_history_player_involved_var
+	}
+	if = {
+		limit = {
+			has_variable = sb_trn_frontier_deployment_train_active_var
+			OR = {
+				has_variable = sb_ai_history_player_involved_var
+				c:TRN ?= { sb_country_in_committed_player_conflict = yes }
+			}
+		}
+		sb_cleanup_trn_frontier_deployment_train_for_play = yes
+	}
+	sb_reconcile_dated_frontier_play_support = yes
+	sb_reconcile_blood_river_assistance_for_play = yes
+	sb_route_swazi_defensive_muster_for_play = yes
+	sb_reconcile_bst_gun_war_defence_for_play = yes
+	if = {
+		limit = { is_diplomatic_play_type = dp_revolution }
+		initiator ?= {
+			if = {
+				limit = { exists = prev.target var:sb_court_dynastic_opponent_scope ?= prev.target }
+				if = {
+					limit = { prev = { has_variable = sb_ai_history_player_involved_var } }
+					set_variable = sb_court_dynastic_player_involved_var
+					var:sb_court_dynastic_opponent_scope = { set_variable = sb_court_dynastic_player_involved_var }
+				}
+				sb_court_reconcile_dynastic_supply = yes
+				var:sb_court_dynastic_opponent_scope = { sb_court_reconcile_dynastic_supply = yes }
+			}
+		}
+	}
+}
+
+# Country scope. A modifier from another conflict affects this country's
+# whole army. Recheck its owner play without forwarding the current play's flag.
+sb_check_country_ai_history = {
+	save_temporary_scope_as = sb_history_country
+	every_diplomatic_play = {
+		limit = {
+			is_war = no
+			NOT = { AND = { exists = scope:sb_history_checked_play this = scope:sb_history_checked_play } }
+			sb_play_has_committed_country = { COUNTRY = scope:sb_history_country }
+		}
+		sb_reconcile_ai_history_for_play = yes
+	}
+	every_scope_war = {
+		diplomatic_play ?= {
+			if = {
+				limit = { NOT = { AND = { exists = scope:sb_history_checked_play this = scope:sb_history_checked_play } } }
+				sb_reconcile_ai_history_for_play = yes
+			}
+		}
+	}
+}
+
+sb_check_ai_history_membership = {
+	sb_reconcile_ai_history_for_play = yes
+	if = {
+		limit = { sb_play_has_committed_player = yes }
+		save_temporary_scope_as = sb_history_checked_play
+		if = {
+			limit = { is_war = yes }
+			war ?= { every_war_participant = { sb_check_country_ai_history = yes } }
+		}
+		else = {
+			initiator ?= { sb_check_country_ai_history = yes }
+			target ?= { sb_check_country_ai_history = yes }
+			every_scope_initiator_ally = { sb_check_country_ai_history = yes }
+			every_scope_target_ally = { sb_check_country_ai_history = yes }
+		}
+	}
+}
+
+# Several notifications can describe one call-in. Defer one check until
+# the native war participant list has caught up. Terminal hooks cancel it.
+sb_schedule_ai_history_recheck = {
+	if = {
+		limit = { NOT = { has_variable = sb_ai_history_recheck_pending_var } exists = initiator }
+		set_variable = sb_ai_history_recheck_pending_var
+		save_scope_as = sb_ai_history_recheck_play
+		initiator = { trigger_event = { on_action = sb_on_ai_history_recheck days = 1 } }
+	}
+}

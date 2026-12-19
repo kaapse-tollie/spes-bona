@@ -31,6 +31,9 @@ def war_modifiers(side):
     return {AI_SUPPLY,AI_MUSTER,PROVISIONS,SUSPENSION}.intersection(side.get('modifiers',{}))
 
 
+HISTORY = definitions('common/scripted_triggers/sb_game_rule_triggers.txt')
+
+
 class ClaimantRuntime(ReworkRuntime):
     """Native movement/war creation is supplied by tests; no allocation or winner is invented."""
     def calc(self,nodes,scope,prev=None):
@@ -55,7 +58,15 @@ class ClaimantRuntime(ReworkRuntime):
 
     def condition(self,nodes,scope,prev=None):
         for key,op,value in nodes:
-            if key == 'any_civil_war': result=any(self.condition(value,w,scope) for w in scope.get('wars',[]))
+            if key in HISTORY:
+                result=self.condition(HISTORY[key],scope,prev) == (value=='yes')
+            elif key == 'save_temporary_scope_as':
+                self.scopes[value]=scope
+                result=True
+            elif key in ('any_scope_war','any_war_participant','any_scope_initiator_ally','any_scope_target_ally'):
+                result=any(self.condition(value,x,scope) for x in scope.get(key,[]))
+            elif key == 'is_war': result=bool(scope.get('war')) == (value=='yes')
+            elif key == 'any_civil_war': result=any(self.condition(value,w,scope) for w in scope.get('wars',[]))
             elif key == 'any_diplomatic_play': result=any(self.condition(value,p,scope) for p in scope.get('plays',[]))
             elif key == 'is_diplomatic_play_type': result=scope['type'] == value
             elif key == 'any_political_movement': result=any(self.condition(value,m,scope) for m in scope.get('movements',[]))
@@ -1250,14 +1261,14 @@ class ClaimantBehaviour(unittest.TestCase):
         timer={k:v for k,_,v in fields['when_taken']}['set_global_variable']
         self.assertEqual({'name':gate,'days':'1'},{k:v for k,_,v in timer})
 
-    def test_supply_assistance_follows_ai_control_of_actual_factions(self):
+    def test_player_control_of_either_faction_ends_ai_supply_for_both(self):
         for back_claimant in (False,True):
             rt,king,prince,_,_=court();reserve(rt,king,prince);answer(rt,back_claimant)
             rt.run('sb_court_reconcile_dynastic_supply')
             self.assertFalse(war_modifiers(rt.country))
             _,rebels=split(rt)
             self.assertEqual({PROVISIONS},war_modifiers(rt.country))
-            self.assertEqual({AI_SUPPLY},war_modifiers(rebels))
+            self.assertEqual({PROVISIONS},war_modifiers(rebels))
             # Repair both legacy relief grants and a stale levy block on a native split.
             rt.country['modifiers'][AI_SUPPLY]=rebels['modifiers'][PROVISIONS]=1
             rt.country['modifiers'][SUSPENSION]=1
@@ -1266,11 +1277,37 @@ class ClaimantBehaviour(unittest.TestCase):
                 rt.run('sb_court_reconcile_dynastic_record')
                 rt.run('sb_court_reconcile_dynastic_record',rebels)
                 for side in (rt.country,rebels):
-                    expected=PROVISIONS if side['player'] else AI_SUPPLY
-                    self.assertEqual({expected},war_modifiers(side))
-                    self.assertEqual(1,side['modifiers'][expected])
+                    self.assertEqual({PROVISIONS},war_modifiers(side))
+                    self.assertEqual(1,side['modifiers'][PROVISIONS])
             rt.run('sb_court_reconcile_dynastic_supply',rt.scopes['root'])
             self.assertFalse(war_modifiers(rt.scopes['root']))
+
+    def test_external_player_disqualifies_both_sides_only_in_the_linked_revolution(self):
+        for wartime in (False,True):
+            rt,king,prince,_,_=court();rt.country['player']=False
+            reserve(rt,king,prince);answer(rt);_,rebels=split(rt)
+            foreign={'id':'GZA','player':True,'vars':{}}
+            play={'vars':{},'initiator':rebels,'target':rt.country,'involved':[foreign]}
+            rebels['vars']['sb_court_reunion_play_scope']=play
+            for side in (rt.country,rebels):
+                rt.run('sb_court_reconcile_dynastic_supply',side)
+                self.assertEqual({AI_SUPPLY},war_modifiers(side))
+            rt.country['any_scope_war']=[{'any_war_participant':[foreign,rt.country]}]
+            rt.run('sb_court_reconcile_dynastic_supply')
+            self.assertEqual({PROVISIONS},war_modifiers(rt.country))
+            self.assertEqual({AI_SUPPLY},war_modifiers(rebels))
+            rt.country['any_scope_war']=[]
+            rt.run('sb_court_reconcile_dynastic_supply')
+            self.assertEqual({AI_SUPPLY},war_modifiers(rt.country))
+            if wartime: play['war']={'any_war_participant':[foreign,rebels,rt.country]}
+            else: play['any_scope_initiator_ally']=[foreign]
+            for side in (rt.country,rebels):
+                rt.run('sb_court_reconcile_dynastic_supply',side)
+                self.assertEqual({PROVISIONS},war_modifiers(side))
+            foreign['player']=False
+            for side in (rt.country,rebels):
+                rt.run('sb_court_reconcile_dynastic_supply',side)
+                self.assertEqual({PROVISIONS},war_modifiers(side))
 
     def test_ai_supply_ends_with_exact_war_or_missing_war_recovery(self):
         for lost_record in (False,True):

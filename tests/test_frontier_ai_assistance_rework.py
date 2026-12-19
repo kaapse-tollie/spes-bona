@@ -2,6 +2,9 @@ from pathlib import Path
 import re
 import unittest
 
+from tests.test_court_swazi_followup import FrontierRuntime
+from tests.test_not_grouping import definition, field, walk
+from tests.test_zulu_court_politics import definitions, with_parameters
 from tools import validate
 
 
@@ -44,6 +47,88 @@ def modifier_additions(source: str, modifier: str) -> list[str]:
     ]
 
 
+class DatedFrontierRuntime(FrontierRuntime):
+    """Run country delivery and admission with a fresh play callback root."""
+    effects = definitions("common/scripted_effects/sb_frontier_ai_deployment_effects.txt")
+    gates = definitions("common/scripted_triggers/sb_frontier_ai_triggers.txt")
+    gates["sb_bst_holds_vrystaat"] = definition("common/scripted_triggers/sb_bst_triggers.txt", "sb_bst_holds_vrystaat")
+
+    def __init__(self, number, roll=0):
+        super().__init__([])
+        self.event = definition("events/sb_frontier_ai_wars_events.txt", "sb_frontier_ai_wars." + number)
+        self.actors = {tag: dict(id=tag, vars={}, is_ai=True, alive=True, modifiers={}, states=[])
+                       for tag in ("ORA", "TRN", "PHL", "BST", "ZPB")}
+        self.country = self.actors["BST" if number in ("025", "026") else "ORA"]
+        self.country.update(game_date=18590101, rules={"sb_frontier_ai_behavior_dynamic_historical"})
+        self.scopes = {"root": self.country}
+        self.actors["PHL"]["alive"] = number == "010"
+        self.actors["ORA"]["alive"] = number not in ("025", "026")
+        self.actors["TRN"]["alive"] = number != "026"
+        for tag, region in (("PHL", "VRYSTAAT"), ("ORA", "VRYSTAAT"), ("TRN", "TRANSVAAL"),
+                            ("ZPB", "NORTHERN_TRANSVAAL"), ("BST", "VRYSTAAT"), ("BST", "TRANSVAAL")):
+            if self.actors[tag]["alive"] and not (tag == "BST" and number == "030"):
+                self.actors[tag]["states"].append(dict(state_region="s:STATE_" + region))
+        self.rolls = [roll]
+        self.hooks = []
+        self.backer_player = None
+        self.admit = True
+
+    def ref(self, key, scope, prev=None):
+        if key.startswith("c:"):
+            return self.actors.get(key[2:])
+        if key == "s:STATE_VRYSTAAT.region_state:ORA":
+            return dict(owner=self.actors["ORA"])
+        if key.startswith("s:STATE_"):
+            return key
+        return super().ref(key, scope, prev)
+
+    def condition(self, nodes, scope, prev=None):
+        for key, op, value in nodes:
+            if key in self.gates:
+                valid = self.condition(self.gates[key], scope, prev) == (value == "yes")
+            elif key in ("is_subject", "is_active_in_diplomatic_play", "aggressive_diplomatic_plays_permitted"):
+                valid = scope.get(key, key == "aggressive_diplomatic_plays_permitted") == (value == "yes")
+            elif key == "has_truce_with":
+                valid = False
+            elif key == "owns_entire_state_region":
+                valid = any(s["state_region"] == "s:" + value for s in scope["states"])
+            else:
+                valid = super().condition([(key, op, value)], scope, prev)
+            if not valid:
+                return False
+        return True
+
+    def effect(self, nodes, scope, prev=None):
+        for node in self.branches(nodes, scope, prev):
+            key, _, value = node
+            if key in self.effects:
+                body = self.effects[key]
+                self.effect(with_parameters(body, value) if isinstance(value, list) else body, scope, prev)
+            elif key == "create_diplomatic_play":
+                if self.admit:
+                    target = self.ref(field(value, "target_country"), scope)
+                    self.play = dict(type=field(value, "type"), initiator=scope, target=target, vars={})
+                    saved, self.scopes = self.scopes, dict(root=self.play, initiator=scope, target=target)
+                    self.effect(self.effects["sb_prepare_dated_frontier_play_support"], self.play)
+                    self.scopes = saved
+            elif key == "add_initiator_backers":
+                scope["initiator_allies"] = [self.ref(tag, scope) for tag, _, _ in value]
+                if self.backer_player:
+                    scope["initiator_allies"].append(self.backer_player)
+            elif key == "add_war_goal":
+                scope["goal"] = field(value, "type")
+            elif key in ("sb_bst_kill_non_moshoeshoe_ai_generals", "sb_boost_firearms_progress_50"):
+                self.hooks.append((key, scope["id"]))
+            else:
+                super().effect([node], scope, prev)
+
+    def launch(self):
+        self.effect(field(self.event, "immediate"), self.country)
+
+    def reconcile(self):
+        self.effect(self.effects["sb_reconcile_dated_frontier_play_support"], self.play)
+
+
 class FrontierAiAssistanceReworkTests(unittest.TestCase):
     def test_two_rules_are_independent_and_player_challenge_defaults_off(self):
         rules = text("common/game_rules/sb_game_rules.txt")
@@ -57,8 +142,10 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             "common/scripted_triggers/sb_game_rule_triggers.txt",
             "sb_frontier_play_has_committed_player_enemy",
         )
-        self.assertIn("is_diplomatic_play_committed_participant = yes", play_enemy)
-        self.assertIn("is_diplomatic_play_enemy_of = $RECIPIENT$", play_enemy)
+        self.assertIn("is_war_participant = $RECIPIENT$", play_enemy)
+        self.assertIn("has_war_with = $RECIPIENT$", play_enemy)
+        self.assertIn("any_scope_initiator_ally = { is_player = yes }", play_enemy)
+        self.assertIn("any_scope_target_ally = { is_player = yes }", play_enemy)
 
         routing = block(
             "common/scripted_triggers/sb_game_rule_triggers.txt",
@@ -69,7 +156,9 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             "RECIPIENT = $RECIPIENT$",
             "sb_frontier_player_challenge_enabled = yes",
             "sb_frontier_ai_scripting_enabled = yes",
-            "is_diplomatic_play_committed_participant = yes",
+            "sb_play_has_committed_country = { COUNTRY = $RECIPIENT$ }",
+            "sb_play_allows_ai_history = yes",
+            "sb_country_in_committed_player_conflict = no",
         ):
             self.assertIn(token, routing)
 
@@ -120,20 +209,28 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         self.assertEqual(normal_desc.group(1), ai_desc.group(1))
 
         additions = {modifier: [] for modifier in ("sb_laager_defence", "sb_laager_defence_ai")}
+        dated = block("common/scripted_effects/sb_frontier_ai_deployment_effects.txt",
+                      "sb_add_dated_frontier_modifier")
         for base in (ROOT / "common", ROOT / "events"):
             for path in base.rglob("*.txt"):
                 source = text(str(path.relative_to(ROOT)))
                 for modifier in additions:
                     additions[modifier].extend(modifier_additions(source, modifier))
-        self.assertGreaterEqual(len(additions["sb_laager_defence"]), 2)
-        self.assertGreaterEqual(len(additions["sb_laager_defence_ai"]), 9)
+                for name, duration in re.findall(
+                    r"sb_add_dated_frontier_modifier\s*=\s*\{\s*MODIFIER = (\w+) MONTHS = (\d+) \}", source
+                ):
+                    if name in additions:
+                        expanded = dated.replace("$MODIFIER$", name).replace("$MONTHS$", duration)
+                        additions[name].extend(modifier_additions(expanded, name))
+        self.assertEqual(2, len(additions["sb_laager_defence"]))
+        # Five dated grant sites cover seven routes (shared strict and BST annex rolls).
+        self.assertEqual(7, len(additions["sb_laager_defence_ai"]))
         for modifier_adds in additions.values():
             for addition in modifier_adds:
                 self.assertRegex(addition, r"\bmonths\s*=\s*15\b")
 
         ai_events = text("events/sb_frontier_ai_wars_events.txt")
-        self.assertIn("name = sb_laager_defence_ai", ai_events)
-        self.assertNotRegex(ai_events, r"name\s*=\s*sb_laager_defence\s")
+        self.assertNotIn("sb_laager_defence", ai_events)
 
     def test_removed_assistance_symbols_are_gone(self):
         removed = {
@@ -327,56 +424,107 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         self.assertEqual(13_218, population)
         self.assertEqual(1, int(population * 0.25 * 0.54 / 1000))
 
+    def test_dated_delivery_rechecks_and_failed_launch_do_not_consume_the_episode(self):
+        for number in ("010", "020", "025", "026", "030"):
+            with self.subTest(event=number):
+                rt = DatedFrontierRuntime(number)
+                gate = field(rt.event, "trigger")
+                self.assertTrue(rt.condition(gate, rt.country))
+                target = rt.ref(field(field(field(rt.event, "immediate"), "create_diplomatic_play"), "target_country"),
+                                rt.country)
+                for actor in (rt.country, target):
+                    for key, changed in (("is_ai", False), ("is_at_war", True), ("is_active_in_diplomatic_play", True)):
+                        old = actor.get(key, False)
+                        actor[key] = changed
+                        self.assertFalse(rt.condition(gate, rt.country), (actor["id"], key))
+                        actor[key] = old
+                rt.admit = False
+                rt.launch()
+                self.assertFalse(rt.country["vars"])
+                self.assertFalse(rt.choices or rt.hooks)
+                rt.admit = True
+                rt.launch()
+                self.assertFalse(rt.condition(gate, rt.country))
+                self.assertFalse(any("launch_lease" in k for k in rt.country["vars"]))
+
     def test_dynamic_historical_dice_match_the_agreed_matrix(self):
-        path = "events/sb_frontier_ai_wars_events.txt"
-        ora_phl = block(path, "sb_frontier_ai_wars.010")
-        ora_bst = block(path, "sb_frontier_ai_wars.020")
-        bst_trn = block(path, "sb_frontier_ai_wars.025")
-        bst_zpb = block(path, "sb_frontier_ai_wars.026")
-        support = block(
-            "common/scripted_effects/sb_frontier_ai_deployment_effects.txt",
-            "sb_prepare_ora_bst_1856_play_support",
-        )
-        started = block(
-            "common/on_actions/sb_diplomatic_play_on_action_handlers.txt",
-            "sb_on_spes_bona_diplomatic_play_started",
-        )
-
-        self.assertIn("95 = {", ora_phl)
-        self.assertIn("5 = { }", ora_phl)
-        self.assertNotIn("sb_ora_scripted_frontier_edge", ora_phl)
-        self.assertIn("80 = {", ora_bst)
-        self.assertIn("20 = {", ora_bst)
-        self.assertIn("sb_ora_bst_surprise_disarray", ora_bst)
-        self.assertNotIn("create_pop", ora_bst)
-        for event in (bst_trn, bst_zpb):
-            self.assertIn("90 = {", event)
-            self.assertIn("10 = {", event)
-
-        # The 1856 support roll is authenticated after the exact annexation
-        # play starts, not in the delivery event itself.
-        self.assertIn("sb_frontier_ai_behavior_dynamic_historical = yes", support)
-        self.assertEqual(1, support.count("60 = {"))
-        self.assertEqual(2, support.count("20 = {"))
-        self.assertIn("sb_prepare_ora_bst_1856_play_support = yes", started)
-        self.assertIn("sb_ora_bst_1856_launch_lease_var", started)
-        self.assertIn("sb_ora_bst_1856_play_scope", started)
-        cleanup = block(
-            "common/scripted_effects/sb_frontier_ai_deployment_effects.txt",
-            "sb_cleanup_ora_bst_1856_play_support",
-        )
-        for marker in (
-            "sb_ora_bst_1856_overreach_added_var",
-            "sb_ora_bst_1856_laager_added_var",
-            "sb_ora_bst_1856_thaba_added_var",
-            "sb_ora_bst_1856_major_added_var",
+        laager, edge = "sb_laager_defence_ai", "sb_bst_scripted_frontier_edge"
+        overreach = "sb_ora_scripted_annex_war_overreach"
+        for number, weights, grants in (
+            ("010", [95, 5], [(laager, None), (None, None)]),
+            ("020", [20, 80], [("sb_ora_bst_surprise_disarray", edge), (laager, None)]),
+            ("025", [90, 10], [(edge, None), (None, laager)]),
+            ("026", [90, 10], [(edge, None), (None, laager)]),
+            ("030", [60, 20, 20], [(overreach, "sb_bst_scripted_thaba_bosiu"),
+                                   (overreach, "sb_bst_scripted_frontier_major_edge"), (laager, None)]),
         ):
-            self.assertIn(marker, cleanup)
-        event_1856 = block(path, "sb_frontier_ai_wars.030")
-        self.assertIn("s:STATE_VRYSTAAT.region_state:ORA ?= { owner = c:ORA }", event_1856)
-        self.assertIn("sb_cleanup_ora_bst_1856_play_support = yes", event_1856)
+            for index, pair in enumerate(grants):
+                with self.subTest(event=number, roll=index):
+                    rt = DatedFrontierRuntime(number, (sum(weights[:index]) + .5) / 100)
+                    rt.launch()
+                    self.assertEqual([weights], rt.choices)
+                    for side, modifier in zip(("initiator", "target"), pair):
+                        actor = rt.play[side]
+                        self.assertEqual({modifier} if modifier else set(), set(actor["modifiers"]))
+                        if modifier:
+                            marker = modifier + "_dated_play_scope"
+                            self.assertIs(rt.play, actor["vars"][marker])
+                            self.assertEqual(450 if modifier == laager else 360, actor["timers"][marker])
+                    if number == "030":
+                        self.assertIs(rt.play, rt.country["vars"]["sb_ora_bst_1856_play_scope"])
+                        self.assertEqual("return_state", rt.play["goal"])
+                    rt.effect(rt.effects["sb_cleanup_dated_frontier_play_support"], rt.play)
+                    self.assertFalse(any(a["modifiers"] for a in rt.actors.values()))
         handlers = text("common/on_actions/sb_diplomatic_play_on_action_handlers.txt")
-        self.assertEqual(2, handlers.count("sb_cleanup_ora_bst_1856_play_support = yes"))
+        self.assertIn("sb_prepare_dated_frontier_play_support = yes", handlers)
+        self.assertEqual(2, handlers.count("sb_cleanup_dated_frontier_play_support = yes"))
+
+    def test_ora_bst_reconciles_either_gaza_side_and_concurrent_wars_under_foreign_root(self):
+        for side in ("initiator_allies", "target_allies", "war", "concurrent"):
+            with self.subTest(side=side):
+                rt = DatedFrontierRuntime("020")
+                rt.launch()
+                ora, bst = rt.country, rt.play["target"]
+                self.assertEqual(["TRN"], [a["id"] for a in rt.play["initiator_allies"]])
+                self.assertEqual([("sb_bst_kill_non_moshoeshoe_ai_generals", "BST"),
+                                  ("sb_boost_firearms_progress_50", "BST")], rt.hooks)
+                bst["modifiers"]["sb_new_tactics"] = 1
+                gza = dict(id="GZA", is_player=True)
+                rt.play["involved"] = [ora, bst, gza]
+                rt.scopes = {"root": gza}
+                rt.reconcile()
+                self.assertIn("sb_bst_scripted_frontier_edge", bst["modifiers"])
+                self.assertIn("sb_ora_bst_surprise_disarray", ora["modifiers"])
+                if side == "concurrent":
+                    bst["wars"] = [dict(participants=[bst, gza])]
+                elif side == "war":
+                    rt.play.update(is_war=True, war=dict(participants=[ora, bst, gza]))
+                else:
+                    rt.play.setdefault(side, []).append(gza)
+                rt.reconcile()
+                self.assertEqual({"sb_new_tactics"}, set(bst["modifiers"]))
+                self.assertEqual(side == "concurrent", bool(ora["modifiers"]))
+                rt.play["vars"]["sb_ai_history_player_involved_var"] = 1
+                rt.play.update(is_war=False, initiator_allies=[], target_allies=[])
+                rt.reconcile()
+                self.assertEqual({"sb_new_tactics"}, set(bst["modifiers"]))
+                self.assertFalse(ora["modifiers"])
+
+    def test_early_intervention_skips_permanent_hooks_and_cleanup_respects_other_laagers(self):
+        rt = DatedFrontierRuntime("020")
+        rt.backer_player = dict(id="GZA", is_player=True)
+        rt.launch()
+        self.assertFalse(rt.choices or rt.hooks)
+        for previous in (False, True):
+            rt = DatedFrontierRuntime("020", .8)
+            ora = rt.country
+            if previous:
+                ora["modifiers"]["sb_laager_defence_ai"] = 1
+            rt.launch()
+            if not previous:  # First grant expired, another play granted a new one.
+                ora["vars"]["sb_laager_defence_ai_dated_play_scope"] = dict(id="later play")
+            rt.effect(rt.effects["sb_cleanup_dated_frontier_play_support"], rt.play)
+            self.assertIn("sb_laager_defence_ai", ora["modifiers"])
 
     def test_blood_river_routes_without_material_injections_or_double_help(self):
         resolver = block("events/sb_natal_crisis_events.txt", "sb_natal_crisis.019")
@@ -417,14 +565,15 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
             "sb_ensure_ora_ai_natal_front_commitment = yes",
             "sb_clear_ora_blood_river_laager = yes",
             "remove_modifier = sb_blood_river_zulu_no_relief",
-            "sb_apply_zul_blood_river_dynamic_support = yes",
+            "sb_play_allows_ai_history = yes",
+            "sb_country_in_committed_player_conflict = no",
             "sb_clear_zul_blood_river_dynamic_support = yes",
             "remove_modifier = sb_blood_river_zulu_relief_mobilization",
             "sb_apply_zul_blood_river_readiness = yes",
-            "has_variable = sb_zul_blood_river_positive_roll_var",
             "has_variable = sb_zul_blood_river_no_relief_roll_var",
         ):
             self.assertIn(token, reconcile)
+        self.assertNotIn("sb_apply_zul_blood_river_dynamic_support = yes", reconcile)
         player_laager = block(
             "common/scripted_effects/sb_natalia_effects.txt",
             "sb_apply_ora_blood_river_player_laager",
@@ -440,7 +589,8 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         self.assertIn("name = sb_laager_defence", player_laager)
         self.assertIn("name = sb_laager_defence_ai", ai_laager)
         self.assertIn("sb_ora_blood_river_laager_active_var", player_laager)
-        self.assertIn("sb_ora_blood_river_laager_active_var", ai_laager)
+        self.assertIn("sb_ora_blood_river_ai_laager_active_var", ai_laager)
+        self.assertIn("sb_ora_blood_river_ai_laager_active_var", clear_laager)
         self.assertIn("sb_ora_blood_river_laager_active_var", clear_laager)
         self.assertIn("remove_modifier = sb_laager_defence", clear_laager)
         self.assertIn("remove_modifier = sb_laager_defence_ai", clear_laager)
@@ -461,11 +611,13 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         handlers = text("common/on_actions/sb_diplomatic_play_on_action_handlers.txt")
         war_start = block("common/on_actions/sb_diplomatic_play_on_action_handlers.txt",
                           "sb_on_spes_bona_diplo_play_war_start")
-        self.assertEqual(1, war_start.count("sb_reconcile_blood_river_assistance_for_play = yes"))
+        self.assertEqual(1, war_start.count("sb_check_ai_history_membership = yes"))
         self.assertNotIn("sb_ensure_ora_ai_natal_front_commitment", war_start)
-        self.assertGreaterEqual(
-            handlers.count("sb_reconcile_blood_river_assistance_for_play = yes"), 3
-        )
+        self.assertGreaterEqual(handlers.count("sb_check_ai_history_membership = yes"), 3)
+        history = "common/scripted_effects/sb_ai_history_effects.txt"
+        self.assertIn("sb_reconcile_ai_history_for_play = yes", block(history, "sb_check_ai_history_membership"))
+        self.assertIn("sb_reconcile_blood_river_assistance_for_play = yes",
+                      block(history, "sb_reconcile_ai_history_for_play"))
 
     def test_swazi_and_gun_war_use_single_rule_routed_packages(self):
         modifiers = text("common/static_modifiers/sb_modifiers.txt")
@@ -479,14 +631,16 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         )
         for token in (
             "is_diplomatic_play_type = dp_conquer_state",
-            "initiator = c:ZUL",
-            "target = c:SWZ",
-            "c:ZUL ?= { has_variable = sb_zulu_swazi_play_scope var:sb_zulu_swazi_play_scope = root }",
-            "c:SWZ ?= { is_country_alive = yes is_ai = yes }",
+            "country_definition = cd:ZUL",
+            "target ?= { country_definition = cd:SWZ }",
+            "var:sb_zulu_swazi_play_scope = scope:sb_swazi_muster_play",
+            "target = { is_country_alive = yes is_ai = yes }",
             "sb_frontier_play_has_committed_player_enemy = { RECIPIENT = c:SWZ }",
             "sb_frontier_player_challenge_enabled = yes",
             "sb_frontier_ai_scripting_enabled = yes",
-            "sb_clear_swazi_defensive_muster_for_play = yes",
+            "sb_play_allows_ai_history = yes",
+            "sb_swazi_clear_defensive_muster = yes",
+            "sb_zulu_clear_swazi_disarray = yes",
             "sb_swazi_ai_history_muster_selected_var",
         ):
             self.assertIn(token, swazi)
@@ -516,14 +670,19 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         )
         for token in (
             "target ?= { country_definition = cd:BST is_country_alive = yes is_ai = yes }",
-            "sb_frontier_play_has_committed_player_enemy = { RECIPIENT = c:BST }",
-            "sb_frontier_player_challenge_enabled = yes",
+            "sb_play_allows_ai_history = yes",
+            "sb_country_in_committed_player_conflict = no",
             "sb_frontier_ai_behavior_strict_historical = yes",
             "sb_frontier_ai_behavior_dynamic_historical = yes",
             "66 = {",
             "33 = {}",
         ):
             self.assertIn(token, gun)
+        gun_change = block("common/scripted_effects/sb_bst_effects.txt", "sb_reconcile_bst_gun_war_defence_for_play")
+        self.assertIn("sb_frontier_play_has_committed_player_enemy = { RECIPIENT = c:BST }", gun_change)
+        self.assertIn("sb_frontier_player_challenge_enabled = yes", gun_change)
+        self.assertIn("sb_play_allows_ai_history = no", gun_change)
+        self.assertIn("sb_bst_remove_gun_war_defensive_muster = yes", gun_change)
         gun_event = block("events/sb_bst_frontier_events.txt", "sb_bst_frontier.220")
         self.assertIn("set_variable = sb_bst_gun_war_launch_lease_var", gun_event)
         self.assertIn("create_diplomatic_play = { type = dp_sb_basotho_gun_war target_country = c:BST }", gun_event)
@@ -552,8 +711,6 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         self.assertNotIn("sb_schedule_trn_frontier_deployment_for_play", abandon)
 
     def test_gun_war_wait_weights_and_defence_are_bound_to_single_admission(self):
-        from tests.test_not_grouping import definition, field, walk
-
         monthly = definition("common/on_actions/sb_bst_on_actions.txt", "sb_on_bst_monthly_pulse_country")
         route = definition("common/scripted_triggers/sb_bst_triggers.txt", "sb_cap_has_bst_subject_for_disarmament")
         self.assertIn(("is_direct_subject_of", "=", "c:CAP"), field(route, "c:BST"))
@@ -645,13 +802,16 @@ class FrontierAiAssistanceReworkTests(unittest.TestCase):
         coalition_laager = block(effects_path, "sb_klip_river_apply_coalition_laager")
         punitive = block(effects_path, "sb_klip_river_roll_punitive_zulu_boost")
         self.assertIn("sb_klip_river_coalition_assistance_enabled = yes", coalition)
-        self.assertIn("sb_klip_river_apply_coalition_laager = yes", coalition)
+        self.assertEqual(2, coalition.count("sb_klip_river_apply_coalition_boost = yes"))
+        package = block(effects_path, "sb_klip_river_apply_coalition_boost")
+        self.assertIn("sb_klip_river_apply_coalition_laager = yes", package)
+        self.assertIn("sb_klip_river_apply_zulu_muster = yes", package)
         self.assertIn("70 = {", coalition)
         self.assertIn("30 = {", coalition)
         self.assertIn("sb_klip_river_coalition_player_challenge_enabled = yes", coalition_laager)
         self.assertIn("name = sb_laager_defence months = 15", coalition_laager)
         self.assertIn("sb_klip_river_coalition_ai_history_enabled = yes", coalition_laager)
-        self.assertIn("name = sb_laager_defence_ai months = 15", coalition_laager)
+        self.assertIn("MODIFIER = sb_laager_defence_ai MONTHS = 15", coalition_laager)
         self.assertIn("sb_klip_river_punitive_assistance_enabled = yes", punitive)
         self.assertIn("60 = {", punitive)
 

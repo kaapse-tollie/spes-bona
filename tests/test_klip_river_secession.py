@@ -51,6 +51,7 @@ class Secession(LaunchContext):
         self.events = []
         self.ai = set()
         self.strategies = []
+        self.backers_at_roll = []
 
     def reference(self, name, actor):
         if '.var:' in name:
@@ -162,10 +163,14 @@ class Secession(LaunchContext):
                 success = statements(shortest_named_block_containing(creation, 'if', 'effect_starting_politics_conservative'))
                 county_setup = next(i for i, entry in enumerate(success) if entry[0] == 'c:KLR')
                 self.apply(success[county_setup + 1:], actor)
-            elif key in ('sb_shelter_punitive_andries', PREFIX + 'select_punitive_refugee_receiver',
-                         PREFIX + 'roll_punitive_zulu_boost'):
+            elif key in ('sb_shelter_punitive_andries', PREFIX + 'select_punitive_refugee_receiver'):
                 assert actor == 'NAL' and self.root['type'] == 'dp_sb_klip_river_punitive_expedition'
-            elif key not in ('sb_court_klip_broker', PREFIX + 'roll_coalition_boost'):
+            elif key in (PREFIX + 'roll_coalition_boost', PREFIX + 'roll_punitive_zulu_boost'):
+                assert self.scopes['sb_klip_assistance_play'] is self.scopes['sb_dated_frontier_play'] is self.root
+                if key == PREFIX + 'roll_punitive_zulu_boost':
+                    assert actor == 'NAL' and self.root['type'] == 'dp_sb_klip_river_punitive_expedition'
+                self.backers_at_roll.append((self.root['initiator'], self.root['initiator_allies'].copy(), self.root['target']))
+            elif key != 'sb_court_klip_broker':
                 self.apply(script(EFFECTS, key), actor)
 
     def recognise_county(self):
@@ -218,6 +223,8 @@ class KlipRiverSecessionTests(unittest.TestCase):
                 self.assertEqual([(world.sponsor, RESISTANCE)] if ai else [], world.strategies, (route, leader, ai))
                 world.apply(configure, play)
                 self.assertEqual(int(ai), len(world.strategies))
+                sides = ('GBR', {'NAL'}, world.sponsor) if route == 'punitive' else (world.sponsor, {'KLR'}, 'GBR')
+                self.assertEqual([sides], world.backers_at_roll)
 
     def test_play_binds_the_actual_sponsor_through_late_british_handoff(self):
         configure = field(script(EFFECTS, PREFIX + 'configure_started_play'), 'if')
@@ -268,6 +275,7 @@ class KlipRiverSecessionTests(unittest.TestCase):
                     world.apply([n for n in configure if n[0] != 'limit'], play)
                     self.assertEqual({'KLR', 'ORA'} if decision == 'accept' else {'KLR'}, play['initiator_allies'])
                     self.assertEqual('GBR', play['target'])
+                    self.assertEqual([(world.sponsor, play['initiator_allies'], 'GBR')], world.backers_at_roll)
                     self.assertEqual({'NAL'}, play['target_allies'])
                     self.assertEqual('ORA' if decision == 'accept' else None, world.overlords.get('KLR'))
                     self.assertEqual(decision == 'accept', PLEDGE in world.variables['KLR'])

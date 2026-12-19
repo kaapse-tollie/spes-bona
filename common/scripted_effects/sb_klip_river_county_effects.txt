@@ -324,8 +324,26 @@ sb_klip_river_apply_coalition_laager = {
 	}
 	else_if = {
 		limit = { sb_klip_river_coalition_ai_history_enabled = yes }
-		add_modifier = { name = sb_laager_defence_ai months = 15 }
+		sb_add_dated_frontier_modifier = { MODIFIER = sb_laager_defence_ai MONTHS = 15 }
 	}
+}
+
+# Only AI-History grants enter the shared exact-play cleanup. The same
+# muster can be a Player Challenge award against a committed enemy.
+sb_klip_river_apply_zulu_muster = {
+	if = {
+		limit = { sb_klip_river_coalition_player_challenge_enabled = yes }
+		add_modifier = { name = sb_klip_river_zulu_muster months = 12 }
+	}
+	else_if = {
+		limit = { sb_klip_river_coalition_ai_history_enabled = yes }
+		sb_add_dated_frontier_modifier = { MODIFIER = sb_klip_river_zulu_muster MONTHS = 12 }
+	}
+}
+
+sb_klip_river_apply_coalition_boost = {
+	c:KLR ?= { sb_klip_river_apply_coalition_laager = yes }
+	c:NAL.var:sb_klip_owner_scope ?= { sb_klip_river_apply_zulu_muster = yes }
 }
 
 sb_klip_river_roll_coalition_boost = {
@@ -341,39 +359,13 @@ sb_klip_river_roll_coalition_boost = {
 		if = {
 			limit = { c:NAL.var:sb_klip_owner_scope ?= { sb_klip_river_zulu_war_advantage = yes } }
 			random_list = {
-				70 = {
-					c:KLR ?= {
-						if = {
-							limit = { sb_klip_river_coalition_assistance_enabled = yes }
-							sb_klip_river_apply_coalition_laager = yes
-						}
-					}
-					c:NAL.var:sb_klip_owner_scope ?= {
-						if = {
-							limit = { sb_klip_river_coalition_assistance_enabled = yes }
-							add_modifier = { name = sb_klip_river_zulu_muster months = 12 }
-						}
-					}
-				}
+				70 = { sb_klip_river_apply_coalition_boost = yes }
 				30 = { }
 			}
 		}
 		else = {
 			random_list = {
-				30 = {
-					c:KLR ?= {
-						if = {
-							limit = { sb_klip_river_coalition_assistance_enabled = yes }
-							sb_klip_river_apply_coalition_laager = yes
-						}
-					}
-					c:NAL.var:sb_klip_owner_scope ?= {
-						if = {
-							limit = { sb_klip_river_coalition_assistance_enabled = yes }
-							add_modifier = { name = sb_klip_river_zulu_muster months = 12 }
-						}
-					}
-				}
+				30 = { sb_klip_river_apply_coalition_boost = yes }
 				70 = { }
 			}
 		}
@@ -391,7 +383,7 @@ sb_klip_river_roll_punitive_zulu_boost = {
 			if = {
 				limit = { sb_klip_river_zulu_war_advantage = yes }
 				random_list = {
-					60 = { add_modifier = { name = sb_klip_river_zulu_muster months = 12 } }
+					60 = { sb_klip_river_apply_zulu_muster = yes }
 					40 = { }
 				}
 			}
@@ -584,7 +576,6 @@ sb_klip_river_configure_started_play = {
 		}
 		scope:initiator = { remove_variable = sb_klip_river_secession_launch_lease_var set_variable = sb_klip_river_secession_active_var }
 		if = { limit = { c:NAL ?= { has_truce_with = scope:initiator } } c:NAL = { end_truce = scope:initiator } }
-		sb_klip_river_roll_coalition_boost = yes
 		add_initiator_backers = { c:KLR }
 		if = {
 			limit = { c:NAL ?= { has_variable = sb_klip_river_ora_backed_var } c:ORA ?= { is_country_alive = yes is_subject = no has_variable = sb_klip_river_ora_backed_var } }
@@ -596,6 +587,9 @@ sb_klip_river_configure_started_play = {
 			}
 		}
 		if = { limit = { NOT = { target_is = c:GBR } } add_target_backers = { c:GBR } }
+		save_temporary_scope_as = sb_klip_assistance_play
+		save_temporary_scope_as = sb_dated_frontier_play
+		sb_klip_river_roll_coalition_boost = yes
 		add_war_goal = { holder = c:NAL target_country = c:KLR type = annex_country }
 		if = {
 			limit = {
@@ -642,9 +636,11 @@ sb_klip_river_configure_started_play = {
 			sb_klip_river_select_punitive_refugee_receiver = yes
 			sb_shelter_punitive_andries = yes
 		}
-		c:NAL = { sb_klip_river_roll_punitive_zulu_boost = yes }
 		scope:target = { if = { limit = { NOT = { has_claim = s:STATE_NATAL } } s:STATE_NATAL = { add_claim = scope:target } } }
 		add_initiator_backers = { c:GBR }
+		save_temporary_scope_as = sb_klip_assistance_play
+		save_temporary_scope_as = sb_dated_frontier_play
+		c:NAL = { sb_klip_river_roll_punitive_zulu_boost = yes }
 		add_war_goal = { holder = c:NAL target_country = scope:target type = return_state target_state = scope:sb_klip_river_punitive_owner_state primary_demand = yes }
 		add_war_goal = { holder = scope:target target_country = c:NAL type = return_state target_state = scope:sb_klip_river_punitive_frozen_state }
 		scope:target ?= { if = { limit = { is_ai = yes } set_strategy = ai_strategy_sb_klip_river_secession_resistance } }

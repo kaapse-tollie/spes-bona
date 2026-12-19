@@ -88,85 +88,225 @@ sb_xhosa_resolve_exact_story_war = {
 }
 
 
-# ROOT/current scope = ORA, after the exact 1856 play is admitted.
-# Apply only route-owned support and mark every modifier introduced here.
-sb_add_ora_bst_1856_thaba_support = {
+# Country scope. A timed receipt prevents a later Laager grant from being
+# removed by an older play. Remember the original recipient through peace.
+sb_add_dated_frontier_modifier = {
 	if = {
-		limit = { NOT = { has_modifier = sb_bst_scripted_thaba_bosiu } }
-		add_modifier = { name = sb_bst_scripted_thaba_bosiu months = 12 }
-		set_variable = sb_ora_bst_1856_thaba_added_var
-	}
-	c:ORA ?= {
-		if = {
-			limit = { NOT = { has_modifier = sb_ora_scripted_annex_war_overreach } }
-			add_modifier = { name = sb_ora_scripted_annex_war_overreach months = 12 }
-			set_variable = sb_ora_bst_1856_overreach_added_var
+		limit = {
+			is_ai = yes
+			sb_country_in_committed_player_conflict = no
+			NOT = { has_modifier = $MODIFIER$ }
+		}
+		add_modifier = { name = $MODIFIER$ months = $MONTHS$ }
+		set_variable = { name = $MODIFIER$_dated_play_scope value = scope:sb_dated_frontier_play months = $MONTHS$ }
+		scope:sb_dated_frontier_play = {
+			set_variable = sb_dated_frontier_support_var
+			set_variable = { name = $MODIFIER$_recipient_scope value = prev }
 		}
 	}
 }
 
-sb_add_ora_bst_1856_major_support = {
+# Play scope, including checks from another play or a country pulse.
+sb_check_dated_frontier_modifier = {
 	if = {
-		limit = { NOT = { has_modifier = sb_bst_scripted_frontier_major_edge } }
-		add_modifier = { name = sb_bst_scripted_frontier_major_edge months = 12 }
-		set_variable = sb_ora_bst_1856_major_added_var
+		limit = {
+			has_variable = $MODIFIER$_recipient_scope
+			OR = {
+				NOT = { has_variable = sb_dated_frontier_support_var }
+				var:$MODIFIER$_recipient_scope ?= { sb_country_in_committed_player_conflict = yes }
+			}
+		}
+		var:$MODIFIER$_recipient_scope ?= {
+			if = {
+				limit = {
+					has_variable = $MODIFIER$_dated_play_scope
+					var:$MODIFIER$_dated_play_scope = scope:sb_dated_frontier_play
+				}
+				if = { limit = { has_modifier = $MODIFIER$ } remove_modifier = $MODIFIER$ }
+				remove_variable = $MODIFIER$_dated_play_scope
+			}
+		}
+		remove_variable = $MODIFIER$_recipient_scope
 	}
-	c:ORA ?= {
+}
+
+sb_check_dated_frontier_modifiers = {
+	save_temporary_scope_as = sb_dated_frontier_play
+	sb_check_dated_frontier_modifier = { MODIFIER = sb_laager_defence_ai }
+	sb_check_dated_frontier_modifier = { MODIFIER = sb_bst_scripted_frontier_edge }
+	sb_check_dated_frontier_modifier = { MODIFIER = sb_ora_bst_surprise_disarray }
+	sb_check_dated_frontier_modifier = { MODIFIER = sb_bst_scripted_thaba_bosiu }
+	sb_check_dated_frontier_modifier = { MODIFIER = sb_bst_scripted_frontier_major_edge }
+	sb_check_dated_frontier_modifier = { MODIFIER = sb_ora_scripted_annex_war_overreach }
+	sb_check_dated_frontier_modifier = { MODIFIER = sb_klip_river_zulu_muster }
+}
+
+sb_cleanup_dated_frontier_play_support = {
+	if = {
+		limit = { has_variable = sb_dated_frontier_support_var }
+		remove_variable = sb_dated_frontier_support_var
+		sb_check_dated_frontier_modifiers = yes
+	}
+}
+
+sb_reconcile_dated_frontier_play_support = {
+	if = {
+		limit = { has_variable = sb_dated_frontier_support_var }
 		if = {
-			limit = { NOT = { has_modifier = sb_ora_scripted_annex_war_overreach } }
-			add_modifier = { name = sb_ora_scripted_annex_war_overreach months = 12 }
-			set_variable = sb_ora_bst_1856_overreach_added_var
+			limit = { sb_play_allows_ai_history = no }
+			sb_cleanup_dated_frontier_play_support = yes
+		}
+		else = { sb_check_dated_frontier_modifiers = yes }
+	}
+}
+
+# The play has consumed its launch lease. Add Transvaal before consulting
+# the committed sides or running the Basotho general and firearms hooks.
+sb_prepare_dated_return_play_support = {
+	if = {
+		limit = { scope:initiator = { sb_ai_trn_available_for_ora_scripted_play = yes } }
+		add_initiator_backers = { c:TRN }
+	}
+	if = {
+		limit = { sb_play_allows_ai_history = yes }
+		save_temporary_scope_as = sb_dated_frontier_play
+		if = {
+			limit = { scope:target = { country_definition = cd:BST sb_country_in_committed_player_conflict = no } }
+			scope:target = { sb_bst_kill_non_moshoeshoe_ai_generals = yes }
+		}
+		if = {
+			limit = { sb_frontier_ai_behavior_strict_historical = yes }
+			scope:initiator = { sb_add_dated_frontier_modifier = { MODIFIER = sb_laager_defence_ai MONTHS = 15 } }
+		}
+		else_if = {
+			limit = { sb_frontier_ai_behavior_dynamic_historical = yes scope:target = { country_definition = cd:PHL } }
+			random_list = {
+				95 = { scope:initiator = { sb_add_dated_frontier_modifier = { MODIFIER = sb_laager_defence_ai MONTHS = 15 } } }
+				5 = { }
+			}
+		}
+		else_if = {
+			limit = { sb_frontier_ai_behavior_dynamic_historical = yes }
+			random_list = {
+				20 = {
+					scope:target = {
+						sb_add_dated_frontier_modifier = { MODIFIER = sb_bst_scripted_frontier_edge MONTHS = 12 }
+						if = { limit = { sb_country_in_committed_player_conflict = no } sb_boost_firearms_progress_50 = yes }
+					}
+					scope:initiator = { sb_add_dated_frontier_modifier = { MODIFIER = sb_ora_bst_surprise_disarray MONTHS = 12 } }
+				}
+				80 = { scope:initiator = { sb_add_dated_frontier_modifier = { MODIFIER = sb_laager_defence_ai MONTHS = 15 } } }
+			}
 		}
 	}
 }
 
-sb_add_ora_bst_1856_laager_support = {
+sb_prepare_bst_annex_play_support = {
 	if = {
-		limit = { NOT = { has_modifier = sb_laager_defence_ai } }
-		add_modifier = { name = sb_laager_defence_ai months = 15 }
-		set_variable = sb_ora_bst_1856_laager_added_var
+		limit = { sb_play_allows_ai_history = yes sb_frontier_ai_behavior_dynamic_historical = yes }
+		save_temporary_scope_as = sb_dated_frontier_play
+		random_list = {
+			90 = { scope:initiator = { sb_add_dated_frontier_modifier = { MODIFIER = sb_bst_scripted_frontier_edge MONTHS = 12 } } }
+			10 = { scope:target = { sb_add_dated_frontier_modifier = { MODIFIER = sb_laager_defence_ai MONTHS = 15 } } }
+		}
 	}
 }
 
-sb_cleanup_ora_bst_1856_play_support = {
-	c:ORA ?= {
-		if = {
-			limit = { has_variable = sb_ora_bst_1856_overreach_added_var }
-			if = { limit = { has_modifier = sb_ora_scripted_annex_war_overreach } remove_modifier = sb_ora_scripted_annex_war_overreach }
-			remove_variable = sb_ora_bst_1856_overreach_added_var
-		}
-		if = {
-			limit = { has_variable = sb_ora_bst_1856_laager_added_var }
-			if = { limit = { has_modifier = sb_laager_defence_ai } remove_modifier = sb_laager_defence_ai }
-			remove_variable = sb_ora_bst_1856_laager_added_var
-		}
-	}
-	c:BST ?= {
-		if = {
-			limit = { has_variable = sb_ora_bst_1856_thaba_added_var }
-			if = { limit = { has_modifier = sb_bst_scripted_thaba_bosiu } remove_modifier = sb_bst_scripted_thaba_bosiu }
-			remove_variable = sb_ora_bst_1856_thaba_added_var
-		}
-		if = {
-			limit = { has_variable = sb_ora_bst_1856_major_added_var }
-			if = { limit = { has_modifier = sb_bst_scripted_frontier_major_edge } remove_modifier = sb_bst_scripted_frontier_major_edge }
-			remove_variable = sb_ora_bst_1856_major_added_var
-		}
+sb_add_ora_bst_1856_defence = {
+	if = {
+		limit = { scope:target = { NOT = { sb_bst_holds_vrystaat = yes } } }
+		scope:target = { sb_add_dated_frontier_modifier = { MODIFIER = $DEFENCE$ MONTHS = 12 } }
+		scope:initiator = { sb_add_dated_frontier_modifier = { MODIFIER = sb_ora_scripted_annex_war_overreach MONTHS = 12 } }
 	}
 }
 
 sb_prepare_ora_bst_1856_play_support = {
-	c:BST ?= { sb_bst_kill_non_moshoeshoe_ai_generals = yes }
 	if = {
-		limit = { sb_frontier_ai_behavior_dynamic_historical = yes }
-		random_list = {
-			60 = { c:BST ?= { if = { limit = { NOT = { sb_bst_holds_vrystaat = yes } } sb_add_ora_bst_1856_thaba_support = yes } } }
-			20 = { c:BST ?= { if = { limit = { NOT = { sb_bst_holds_vrystaat = yes } } sb_add_ora_bst_1856_major_support = yes } } }
-			20 = { sb_add_ora_bst_1856_laager_support = yes }
+		limit = { sb_play_allows_ai_history = yes }
+		save_temporary_scope_as = sb_dated_frontier_play
+		if = {
+			limit = { scope:target = { sb_country_in_committed_player_conflict = no } }
+			scope:target = { sb_bst_kill_non_moshoeshoe_ai_generals = yes }
+		}
+		if = {
+			limit = { sb_frontier_ai_behavior_dynamic_historical = yes }
+			random_list = {
+				60 = { sb_add_ora_bst_1856_defence = { DEFENCE = sb_bst_scripted_thaba_bosiu } }
+				20 = { sb_add_ora_bst_1856_defence = { DEFENCE = sb_bst_scripted_frontier_major_edge } }
+				20 = { scope:initiator = { sb_add_dated_frontier_modifier = { MODIFIER = sb_laager_defence_ai MONTHS = 15 } } }
+			}
+		}
+		else_if = {
+			limit = { sb_frontier_ai_behavior_strict_historical = yes }
+			sb_add_ora_bst_1856_defence = { DEFENCE = sb_bst_scripted_thaba_bosiu }
 		}
 	}
+}
+
+# on_diplomatic_play_started only. A matching start consumes the corresponding
+# lease before adding any backer or goal that might dispatch another callback.
+sb_prepare_dated_frontier_play_support = {
 	if = {
-		limit = { sb_frontier_ai_behavior_strict_historical = yes }
-		c:BST ?= { if = { limit = { NOT = { sb_bst_holds_vrystaat = yes } } sb_add_ora_bst_1856_thaba_support = yes } }
+		limit = {
+			scope:initiator ?= { country_definition = cd:ORA has_variable = sb_ora_phl_launch_lease_var }
+			scope:target ?= { country_definition = cd:PHL is_country_alive = yes }
+			is_diplomatic_play_type = dp_return_state
+		}
+		scope:initiator = {
+			remove_variable = sb_ora_phl_launch_lease_var
+			set_variable = sb_ora_phl_scripted_war_resolved_var
+		}
+		sb_prepare_dated_return_play_support = yes
+	}
+	else_if = {
+		limit = {
+			scope:initiator ?= { country_definition = cd:ORA has_variable = sb_ora_bst_1848_launch_lease_var }
+			scope:target ?= { country_definition = cd:BST is_country_alive = yes }
+			is_diplomatic_play_type = dp_return_state
+		}
+		scope:initiator = {
+			remove_variable = sb_ora_bst_1848_launch_lease_var
+			set_variable = sb_ora_bst_scripted_war_1848_resolved_var
+		}
+		sb_prepare_dated_return_play_support = yes
+	}
+	else_if = {
+		limit = {
+			scope:initiator ?= { country_definition = cd:BST has_variable = sb_bst_trn_launch_lease_var }
+			scope:target ?= { country_definition = cd:TRN is_country_alive = yes }
+			is_diplomatic_play_type = dp_annex_war
+		}
+		scope:initiator = {
+			remove_variable = sb_bst_trn_launch_lease_var
+			set_variable = sb_bst_trn_scripted_war_1848_resolved_var
+		}
+		sb_prepare_bst_annex_play_support = yes
+	}
+	else_if = {
+		limit = {
+			scope:initiator ?= { country_definition = cd:BST has_variable = sb_bst_zpb_launch_lease_var }
+			scope:target ?= { country_definition = cd:ZPB is_country_alive = yes }
+			is_diplomatic_play_type = dp_annex_war
+		}
+		scope:initiator = {
+			remove_variable = sb_bst_zpb_launch_lease_var
+			set_variable = sb_bst_zpb_scripted_war_1855_resolved_var
+		}
+		sb_prepare_bst_annex_play_support = yes
+	}
+	else_if = {
+		limit = {
+			scope:initiator ?= { country_definition = cd:ORA has_variable = sb_ora_bst_1856_launch_lease_var }
+			scope:target ?= { country_definition = cd:BST is_country_alive = yes }
+			is_diplomatic_play_type = dp_annex_war
+			s:STATE_VRYSTAAT.region_state:ORA ?= { owner = c:ORA }
+		}
+		scope:initiator = {
+			remove_variable = sb_ora_bst_1856_launch_lease_var
+			set_variable = sb_ora_bst_scripted_war_1856_resolved_var
+			set_variable = { name = sb_ora_bst_1856_play_scope value = root }
+		}
+		add_war_goal = { holder = scope:target target_state = s:STATE_VRYSTAAT.region_state:ORA type = return_state }
+		sb_prepare_ora_bst_1856_play_support = yes
 	}
 }

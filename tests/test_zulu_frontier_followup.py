@@ -36,7 +36,7 @@ for name in ('sb_natal_archive_zulu_firearms', 'sb_natal_restore_archived_zulu_f
     EXTRA_EFFECTS[name] = block('common/scripted_effects/sb_natal_interwar_effects.txt', name)
 EXTRA_EFFECTS['sb_swazi_apply_guns_for_land_bonus'] = block(
     'common/scripted_effects/sb_swazi_effects.txt', 'sb_swazi_apply_guns_for_land_bonus')
-for name in ('sb_cleanup_swazi_defensive_muster_for_play', 'sb_swazi_end_defensive_muster'):
+for name in ('sb_cleanup_swazi_defensive_muster_for_play', 'sb_swazi_end_defensive_muster', 'sb_zulu_clear_swazi_disarray'):
     EXTRA_EFFECTS[name] = block('common/scripted_effects/sb_swazi_effects.txt', name)
 
 
