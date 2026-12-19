@@ -559,7 +559,7 @@ class BirthTests(unittest.TestCase):
                 actor['ruler'] = {'template': 'GZA_soshangane'}
                 actor['vars']['sb_gaza_consolidation_seeded_var'] = 1
                 if ongoing:
-                    actor['vars']['sb_gaza_je_months_var'] = 17
+                    actor['vars'].update(sb_gaza_je_months_var=17, sb_gaza_next_leakage_month_var=25)
             if ongoing:
                 actor['journal_entries'] = {'je_sb_adopt_firearms', 'je_sb_zulu_kingdom' if tag == 'ZUL'
                                             else 'je_sb_consolidating_gaza'}
@@ -576,12 +576,14 @@ class BirthTests(unittest.TestCase):
             self.assertEqual(tag == 'GZA' and ongoing, 'sb_gaza_consolidation_activism' in movement['modifiers'])
             if recover:
                 self.assertEqual(2, actor['vars']['sb_gaza_je_months_var'])
+                self.assertEqual(4, actor['vars']['sb_gaza_next_leakage_month_var'])
                 locked = [s for s in actor['states'] if 'sb_gaza_stage_1_incorporation_lock' in s.get('modifiers', {})]
                 self.assertEqual([state] if north else [], locked)
                 self.assertNotIn('sb_gaza_nguni_dominated_regiments', actor.get('modifiers', {}))
                 self.assertNotIn('sb_gaza_movements_launched_var', actor['vars'])
             elif ongoing and tag == 'GZA':
                 self.assertEqual(17, actor['vars']['sb_gaza_je_months_var'])
+                self.assertEqual(25, actor['vars']['sb_gaza_next_leakage_month_var'])
             for name in REGIONS:
                 self.assertEqual([] if name == 'ZAMBEZIA' and not north else ['NGN'], rt.refs['s:STATE_' + name]['claims'])
 

@@ -1236,13 +1236,13 @@ New/updated event and journal namespaces (`je_sb_consolidating_gaza`, `sb_gaza.0
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_royal_hearings_button_desc` | Description of Royal Hearings (40% activism gate across Gaza subject minority movements, 25% reserve-capacity cost, 36-month burden and relief). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_compact_required_tt` | Requirement tooltip verifying the Gaza administrative compact has been answered. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_settlement_unused_tt` | Requirement tooltip verifying the holding's one-time Izinduna settlement has not yet been used. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_leakage_tt` | Tributary Compact warning detailing 15-month 1,000-captive leakage, +0.5% local radicals, and +3% 15-month subject minority movement Activism. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_leakage_tt` | Raid opportunities every 9–15 months, 1,000 captives, +0.5% local radicals and +3% Activism for 12 months. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_frontier_withdrawn_tt` | Fallback tooltip when Portugal no longer holds frontier territory upon answering `sb_gaza.040`. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_stage_1_incorporation_lock` | Stage 1 Zambezia incorporation prohibition modifier name. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_direct_administration` | Direct Administration compact modifier name (+100 Bureaucracy cost, −75% Authority). |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_courts` | Tributary Courts compact modifier name (−200 Influence). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_direct_administration` | Direct Administration compact modifier name (+100 Bureaucracy cost, −50% Authority). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_tributary_courts` | Tributary Courts compact modifier name (−50% Influence). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_northern_seat_grievance` | Move North 24-month Tsonga movement Activism modifier name (+5%). |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_clandestine_grievance` | 15-month clandestine-raid subject minority movement Activism modifier name (+3%). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_clandestine_grievance` | 12-month clandestine-raid subject minority movement Activism modifier name (+3%). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_state` | Holding-level Izinduna Settlements modifier name (+10% SoL change loyalty/radicalism mult, −0.5 lower-strata expected SoL). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_lm_cost` | Lourenço Marques Izinduna stipends weekly-expense modifier name (£500/wk). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_izinduna_settlement_zambezia_cost` | Zambezia Izinduna stipends weekly-expense modifier name (£500/wk). |
@@ -1260,7 +1260,7 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (Day-0 fram
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_030_keep_regiments_tt` | Option `.030.b` tooltip noting `Nguni-Dominated Regiments` remains until Gaza consolidation concludes. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_transfer_tt` | Option `.050.a` visible tooltip exposing the 1,000-pop enslavement and cross-border transfer by culture and regions. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_radicals_tt` | Option `.050.a` visible tooltip exposing +0.5% non-Nguni radicals in the raided donor region. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_grievance_tt` | Option `.050.a` visible tooltip under Tributary Courts previewing the confirmed-arrival +3% 15-month activism grievance. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_grievance_tt` | Confirmed arrivals under Tributary Courts refresh the 12-month +3% Activism penalty without stacking. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_bullhorn_requires_amabutho_tt` | Option `.090.b` conditional tooltip when Gaza no longer has `law_sb_amabutho_system` enacted. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments` | Day-1 (`.001.a`) Gaza training-rate penalty modifier name (−50% training rate). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments_tt` | Nguni-Dominated Regiments static-modifier hover tooltip for `event_effects_sb_gaza.090_tt`. |
