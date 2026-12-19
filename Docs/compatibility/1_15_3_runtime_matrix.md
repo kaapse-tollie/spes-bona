@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 15 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.5` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 19 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.6` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -17,6 +17,40 @@
 | 09 | Follow a regional land route and a naval route on the fresh map. Include Hereroland’s building port and check the Benin and Bas Congo river cases with corresponding Vanilla controls. | Record the selected port, formation, route, arrival or failure, and any new pathfinding log lines. Compare each native control on the same build. [Naval graph check](../../tools/check_naval_network.py) |
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
+
+## Patch 0.23.6 · Pending DP replay
+
+Use fresh campaigns. The 0.23.5 saves document the faults and cannot exercise new play admission or ownership records.
+
+| Checkpoint and action | Expected result |
+|---|---|
+| Before committing Gaza to the 1847 Oranje–Basotho play, remain interested, then branch to each side. Try a sway, a withdrawal and a call-in after war starts. | Interest alone changes nothing. AI-History waits for war before restoring permanent force levels. Commitment ends both the Basotho edge and Oranje disarray on the surprise roll, preserves New Tactics and cancels Transvaal retries. Check immediately, one day later and after withdrawal. The AI grants stay off for that play. |
+| Join an unrelated simultaneous play involving one recipient of a frontier bonus. Compare with Player Challenge off and on. | The shared country loses its timed grant for good. The other participant retains its own. Only eligible enemies may receive Player Challenge assistance. Existing buildings, troops and completed one-off actions remain in place. |
+| Intervene in Blood River, the Zulu–Swazi war, the Gun War and both Klip River plays. | Check both sides. AI grants clear. Reverse the £10,000 Swazi grant only once while its muster is active. Check resistance and Klip River escalation separately. |
+| In the Contested Crown, first observe two AI factions, then take either side or join as a foreign power. | Both factions lose the AI supply discount and farm throughput. Both keep +0.75 food security. Only a scripted muster suspends native conscription. |
+| Start Gaza in 1836 and follow both compacts. Delay one raid popup. | First opportunity in month 4. Later opportunities are 9–15 months apart from dispatch. The 12-month grievance refreshes without stacking. Direct rule costs 50% Authority and 100 Bureaucracy. Tributary rule costs 50% Influence. Extending exemptions gives 3% loyalists. Completion still offers 20%. |
+| At succession, inspect the two scores at 99.75 and the remaining months at normal and scaled UI sizes. Exercise Muster and paid choices in `101.b`, `111.c` and `112.b`. | Both labels fit. A player can borrow only below the credit limit. Default blocks payment. AI needs cash. Check the actual debit and a held option after reserves change. |
+| Branch before either score reaches 100 and before month 48. | Suppression alone exiles the rival. A completed coup wins ties, seats the rival without war, exiles the incumbent and applies 5% local non-Nguni radicals and 12 months of Uneasy Succession Compromise. An unresolved contest starts mobilisation at month 48. The same journal stays open through war, with insurrection if only one state remains or mobilisation fails over 12 months. |
+
+### DP spline editor handoff
+
+The shipped network still lacks all three direct links below. The 1855 Gaza–Zoutpansberg save shows a missing front. Whether the roads restore deployment requires a fresh war after the editor pass. Use the Spline Network Tool for curved land roads (style `0`). Coordinates below are game **X, Z**, with PNG row `3615 − round(Z)`. Each crossing lists two adjacent land pixels.
+
+| Route | Suggested anchors and crossing |
+|---|---|
+| Northern Transvaal (1212) to Lourenço Marques (264) | Existing city `121200` (4775.44, 944.19) → new wood `121204` (4804.74, 976.02) → existing wood `26404` (4847.52, 943.87). Cross `x9EC141` (4812, 970) into `x00BE56` (4813, 970), then curve through `x1DAC75`. This province pair shares 15 pixel edges. |
+| Zululand (257) to Lourenço Marques (264) | Farm `25701` (4824.40, 846.22) → port `26403` (4838.21, 907.76). Cross `x904EBE` (4835, 881) into `x3083D0` (4835, 882). |
+| Zambezi (254) to Lourenço Marques (264) | City `25400` (4807.68, 1109.34) → mine `26402` (4860.91, 1048.87). Cross `x6BA7ED` (4847, 1050) into `x89F9FC` (4848, 1050). |
+
+Northern Transvaal has only its city anchor. Check each missing anchor in the editor before linking it to the network. The authored locators and [state hub assignments](../../map_data/state_regions/04_subsaharan_africa.txt) differ within the state.
+
+| Missing anchor | Locator X, Z | Province at locator | State file hub province |
+|---|---|---|---|
+| Farm `121201` | 4815.00, 958.00 | `x775CAE` | `x5C4C78` |
+| Mine `121202` | 4748.00, 977.00 | `xDABE56` | `xD9521C` |
+| Wood `121204` | 4804.74, 976.02 | `x9EC141` | `xC9D165` |
+
+After DP saves the network, compare the three links and anchor locations, run `repair_launch_spline.validate_link_endpoints`, then refresh the [connectivity manifest](../../tools/map_connectivity_manifest.json) and override hash for the reviewed binary. Recheck map and naval validation before testing deployment. No spline, locator, state or manifest change is included here.
 
 ## Gaza and Southern Africa
 
@@ -36,7 +70,7 @@ For the [Lourenço Marques growth investigation](../research/lm_gaza_save_diagno
 
 **Playtest SB 0.22.5.2** — Replay `blood-river-buildup-sb-22-5_1838_02_01.v3` with Dynamic Historical and both sides under AI control. Check the top lighting on the metallic red Amabutho icon and **Traditional training** on the Zululand conscription centre. The method contributes +100 training plus +20 per level and retains 99 soldiers per officer. The saved centre has 19 levels, giving +480 if all levels count.
 
-On the 30% **Zulu War Readiness** roll, check the Zululand conscription centre for a flat +1,000 Training Rate from readiness and verify that Dingane receives no Popularity bonus from the muster. Readiness lasts 15 months and should clear if the play ends early or a player joins against ZUL. If the player leaves and readiness returns, check that the training bonus applies only once.
+On the 30% **Zulu War Readiness** roll, check the Zululand conscription centre for a flat +1,000 Training Rate from readiness and verify that Dingane receives no Popularity bonus from the muster. On a fresh 0.23.6 campaign, readiness lasts 15 months and clears if the play ends early or a player commits to either side. Leaving the play must not restore it.
 
 Check that AI Dingane gains 40 Prerogative (+20 for AI ZUL and +20 for Dingane), capped at 100. Up to three eligible backers of rival claimants should join his current coalition in order of personal Prominence. The eligible neutral representative with the highest personal Prominence should also join, even if no rival backers qualify. At the checkpoint Ndlela kaSompisi is the only eligible rival backer and Mkabayi is the leading neutral (71 Prominence). Check the rankings again when the play starts. Succession pledges should survive and later changes of participant should not repeat the award. The 70% outcome and player-controlled ZUL give none of these benefits.
 
