@@ -35,6 +35,7 @@ This is the pending review register for new or changed non-event/JE localisation
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_southern_bantu_pluralist_desc` | Citizenship aims of regional minority movements. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_shared_court` | Ten-year authority bonus for a Tsonga-speaking court. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_shared_court_tt` | Modifier details for the shared court. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_010_north_delay_tt` | Thirty-day wait after choosing the northern seat. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_tsonga_tt` | Language change and permanent warning about Nguni formation. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river` | Regional subsistence trait name. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river_desc` | Riverbank cultivation and livestock. |

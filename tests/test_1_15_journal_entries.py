@@ -49,7 +49,8 @@ DELAGOA_RETAINED_FIELDS = "76d2e45ec270226fb26663fa11816fcff7a0a8820da1f01333859
 # Gaza starts before the intro, so pending acknowledgement no longer invalidates it.
 GAZA_RETAINED_FIELDS = "6c4345fbb171373d67fb09e94a626c0af0ac2ec9e12cc92d9f25e068f4e96358"
 GAZA_OUTCOMES = {
-    ("complete", "trigger_sha256"): "bbbb5feefd63f0d3def705cd930478d3316a5a582d717ca206c901310b67920a",
+    # The seat tooltip now includes the wait after moving the court north.
+    ("complete", "trigger_sha256"): "650f2ec7ec2ff2887a292292835325234fe24f785f02f14cf42db3942ad29eb9",
     ("fail", "trigger_sha256"): "a26013848ef9b5156b56a144e068b6f5282ac8eac9be16cc84ac680cb5236728",
     ("invalid", "trigger_sha256"): "e2699cf69f10e5e9a34978ab1b5cb5ac3ace23a96ff2f1ff83db9a44f9cf39d3",
 }

@@ -33,7 +33,6 @@ je_sb_consolidating_gaza = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			hidden_trigger = {
-				NOT = { has_variable = sb_gaza_consolidation_grace_var }
 				is_subject = no
 				sb_gaza_has_target_holdings = yes
 				ruler ?= { has_template = GZA_soshangane }
@@ -41,6 +40,7 @@ je_sb_consolidating_gaza = {
 			custom_tooltip = {
 				text = je_sb_consolidating_gaza_seat_tt
 				has_variable = sb_gaza_stage_2_active_var
+				NOT = { has_variable = sb_gaza_consolidation_grace_var }
 			}
 			trigger_if = {
 				limit = { has_state_in_state_region = STATE_LOURENCO_MARQUES }

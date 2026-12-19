@@ -60,6 +60,7 @@ SCRIPT_VALUES = definitions('common/script_values/sb_gaza_values.txt')
 MARKER = 'cu:sb_raid_transfer'
 LOCK = 'sb_gaza_stage_1_incorporation_lock'
 RESERVATION = 'sb_gaza_event_cooldown_var'
+GRACE = 'sb_gaza_consolidation_grace_var'
 GRIEVANCE = 'sb_gaza_clandestine_grievance'
 REGIMENTS = 'sb_gaza_nguni_dominated_regiments'
 ENTHUSIASM = 'sb_gaza_minority_enthusiasm'
@@ -1153,6 +1154,7 @@ class ConsolidationTests(GazaTestCase):
                 rt = GazaRuntime()
                 rt.open_journal()
                 g = rt.country
+                del g['vars'][GRACE]  # The opening month has passed.
                 g['vars'][RESERVATION] = 10
                 event = EVENTS[10]
                 option = direct(event, 'option')[choice]
@@ -1175,6 +1177,7 @@ class ConsolidationTests(GazaTestCase):
                 self.assertEqual(available, RESERVATION not in g['vars'])
                 self.assertEqual(available and choice == 0, 'sb_gaza_seat_south_var' in g['vars'])
                 self.assertEqual(available and choice == 1, 'sb_gaza_seat_north_var' in g['vars'])
+                self.assertEqual(available and choice == 1, GRACE in g['vars'])
                 if available:
                     self.assertIs((rt.lm, rt.north)[choice], g['capital'])
                 else:
@@ -1186,6 +1189,35 @@ class ConsolidationTests(GazaTestCase):
                                  rt.lm['add_radicals_in_state'])
                 self.assertEqual(24 if penalise else None,
                                  g['movements'][0]['modifiers'].get('sb_gaza_northern_seat_grievance'))
+
+    def test_northern_wait_starts_on_answer_and_only_delays_success(self):
+        rt, g = self.rt, self.gaza
+        rt.open_journal()
+        del g['vars'][GRACE]
+        g['vars'][RESERVATION] = 10
+        gates = {k: field(outcome_nodes(JE, k), 'trigger') for k in ('complete', 'fail', 'invalid')}
+        for immediate in direct(EVENTS[10], 'immediate'):
+            rt.effect(immediate, g)
+        self.assertNotIn(GRACE, g['vars'])
+        self.assertFalse(rt.condition(gates['complete'], g))
+        rt.answer(EVENTS[10], 1)
+        self.assertIn(GRACE, g['vars'])
+        self.assertEqual('sb_gaza_010_north_delay_tt', g['custom_tooltip'])
+        self.north['is_incorporated'] = True  # Moving the capital incorporates the north.
+        with patch.dict(g, ruler=None):
+            self.assertTrue(rt.condition(gates['fail'], g))
+        with patch.dict(g, overlord=rt.por):
+            self.assertTrue(rt.condition(gates['invalid'], g))
+
+        # Model native expiry using the duration written by the answer.
+        timer, = [v for v in nested(direct(EVENTS[10], 'option')[1], 'set_variable')
+                  if isinstance(v, list) and field(v, 'name') == GRACE]
+        for day in (0, 29, 30):
+            if day >= int(field(timer, 'days')):
+                g['vars'].pop(GRACE, None)
+            for turmoil in (.1991, .25, .2977):
+                self.lm['turmoil'] = turmoil
+                self.assertEqual(day == 30 and turmoil < .25, rt.condition(gates['complete'], g), (day, turmoil))
 
     def test_loyalists_include_migrants_but_exclude_nguni_and_other_regions(self):
         other = self.rt.state(self.gaza, 's:STATE_ZAMBEZI', 'chewa')
@@ -1291,6 +1323,8 @@ class ConsolidationTests(GazaTestCase):
                 rt.answer(EVENTS[n], choice)
                 if n == 20 and choice:
                     self.assertEqual('sb_gaza_tributary_leakage_tt', g['custom_tooltip'])
+                if n == 30 and choice:
+                    self.assertEqual('sb_gaza_030_keep_regiments_tt', g['custom_tooltip'])
             self.assertNotIn(LOCK, rt.north['modifiers'])
             self.assertIn('sb_gaza_stage_2_active_var', g['vars'])
             if choice == 0:
@@ -1305,7 +1339,6 @@ class ConsolidationTests(GazaTestCase):
             else:
                 self.assertIn('sb_gaza_seat_north_var', g['vars'])
                 self.assertEqual({'sb_gaza_tributary_courts': -1, REGIMENTS: -1}, g['modifiers'])
-                self.assertEqual('sb_gaza_030_keep_regiments_tt', g['custom_tooltip'])
                 self.assertEqual([('cu:tsonga', .03), ('cu:shona', .03)], rt.lm['add_loyalists_in_state'])
                 self.assertEqual([('cu:shona', .03), ('cu:sena', .03), ('cu:tonga', .03)], rt.north['add_loyalists_in_state'])
                 self.assertIs(rt.north, g['capital'])
