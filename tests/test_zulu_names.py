@@ -1,4 +1,4 @@
-"""Names-only culture override: preserve Vanilla gameplay and authored identities."""
+"""Zulu cultural traits, generated names and authored identities."""
 from pathlib import Path
 import re
 import unittest
@@ -32,8 +32,7 @@ class ZuluNamesTests(unittest.TestCase):
     def setUpClass(cls):
         cls.mod = find_object(read(ROOT / "common/cultures/sb_zulu_names.txt"), "zulu", directive="REPLACE")
 
-    def test_non_name_fields_match_installed_vanilla(self):
-        # A names replacement must not silently change culture gameplay or graphics.
+    def test_fields_outside_names_and_southern_bantu_traits_match_installed_vanilla(self):
         self.assertIsNotNone(GAME, "current-target Vanilla inputs are mandatory")
         vanilla = find_object(read(GAME / "common/cultures/00_cultures.txt"), "zulu")
 
@@ -43,7 +42,10 @@ class ZuluNamesTests(unittest.TestCase):
             block = re.sub(r"#[^\n]*", "", block).removeprefix("REPLACE:")
             return re.sub(r"\s+", "", block)
 
-        self.assertEqual(gameplay(self.mod), gameplay(vanilla))
+        expected = vanilla.replace("heritage_southern_bantu", "heritage_nguni")
+        expected = expected.replace("language_nguni", "language_zulu")
+        expected = expected.replace("traditions = { }", "traditions = { tradition_southern_bantu }")
+        self.assertEqual(gameplay(self.mod), gameplay(expected))
         self.assertGreater(len(names(self.mod, POOLS[0])), len(names(vanilla, POOLS[0])))
         self.assertGreater(len(names(self.mod, POOLS[1])), len(names(vanilla, POOLS[1])))
 

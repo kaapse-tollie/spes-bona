@@ -88,10 +88,10 @@ sb_gaza_sync_consolidation_activism = {
 	}
 }
 
-# State scope. Include migrants, but never the Nguni language family.
+# State scope. Include migrants, but never cultures of Nguni heritage.
 sb_gaza_add_local_radicals = {
 	every_scope_culture = {
-		limit = { NOT = { has_discrimination_trait = language_nguni } }
+		limit = { NOT = { has_discrimination_trait = heritage_nguni } }
 		prev = { add_radicals_in_state = { culture = prev value = $VALUE$ } }
 	}
 }
@@ -114,7 +114,7 @@ sb_gaza_add_5_radicals = {
 
 sb_gaza_add_local_loyalists = {
 	every_scope_culture = {
-		limit = { NOT = { has_discrimination_trait = language_nguni } }
+		limit = { NOT = { has_discrimination_trait = heritage_nguni } }
 		prev = { add_loyalists_in_state = { culture = prev value = $VALUE$ } }
 	}
 }

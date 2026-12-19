@@ -27,10 +27,10 @@ On Depro's development machine, the canonical CMF path is `/Users/depro/Document
 The current lock covers:
 
 - `50` exact-path files;
-- `168` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
+- `172` keyed `REPLACE`, `TRY_REPLACE`, or `REPLACE_OR_CREATE` objects;
 - `21` intentionally changed state-region blocks;
 - one registered additive `zz_` override;
-- eight localisation replace files and key-level pins for 21 Vanilla key collisions;
+- nine localisation replace files and key-level pins for 21 Vanilla key collisions;
 - two non-shadowed current AI caller/scoring contracts (`ai_strategy_default` and `state_transfer`); and
 - no approved `replace_path` directives.
 
@@ -136,9 +136,11 @@ All three AI incorporation replacements wrap the complete current 1.14.5 bodies.
 
 The Colonial Racialism amendment is a keyed OB1 rebase. Its only SB delta permits Rural Folk carrying Settler Colonialist to sponsor the amendment; Vanilla's approval gate and existing Armed Forces and Industrialist sponsors remain unchanged.
 
-`common/cultures/sb_culture_overrides.txt` reclaims `REPLACE:nguni` for the unified Nguni culture. Its name pools draw from Zulu, Swazi, Xhosa, Ndebele, Shangaan and Ngoni. The Maseko and Jere definition moves intact to `ngoni` in `common/cultures/sb_southern_african_cultures.txt`. `REPLACE:MSK` in `common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt` changes only Maseko’s primary culture to `ngoni`. From 16 December 2026, `STATE_ZAMBEZIA` carries an `ngoni` homeland alongside `sena`, `shona`, `cuwabo`, and `chewa`. Vanilla supplies the Nguni label.
+`common/cultures/sb_culture_overrides.txt` reclaims `REPLACE:nguni` for the unified Nguni culture. Its name pools draw from Zulu, Swazi, Xhosa, Ndebele, Shangaan and Ngoni. The Maseko and Jere name pools move intact to `ngoni` in `common/cultures/sb_southern_african_cultures.txt`. `REPLACE:MSK` in `common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt` changes only Maseko’s primary culture to `ngoni`. From 16 December 2026, `STATE_ZAMBEZIA` carries an `ngoni` homeland alongside `sena`, `shona`, `cuwabo`, and `chewa`. Vanilla supplies the Nguni label.
 
-`REPLACE:sotho` and `REPLACE:tswana` in `common/cultures/sb_culture_overrides.txt` change only the language to `language_sotho_tswana`, shared with Pedi and the new `sotho_tswana` culture. STA keeps its three founding cultures for native annexation before *Birth of a New Nation* transitions to sole `sotho_tswana`. NGN includes both Nguni and Ngoni alongside Zulu, Xhosa, Swazi, Ndebele and Shangaan before its *Birth of a New Nation* event transitions to sole `nguni`.
+The 19 December 2026 review adds four Vanilla culture replacements (`sena`, `shona`, `tonga`, `xhosa`) and updates `nguni`, `sotho`, `tswana` and `zulu`. All eight share `tradition_southern_bantu`. Zulu and Xhosa share the Nguni heritage, while Sotho and Tswana share the Sotho-Tswana heritage. Each has its own language. Sena, Shona and Tonga each receive a distinct heritage and retain their Vanilla languages. STA and NGN keep their constituent cultures for native annexation before *Birth of a New Nation* establishes the sole primary culture and its collective language.
+
+The `movement_cultural_minority` override retains CMF’s first check for matching heritage. When neither PLP nor SPA is active, minorities that share the Southern Bantu tradition with a primary culture but lack a matching heritage stay neutral on National Supremacy and favour Racial Segregation. The keyed naming effects for Lourenço Marques, Transvaal, Vrystaat, Zambezia and Zululand use the shared tradition for Southern Bantu names and retain Zulu precedence. The regional dispatcher is unchanged.
 
 Eight new exact-path country histories change only Debt Slavery to Legacy Slavery (`hro - herero.txt`, `lzo - barotse.txt`, `msh - mashona.txt`, `nam - nama.txt`, `ovb - ovambo.txt`, `pdi - pedi.txt`, `san - san.txt`, and `vnd - venda.txt`), preserving all other Vanilla 1.15.3 history fields. Existing exact-path histories for GZA, MTB, TSW and XHO start with Legacy Slavery (from 16 December 2026, Gaza's clandestine captive leakage runs through `je_sb_consolidating_gaza` and `sb_gaza.050`); NGI, TSO and ORL use SB-only histories and also start with Legacy Slavery. `common/history/pops/04_subsaharan_africa.txt` frees CAP's 500 Cape Creoles in the Eastern Cape and keeps LZO slave-free in Zambia; from 16 December 2026 it applies Scenario A1 across Lourenço Marques, Zambezia, Moçambique, Zambia, and Kazembe (`4,211,000` residents, including a regional Ngoni total of `50,000`) and shifts 30,000 Shona inside `STATE_ZAMBEZI`. The 17 December update redistributes 3,000 Ngoni from Maseko within Zambezia, with 2,000 in Gaza and 1,000 in Portugal.
 
@@ -285,7 +287,7 @@ The ZUL character-history override delegates Mpande's politician role to his tem
 
 ## Zulu names-only culture override — 29 October 2026
 
-`common/cultures/sb_zulu_names.txt` replaces Vanilla's `zulu` definition solely to revise its four name pools. All non-name fields, including the current treaty-seal texture, remain identical to installed 1.14.5. The keyed inventory pins both definitions; `tests/test_zulu_names.py` checks non-name parity, unique pool entries, localisation and retained royal template identities. See the [names/traits evidence brief](../zulu_royal_names_traits_2026_10_29.md). No CMF patch change is required.
+`common/cultures/sb_zulu_names.txt` originally replaced Vanilla’s `zulu` definition solely to revise its four name pools. The 19 December 2026 review also changes heritage, language and traditions. `tests/test_zulu_names.py` checks these changes, parity with Vanilla 1.15.3 for all remaining fields, unique pool entries, localisation and retained royal template identities. See the [names/traits evidence brief](../zulu_royal_names_traits_2026_10_29.md). No CMF patch change is required.
 
 ## SB 0.22.5 overrides from the 14 December 2026 playtest
 

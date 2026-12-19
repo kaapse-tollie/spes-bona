@@ -89,6 +89,16 @@ REPLACE:movement_cultural_minority = {
 			}
 			set_core_ideology = ideology_pluralist_movement_1
 		}
+		# A matching heritage above takes priority even when the owner has multiple primary cultures.
+		else_if = {
+			limit = {
+				Grey_PLP_is_active = no
+				Grey_SPA_is_active = no
+				culture = { has_discrimination_trait = tradition_southern_bantu }
+				owner = { any_primary_culture = { has_discrimination_trait = tradition_southern_bantu } }
+			}
+			set_core_ideology = ideology_sb_southern_bantu_pluralist
+		}
 		else_if = {
 			limit = {
 				OR = {

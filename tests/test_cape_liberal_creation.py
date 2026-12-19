@@ -95,7 +95,7 @@ class CapeMovementPressure(unittest.TestCase):
         eligible = field(movement, 'pop_support_trigger')
         weight = field(movement, 'pop_support_weight')
         rt = PulseRuntime()
-        rt.cultures['cu:xhosa']['traits'].add('heritage_southern_bantu')
+        rt.cultures['cu:xhosa']['traits'].add('tradition_southern_bantu')
         rt.cultures['cu:san']['traits'].add('heritage_khoisan')
         for job in ('shopkeepers', 'capitalists'):
             with self.subTest(job=job):
@@ -109,6 +109,7 @@ class CapeMovementPressure(unittest.TestCase):
                 self.assertEqual(26, rt.calc(weight, pop))
                 for culture in ('cu:xhosa', 'cu:san'):
                     self.assertFalse(rt.condition(eligible, dict(pop, culture=culture)))
+                    self.assertEqual(0, rt.calc(weight, dict(pop, culture=culture)))
                 self.assertFalse(rt.condition(eligible, dict(pop, is_pop_type='clerks')))
 
     def test_startup_creates_unassigned_movements(self):

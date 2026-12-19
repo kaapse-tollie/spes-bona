@@ -18,6 +18,11 @@ AFRICA = read(ROOT / "common/country_definitions/zz_sb_southern_africa_country_d
 POPS = statements(read(ROOT / "common/history/pops/04_subsaharan_africa.txt"))
 HISTORIES = ROOT / "common/history/countries"
 INHERITED = "MSH PDI VND HRO NAM OVB SAN LZO".split()
+SOUTHERN_BANTU = {
+    **dict.fromkeys("nguni zulu xhosa swazi ndebele shangaan shangaan_tsonga ngoni".split(), "nguni"),
+    **dict.fromkeys("sotho_tswana sotho tswana pedi".split(), "sotho_tswana"),
+    **{key: key for key in ("tsonga", "shona", "venda", "sena", "tonga")},
+}
 
 
 def seeded_pops(tag):
@@ -56,19 +61,25 @@ class SouthernAfricanCultures(unittest.TestCase):
                         self.assertIn((modifier_type, "=", "1"), modifiers.get(key, []), key)
 
     def test_southern_bantu_cultures_and_languages(self):
-        for source, key, language in (
-            (CULTURES, "sotho_tswana", "language_sotho_tswana"),
-            (CULTURES, "ngoni", "language_nguni"),
-            (OVERRIDES, "REPLACE:nguni", "language_nguni"),
-            (OVERRIDES, "REPLACE:sotho", "language_sotho_tswana"),
-            (OVERRIDES, "REPLACE:tswana", "language_sotho_tswana"),
-        ):
+        cultures = dict(script_blocks(ROOT, "cultures"))
+        traits = dict(script_blocks(ROOT, "discrimination_traits"))
+        if GAME:
+            traits = {**dict(script_blocks(GAME, "discrimination_traits")), **traits}
+        self.assertIn(("type", "=", "tradition"), traits["tradition_southern_bantu"])
+        languages = {"shangaan": "gaza_nguni", "shangaan_tsonga": "tsonga", "sena": "nyasa"}
+        vanilla_languages = {"language_" + name for name in ("nguni", "sotho", "shona", "nyasa", "tonga")}
+        for key, family in SOUTHERN_BANTU.items():
             with self.subTest(culture=key):
-                fields = {k: v for k, _, v in statements(find_object(source, key))}
-                self.assertEqual(fields["heritage"], "heritage_southern_bantu")
-                self.assertEqual(fields["language"], language)
+                fields = {k: v for k, _, v in cultures[key]}
+                self.assertEqual(fields["heritage"], "heritage_" + family)
+                self.assertEqual(fields["language"], "language_" + languages.get(key, key))
+                for field, group in (("heritage", "heritage_group_african"), ("language", "language_group_bantu")):
+                    if not GAME and fields[field] in vanilla_languages:
+                        continue
+                    self.assertIn(("type", "=", field), traits[fields[field]])
+                    self.assertIn(("trait_group", "=", group), traits[fields[field]])
                 self.assertEqual(fields["religion"], "animist")
-                self.assertEqual(fields["traditions"], [])
+                self.assertEqual(fields["traditions"], [("tradition_southern_bantu", "bare", "tradition_southern_bantu")])
                 self.assertEqual(fields["graphics"], "african")
                 self.assertEqual(fields["ethnicities"], [("1", "=", "african")])
                 self.assertEqual(
@@ -77,12 +88,74 @@ class SouthernAfricanCultures(unittest.TestCase):
                     'diplomatic_treaties_seal_and_signature_african.dds"',
                 )
 
+    @unittest.skipUnless(GAME, "requires installed Vanilla cultures and incorporation times")
+    def test_gaza_has_one_heritage_and_no_language_match_in_zambezia(self):
+        states = read(ROOT / "common/history/states/00_states.txt")
+        region = statements(child(states, "s:STATE_ZAMBEZIA"))
+        homelands = {v.removeprefix("cu:") for k, _, v in region if k == "add_homeland"}
+        cultures = {key: {k: v for k, _, v in block}
+                    for root in (GAME, ROOT) for key, block in script_blocks(root, "cultures")}
+        primary, = names(find_object(AFRICA, "REPLACE:GZA"), "cultures")
+        self.assertNotIn(primary, homelands)
+        for trait, expected in (("heritage", {"ngoni"}), ("language", set())):
+            self.assertEqual(expected, {c for c in homelands if cultures[c][trait] == cultures[primary][trait]})
+        defines = read(GAME / "common/defines/00_defines.txt")
+        self.assertRegex(defines, r"(?m)^\s*INCORPORATION_TIME_SAME_HERITAGE_OR_LANGUAGE\s*=\s*10\b")
+
+    @unittest.skipUnless(GAME, "requires installed Vanilla traits and laws")
+    def test_established_minority_acceptance_outside_homelands(self):
+        # Match the most specific trait in each category, with the state faith and no other bonuses.
+        def fields(folder):
+            return {key: {k: v for k, _, v in block}
+                    for root in (GAME, ROOT) for key, block in script_blocks(root, folder)}
+
+        cultures = fields("cultures")
+        traits = fields("discrimination_traits")
+        weights = {law: {k: int(v) for k, _, v in block.get("modifier", []) if k.startswith("country_acceptance_")}
+                   for law, block in fields("laws").items()}
+        laws = ("law_ethnostate", "law_national_supremacy", "law_racial_segregation", "law_cultural_exclusion")
+        for primary, minority, expected in (
+            ("shangaan", "ngoni", (60, 95, 100, 100)),
+            ("shangaan", "tsonga", (50, 75, 100, 100)),
+            ("shangaan", "shona", (50, 75, 100, 100)),
+            ("shangaan", "herero", (40, 60, 90, 100)),
+            ("shangaan", "san", (35, 40, 70, 85)),
+            ("shangaan_tsonga", "tsonga", (60, 90, 100, 100)),
+            ("shangaan_tsonga", "shona", (50, 75, 100, 100)),
+            ("sotho", "pedi", (55, 90, 100, 100)),
+            ("sotho", "tswana", (55, 90, 100, 100)),
+        ):
+            with self.subTest(primary=primary, minority=minority):
+                a, b = cultures[primary], cultures[minority]
+                matches = []
+                for field in ("heritage", "language"):
+                    if a[field] == b[field]:
+                        matches.append(f"shared_{field}_trait")
+                    elif traits[a[field]]["trait_group"] == traits[b[field]]["trait_group"]:
+                        matches.append(f"shared_{field}_trait_group")
+                    else:
+                        matches.append(f"no_shared_{field}_trait")
+                shared = set(a["traditions"]) & set(b["traditions"])
+                matches.append("shared_tradition_trait" if shared else "no_shared_tradition_trait")
+                church = "law_freedom_of_conscience" if primary == "sotho" else "law_state_religion"
+                faith = weights[church]["country_acceptance_state_religion_add"]
+                for law, target in zip(laws, expected):
+                    score = sum(weights[law][f"country_acceptance_{key}_add"] for key in matches)
+                    self.assertEqual(min(100, faith + score), target, law)
+
     @unittest.skipUnless(GAME, "requires installed Vanilla cultures and country definitions")
-    def test_vanilla_replacements_change_only_language_or_primary_culture(self):
+    def test_vanilla_replacements_change_only_traits_or_primary_culture(self):
         cultures = read(GAME / "common/cultures/00_cultures.txt")
-        for key in ("sotho", "tswana"):
-            expected = find_object(cultures, key).replace("language_sotho", "language_sotho_tswana")
-            self.assertEqual(find_object(OVERRIDES, "REPLACE:" + key), "REPLACE:" + expected)
+        for key in ("sotho", "tswana", "xhosa", "sena", "shona", "tonga"):
+            with self.subTest(culture=key):
+                family = SOUTHERN_BANTU[key]
+                expected = find_object(cultures, key).replace("heritage_southern_bantu", "heritage_" + family)
+                expected = expected.replace("traditions = { }", "traditions = { tradition_southern_bantu }")
+                if key == "tswana":
+                    expected = expected.replace("language_sotho", "language_tswana")
+                if key == "xhosa":
+                    expected = expected.replace("language_nguni", "language_xhosa")
+                self.assertEqual(find_object(OVERRIDES, "REPLACE:" + key), "REPLACE:" + expected)
         maseko = find_object(read(GAME / "common/country_definitions/01_africa.txt"), "MSK")
         self.assertEqual(find_object(AFRICA, "REPLACE:MSK"), "REPLACE:" + maseko.replace("nguni", "ngoni"))
 

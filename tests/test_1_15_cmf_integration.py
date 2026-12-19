@@ -14,8 +14,21 @@ ROOT = Path(__file__).resolve().parents[1]
 CMF = ROOT.parent / "Community Mod Framework"
 
 
-def with_gaza_attraction(native):
-    """Append the sole Gaza delta to CMF's lower-strata calculation before comparing whole bodies."""
+def with_sb_minority_changes(native):
+    """Apply the regional programme and Gaza attraction at their exact CMF branch positions."""
+    first = child(child(native, "on_created"), "if")
+    regional = """
+        else_if = {
+            limit = {
+                Grey_PLP_is_active = no
+                Grey_SPA_is_active = no
+                culture = { has_discrimination_trait = tradition_southern_bantu }
+                owner = { any_primary_culture = { has_discrimination_trait = tradition_southern_bantu } }
+            }
+            set_core_ideology = ideology_sb_southern_bantu_pluralist
+        }
+    """
+    native = native.replace(first, first + regional, 1)
     weight = child(native, "pop_support_weight")
     branch, = re.finditer(r"else_if\s*=\s*\{\s*limit\s*=\s*\{\s*strata\s*=\s*lower\s*\}", weight)
     lower = extract_braced_object(weight, branch.start())
@@ -86,7 +99,7 @@ class MovementParityTests(unittest.TestCase):
         b = child(child(actual, "additional_radicalism_factors"), "any_political_movement")
         self.assertEqual(canonical_trigger(statements(a)), canonical_trigger(statements(b)))
         actual = actual.replace(b, a, 1)
-        self.assertEqual(tokens(with_gaza_attraction(expected)), tokens(actual))
+        self.assertEqual(tokens(with_sb_minority_changes(expected)), tokens(actual))
 
 
 if __name__ == "__main__":

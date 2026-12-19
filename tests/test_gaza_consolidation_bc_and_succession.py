@@ -188,8 +188,9 @@ class GazaRuntime(PatchRuntime):
             elif key == 'has_amendment':
                 ok = value.removeprefix('amendment_type:') in scope['amendments']
             elif key == 'has_discrimination_trait':
-                assert value == 'language_nguni'
-                ok = scope in ('cu:ngoni', 'cu:shangaan')
+                assert value == 'heritage_nguni'
+                ok = scope in ('cu:ngoni', 'cu:shangaan', 'cu:shangaan_tsonga', 'cu:zulu', 'cu:xhosa',
+                               'cu:swazi', 'cu:nguni', 'cu:ndebele')
             elif key == 'has_employee_slots_filled':
                 assert field(value, 'pop_type') == 'peasants'
                 ok = self.condition([n for n in value if n[0] != 'pop_type'], scope)

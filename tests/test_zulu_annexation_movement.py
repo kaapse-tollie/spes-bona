@@ -8,7 +8,7 @@ from tests.test_klip_punitive_protectorate import (
 )
 from tests.test_natal_zululand_gameplay_contract import object_block, object_block_from_source, text, ROOT
 from tests.test_1_14_3_compatibility import tokens
-from tests.test_1_15_cmf_integration import with_gaza_attraction
+from tests.test_1_15_cmf_integration import with_sb_minority_changes
 from tools.check_override_inventory import find_object
 from tests.test_performance_pass import canonical_trigger
 from tests.test_zulu_institutions_laws import child, statements
@@ -172,7 +172,7 @@ class ZuluAnnexationMovementTests(unittest.TestCase):
         self.assertEqual({INITIAL, ANNEXATION}, set(new['modifiers']))
         self.assertNotIn(DISBAND, new['flags'])
 
-    def test_override_preserves_cmf_outside_natal_hooks_garrison_exclusion_and_gaza_attraction(self):
+    def test_override_preserves_cmf_outside_natal_hooks_garrison_exclusion_and_regional_changes(self):
         cmf = ROOT.parent / 'Community Mod Framework/common/political_movements/ycom_02_cultural_movement.txt'
         source = cmf.read_text(encoding='utf-8-sig')  # Current dependency is mandatory.
         native = find_object(source, 'movement_cultural_minority', directive='REPLACE')
@@ -186,7 +186,7 @@ class ZuluAnnexationMovementTests(unittest.TestCase):
         old_filter = child(child(native, 'additional_radicalism_factors'), 'any_political_movement')
         new_filter = child(child(sb, 'additional_radicalism_factors'), 'any_political_movement')
         self.assertEqual(canonical_trigger(statements(old_filter)), canonical_trigger(statements(new_filter)))
-        self.assertEqual(tokens(with_gaza_attraction(native.replace(old_filter, new_filter))), tokens(sb))
+        self.assertEqual(tokens(with_sb_minority_changes(native.replace(old_filter, new_filter))), tokens(sb))
 
     def test_receipt_is_hidden_delayed_and_has_no_recurring_dispatch(self):
         callback = object_block(OVERRIDE, 'on_disbanded')

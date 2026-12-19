@@ -44,10 +44,10 @@ class RebaseTests(unittest.TestCase):
         )
         self.assertEqual(3, inventory["schema_version"])
         self.assertEqual(50, len(inventory["same_path_files"]))
-        self.assertEqual(168, len(inventory["keyed_overrides"]))
+        self.assertEqual(172, len(inventory["keyed_overrides"]))
         self.assertEqual(21, len(inventory["state_region_blocks"]))
         self.assertEqual(1, len(inventory["additive_overrides"]))
-        self.assertEqual(8, len(inventory["localization_replace_files"]))
+        self.assertEqual(9, len(inventory["localization_replace_files"]))
         self.assertEqual(21, len(inventory["localization_key_collisions"]))
         reviewed_entries = (
             inventory["same_path_files"]
@@ -82,9 +82,6 @@ class RebaseTests(unittest.TestCase):
         }
         v022_3_dec13_keyed = {
             ("common/country_definitions/zz_sb_southern_africa_country_definition_overrides.txt", "REPLACE", "MSK"),
-            ("common/cultures/sb_culture_overrides.txt", "REPLACE", "nguni"),
-            ("common/cultures/sb_culture_overrides.txt", "REPLACE", "sotho"),
-            ("common/cultures/sb_culture_overrides.txt", "REPLACE", "tswana"),
         }
         v022_rebases = {
             "events/iberia_events/struggle_for_the_highveld_events.txt",
@@ -110,7 +107,6 @@ class RebaseTests(unittest.TestCase):
         }
         v023_dec17_keyed = {
             ("common/decrees/zz_sb_institutions_social_mobility.txt", "REPLACE", "decree_promote_social_mobility"),
-            ("common/political_movements/zz_sb_cultural_minority_movement_override.txt", "REPLACE", "movement_cultural_minority"),
             ("common/scripted_rules/zz_sb_gaza_diplomatic_play_rules.txt", "REPLACE", "can_start_diplomatic_plays_against"),
             ("common/scripted_rules/zz_sb_swazi_join_rules.txt", "REPLACE", "can_join_side_in_diplomatic_play"),
         }
@@ -122,6 +118,20 @@ class RebaseTests(unittest.TestCase):
             "common/history/countries/swz - swaziland.txt",
             "common/history/countries/zul - zulu.txt",
         }
+        southern_bantu_dec19_keyed = {
+            ("common/cultures/sb_culture_overrides.txt", "REPLACE", key)
+            for key in ("nguni", "sena", "shona", "sotho", "tonga", "tswana", "xhosa")
+        } | {
+            ("common/cultures/sb_zulu_names.txt", "REPLACE", "zulu"),
+            ("common/political_movements/zz_sb_cultural_minority_movement_override.txt", "REPLACE", "movement_cultural_minority"),
+        } | {
+            ("common/scripted_effects/zz_sb_dynamic_state_names_southern_africa.txt", "REPLACE", f"STATE_{state}_state_name_assign")
+            for state in ("LOURENCO_MARQUES", "TRANSVAAL", "VRYSTAAT", "ZAMBEZIA", "ZULULAND")
+        }
+        self.assertFalse(southern_bantu_dec19_keyed - {
+            (entry["mod_path"], entry["directive"], entry["key"])
+            for entry in inventory["keyed_overrides"]
+        })
         a1_paths = {
             "common/history/pops/04_subsaharan_africa.txt",
             "common/history/population/kzm - kazembe.txt",
@@ -129,6 +139,12 @@ class RebaseTests(unittest.TestCase):
             "map_data/state_regions/04_subsaharan_africa.txt",
         }
         for entry in reviewed_entries:
+            if (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in southern_bantu_dec19_keyed:
+                self.assertEqual("2026-12-19", entry["rebase_date"], entry)
+                continue
+            if entry.get("path") == "localization/english/replace/cultures_l_english.yml":
+                self.assertEqual("2026-12-19", entry["rebase_date"], entry)
+                continue
             if entry.get("path") in v023_4_dec18_paths:
                 self.assertEqual("2026-12-18", entry["rebase_date"], entry)
                 continue

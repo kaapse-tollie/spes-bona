@@ -1,4 +1,4 @@
-﻿# Localisation Review Queue
+# Localisation Review Queue
 
 This is the pending review register for new or changed non-event/JE localisation prose.
 
@@ -13,6 +13,26 @@ This is the pending review register for new or changed non-event/JE localisation
 
 | File | Keys | Context |
 | --- | --- | --- |
+| `localization/english/sb_cultures_l_english.yml` | `shangaan_tsonga` | Shangaan (Tsonga-speaking) cultural identity. |
+| `localization/english/sb_cultures_l_english.yml` | `heritage_nguni` | Nguni heritage name. |
+| `localization/english/sb_cultures_l_english.yml` | `heritage_sotho_tswana` | Sotho-Tswana heritage name. |
+| `localization/english/sb_cultures_l_english.yml` | `heritage_tsonga` | Tsonga heritage name. |
+| `localization/english/sb_cultures_l_english.yml` | `heritage_venda` | Venda heritage name. |
+| `localization/english/sb_cultures_l_english.yml` | `heritage_sena` | Sena heritage name. |
+| `localization/english/sb_cultures_l_english.yml` | `heritage_shona` | Shona heritage name. |
+| `localization/english/sb_cultures_l_english.yml` | `heritage_tonga` | Tonga heritage name. |
+| `localization/english/sb_cultures_l_english.yml` | `tradition_southern_bantu` | Southern Bantu tradition name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_zulu` | isiZulu language name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_xhosa` | isiXhosa language name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_swazi` | siSwati language name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_ndebele` | isiNdebele language name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_gaza_nguni` | Gaza Nguni language name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_ngoni` | Ngoni language name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_tswana` | Setswana language name. |
+| `localization/english/sb_cultures_l_english.yml` | `language_pedi` | Sepedi language name. |
+| `localization/english/replace/cultures_l_english.yml` | `language_sotho` | Sesotho language name. |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_southern_bantu_pluralist` | Regional minority programme. |
+| `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_southern_bantu_pluralist_desc` | Citizenship aims of regional minority movements. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river` | Regional subsistence trait name. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river_desc` | Riverbank cultivation and livestock. |
 | `localization/english/sb_l_english.yml` | `amendment_sb_imperial_administration` | Crown appointments in the Cape and British Natal. |

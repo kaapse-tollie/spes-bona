@@ -1024,8 +1024,9 @@ class FrontierTweaksTests(unittest.TestCase):
             "common/cultures/sb_southern_african_cultures.txt", "ngoni"
         )
         for token in (
-            "heritage = heritage_southern_bantu",
-            "language = language_nguni",
+            "heritage = heritage_nguni",
+            "language = language_ngoni",
+            "traditions = { tradition_southern_bantu }",
             "Mputa",
             "Zwangendaba",
             "Maseko",
@@ -1036,7 +1037,7 @@ class FrontierTweaksTests(unittest.TestCase):
         cultures_loc = text("localization/english/sb_cultures_l_english.yml")
         self.assertIn('ngoni:0 "Ngoni"', cultures_loc)
         self.assertIn('sotho_tswana:0 "Sotho-Tswana"', cultures_loc)
-        self.assertNotIn("nguni:0", cultures_loc)
+        self.assertNotRegex(cultures_loc, r"(?m)^\s*nguni:")
         self.assertFalse(
             (ROOT / "localization/english/replace/sb_culture_overrides_l_english.yml").exists()
         )
