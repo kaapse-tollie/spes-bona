@@ -13,7 +13,7 @@ This is the pending review register for new or changed non-event/JE localisation
 
 | File | Keys | Context |
 | --- | --- | --- |
-| `localization/english/sb_cultures_l_english.yml` | `shangaan_tsonga` | Shangaan (Tsonga-speaking) cultural identity. |
+| `localization/english/sb_cultures_l_english.yml` | `shangaan_tsonga` | Machangana identity after Gaza adopts Tsonga. |
 | `localization/english/sb_cultures_l_english.yml` | `heritage_nguni` | Nguni heritage name. |
 | `localization/english/sb_cultures_l_english.yml` | `heritage_sotho_tswana` | Sotho-Tswana heritage name. |
 | `localization/english/sb_cultures_l_english.yml` | `heritage_tsonga` | Tsonga heritage name. |
@@ -36,7 +36,8 @@ This is the pending review register for new or changed non-event/JE localisation
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_shared_court` | Ten-year authority bonus for a Tsonga-speaking court. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_shared_court_tt` | Modifier details for the shared court. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_010_north_delay_tt` | Thirty-day wait after choosing the northern seat. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_tsonga_tt` | Language change and permanent warning about Nguni formation. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_tsonga_tt` | Machangana merger and the 1% share of each Tsonga pop under Gaza. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_nguni_warning_tt` | Separate red warning that the shared court choice closes the Nguni formation path. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river` | Regional subsistence trait name. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river_desc` | Riverbank cultivation and livestock. |
 | `localization/english/sb_l_english.yml` | `amendment_sb_imperial_administration` | Crown appointments in the Cape and British Natal. |

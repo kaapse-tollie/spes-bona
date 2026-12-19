@@ -112,7 +112,7 @@ sb_gaza_add_5_radicals = {
 	sb_gaza_add_radicals = { VALUE = 0.05 }
 }
 
-# Keep the dynasty, heritage and homeland. Only Shangaan under Gaza's rule change language.
+# Keep the dynasty, heritage and homeland. The shared court also draws in Tsonga under Gaza's rule.
 sb_gaza_adopt_tsonga_language = {
 	set_variable = sb_gaza_shared_court_var
 	add_primary_culture = cu:shangaan_tsonga
@@ -134,7 +134,39 @@ sb_gaza_adopt_tsonga_language = {
 		limit = { culture = cu:shangaan }
 		change_pop_culture = { target = cu:shangaan_tsonga value = 1 }
 	}
+	every_scope_pop = {
+		limit = { culture = cu:tsonga }
+		change_pop_culture = { target = cu:shangaan_tsonga value = 0.01 }
+	}
 	remove_primary_culture = cu:shangaan
+}
+
+sb_gaza_drive_nguni_assimilation = {
+	if = {
+		limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
+		remove_modifier = sb_gaza_nguni_dominated_regiments
+	}
+	add_modifier = { name = sb_gaza_nguni_assimilation_drive years = 10 }
+	sb_gaza_add_radicals = { VALUE = 0.10 }
+	set_variable = sb_gaza_bullhorn_unlocked_var
+	if = {
+		limit = {
+			has_law = law_type:law_sb_amabutho_system
+			active_law:lawgroup_army_model ?= {
+				NOT = { has_amendment = amendment_type:amendment_sb_bullhorn_tactics }
+			}
+		}
+		active_law:lawgroup_army_model ?= {
+			add_amendment = {
+				type = amendment_sb_bullhorn_tactics
+				sponsor = root.ig:ig_armed_forces
+			}
+		}
+	}
+	else_if = {
+		limit = { NOT = { has_law = law_type:law_sb_amabutho_system } }
+		custom_tooltip = sb_gaza_090_bullhorn_requires_amabutho_tt
+	}
 }
 
 sb_gaza_add_local_loyalists = {

@@ -347,12 +347,16 @@ sb_gaza.090 = {
 	trigger = { has_variable = sb_gaza_consolidated_var }
 
 	option = {
-		name = sb_gaza.090.a
-		# Inherited consolidation after forming Nguni has already taken the expansion route.
-		trigger = { country_definition = cd:GZA }
-		show_as_unavailable = { always = yes }
+		# An inherited Nguni journal has only the assimilation route, including on timeout.
+		name = { trigger = { country_definition = cd:GZA } text = sb_gaza.090.a }
+		name = { trigger = { NOT = { country_definition = cd:GZA } } text = sb_gaza.090.b }
+		default_option = yes
 		if = {
-			limit = { country_definition = cd:GZA }
+			limit = { NOT = { country_definition = cd:GZA } }
+			sb_gaza_drive_nguni_assimilation = yes
+		}
+		else_if = {
+			limit = { NOT = { has_variable = sb_gaza_shared_court_var } }
 			sb_gaza_add_loyalists = { VALUE = 0.20 }
 			add_modifier = { name = sb_gaza_shared_court years = 10 }
 			custom_tooltip = sb_gaza_090_tsonga_tt
@@ -361,39 +365,26 @@ sb_gaza.090 = {
 				limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
 				remove_modifier = sb_gaza_nguni_dominated_regiments
 			}
+			custom_tooltip = sb_gaza_090_nguni_warning_tt
+
 		}
-		ai_chance = { base = 60 }
+		ai_chance = {
+			base = 0
+			modifier = { trigger = { sb_frontier_ai_behavior_dynamic_historical = yes } add = 80 }
+			modifier = { trigger = { sb_frontier_ai_behavior_strict_historical = yes } add = 100 }
+			modifier = { trigger = { sb_frontier_ai_behavior_off = yes } add = 50 }
+		}
 	}
 
 	option = {
 		name = sb_gaza.090.b
-		default_option = yes
-		if = {
-			limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
-			remove_modifier = sb_gaza_nguni_dominated_regiments
+		trigger = { country_definition = cd:GZA }
+		sb_gaza_drive_nguni_assimilation = yes
+		ai_chance = {
+			base = 0
+			modifier = { trigger = { sb_frontier_ai_behavior_dynamic_historical = yes } add = 20 }
+			modifier = { trigger = { sb_frontier_ai_behavior_off = yes } add = 50 }
 		}
-		add_modifier = { name = sb_gaza_nguni_assimilation_drive years = 10 }
-		sb_gaza_add_radicals = { VALUE = 0.10 }
-		set_variable = sb_gaza_bullhorn_unlocked_var
-		if = {
-			limit = {
-				has_law = law_type:law_sb_amabutho_system
-				active_law:lawgroup_army_model ?= {
-					NOT = { has_amendment = amendment_type:amendment_sb_bullhorn_tactics }
-				}
-			}
-			active_law:lawgroup_army_model ?= {
-				add_amendment = {
-					type = amendment_sb_bullhorn_tactics
-					sponsor = root.ig:ig_armed_forces
-				}
-			}
-		}
-		else_if = {
-			limit = { NOT = { has_law = law_type:law_sb_amabutho_system } }
-			custom_tooltip = sb_gaza_090_bullhorn_requires_amabutho_tt
-		}
-		ai_chance = { base = 40 }
 	}
 }
 

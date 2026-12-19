@@ -179,6 +179,8 @@ class GazaRuntime(PatchRuntime):
                 ok = {'>=': self.date >= date, '<': self.date < date}[op]
             elif key == 'hidden_trigger':
                 ok = self.condition(value, scope, prev)
+            elif key == 'has_game_rule':
+                ok = value in scope['rules']
             elif key == 'state_region':
                 ok = scope['state_region'] == value
             elif key == 'has_state_in_state_region':
@@ -299,18 +301,22 @@ class GazaRuntime(PatchRuntime):
                     size = scope['total_size']
                     super().effect([node], scope, prev)
                 else:
-                    # The script divides at five-place precision. Each population component truncates separately.
-                    formula = SCRIPT_VALUES[amount]
-                    fraction = (Decimal(field(formula, 'value')) / scope[field(formula, 'divide')]).quantize(
-                        Decimal('0.00001'), rounding=ROUND_DOWN)
-                    fraction = min(fraction + Decimal(field(formula, 'add')), Decimal(field(formula, 'max')))
+                    if amount in SCRIPT_VALUES:
+                        formula = SCRIPT_VALUES[amount]
+                        fraction = (Decimal(field(formula, 'value')) / scope[field(formula, 'divide')]).quantize(
+                            Decimal('0.00001'), rounding=ROUND_DOWN)
+                        fraction = min(fraction + Decimal(field(formula, 'add')), Decimal(field(formula, 'max')))
+                    else:
+                        fraction = Decimal(amount)
+                    # The two population components truncate independently.
                     workforce, dependants = scope.pop('split')
                     assert workforce + dependants == scope['total_size']
                     size = int(workforce * fraction) + int(dependants * fraction)
                     scope['total_size'] -= size
                     if not scope['total_size']:
                         state['pops'].remove(scope)
-                    self.add_pop(state, size, target, scope['is_pop_type'])
+                    if size:
+                        self.add_pop(state, size, target, scope['is_pop_type'])
                 self.culture_changes.append((state['state_region'], scope['culture'], target, size))
             elif key in ('prev', 'capital', 'root', 'state_region', ARMY) or key.startswith(('s:', 'c:')):
                 self.effect(value, self.ref(key, scope, prev), scope)
@@ -1229,17 +1235,25 @@ class ConsolidationTests(GazaTestCase):
                              state['add_loyalists_in_state'])
         self.assertNotIn('add_loyalists_in_state', other)
 
-    def test_only_gazas_shangaan_change_language_and_later_princes_follow_the_court(self):
+    def test_machangana_merger_covers_all_owned_states_and_later_princes(self):
         for choice in (0, 1):
             rt = GazaRuntime()
             country = rt.country
             foreign = rt.por['states'][0]
+            third = rt.state(country, 's:STATE_ZAMBEZI', 'tsonga')
             adviser = rt.character('adviser')
             adviser['culture'] = 'cu:shona'
-            for state in (rt.lm, rt.north, foreign):
+            for state in (rt.lm, rt.north, third, foreign):
                 rt.add_pop(state, 8000, 'cu:shangaan', 'peasants')
                 rt.add_pop(state, 6000, 'cu:tsonga', 'peasants')
+                state['pops'][-1]['split'] = (1500, 4500)
+                rt.add_pop(state, 751, 'cu:tsonga', 'farmers')
+                state['pops'][-1]['split'] = (199, 552)
+                rt.add_pop(state, 300, 'cu:shona', 'farmers')
+                state['pops'][-1]['split'] = (100, 200)
             rt.answer(EVENTS[90], choice)
+            if not choice:
+                self.assertLess(rt.trace.index('add_loyalists_in_state'), rt.trace.index('change_pop_culture'))
             primary = 'cu:shangaan' if choice else 'cu:shangaan_tsonga'
             self.assertEqual(not choice, 'sb_gaza_shared_court_var' in country['vars'])
             self.assertEqual({primary}, country['primaries'])
@@ -1247,25 +1261,75 @@ class ConsolidationTests(GazaTestCase):
             self.assertEqual(34, rt.fervor[primary])
             self.assertEqual(primary, rt.founder['culture'])
             self.assertEqual('cu:shona', adviser['culture'])
-            for state in (rt.lm, rt.north, foreign):
-                expected = 'cu:shangaan' if state is foreign else primary
-                self.assertCountEqual([(expected, 8000), ('cu:tsonga', 6000)],
-                                      [(p['culture'], p['total_size']) for p in state['pops']])
+            for state in (rt.lm, rt.north, third, foreign):
+                if not choice and state is not foreign:
+                    expected = [(primary, 'peasants', 8060), (primary, 'farmers', 6),
+                                ('cu:tsonga', 'peasants', 5940), ('cu:tsonga', 'farmers', 745)]
+                else:
+                    expected = [('cu:shangaan', 'peasants', 8000), ('cu:tsonga', 'peasants', 6000),
+                                ('cu:tsonga', 'farmers', 751)]
+                self.assertCountEqual(expected + [('cu:shona', 'farmers', 300)],
+                                      [(p['culture'], p['is_pop_type'], p['total_size']) for p in state['pops']])
             rt.effect([n for n in field(S2[90], 'immediate') if n[0] == 'sb_gaza_find_prince'], country)
             for prince in ('sb_gaza_mawewe', 'sb_gaza_mzila'):
                 self.assertEqual(primary, rt.scopes[prince]['culture'])
 
-    def test_held_consolidation_cannot_undo_an_existing_nguni_nation(self):
-        tall, wide = direct(EVENTS[90], 'option')
-        self.assertTrue(self.rt.condition(field(tall, 'trigger'), self.gaza))
-        self.gaza.update(id='NGN', primaries={'cu:nguni'})
-        self.assertFalse(self.rt.condition(field(tall, 'trigger'), self.gaza))
-        self.assertEqual('yes', field(wide, 'default_option'))
-        self.rt.answer(EVENTS[90])
-        self.assertFalse(self.rt.lm.get('add_loyalists_in_state'))
-        self.assertEqual({'cu:nguni'}, self.gaza['primaries'])
-        self.assertNotIn('sb_gaza_shared_court_var', self.gaza['vars'])
-        self.assertNotIn('sb_gaza_shared_court', self.gaza['modifiers'])
+    def test_shared_court_converts_each_tsonga_pop_only_once(self):
+        self.rt.add_pop(self.lm, 100, 'cu:shangaan_tsonga', 'peasants')
+        self.rt.add_pop(self.lm, 20000, 'cu:tsonga', 'peasants')
+        self.lm['pops'][-1]['split'] = (5000, 15000)
+        for _ in range(2):
+            self.rt.answer(EVENTS[90])
+            self.assertCountEqual([('cu:shangaan_tsonga', 300), ('cu:tsonga', 19800)],
+                                  [(p['culture'], p['total_size']) for p in self.lm['pops']])
+
+    def test_consolidation_default_follows_the_country_at_timeout(self):
+        default, wide = direct(EVENTS[90], 'option')
+        self.assertEqual(['yes'], direct(default, 'default_option'))
+        self.assertFalse(direct(default, 'trigger'))
+        self.assertFalse(direct(wide, 'default_option'))
+        self.assertEqual('sb_gaza.090.b', field(wide, 'name'))
+        for tag in ('GZA', 'NGN'):
+            rt = GazaRuntime()
+            g = rt.country
+            g['vars']['sb_gaza_consolidated_var'] = 1
+            self.assertTrue(rt.condition(field(EVENTS[90], 'trigger'), g))
+            if tag == 'NGN':
+                g.update(id=tag, primaries={'cu:nguni'})
+            self.assertTrue(rt.condition(field(EVENTS[90], 'trigger'), g))
+            self.assertEqual(['sb_gaza.090.a' if tag == 'GZA' else 'sb_gaza.090.b'],
+                             [field(n, 'text') for n in direct(default, 'name') if rt.condition(field(n, 'trigger'), g)])
+            self.assertEqual(tag == 'GZA', rt.condition(field(wide, 'trigger'), g))
+            rt.answer(EVENTS[90])
+            self.assertEqual({'cu:shangaan_tsonga' if tag == 'GZA' else 'cu:nguni'}, g['primaries'])
+            self.assertEqual(tag == 'GZA', bool(rt.lm.get('add_loyalists_in_state')))
+            self.assertEqual(tag == 'GZA', 'sb_gaza_shared_court_var' in g['vars'])
+            self.assertEqual(tag == 'NGN', 'sb_gaza_bullhorn_unlocked_var' in g['vars'])
+            self.assertEqual({'sb_gaza_shared_court' if tag == 'GZA' else 'sb_gaza_nguni_assimilation_drive': 120},
+                             g['modifiers'])
+
+    @patch.dict(TRIGGERS, definitions('common/scripted_triggers/sb_game_rule_triggers.txt'))
+    def test_consolidation_ai_weights_do_not_restrict_player_choices(self):
+        options = direct(EVENTS[90], 'option')
+        for rule, expected in (('dynamic_historical', [80, 20]), ('strict_historical', [100, 0]), ('off', [50, 50])):
+            for tag in ('GZA', 'NGN'):
+                self.gaza.update(id=tag, rules={'sb_frontier_ai_behavior_' + rule})
+                for ai in (False, True):
+                    self.gaza['is_ai'] = ai
+                    available = [o for o in options if all(self.rt.condition(t, self.gaza) for t in direct(o, 'trigger'))]
+                    self.assertEqual(options if tag == 'GZA' else options[:1], available)
+                weights = []
+                for option in available:
+                    chance = field(option, 'ai_chance')
+                    weight = int(field(chance, 'base'))
+                    for modifier in direct(chance, 'modifier'):
+                        if self.rt.condition(field(modifier, 'trigger'), self.gaza):
+                            weight += int(field(modifier, 'add'))
+                    weights.append(weight)
+                if tag == 'GZA':
+                    self.assertEqual(expected, weights, rule)
+                else:
+                    self.assertGreater(weights[0], 0, rule)
 
     def test_completion_removes_training_penalty_and_only_assimilation_unlocks_bullhorn(self):
         amendment = block('common/amendments/sb_amendments.txt', BULLHORN)
@@ -1274,9 +1338,12 @@ class ConsolidationTests(GazaTestCase):
         self.modifier('sb_gaza_nguni_assimilation_drive', state_assimilation_mult='0.50',
                       state_allow_assimilation_in_homeland_bool='yes', country_authority_mult='-0.10')
         self.modifier('sb_gaza_shared_court', country_authority_mult='0.10')
-        option = direct(EVENTS[90], 'option')[1]
+        shared, assimilation = direct(EVENTS[90], 'option')
+        self.assertEqual(['sb_gaza_090_tsonga_tt', 'sb_gaza_090_nguni_warning_tt'],
+                         list(nested(shared, 'custom_tooltip')))
+        self.assertEqual('yes', field(assimilation, 'sb_gaza_drive_nguni_assimilation'))
         self.assertEqual([('name', '=', 'sb_gaza_nguni_assimilation_drive'), ('years', '=', '10')],
-                         field(option, 'add_modifier'))
+                         field(HELPERS['sb_gaza_drive_nguni_assimilation'], 'add_modifier'))
         for choice, model in product((0, 1), ('amabutho', 'already_attached', 'professional')):
             with self.subTest(choice=choice, model=model):
                 rt = GazaRuntime()
@@ -1307,7 +1374,7 @@ class ConsolidationTests(GazaTestCase):
                 else:
                     self.assertFalse(army['amendments'])
                 tooltip = 'sb_gaza_090_bullhorn_requires_amabutho_tt' if model == 'professional' else None
-                self.assertEqual(tooltip if choice else 'sb_gaza_090_tsonga_tt', g.get('custom_tooltip'))
+                self.assertEqual(tooltip if choice else 'sb_gaza_090_nguni_warning_tt', g.get('custom_tooltip'))
                 if model == 'professional':
                     army['type'] = AMABUTHO
                     self.assertEqual(bool(choice), rt.condition(field(amendment, 'possible'), g))
@@ -2442,9 +2509,19 @@ class GazaScriptContracts(unittest.TestCase):
         self.assertNotIn('sb_gaza_southern_seat_incorporation', localization_keys(eastern))
         self.assertIn('GZA_FLAVOR_TEXT', localization_keys(ROOT / 'localization/english/sb_l_english.yml'))
         text = eastern.read_text(encoding='utf-8-sig')
+        cultures = (ROOT / 'localization/english/sb_cultures_l_english.yml').read_text(encoding='utf-8-sig')
+        self.assertIn('shangaan:0 "Shangaan"', cultures)
+        self.assertIn('shangaan_tsonga:0 "Machangana"', cultures)
+        for key in ('je_sb_consolidating_gaza_seat_tt', 'sb_gaza_010_north_delay_tt'):
+            self.assertRegex(text, key + r':0 ".*#v 30 days#!')
+        merger = next(line for line in text.splitlines() if line.strip().startswith('sb_gaza_090_tsonga_tt:'))
+        for part in ("GetCulture('shangaan_tsonga')", "$language_tsonga$", "#v 1%#!", "GetCulture('tsonga')"):
+            self.assertIn(part, merger)
+        warning = next(line for line in text.splitlines() if line.strip().startswith('sb_gaza_090_nguni_warning_tt:'))
+        self.assertIn("#n Gaza won't be able to form the Nguni nation!#!", warning)
         self.assertIn('sb_gaza.090.a:0 "Our people have come closer together."', text)
-        self.assertIn("#n Gaza won't be able to form the Nguni nation!#!", text)
-        required = {'sb_gaza_090_tsonga_tt', 'sb_gaza_shared_court_tt',
+        required = {'sb_gaza_010_north_delay_tt', 'sb_gaza_090_tsonga_tt', 'sb_gaza_090_nguni_warning_tt',
+                    'sb_gaza_shared_court_tt',
                     'je_sb_consolidating_gaza_seat_tt', 'sb_gaza_compact_required_tt',
                     'sb_gaza_consolidation_diplomatic_plays_blocked_tt', SURGE, LOCK,
                     'sb_gaza_social_mobility_available_tt', 'sb_gaza_030_keep_regiments_tt',
