@@ -346,17 +346,26 @@ sb_gaza.090 = {
 
 	option = {
 		name = sb_gaza.090.a
-		default_option = yes
-		sb_gaza_add_loyalists = { VALUE = 0.20 }
+		# Inherited consolidation after forming Nguni has already taken the expansion route.
+		trigger = { country_definition = cd:GZA }
+		show_as_unavailable = { always = yes }
 		if = {
-			limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
-			remove_modifier = sb_gaza_nguni_dominated_regiments
+			limit = { country_definition = cd:GZA }
+			sb_gaza_add_loyalists = { VALUE = 0.20 }
+			add_modifier = { name = sb_gaza_shared_court years = 10 }
+			custom_tooltip = sb_gaza_090_tsonga_tt
+			hidden_effect = { sb_gaza_adopt_tsonga_language = yes }
+			if = {
+				limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
+				remove_modifier = sb_gaza_nguni_dominated_regiments
+			}
 		}
 		ai_chance = { base = 60 }
 	}
 
 	option = {
 		name = sb_gaza.090.b
+		default_option = yes
 		if = {
 			limit = { has_modifier = sb_gaza_nguni_dominated_regiments }
 			remove_modifier = sb_gaza_nguni_dominated_regiments

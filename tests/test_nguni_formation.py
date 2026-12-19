@@ -37,7 +37,7 @@ CORE = ('ZULULAND', 'EAST_TRANSVAAL', 'LOURENCO_MARQUES')
 REGIONS = CORE + ('NATAL', 'EASTERN_CAPE', 'ZAMBEZI', 'ZAMBEZIA', 'TRANSVAAL', 'NORTHERN_TRANSVAAL')
 FOUNDERS = ('ZUL', 'SWZ', 'GZA')
 CLIENTS = ('NGI', 'XHO', 'MTB', 'MSK')
-CULTURES = {'cu:zulu', 'cu:swazi', 'cu:shangaan', 'cu:ngoni', 'cu:xhosa', 'cu:ndebele'}
+CULTURES = {'cu:zulu', 'cu:swazi', 'cu:shangaan', 'cu:shangaan_tsonga', 'cu:ngoni', 'cu:xhosa', 'cu:ndebele'}
 
 
 class NguniRuntime(FormationRuntime):
@@ -104,6 +104,8 @@ class NguniRuntime(FormationRuntime):
                 self.scopes = sender
             elif key == 'add_journal_entry':
                 scope.setdefault('journal_entries', set()).add(field(value, 'type'))
+            elif key == 'remove_primary_culture':
+                scope['primary_cultures'].remove(value)
             elif key == 'sb_institutions_reconcile':
                 self.calls.append(scope['id'])
             else:
@@ -145,6 +147,30 @@ class JournalAndFormationTests(unittest.TestCase):
             for gate in (POSSIBLE, COMPLETE):
                 self.assertFalse(rt.condition(gate, rt.founder), reason)
             self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), rt.founder))
+
+    def test_shared_court_closes_the_journal_and_blocks_even_a_completed_route(self):
+        rt = NguniRuntime('GZA')
+        actor = rt.founder
+        actor['vars']['sb_gaza_shared_court_var'] = 1
+        for gate in (SHOWN, POSSIBLE, COMPLETE):
+            self.assertFalse(rt.condition(gate, actor))
+        self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), actor))
+        actor['vars'][COMPLETED] = 1
+        for gate in (FORM, TRIGGERS['sb_can_use_nguni_uplift_decisions']):
+            self.assertFalse(rt.condition(gate, actor))
+        del actor['vars']['sb_gaza_shared_court_var']
+        for gate in (FORM, TRIGGERS['sb_can_use_nguni_uplift_decisions']):
+            self.assertTrue(rt.condition(gate, actor))
+
+    def test_gaza_must_answer_the_closing_event_before_forming(self):
+        rt = NguniRuntime('GZA')
+        actor = rt.founder
+        rt.effect(REWARD, actor)
+        self.assertTrue(rt.condition(FORM, actor))
+        actor['vars']['sb_gaza_consolidated_var'] = 1
+        self.assertFalse(rt.condition(FORM, actor))
+        actor['vars']['sb_gaza_bullhorn_unlocked_var'] = 1
+        self.assertTrue(rt.condition(FORM, actor))
 
     def test_founder_receipt_law_and_native_gates(self):
         self.assertEqual(['sb_nguni_unlock_uplift_decisions_tt'], direct(REWARD, 'custom_tooltip'))
@@ -215,6 +241,8 @@ class JournalAndFormationTests(unittest.TestCase):
                 client.update(overlord=lord, is_subject_type='subject_type_' + kind)
                 self.assertEqual(lord is rt.founder and kind in ANNEXABLE, rt.condition(gate, rt.founder),
                                  (region, lord['id'], kind))
+            client.update(primary_cultures={'cu:shangaan_tsonga'}, overlord=rt.founder, is_subject_type='subject_type_vassal')
+            self.assertTrue(rt.condition(gate, rt.founder))
             client.update(primary_cultures={'cu:tsonga'}, is_subject_type='subject_type_vassal')
             self.assertFalse(rt.condition(gate, rt.founder))
             client.update(primary_cultures={'cu:swazi'}, overlord=rt.country_for('MID', alive=True, overlord=rt.founder))
@@ -552,6 +580,7 @@ class BirthTests(unittest.TestCase):
                 region['states'].append(state)
             rt.effect(REWARD, actor)
             actor['id'] = 'NGN'
+            actor['primary_cultures'] = CULTURES | {'cu:nguni'}
             actor['vars']['sb_prerogative_var'] = 43
             movement = dict(type='movement_cultural_minority', culture='cu:shona', modifiers={})
             actor['movements'].append(movement)
@@ -567,6 +596,7 @@ class BirthTests(unittest.TestCase):
                 FlagRuntime.dispatch(rt, FORMED, 'on_country_formed', handler, actor)
             self.assertIn(FIRED, actor['vars'])
             self.assertEqual(['NGN'] if tag == 'ZUL' else [], rt.calls)
+            self.assertEqual((CULTURES | {'cu:nguni'}) - {'cu:shangaan_tsonga'}, actor['primary_cultures'])
             self.assertEqual(43, actor['vars']['sb_prerogative_var'])
             self.assertIn('je_sb_adopt_firearms', actor['journal_entries'])
             # Every founder holds Lourenço Marques, enough to recover even without Zambezia.
@@ -629,7 +659,8 @@ class BirthTests(unittest.TestCase):
         self.assertEqual('0.05', field(conversion, 'value'))
         for initial in (primaries, CULTURES | {'cu:tsonga'}):
             rt = SynthesisRuntime()
-            country = rt.scopes['root'] = dict(id='NGN', cultures=initial.copy())
+            # The formation callback has already removed the alternate primary.
+            country = rt.scopes['root'] = dict(id='NGN', cultures=initial - {'cu:shangaan_tsonga'})
             rt.regions = [{'cultures': cs} for cs in (
                 CULTURES | {'cu:tsonga'}, {'cu:ngoni', combined}, {'cu:sotho'}, {'cu:xhosa'})]
             country['states'] = [dict(owner=country, state_region=r, pops=[]) for r in rt.regions[:3]]
@@ -645,7 +676,7 @@ class BirthTests(unittest.TestCase):
             self.assertEqual({combined}, country['cultures'])
             self.assertEqual([{combined, 'cu:tsonga'}, {combined}, {'cu:sotho'}, {'cu:xhosa'}],
                              [r['cultures'] for r in rt.regions])
-            self.assertEqual({**dict.fromkeys(CULTURES, 190), 'cu:tsonga': 200, combined: 260}, totals(first))
+            self.assertEqual({**dict.fromkeys(CULTURES, 190), 'cu:tsonga': 200, combined: 270}, totals(first))
             self.assertEqual({'cu:zulu': 380, combined: 20}, totals(second))
             self.assertEqual({'cu:swazi': 95, combined: 5}, totals(third))
             self.assertEqual({'cu:xhosa': 200}, totals(foreign))

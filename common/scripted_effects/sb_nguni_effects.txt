@@ -47,6 +47,12 @@ sb_nguni_centralize_xhosa_client = {
 }
 
 sb_nguni_apply_formation_inheritance = {
+	# Native annexation needs both Shangaan variants in the formation roster.
+	# Drop the Tsonga language match before the synthesis popup can be held.
+	if = {
+		limit = { country_has_primary_culture = cu:shangaan_tsonga }
+		remove_primary_culture = cu:shangaan_tsonga
+	}
 	s:STATE_EASTERN_CAPE = { add_claim = ROOT }
 	s:STATE_NATAL = { add_claim = ROOT }
 	s:STATE_ZULULAND = { add_claim = ROOT }
@@ -135,6 +141,7 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 							is_homeland = cu:xhosa
 							is_homeland = cu:ndebele
 							is_homeland = cu:shangaan
+							is_homeland = cu:shangaan_tsonga
 							is_homeland = cu:ngoni
 						}
 					}
@@ -147,6 +154,7 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 					if = { limit = { is_homeland = cu:xhosa } remove_homeland = cu:xhosa }
 					if = { limit = { is_homeland = cu:ndebele } remove_homeland = cu:ndebele }
 					if = { limit = { is_homeland = cu:shangaan } remove_homeland = cu:shangaan }
+					if = { limit = { is_homeland = cu:shangaan_tsonga } remove_homeland = cu:shangaan_tsonga }
 					if = { limit = { is_homeland = cu:ngoni } remove_homeland = cu:ngoni }
 				}
 			}
@@ -160,6 +168,7 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 					culture = cu:xhosa
 					culture = cu:ndebele
 					culture = cu:shangaan
+					culture = cu:shangaan_tsonga
 					culture = cu:ngoni
 				}
 			}

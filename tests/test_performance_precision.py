@@ -152,19 +152,21 @@ class PrecisionPerformanceTests(unittest.TestCase):
                 if movements: self.assertGreater(a.visits, b.visits)
             else: self.assertEqual(a.visits, b.visits)
 
-    def test_nguni_formation_requires_all_nine_gates(self):
+    def test_nguni_formation_requires_all_ten_gates(self):
         # The formation fixtures themselves use PulseRuntime during import.
         from tests.test_nguni_formation import COMPLETED, NguniRuntime
 
         nodes = definition('common/country_formation/sb_formable_countries.txt', 'NGN')
         current = field(nodes, 'possible')
-        self.assertEqual(9, len(current))
-        self.assertEqual('72a0565f03ce45445d61c1ae255d49d8a710c064a6d3e6c61aeb299aeb5e3309',
+        self.assertEqual(10, len(current))
+        self.assertEqual('f6063ab9c8d71a272a7fdd6e20d96b2a83bda93104d418988050f1cb62f5a54a',
                          digest(sorted(current, key=repr)))
-        for gates in product((False, True), repeat=9):
-            peace, no_play, founder, independent, law, receipt, fervour, territory, integrated = gates
-            rt = NguniRuntime('ZUL' if founder else 'NGI')
+        for gates in product((False, True), repeat=10):
+            peace, no_play, founder, independent, law, receipt, eligible, fervour, territory, integrated = gates
+            rt = NguniRuntime('GZA' if founder else 'NGI')
             actor = rt.founder
+            if not eligible:
+                actor['vars']['sb_gaza_shared_court_var'] = 1
             actor.update(is_at_war=not peace, is_active_in_diplomatic_play=not no_play)
             if not independent:
                 actor['overlord'] = rt.country_for('GBR', alive=True)

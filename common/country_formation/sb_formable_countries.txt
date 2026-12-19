@@ -83,7 +83,7 @@ NGN = {
 	# and formation both require all of Zululand and Lourenço Marques and a foothold in Eastern Transvaal.
 	required_states_fraction = 0.11
 
-	# Only the formation's seven cultures should feed the homeland claim check.
+	# Only the formation's constituent cultures should feed the homeland claim check.
 	inherit_primary_culture = { always = no }
 	ai_will_do = { always = yes }
 
@@ -101,6 +101,18 @@ NGN = {
 			text = sb_nguni_nation_completed_tt
 			has_variable = sb_nguni_nation_completed_var
 		}
+		# Once consolidation finishes, wait for .090.b before allowing formation.
+		trigger_if = {
+			limit = { country_definition = cd:GZA }
+			custom_tooltip = {
+				text = sb_nguni_gaza_path_tt
+				NOT = { has_variable = sb_gaza_shared_court_var }
+				OR = {
+					NOT = { has_variable = sb_gaza_consolidated_var }
+					has_variable = sb_gaza_bullhorn_unlocked_var
+				}
+			}
+		}
 		custom_tooltip = {
 			text = sb_nguni_culture_fervor_tt
 			OR = {
@@ -109,6 +121,7 @@ NGN = {
 				cu:xhosa = { culture_current_fervor >= 25 }
 				cu:ndebele = { culture_current_fervor >= 25 }
 				cu:shangaan = { culture_current_fervor >= 25 }
+				cu:shangaan_tsonga = { culture_current_fervor >= 25 }
 				cu:ngoni = { culture_current_fervor >= 25 }
 				cu:nguni = { culture_current_fervor >= 25 }
 			}

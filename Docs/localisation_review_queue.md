@@ -33,6 +33,9 @@ This is the pending review register for new or changed non-event/JE localisation
 | `localization/english/replace/cultures_l_english.yml` | `language_sotho` | Sesotho language name. |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_southern_bantu_pluralist` | Regional minority programme. |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_southern_bantu_pluralist_desc` | Citizenship aims of regional minority movements. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_shared_court` | Ten-year authority bonus for a Tsonga-speaking court. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_shared_court_tt` | Modifier details for the shared court. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_090_tsonga_tt` | Language change and permanent warning about Nguni formation. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river` | Regional subsistence trait name. |
 | `localization/english/sb_l_english.yml` | `state_trait_sb_orange_river_desc` | Riverbank cultivation and livestock. |
 | `localization/english/sb_l_english.yml` | `amendment_sb_imperial_administration` | Crown appointments in the Cape and British Natal. |
@@ -853,7 +856,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_l_english.yml` | `event_effects_sb_transvaal_unity_tt` | Transvaal Reunification outcome preview updated with formatted country links and hoverable modifier tooltip. |
 | `localization/english/sb_l_english.yml` | `event_effects_sb_boer_prestige.001_tt` | Orange Free State Grand Principality standing outcome preview tooltip for Settling the Drakensberg and Labour at the Diamond Fields. |
 | `localization/english/sb_l_english.yml` | `sb_boer_grand_principality_status_tt` | Grand Principality static-modifier hover tooltip. |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidating Gaza outcome preview updated (17 December 2026: conditional-holding wording, +20% loyalists & training-penalty removal vs. 10-year Nguni Assimilation Drive, Bullhorn Tactics unlock/attachment, +10% radicals & training-penalty removal). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_gaza.090_tt` | Consolidation choices, language, authority, Nguni formation and Bullhorn Tactics. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_assimilation_drive_tt` | Nguni Assimilation Drive static-modifier hover tooltip. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `event_effects_sb_delagoa.020_tt` | Delagoa Route to the Sea outcome preview updated with formatted country adjective and hoverable modifier tooltips. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_delagoa_import_advantage_tt` | Delagoa Import Route static-modifier hover tooltip. |
@@ -1187,6 +1190,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_synthesis_tt` | Hidden cultural synthesis summary for `sb_formation.010`. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_rivals_resolved_tt` | KwaNguni rival eastern courts resolution tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_unlock_uplift_decisions_tt` | KwaNguni JE completion tooltip unlocking post-JE Nguni land-border uplift decisions (replaces retired `sb_nguni_centralize_clients_tt`). |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_gaza_path_tt` | Gaza formation gate while resolving consolidation. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_nation_completed_tt` | KwaNguni native formation JE completion prerequisite tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_subjects_integrated_tt` | KwaNguni direct Nguni client level-1 integration tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation` | KwaNguni 10-year +20% assimilation modifier name. |
@@ -1198,7 +1202,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_formation_l_english.yml` | `sb_initial_client_subject_tributary` | Dynamic initial client subject concept label for unrecognised countries (`[concept_tributary]`). |
 | `localization/english/sb_bst_l_english.yml` | `sb_sotho_tswana_nation_completed_tt` | Ntswanatsatsi formation prerequisite tooltip wrapping `sb_sotho_tswana_nation_completed_var`. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_culture_fervor_tt` | Ntswanatsatsi formation 25+ fervour requirement tooltip for Sotho, Tswana, or Pedi. |
-| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_culture_fervor_tt` | KwaNguni formation 25+ fervour requirement tooltip for Zulu, Swazi, Xhosa, Ndebele, Shangaan, or Ngoni. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_culture_fervor_tt` | KwaNguni formation fervour requirement covering both Shangaan variants and the unified culture. |
 | `localization/english/sb_court_muster_l_english.yml` | `sb_court_dynastic_ai_muster` | Combined AI multi-state Zulu civil-war provisioning modifier alias (`$sb_court_dynastic_ai_supply$` — "Civil War Provisioning"). |
 | `localization/english/replace/sphere_of_influence_2_l_english.yml` | `custom_lobby_united_league` | Removed duplicated `"Cape "` prefix so Vanilla `[Country.GetAdjective]` renders `"Cape Sovereignty League"` cleanly instead of `"Cape Cape Sovereignty League"`. |
 | `localization/english/sb_interest_groups_l_english.yml` | `ideology_sb_settler_colonialist_leader` | ECSL character ideology name (Settler-Colonialist). |
@@ -1286,7 +1290,7 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (Day-0 fram
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_dominated_regiments_tt` | Nguni-Dominated Regiments static-modifier hover tooltip for `event_effects_sb_gaza.090_tt`. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_minority_enthusiasm` | Gaza subject minority movement initial attraction modifier name (+200% Pop Attraction, 240m decaying). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_consolidation_activism` | Active Gaza JE cultural minority activism modifier name (+25% Activism). |
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_assimilation_drive` | Option `.090.b` 10-year assimilation modifier name (+50% assimilation, allow homeland assimilation, −200 Authority). |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_nguni_assimilation_drive` | Option `.090.b` 10-year assimilation modifier name (+50% assimilation, allow homeland assimilation, −10% Authority). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `amendment_sb_bullhorn_tactics` | Amabutho law amendment name (+5% Army Offence). |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `amendment_sb_bullhorn_tactics_desc` | Amabutho law amendment description for Bullhorn Tactics. |
 | `localization/english/sb_zulu_glossary_l_english.yml` | `glossary_sb_izinduna` | Native 1.15 glossary title for Izinduna. |

@@ -112,6 +112,31 @@ sb_gaza_add_5_radicals = {
 	sb_gaza_add_radicals = { VALUE = 0.05 }
 }
 
+# Keep the dynasty, heritage and homeland. Only Shangaan under Gaza's rule change language.
+sb_gaza_adopt_tsonga_language = {
+	set_variable = sb_gaza_shared_court_var
+	add_primary_culture = cu:shangaan_tsonga
+	cu:shangaan_tsonga = { set_fervor = cu:shangaan.culture_current_fervor }
+	s:STATE_LOURENCO_MARQUES = {
+		if = {
+			limit = {
+				is_homeland = cu:shangaan
+				NOT = { is_homeland = cu:shangaan_tsonga }
+			}
+			add_homeland = cu:shangaan_tsonga
+		}
+	}
+	every_scope_character = {
+		limit = { culture = cu:shangaan }
+		change_character_culture = cu:shangaan_tsonga
+	}
+	every_scope_pop = {
+		limit = { culture = cu:shangaan }
+		change_pop_culture = { target = cu:shangaan_tsonga value = 1 }
+	}
+	remove_primary_culture = cu:shangaan
+}
+
 sb_gaza_add_local_loyalists = {
 	every_scope_culture = {
 		limit = { NOT = { has_discrimination_trait = heritage_nguni } }

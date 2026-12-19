@@ -194,7 +194,7 @@ class SouthernAfricanCultures(unittest.TestCase):
         self.assertEqual(names(find_object(AFRICA, "REPLACE:MSK"), "cultures"), ["ngoni"])
         self.assertEqual(
             names(find_object(COUNTRIES, "NGN"), "cultures"),
-            "nguni ngoni zulu xhosa swazi ndebele shangaan".split(),
+            "nguni ngoni zulu xhosa swazi ndebele shangaan shangaan_tsonga".split(),
         )
         self.assertEqual(names(find_object(COUNTRIES, "STA"), "cultures"), ["sotho", "pedi", "tswana"])
         self.assertCountEqual(

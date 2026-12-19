@@ -102,7 +102,13 @@ sb_gaza_find_prince = {
 			age = $AGE$
 			heir = no
 			save_scope_as = $PRINCE$
-			on_created = { sb_gaza_retain_prince = yes }
+			on_created = {
+				if = {
+					limit = { owner = { has_variable = sb_gaza_shared_court_var } }
+					change_character_culture = cu:shangaan_tsonga
+				}
+				sb_gaza_retain_prince = yes
+			}
 		}
 	}
 }

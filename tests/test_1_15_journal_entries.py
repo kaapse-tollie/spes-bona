@@ -517,6 +517,7 @@ class JournalPresentationTests(unittest.TestCase):
                     continue
                 text = self.expand(key)
                 if key == 'event_effects_sb_gaza.090_tt':
+                    self.assertIn(prefix + 'sb_gaza_shared_court_tt $sb_gaza_shared_court$#!', text)
                     self.assertIn(prefix + 'sb_gaza_nguni_assimilation_drive_tt $sb_gaza_nguni_assimilation_drive$#!', text)
                 self.assertNotRegex(text, r'\[ROOT\.GetCountry\.Get(?:NameNoFormatting|AdjectiveNoFormatting|NameNoFlag)\b')
                 bare = wrapper.sub(check_tooltip, text)

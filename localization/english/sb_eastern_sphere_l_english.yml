@@ -33,9 +33,11 @@
  je_sb_consolidating_gaza_invalid_holdings_tt:0 "[ROOT.GetCountry.GetName] no longer holds land in either [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] or [GetStateRegion('STATE_ZAMBEZIA').GetName]."
 
  # TO REVIEW (non-event/JE keys)
- event_effects_sb_gaza.090_tt:0 "$event_effect_choose_one$ #indent_newline:3 \n• #b They will make good subjects:#! #p 20%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] across Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_loyalist], and any remaining #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_nguni_dominated_regiments_tt $sb_gaza_nguni_dominated_regiments$#! penalty is lifted\n• #b We must teach them our ways:#! gain #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_nguni_assimilation_drive_tt $sb_gaza_nguni_assimilation_drive$#! for #v 10 years#!, unlock the #b $amendment_sb_bullhorn_tactics$#! amendment (attaching it immediately if [GetLawType('law_sb_amabutho_system').GetName] is enacted), lift any remaining #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_nguni_dominated_regiments_tt $sb_gaza_nguni_dominated_regiments$#! penalty, and turn #n 10%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] across those holdings more [concept_radical]#!"
+ event_effects_sb_gaza.090_tt:0 "$event_effect_choose_one$ #indent_newline:3 \n• #b $sb_gaza.090.a$#! Only available to Gaza before unification. #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_shared_court_tt $sb_gaza_shared_court$#! grants #p +10%#! [concept_authority] for #v 10 years#!. #p 20%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] in our holdings in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become [Concept('concept_loyalist', '$concept_loyalists|q$')]. $sb_gaza_090_tsonga_tt$\n• #b $sb_gaza.090.b$#! For #v 10 years#! the #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_nguni_assimilation_drive_tt $sb_gaza_nguni_assimilation_drive$#! grants #p +50%#! [concept_assimilation] even in [Concept('concept_homeland', '$concept_homelands|q$')] and costs #n 10%#! [concept_authority]. #n 10%#! of non-Nguni Pops in those holdings become [Concept('concept_radical', '$concept_radicals|q$')]. Unlock #b $amendment_sb_bullhorn_tactics$#! and attach it immediately if [GetLawType('law_sb_amabutho_system').GetName] is in force.#!\nEither choice lifts any remaining #tooltippable;tooltip:[GetPlayer.GetTooltipTag],sb_gaza_nguni_dominated_regiments_tt $sb_gaza_nguni_dominated_regiments$#! penalty."
  event_effects_sb_gaza.095_tt:0 "#n 5%#! of non-Nguni [Concept('concept_pop', '$concept_pops|q$')] across Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_ZAMBEZIA').GetName] become more [concept_radical]."
  sb_gaza_nguni_dominated_regiments_tt:0 "[GetStaticModifier('sb_gaza_nguni_dominated_regiments').GetName|v]\n[GetStaticModifier('sb_gaza_nguni_dominated_regiments').GetDesc]"
+ sb_gaza_shared_court_tt:0 "[GetStaticModifier('sb_gaza_shared_court').GetName|v]\n[GetStaticModifier('sb_gaza_shared_court').GetDesc]"
+ sb_gaza_090_tsonga_tt:0 "The [GetCulture('shangaan').GetName] in Gaza adopt #v $language_tsonga$#! as their language.\n#n Gaza won't be able to form the Nguni nation!#!"
  sb_gaza_nguni_assimilation_drive_tt:0 "[GetStaticModifier('sb_gaza_nguni_assimilation_drive').GetName|v]\n[GetStaticModifier('sb_gaza_nguni_assimilation_drive').GetDesc]"
  sb_gaza_izinduna_settlement_lm_button:0 "Settle Izinduna in Lourenço Marques"
  sb_gaza_izinduna_settlement_lm_button_desc:0 "Endow royal [Glossary('glossary_sb_izinduna','izinduna')] households across Gaza-held [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] for #v 60 months#! at #n £500#! per week, moderating lower-strata [concept_sol] expectations and sharpening how improving or falling livelihoods move loyalty."
@@ -68,6 +70,7 @@
  sb_gaza_izinduna_settlement_zambezia_cost:0 "Northern Izinduna Stipends"
  sb_gaza_royal_hearings_cost:0 "Royal Hearings Burden"
  sb_gaza_royal_hearings_movement:0 "Royal Hearings Concessions"
+ sb_gaza_shared_court:0 "A Common Tongue at Court"
  sb_gaza_nguni_assimilation_drive:0 "Nguni Assimilation Drive"
  amendment_sb_bullhorn_tactics:0 "Bullhorn Tactics"
  amendment_sb_bullhorn_tactics_desc:0 "Drawing on Shaka's battlefield doctrine, Gaza's regiments train to pin a foe at the centre while swift flanking horns encircle and shatter the line."
@@ -107,9 +110,9 @@
  sb_gaza.050.a:0 "The districts will not forget this."
  # ### TO REVIEW ###
  sb_gaza.090.t:0 "The Tributaries Bound"
- sb_gaza.090.d:0 "The work of consolidation is finished; all between the Limpopo and the Zambezi now answer to Soshangane's name. The court must decide what the kingdom becomes—whether to let its tributary peoples live as settled subjects, or to drill and reshape them in Gaza's Nguni ways."
+ sb_gaza.090.d:0 "From the Limpopo to the Zambezi, the chiefs now answer to Soshangane. Many of the men who bring their tribute speak Tsonga. Shall we hear them in their own tongue at the royal kraal, or have their sons learn the ways of our Nguni regiments?"
  sb_gaza.090.f:0 "A tributary who sends cattle obeys for a season. A tributary who sends sons has already accepted a different future.\n\n'The Gaza Nguni widened their cultural identity to incorporate some conquered subjects... Men learned the language of the rulers, pierced their ears in the Nguni fashion, served in the army, and renamed their clan using the nearest Nguni equivalent to the Ndau term.'\n— Elizabeth MacGonagle, #italic Crafting Identity in Zimbabwe and Mozambique, 2007#!"
- sb_gaza.090.a:0 "They will make good subjects."
+ sb_gaza.090.a:0 "Our people have come closer together."
  sb_gaza.090.b:0 "We must teach them our ways."
  # ### TO REVIEW ###
  sb_gaza.095.t:0 "The Cord Breaks"
