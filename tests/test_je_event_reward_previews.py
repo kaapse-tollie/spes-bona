@@ -21,6 +21,7 @@ COMPLETION_PREVIEWS = {
     ),
     "je_sb_map_namibian_coast": ("sb_nam_017_completion_tt",),
     "je_sb_consolidating_gaza": ("event_effects_sb_gaza.090_tt",),
+    "je_sb_gaza_succession": ("je_sb_gaza_succession_flight_tt",),
     "je_sb_delagoa_route_to_sea": ("event_effects_sb_delagoa.020_tt",),
     "je_sb_bechuanaland_corridor": (
         "event_effects_sb_bechuanaland_corridor.040_tt",
@@ -90,6 +91,17 @@ class JournalEventRewardPreviewTests(unittest.TestCase):
                 self.assertTrue(outcome, f"{journal_name} has no failure outcome preview")
                 for key in expected_keys:
                     self.assertIn(f"desc = {key}", outcome)
+
+    def test_gaza_coup_and_failed_mobilisation_have_separate_failure_previews(self):
+        journal = self.journals["je_sb_gaza_succession"]
+        failures = [dict(direct_fields(v)) for k, v in direct_fields(journal)
+                    if k == "outcome" and 'color = "blue_negative"' in v]
+        self.assertEqual(2, len(failures))
+        for trigger, preview in (("peril", "coup"), ("exhausted", "fallback")):
+            branch, = [v for v in failures if f"je_sb_gaza_succession_{trigger}_tt" in v["trigger"]]
+            key = f"je_sb_gaza_succession_{preview}_tt"
+            self.assertIn(f"desc = {key}", branch["event_outcome_desc"])
+            self.assertIn(key, self.localization)
 
     def test_direct_completion_event_dispatches_cannot_hide_rewards(self):
         missing = []

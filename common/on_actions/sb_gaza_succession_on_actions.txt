@@ -37,6 +37,7 @@ sb_gaza_on_ruler_selected = {
 			}
 			else_if = {
 				limit = {
+					NOT = { has_variable = sb_gaza_selecting_ruler_var }
 					NOT = { has_variable = sb_gaza_dynastic_war_prep_var }
 					OR = {
 						AND = { has_variable = sb_gaza_soshangane_scope NOT = { var:sb_gaza_soshangane_scope ?= root } }

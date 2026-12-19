@@ -296,19 +296,21 @@ sb_gaza_succession.101 = {
 			limit = { sb_gaza_challenge_live = yes }
 			change_relations = { country = scope:sb_gaza_backer value = -25 }
 			custom_tooltip = sb_gaza_succession.101.a.tt
-			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 16 PERIL = 12 } }
+			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 12 PERIL = 10 } }
 		}
 		ai_chance = { base = 40 }
 	}
 	option = {
 		name = sb_gaza_succession.101.b
+		trigger = { OR = { sb_gaza_legacy_contest = yes sb_gaza_can_afford_succession_payment = yes } }
+		show_as_unavailable = { always = yes }
 		if = {
 			limit = { sb_gaza_legacy_contest = yes }
 			custom_tooltip = sb_gaza_succession.101.b.legacy.tt
 			sb_gaza_answer_challenge = { PAYMENT = -1000 RELATIONS = 15 MOMENTUM = 1 }
 		}
 		else_if = {
-			limit = { sb_gaza_challenge_live = yes }
+			limit = { sb_gaza_challenge_live = yes sb_gaza_can_afford_succession_payment = yes }
 			add_treasury = sb_gaza_succession_payment
 			change_relations = { country = scope:sb_gaza_backer value = 15 }
 			custom_tooltip = sb_gaza_succession.101.b.tt
@@ -338,8 +340,7 @@ sb_gaza_succession.102 = {
 			triggered_desc = { trigger = { var:sb_gaza_102_resolved_var ?= 1 } desc = sb_gaza_succession.102.d.suppression }
 			triggered_desc = { trigger = { var:sb_gaza_102_resolved_var ?= 2 } desc = sb_gaza_succession.102.d.loyalist }
 			triggered_desc = { trigger = { var:sb_gaza_102_resolved_var ?= 3 } desc = sb_gaza_succession.102.d.rebel }
-			triggered_desc = { trigger = { var:sb_gaza_102_resolved_var ?= 4 } desc = sb_gaza_succession.102.d.concessions }
-			triggered_desc = { trigger = { var:sb_gaza_102_resolved_var ?= 5 } desc = sb_gaza_succession.102.d.compromise }
+			triggered_desc = { trigger = { var:sb_gaza_102_resolved_var ?= 8 } desc = sb_gaza_succession.102.d.coup }
 			triggered_desc = { trigger = { var:sb_gaza_102_resolved_var ?= 6 } desc = sb_gaza_succession.102.d.insurrection }
 			desc = sb_gaza_succession.102.d
 		}
@@ -424,9 +425,9 @@ sb_gaza_succession.110 = {
 		if = {
 			limit = { sb_gaza_succession_actions_live = yes }
 			custom_tooltip = sb_gaza_succession.110.a.tt
-			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 12 PERIL = 8 } }
+			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 10 PERIL = 8 } }
 		}
-		ai_chance = { base = 40 modifier = { trigger = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 85 } } factor = 0.1 } }
+		ai_chance = { base = 40 modifier = { trigger = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 92 } } factor = 0 } }
 	}
 
 	option = {
@@ -475,7 +476,7 @@ sb_gaza_succession.111 = {
 			custom_tooltip = sb_gaza_succession.111.a.tt
 			hidden_effect = {
 				sb_gaza_succession_unrest = { AMOUNT = 0.05 }
-				sb_gaza_shift_bars = { SUPPRESSION = 10 PERIL = 5 }
+				sb_gaza_shift_bars = { SUPPRESSION = 8 PERIL = 6 }
 			}
 		}
 		ai_chance = { base = 35 modifier = { trigger = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 85 } } factor = 0.1 } }
@@ -496,8 +497,10 @@ sb_gaza_succession.111 = {
 
 	option = {
 		name = sb_gaza_succession.111.c
+		trigger = { sb_gaza_can_afford_succession_payment = yes }
+		show_as_unavailable = { always = yes }
 		if = {
-			limit = { sb_gaza_succession_actions_live = yes }
+			limit = { sb_gaza_succession_actions_live = yes sb_gaza_can_afford_succession_payment = yes }
 			add_treasury = sb_gaza_succession_payment
 			custom_tooltip = sb_gaza_succession.111.c.tt
 			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 4 PERIL = -10 } }
@@ -525,19 +528,20 @@ sb_gaza_succession.112 = {
 
 	option = {
 		name = sb_gaza_succession.112.a
-		default_option = yes
 		if = {
 			limit = { sb_gaza_succession_actions_live = yes }
 			custom_tooltip = sb_gaza_succession.112.a.tt
-			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 14 PERIL = 12 } }
+			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 12 PERIL = 10 } }
 		}
 		ai_chance = { base = 30 modifier = { trigger = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 85 } } factor = 0.1 } }
 	}
 
 	option = {
 		name = sb_gaza_succession.112.b
+		trigger = { sb_gaza_can_afford_succession_payment = yes }
+		show_as_unavailable = { always = yes }
 		if = {
-			limit = { sb_gaza_succession_actions_live = yes }
+			limit = { sb_gaza_succession_actions_live = yes sb_gaza_can_afford_succession_payment = yes }
 			add_treasury = sb_gaza_succession_payment
 			custom_tooltip = sb_gaza_succession.112.b.tt
 			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 8 PERIL = -5 } }
@@ -547,6 +551,7 @@ sb_gaza_succession.112 = {
 
 	option = {
 		name = sb_gaza_succession.112.c
+		default_option = yes
 		if = {
 			limit = { sb_gaza_succession_actions_live = yes }
 			custom_tooltip = sb_gaza_succession.112.c.tt
@@ -591,7 +596,7 @@ sb_gaza_succession.113 = {
 		if = {
 			limit = { sb_gaza_succession_actions_live = yes }
 			custom_tooltip = sb_gaza_succession.113.b.tt
-			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 13 PERIL = 8 } }
+			hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 12 PERIL = 8 } }
 		}
 		ai_chance = { base = 40 modifier = { trigger = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 85 } } factor = 0.1 } }
 	}

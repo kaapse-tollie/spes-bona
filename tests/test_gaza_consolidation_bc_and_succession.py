@@ -2,6 +2,7 @@
 from decimal import Decimal, ROUND_DOWN
 from itertools import product
 import json
+import re
 import unittest
 from unittest.mock import patch
 
@@ -44,6 +45,7 @@ RESULT = 'sb_gaza_102_resolved_var'
 REWORK = 'sb_gaza_succession_rework_var'
 MONTH = 'sb_gaza_succession_month_var'
 BARS = ('sb_gaza_succession_suppression_bar', 'sb_gaza_succession_peril_bar')
+PROGRESS = definitions('common/scripted_progress_bars/sb_gaza_succession_progress_bars.txt')
 FOUNDER_EVENTS = [dict(id='sb_gaza_succession.090', years='17', popup='yes'),
                   dict(id='sb_gaza_succession.100', years='22', popup='yes')]
 GATES = gaza_definitions('common/scripted_triggers/sb_eastern_sphere_triggers.txt')
@@ -83,6 +85,7 @@ class GazaRuntime(PatchRuntime):
         self.country = self.scopes['root'] = dict(
             id='GZA', vars={}, states=[], movements=[], journal_entries=set(), modifiers={},
             gold_reserves=20000, gold_reserves_limit=40000, country_has_monarchy_law=True,
+            is_ai=False, in_default=False, credit=30000, principal=0,
             law='law_type:law_legacy_slavery', neighbours=[], queue=[], characters=[])
         self.country[ARMY] = dict(type=AMABUTHO, amendments={})
         self.country['ig:ig_armed_forces'] = {'id': 'armed_forces'}
@@ -100,6 +103,7 @@ class GazaRuntime(PatchRuntime):
         self.culture_changes = []
         self.arrival_size = None
         self.raid_draw = 6  # Use the longest interval in the multi-episode regression.
+        self.reject_ruler = None
 
     def character(self, template):
         character = dict(template=template, vars={}, owner=self.country, alive=True, is_immortal=False, careers={})
@@ -189,7 +193,7 @@ class GazaRuntime(PatchRuntime):
             elif key == 'has_employee_slots_filled':
                 assert field(value, 'pop_type') == 'peasants'
                 ok = self.condition([n for n in value if n[0] != 'pop_type'], scope)
-            elif key in ('is_immortal', 'is_subsistence_building', 'country_has_monarchy_law'):
+            elif key in ('is_immortal', 'is_subsistence_building', 'country_has_monarchy_law', 'in_default', 'is_ai'):
                 ok = scope[key] == (value == 'yes')
             elif key == 'is_heir_of_own_country':
                 ok = (scope['owner'].get('heir') is scope) == (value == 'yes')
@@ -240,6 +244,14 @@ class GazaRuntime(PatchRuntime):
                             break
             elif key == 'add_civil_war_progress':
                 scope['civil_war_progress'] += int(value)
+            elif key == 'set_character_as_ruler':
+                owner = scope['owner']
+                previous = owner.get('ruler')
+                if scope is self.reject_ruler:
+                    continue
+                owner['ruler'] = scope
+                with patch.dict(self.scopes, root=scope, previous=previous):
+                    self.effect(field(HOOKS['sb_gaza_on_ruler_selected'], 'effect'), scope)
             elif key == 'transfer_character':
                 scope['owner'] = self.ref(value, scope, prev)
             elif key == 'exile_character':
@@ -359,6 +371,18 @@ class GazaRuntime(PatchRuntime):
         # A held option may have lost its trigger. Exercise the execution guard independently.
         metadata = ('name', 'default_option', 'ai_chance', 'trigger', 'show_as_unavailable')
         self.effect([n for n in option if n[0] not in metadata], self.country)
+
+    def advance_bars(self):
+        journal = {'owner': self.country}
+        for bar in BARS:
+            for key, _, body in self.branches(field(PROGRESS[bar], 'monthly_progress'), journal):
+                if key == 'progress_condition':
+                    if not self.condition(field(body, 'limit'), journal):
+                        continue
+                    body = field(body, 'add')
+                else:
+                    assert key == 'add'
+                self.bars[bar] = min(100, self.bars[bar] + self.calc(body, journal))
 
     def open_journal(self):
         self.effect(OPENING, self.country)
@@ -1794,7 +1818,7 @@ class DynasticCrisisTests(GazaTestCase):
         self.assertEqual(['no', 'no'], [field(CRISIS, k) for k in ('transferable', 'can_revolution_inherit')])
         self.assertEqual(list(BARS), direct(CRISIS, 'scripted_progress_bar'))
         for bar in BARS:
-            nodes = block('common/scripted_progress_bars/sb_gaza_succession_progress_bars.txt', bar)
+            nodes = PROGRESS[bar]
             self.assertEqual(['0', '0', '100'], [field(nodes, k) for k in ('start_value', 'min_value', 'max_value')])
             pulse, = field(nodes, 'monthly_progress')
             self.assertEqual([('sb_gaza_succession_peacetime', '=', 'yes')], field(field(pulse[2], 'limit'), 'owner'))
@@ -1899,7 +1923,7 @@ class DynasticCrisisTests(GazaTestCase):
         self.assertCountEqual(SUCCESSION_BUTTONS, direct(CRISIS, 'scripted_button'))
         self.assertEqual(4, len(SUCCESSION_BUTTONS))
         for key, months, suppression, peril in (
-                ('muster', 18, 18, 8), ('indunas', 18, 8, -15),
+                ('muster', 18, 16, 10), ('indunas', 18, 5, -12),
                 ('tributaries', 24, 0, -12), ('interdict_patron', 24, 0, -18)):
             rt = self.accession()
             g = rt.country
@@ -1911,6 +1935,42 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertEqual([10 + suppression, 25 + peril], list(rt.bars.values()))
             g['vars'][PREP] = 1
             self.assertFalse(rt.condition(field(button, 'visible'), g))
+
+    def test_paid_choices_recheck_cash_default_and_strict_player_credit_limit(self):
+        muster = SUCCESSION_BUTTONS['sb_gaza_succession_muster_button']
+        for event, choice, change in ((None, None, (16, 10)), (101, 1, (-5, -25)),
+                                      (111, 2, (4, -10)), (112, 1, (8, -5))):
+            for ai, default, cash, debt, credit in product(
+                    (True, False), (True, False), (10000, 3000, 0, -1000), (0, 3000), (0, 10000, 10001, 13001)):
+                rt = self.accession()
+                g = rt.country
+                if event == 101:
+                    g['vars'][MONTH] = 18
+                    rt.scopes['sb_gaza_patron_crisis'] = g
+                    rt.effect(field(S2[101], 'immediate'), g)
+                g.update(is_ai=ai, in_default=default, gold_reserves=cash, principal=debt, credit=credit)
+                projected = debt + max(0, 10000 - max(0, cash))
+                self.assertEqual(projected, rt.ref('sb_gaza_succession_projected_principal', g))
+                allowed = not default and (cash >= 10000 or (not ai and projected < credit))
+                gate = field(direct(S2[event], 'option')[choice], 'trigger') if event else field(muster, 'possible')
+                self.assertEqual(allowed, rt.condition(gate, g))
+                if event:
+                    rt.answer(S2[event], choice)  # Also execute stale choices after losing eligibility.
+                else:
+                    rt.effect(field(muster, 'effect'), g)
+                self.assertEqual(cash - 10000 * allowed, g['gold_reserves'])
+                self.assertEqual([10 + change[0] * allowed, 25 + change[1] * allowed], list(rt.bars.values()))
+                self.assertEqual(event == 101 and allowed, 'change_relations' in g)
+
+    def test_ai_muster_retains_reserve_buffer_and_avoids_coup(self):
+        rt = self.accession()
+        g = rt.country
+        chance = field(SUCCESSION_BUTTONS['sb_gaza_succession_muster_button'], 'ai_chance')
+        for cash, default, reserves, peril in product((9999, 10000), (False, True), (.39, .40), (79.75, 80)):
+            g.update(is_ai=True, gold_reserves=cash, in_default=default, scaled_gold_reserves=reserves)
+            rt.bars[BARS[1]] = peril
+            expected = cash >= 10000 and not default and reserves >= .40 and peril < 80
+            self.assertEqual(50 if expected else 0, rt.calc(chance, g))
 
     def test_monthly_incidents_and_single_patron_escalation(self):
         pulse = field(field(CRISIS, 'on_monthly_pulse'), 'effect')
@@ -1940,7 +2000,7 @@ class DynasticCrisisTests(GazaTestCase):
                         self.assertEqual(state, rt.bars)
                     rt.answer(event)
                     self.assertEqual([(patron, -25)], g['change_relations'])
-                    self.assertEqual([26, 37], list(rt.bars.values()))
+                    self.assertEqual([22, 35], list(rt.bars.values()))
                     self.assertNotIn('sb_gaza_rival_momentum_var', g['vars'])
                 else:
                     self.assertEqual(3, len(direct(event, 'option')))
@@ -1952,22 +2012,172 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertEqual([(4, 110), (12, 111), (18, 101), (28, 112), (40, 113)], seen)
             self.assertFalse(rt.condition(GATES['sb_gaza_succession_actions_live'], g))
 
-    def test_tied_bars_start_mobilisation_and_failed_split_costs_the_country(self):
-        failure, victory, timeout, war, invalid = direct(CRISIS, 'outcome')
+    def test_monthly_drift_uses_live_legitimacy_patron_and_non_nguni_unrest(self):
+        rt = self.accession(preference=1)
+        g = rt.country
+        g.update(government_legitimacy=49, country_turmoil=.15)
+        rt.lm['turmoil'] = .25
+        rt.add_pop(rt.lm, 1000, 'cu:tsonga', 'peasants')
+        rt.lm['pops'][0]['pop_radical_fraction'] = .25
+        rt.advance_bars()
+        self.assertEqual([.50, 46.5], list(rt.bars.values()))
+        rt.lm['pops'][0]['culture'] = 'cu:ngoni'
+        rt.por['alive'] = False
+        g.update(government_legitimacy=75, country_turmoil=.14)
+        rt.advance_bars()
+        self.assertEqual([1.50, 47], list(rt.bars.values()))
+        self.start_mobilisation(rt)
+        rt.advance_bars()
+        self.assertEqual([1.50, 47], list(rt.bars.values()))
+
+    def run_trajectory(self, preference, choices, buttons):
+        # Hold national conditions constant. Run the actual dispatch, option, button and outcome scripts.
+        rt = self.accession(preference)
+        g = rt.country
+        g.update(government_legitimacy=60, country_turmoil=.10, gold_reserves=100000)
+        pulse = field(field(CRISIS, 'on_monthly_pulse'), 'effect')
+        victory = direct(CRISIS, 'outcome')[1]
+        for month in range(1, 49):
+            self.assertEqual(49 - month, rt.ref('sb_gaza_succession_months_remaining', g))
+            for name in list(g['modifiers']):
+                g['modifiers'][name] -= 1
+                if g['modifiers'][name] == 0:
+                    del g['modifiers'][name]
+            rt.advance_bars()
+            rt.effect(pulse, g)
+            if g['queue'] and RESULT not in g['vars']:
+                number = int(g['queue'].pop()['id'].split('.')[1])
+                event = S2[number]
+                self.assertTrue(rt.condition(field(event, 'trigger'), g))
+                rt.effect(field(event, 'immediate'), g)
+                options = direct(event, 'option')
+                if choices:
+                    choice = choices[number]
+                else:
+                    choice, = [i for i, o in enumerate(options) if direct(o, 'default_option') == ['yes']]
+                for gate in direct(options[choice], 'trigger'):
+                    self.assertTrue(rt.condition(gate, g))
+                rt.answer(event, choice)
+            for name, dates in buttons.items():
+                if month not in dates:
+                    continue
+                button = SUCCESSION_BUTTONS['sb_gaza_succession_' + name + '_button']
+                self.assertGreaterEqual(dates[1] - dates[0], int(field(field(button, 'cooldown'), 'months')))
+                for gate in direct(button, 'visible') + direct(button, 'possible'):
+                    self.assertTrue(rt.condition(gate, g))
+                rt.effect(field(button, 'effect'), g)
+            if rt.condition(field(victory, 'trigger'), g):
+                rt.effect(field(victory, 'effect'), g)
+                self.assertEqual(24, g['modifiers']['sb_gaza_throne_settled'])
+                self.assertIn('sb_gaza_flee', rt.trace)
+            if RESULT in g['vars'] or PREP in g['vars']:
+                return month, *rt.bars.values(), g['vars'].get(RESULT, PREP)
+        self.fail('No resolution or mobilisation at month 48')
+
+    def test_all_twelve_succession_trajectories(self):
+        harsh = {110: 0, 111: 0, 101: 0, 112: 0, 113: 1}
+        balanced = {110: 2, 111: 0, 101: 2, 112: 1, 113: 1}
+        conciliatory = {110: 1, 111: 2, 101: 1, 112: 2, 113: 0}
+        # Honoured, uncommitted and defied accessions, in that order.
+        for choices, buttons, expected in (
+            ({}, {}, [(48, 71, 25, PREP), (48, 61, 40, PREP), (48, 51, 72, PREP)]),
+            (harsh, {'muster': (2, 20, 38)}, [(24, 100, 66, 1), (28, 100, 93, 1), (20, 77, 100, 8)]),
+            (balanced, {'muster': (2, 20), 'indunas': (12, 30)},
+             [(28, 100, 21, 1), (30, 100, 25, 1), (40, 100, 60, 1)]),
+            (conciliatory, {'tributaries': (17, 41), 'interdict_patron': (12, 36)},
+             [(48, 35, 3.5, PREP), (48, 25, 3.5, PREP), (48, 17, 5.25, PREP)]),
+        ):
+            for preference, result in zip((0, 2, 1), expected):
+                with self.subTest(preference=preference, actions=buttons):
+                    self.assertEqual(result, self.run_trajectory(preference, choices, buttons))
+        self.assertEqual((42, 100, 82.5, 1), self.run_trajectory(1, harsh, {'indunas': (6, 24, 42)}))
+
+    def test_countdown_clamps_and_yields_to_mobilisation_then_active_war(self):
+        rt = self.accession()
+        g = rt.country
+        for month in (0, 47, 48, 49):
+            g['vars'][MONTH] = month
+            self.assertEqual(max(0, 48 - month), rt.ref('sb_gaza_succession_months_remaining', g))
+        for marker, suffix in ((None, '_status'), (PREP, '_mobilising_status'), (ACTIVE, '_war_status')):
+            if marker:
+                g['vars'][marker] = 1
+            self.assertEqual(SUCCESSION_JE + suffix, rt.description(CRISIS, 'status_desc'))
+
+    def test_coup_beats_suppression_on_tie_and_survives_the_ruler_callback(self):
+        failure, victory, coup, war, invalid = direct(CRISIS, 'outcome')
+        for choice, tie, host in product((0, 1), repeat=3):
+            rt = self.accession(choice=choice)
+            g = rt.country
+            incumbent, rival = g['ruler'], g['vars']['sb_gaza_rival_scope']
+            refuge = rt.por if choice else rt.refs['c:SWZ']
+            refuge['alive'] = bool(host)
+            rt.bars.update(dict(zip(BARS, (100, 99.75))))
+            self.assertTrue(rt.condition(field(victory, 'trigger'), g))
+            self.assertFalse(rt.condition(field(coup, 'trigger'), g))
+            rt.bars.update(dict(zip(BARS, (84 if tie else 10, 90))))
+            g['modifiers']['sb_gaza_compromise'] = 3
+            rt.trace.clear()
+            rt.effect(field(SUCCESSION_BUTTONS['sb_gaza_succession_muster_button'], 'effect'), g)
+            self.assertEqual(8, g['vars'][RESULT])
+            self.assertIs(g['ruler'], rival)
+            self.assertEqual(1, rt.trace.count('sb_gaza_succession_cleanup'))
+            self.assertEqual([coup], [o for o in (failure, victory, coup, war, invalid)
+                                      if rt.condition(field(o, 'trigger'), g)])
+            for name in (MONTH, PREP, ACTIVE, REWORK, 'sb_gaza_selecting_ruler_var', 'sb_gaza_rival_scope'):
+                self.assertNotIn(name, g['vars'])
+            if host:
+                self.assertIs(incumbent['owner'], refuge)
+            else:
+                self.assertTrue(incumbent['is_in_exile_pool'])
+            for state in g['states']:
+                radicals = [(c, .05) for c in state['cultures'] if c not in ('cu:ngoni', 'cu:shangaan')]
+                self.assertEqual(radicals * 2, state['add_radicals_in_state'])  # Muster and coup.
+            self.assertEqual({'sb_gaza_compromise': 12}, g['modifiers'])
+            self.assertEqual([dict(id='sb_gaza_succession.102', popup='yes')], g['queue'])
+            self.assertEqual('sb_gaza_succession.102.d.coup', rt.description(S2[102]))
+            self.assertNotIn('sb_gaza_mobilise_claimant', rt.trace)
+
+    def test_failed_or_invalid_coup_never_exiles_or_announces_a_winner(self):
+        for failure in ('dead', 'foreign', 'rejected'):
+            rt = self.accession()
+            g = rt.country
+            incumbent, rival = g['ruler'], g['vars']['sb_gaza_rival_scope']
+            if failure == 'dead':
+                rival['alive'] = False
+            elif failure == 'foreign':
+                rival['owner'] = rt.por
+            else:
+                rt.reject_ruler = rival
+            rt.bars[BARS[1]] = 100
+            rt.effect(field(field(CRISIS, 'on_monthly_pulse'), 'effect'), g)
+            self.assertEqual(int(failure == 'rejected'), rt.trace.count('set_character_as_ruler'))
+            self.assertIs(incumbent, g['ruler'])
+            self.assertNotIn('sb_gaza_flee', rt.trace)
+            self.assertNotIn(RESULT, g['vars'])
+            self.assertNotIn('sb_gaza_selecting_ruler_var', g['vars'])
+            self.assertFalse(g['modifiers'])
+            self.assertFalse(g['queue'])
+            self.assertTrue(rt.condition(field(direct(CRISIS, 'outcome')[-1], 'trigger'), g))
+
+    def start_mobilisation(self, rt):
+        g = rt.country
+        g['vars'][MONTH] = 47
+        rt.effect(field(field(CRISIS, 'on_monthly_pulse'), 'effect'), g)
+        self.assertIn(PREP, g['vars'])
+        self.assertEqual(48, g['vars'][MONTH])
+
+    def test_deadlock_keeps_the_journal_open_and_failed_split_costs_the_country(self):
+        failure, victory, coup, war, invalid = direct(CRISIS, 'outcome')
+        self.assertFalse(direct(CRISIS, 'timeout'))
         for single_state in (False, True):
             rt = self.accession()
             g = rt.country
             if single_state:
                 rt.transfer(rt.north, rt.por)
-            g['vars'][MONTH] = 48
-            rt.bars.update(dict(zip(BARS, (100, 99))))
-            self.assertTrue(rt.condition(field(victory, 'trigger'), g))
-            rt.bars[BARS[1]] = 100
-            for outcome in (failure, victory, timeout, war, invalid):
+            for outcome in (failure, victory, coup, war, invalid):
                 self.assertFalse(rt.condition(field(outcome, 'trigger'), g))
             pulse = field(field(CRISIS, 'on_monthly_pulse'), 'effect')
-            rt.effect(pulse, g)
-            self.assertIn(PREP, g['vars'])
+            self.start_mobilisation(rt)
             self.assertNotIn(ACTIVE, g['vars'])
             if not single_state:
                 for month in range(12):
@@ -1999,8 +2209,7 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertFalse(rt.condition(field(gates, 'can_enact'), g))
             if index == 2:
                 g['law'] = 'law_type:law_social_monarchy'
-            rt.bars[BARS[1]] = 100
-            rt.effect(SUCCESSION['sb_gaza_check_peril'], g)
+            self.start_mobilisation(rt)
             self.assertEqual(index, g['vars']['sb_gaza_original_monarchy_law_var'])
             self.assertTrue(rt.condition(field(gates, 'can_enact'), g))
             claimant = g['vars']['sb_gaza_rival_scope']
@@ -2025,8 +2234,7 @@ class DynasticCrisisTests(GazaTestCase):
     def test_disappearing_dynastic_war_cannot_be_replaced_by_an_unrelated_war_or_grant_victory(self):
         rt = self.accession()
         g = rt.country
-        rt.bars[BARS[1]] = 100
-        rt.effect(SUCCESSION['sb_gaza_check_peril'], g)
+        self.start_mobilisation(rt)
         war = dict(type='revolution')
         other = dict(type='revolution')
         g['wars'] = [war, other]
@@ -2050,8 +2258,7 @@ class DynasticCrisisTests(GazaTestCase):
         for revolt_wins, host in product((False, True), repeat=2):
             rt = self.accession()
             g = rt.country
-            rt.bars[BARS[1]] = 100
-            rt.effect(SUCCESSION['sb_gaza_check_peril'], g)
+            self.start_mobilisation(rt)
             faction, = g['movements']
             incumbent, rival = g['ruler'], g['vars']['sb_gaza_rival_scope']
             rival['political_movement'] = faction
@@ -2060,7 +2267,8 @@ class DynasticCrisisTests(GazaTestCase):
             g['wars'] = [war]  # Native formation is supplied only on the origin.
             rt.effect(SUCCESSION['sb_gaza_mobilise_claimant'], g)
             self.assertEqual(1, war['civil_war_progress'])
-            rebel = dict(id='REV', vars={}, movements=[], journal_entries=set(), civil_war_origin_country=g)
+            rebel = dict(id='REV', vars={}, movements=[], journal_entries=set(), civil_war_origin_country=g,
+                         country_has_monarchy_law=True)
             rt.scopes = {'root': g, 'target': rebel}
             self.assertFalse(rt.condition(field(start, 'trigger'), g))
             rebel['vars']['civil_war_type_var'] = 'movement_type:movement_sb_gaza_succession'
@@ -2153,10 +2361,27 @@ class GazaScriptContracts(unittest.TestCase):
             ('sb_gaza.050', 't d f a'),
             ('sb_gaza_succession.100', 't d d.native d.sole f a b a.tt b.tt native d.direct_north d.direct_south d.tributary_north d.tributary_south'),
             ('sb_gaza_succession.101', 't d f f.por f.swz a b a.tt b.tt d.por d.swz'),
-            ('sb_gaza_succession.102', 't d f a b'),
+            ('sb_gaza_succession.102', 't d f a b c d.coup'),
         ):
             required.update(event + '.' + suffix for suffix in suffixes.split())
         self.assertEqual(set(), required - localization_keys(eastern) - localization_keys(succession))
+
+    def test_succession_bar_names_precision_countdown_and_choice_previews(self):
+        source = (ROOT / 'localization/english/sb_gaza_succession_l_english.yml').read_text(encoding='utf-8-sig')
+        lines = dict(re.findall(r'^\s*([\w.]+):\d* "(.+)"$', source, re.M))
+        for key, title in zip(BARS, ('Suppression of rival', 'Rival coup progress')):
+            self.assertEqual(title, lines[key])
+            self.assertIn('[JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|v2]/100', lines[key + '_desc'])
+        self.assertIn("ScriptValue('sb_gaza_succession_months_remaining')", lines[SUCCESSION_JE + '_status'])
+        self.assertIn('sb_gaza_succession_can_pay_tt', lines)
+        choices = list(SUCCESSION_BUTTONS.values())
+        for number in (101, 110, 111, 112, 113):
+            choices.extend(direct(S2[number], 'option'))
+        for option in choices:
+            changes, = nested(option, 'sb_gaza_shift_bars')
+            key, = [k for k in nested(option, 'custom_tooltip') if isinstance(k, str) and '.legacy.' not in k]
+            expected = [int(n) for _, _, n in changes if n != '0']
+            self.assertEqual(expected, list(map(int, re.findall(r'([+-]\d+)#!', lines[key]))), key)
 
     def test_izinduna_glossary_and_treasury_gain_localisation(self):
         loc = ROOT / 'localization/english'

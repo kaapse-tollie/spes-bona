@@ -239,7 +239,8 @@ sb_gaza_succession_monthly = {
 		if = {
 			limit = { sb_gaza_succession_actions_live = yes }
 			change_variable = { name = sb_gaza_succession_month_var add = 1 }
-			if = { limit = { var:sb_gaza_succession_month_var = 4 } trigger_event = { id = sb_gaza_succession.110 popup = yes } }
+			if = { limit = { var:sb_gaza_succession_month_var >= 48 } sb_gaza_start_dynastic_war_prep = yes }
+			else_if = { limit = { var:sb_gaza_succession_month_var = 4 } trigger_event = { id = sb_gaza_succession.110 popup = yes } }
 			else_if = { limit = { var:sb_gaza_succession_month_var = 12 } trigger_event = { id = sb_gaza_succession.111 popup = yes } }
 			else_if = { limit = { var:sb_gaza_succession_month_var = 28 } trigger_event = { id = sb_gaza_succession.112 popup = yes } }
 			else_if = { limit = { var:sb_gaza_succession_month_var = 40 } trigger_event = { id = sb_gaza_succession.113 popup = yes } }
@@ -292,10 +293,15 @@ sb_gaza_check_peril = {
 			sb_gaza_succession_peacetime = yes
 			je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 100 }
 		}
-		set_variable = sb_gaza_dynastic_war_prep_var
-		set_variable = { name = sb_gaza_mobilisation_month_var value = 0 }
-		sb_gaza_mobilise_claimant = yes
+		sb_gaza_resolve_succession = { RESULT = 8 }
 	}
+}
+
+# Only an unresolved contest can advance the country clock to month 48.
+sb_gaza_start_dynastic_war_prep = {
+	set_variable = sb_gaza_dynastic_war_prep_var
+	set_variable = { name = sb_gaza_mobilisation_month_var value = 0 }
+	sb_gaza_mobilise_claimant = yes
 }
 
 # Native cooldowns can outlast several polls. Only an authenticated on_revolution_start
@@ -587,7 +593,7 @@ sb_gaza_flee = {
 	}
 }
 
-# 1 suppression, 2 loyalists, 3 uprising, 4/5 negotiated, 6 failed mobilisation.
+# 1 suppression, 2 loyalists, 3 uprising, 6 failed mobilisation, 8 palace coup.
 # Resolve before notification: the defeated country can disappear before an answer.
 sb_gaza_resolve_succession = {
 	if = {
@@ -635,15 +641,28 @@ sb_gaza_resolve_succession = {
 			}
 		}
 		else_if = {
-			limit = { var:sb_gaza_102_resolved_var ?= 4 }
-			sb_gaza_succession_unrest = { AMOUNT = 0.05 }
-			add_modifier = { name = sb_gaza_compromise months = 12 }
-		}
-		else_if = {
-			limit = { var:sb_gaza_102_resolved_var ?= 5 }
-			sb_gaza_succession_unrest = { AMOUNT = 0.10 }
-			add_treasury = sb_gaza_succession_payment
-			add_modifier = { name = sb_gaza_compromise months = 24 }
+			limit = { var:sb_gaza_102_resolved_var ?= 8 }
+			set_variable = sb_gaza_selecting_ruler_var
+			scope:sb_gaza_rival = { set_character_as_ruler = yes }
+			if = {
+				limit = { ruler ?= scope:sb_gaza_rival }
+				scope:sb_gaza_rival = { cleanup_ruler_character_roles = yes }
+				scope:sb_gaza_incumbent ?= { sb_gaza_flee = yes }
+				sb_gaza_succession_unrest = { AMOUNT = 0.05 }
+				if = { limit = { has_modifier = sb_gaza_compromise } remove_modifier = sb_gaza_compromise }
+				add_modifier = { name = sb_gaza_compromise months = 12 }
+			}
+			else = {
+				# Do not exile the incumbent or announce a failed installation.
+				remove_variable = sb_gaza_102_resolved_var
+				scope:sb_gaza_incumbent ?= {
+					if = {
+						limit = { owner = prev is_character_alive = yes is_ruler_of_own_country = no }
+						set_character_as_ruler = yes
+					}
+				}
+			}
+			remove_variable = sb_gaza_selecting_ruler_var
 		}
 		else_if = {
 			limit = { var:sb_gaza_102_resolved_var ?= 6 }
@@ -654,7 +673,10 @@ sb_gaza_resolve_succession = {
 		}
 		var:sb_gaza_dynastic_opponent_scope ?= { sb_gaza_succession_cleanup = yes }
 		sb_gaza_succession_cleanup = yes
-		set_variable = { name = sb_gaza_102_notice_var days = 1 }
-		trigger_event = { id = sb_gaza_succession.102 popup = yes }
+		if = {
+			limit = { has_variable = sb_gaza_102_resolved_var }
+			set_variable = { name = sb_gaza_102_notice_var days = 1 }
+			trigger_event = { id = sb_gaza_succession.102 popup = yes }
+		}
 	}
 }

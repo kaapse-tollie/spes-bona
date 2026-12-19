@@ -18,6 +18,22 @@ sb_gaza_succession_payment = {
 	multiply = -1
 }
 
+sb_gaza_succession_projected_principal = {
+	value = sb_gaza_succession_price
+	subtract = { value = gold_reserves min = 0 }
+	min = 0
+	add = principal
+}
+
+sb_gaza_succession_months_remaining = {
+	value = 48
+	if = {
+		limit = { has_variable = sb_gaza_succession_month_var }
+		subtract = var:sb_gaza_succession_month_var
+	}
+	min = 0
+}
+
 # Legitimacy has a flat modifier only. Fix the cost at the time of the bargain.
 sb_gaza_indunas_legitimacy_cost = {
 	value = government_legitimacy

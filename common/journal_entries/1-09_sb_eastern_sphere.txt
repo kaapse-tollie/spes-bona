@@ -167,8 +167,8 @@ je_sb_gaza_succession = {
 		}
 	}
 
-	# Both bars advance before the monthly pulse. Keep the JE open at full
-	# Peril because a native timeout would end mobilisation or a live war.
+	# Both bars advance before the monthly pulse. A native timeout would
+	# close the journal just as the mobilisation and war checks begin.
 	on_monthly_pulse = { effect = { sb_gaza_succession_monthly = yes } }
 
 	outcome = {
@@ -178,8 +178,9 @@ je_sb_gaza_succession = {
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
 			custom_tooltip = {
-				text = je_sb_gaza_succession_peril_tt
-				scope:journal_entry = { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 100 }
+				text = je_sb_gaza_succession_timeout_tt
+				has_variable = sb_gaza_succession_month_var
+				var:sb_gaza_succession_month_var >= 48
 			}
 			custom_tooltip = {
 				text = je_sb_gaza_succession_exhausted_tt
@@ -220,34 +221,18 @@ je_sb_gaza_succession = {
 	}
 
 	outcome = {
-		header = je_sb_gaza_succession_timeout_header
+		header = je_sb_gaza_succession_coup_header
 		effect_header = je_standard_on_failure_header
 		color = "blue_negative"
-		conclusion_desc = je_sb_gaza_succession_timeout_conclusion
+		conclusion_desc = je_sb_gaza_succession_coup_conclusion
 		trigger = {
-			hidden_trigger = { sb_gaza_succession_peacetime = yes }
 			custom_tooltip = {
-				text = je_sb_gaza_succession_timeout_tt
-				has_variable = sb_gaza_succession_month_var
-				var:sb_gaza_succession_month_var >= 48
-				scope:journal_entry = {
-					"scripted_bar_progress(sb_gaza_succession_suppression_bar)" < 100
-					"scripted_bar_progress(sb_gaza_succession_peril_bar)" < 100
-				}
+				text = je_sb_gaza_succession_peril_tt
+				# The choice or pulse installs the rival before confirming the coup.
+				var:sb_gaza_102_resolved_var ?= 8
 			}
 		}
-		effect = {
-			if = {
-				limit = {
-					scope:journal_entry = {
-						"scripted_bar_progress(sb_gaza_succession_suppression_bar)" > "scripted_bar_progress(sb_gaza_succession_peril_bar)"
-					}
-				}
-				hidden_effect = { sb_gaza_resolve_succession = { RESULT = 4 } }
-			}
-			else = { hidden_effect = { sb_gaza_resolve_succession = { RESULT = 5 } } }
-		}
-		event_outcome_desc = { desc = je_sb_gaza_succession_compromise_tt }
+		event_outcome_desc = { desc = je_sb_gaza_succession_coup_tt }
 	}
 
 	# Only the winner callback can settle a split. The JE belongs to the origin.

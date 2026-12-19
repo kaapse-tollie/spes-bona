@@ -209,6 +209,21 @@ sb_gaza_succession_actions_live = {
 	}
 }
 
+sb_gaza_can_afford_succession_payment = {
+	custom_tooltip = {
+		text = sb_gaza_succession_can_pay_tt
+		in_default = no
+		OR = {
+			gold_reserves >= sb_gaza_succession_price
+			AND = {
+				is_ai = no
+				credit > 0
+				sb_gaza_succession_projected_principal < credit
+			}
+		}
+	}
+}
+
 sb_gaza_legacy_contest = {
 	sb_gaza_contest_live = yes
 	NOR = {

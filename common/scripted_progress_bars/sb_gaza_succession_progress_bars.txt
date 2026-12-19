@@ -35,18 +35,18 @@ sb_gaza_succession_peril_bar = {
 	monthly_progress = {
 		if = {
 			limit = { owner = { sb_gaza_succession_peacetime = yes } }
-			add = { desc = sb_gaza_succession_peril_base_tt value = 0.50 }
+			add = { desc = sb_gaza_succession_peril_base_tt value = 0.25 }
 			progress_condition = {
 				limit = { owner = { government_legitimacy < 50 } }
-				add = { desc = sb_gaza_succession_low_legitimacy_tt value = 0.50 }
+				add = { desc = sb_gaza_succession_low_legitimacy_tt value = 0.25 }
 			}
 			progress_condition = {
 				limit = { owner = { has_variable = sb_gaza_preference_defied_var } }
-				add = { desc = sb_gaza_succession_defiance_tt value = 0.50 }
+				add = { desc = sb_gaza_succession_defiance_tt value = 0.25 }
 			}
 			progress_condition = {
 				limit = { owner = { sb_gaza_has_patron = yes } }
-				add = { desc = sb_gaza_succession_patron_tt value = 0.75 }
+				add = { desc = sb_gaza_succession_patron_tt value = 0.25 }
 			}
 			progress_condition = {
 				limit = {
@@ -61,7 +61,7 @@ sb_gaza_succession_peril_bar = {
 						}
 					}
 				}
-				add = { desc = sb_gaza_succession_unrest_tt value = 0.75 }
+				add = { desc = sb_gaza_succession_unrest_tt value = 0.50 }
 			}
 		}
 	}

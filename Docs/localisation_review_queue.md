@@ -1350,24 +1350,24 @@ New/updated `# ### TO REVIEW ###` event and journal namespaces: `je_sb_gaza_succ
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_compromise` | Gaza succession compromise/fallback penalty modifier name (−15 base Legitimacy, −10% tax collection). |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_claimant_mobilisation` | Gaza dynastic revolution claimant movement mobilisation modifier name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_claimant_sponsorship` | Gaza dynastic revolution sponsoring IG approval penalty modifier name. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_bar` | Gaza succession Suppression progress bar name. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_bar_desc` | Gaza succession Suppression progress bar description. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_bar` | Gaza succession Peril progress bar name. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_bar_desc` | Gaza succession Peril progress bar description. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_bar` | Suppression of rival. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_bar_desc` | Suppression of rival with a live two-decimal score out of 100. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_bar` | Rival coup progress. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_bar_desc` | Rival coup progress with a live two-decimal score out of 100. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_base_tt` | Suppression progress bar base factor label. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_high_legitimacy_tt` | Suppression progress bar high legitimacy factor label. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_stability_tt` | Suppression progress bar low turmoil factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_base_tt` | Peril progress bar base factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_low_legitimacy_tt` | Peril progress bar low legitimacy factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_defiance_tt` | Peril progress bar defied-1853-preference factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_patron_tt` | Peril progress bar active foreign patron factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_unrest_tt` | Peril progress bar non-Nguni turmoil/obstinance factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_base_tt` | Rival coup progress bar base factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_low_legitimacy_tt` | Rival coup progress bar low legitimacy factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_defiance_tt` | Rival coup progress bar defied-1853-preference factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_patron_tt` | Rival coup progress bar active foreign patron factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_unrest_tt` | Rival coup progress bar non-Nguni turmoil/obstinance factor label. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button` | Gaza succession Muster Loyal Regiments button name. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_desc` | Gaza succession Muster Loyal Regiments button description. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_tt` | Gaza succession Muster Loyal Regiments button effect tooltip. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_desc` | Muster cost and player borrowing below the credit limit. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_tt` | Muster grants 16 suppression and 10 coup progress, with 5% local non-Nguni radicals. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_indunas_button` | Gaza succession Convene the Indunas button name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_indunas_button_desc` | Gaza succession Convene the Indunas button description. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_indunas_button_tt` | Gaza succession Convene the Indunas button effect tooltip. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_indunas_button_tt` | The council grants 5 suppression and removes 12 coup progress. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_tributaries_button` | Gaza succession Confirm Tributary Privileges button name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_tributaries_button_desc` | Gaza succession Confirm Tributary Privileges button description. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_tributaries_button_tt` | Gaza succession Confirm Tributary Privileges button effect tooltip. |
@@ -1398,3 +1398,11 @@ Updated `# ### TO REVIEW ###` namespace: `je_sb_nguni_nation` (`je_sb_nguni_nati
 | `localization/english/sb_natal_crisis_l_english.yml` | `decision_sb_reestablish_british_natal_desc` | Peacetime British decision description for re-establishing Natal Colony. |
 | `localization/english/sb_natal_crisis_l_english.yml` | `decision_sb_reestablish_cape_colony` | Peacetime British decision title to re-establish an annexed Cape Colony. |
 | `localization/english/sb_natal_crisis_l_english.yml` | `decision_sb_reestablish_cape_colony_desc` | Peacetime British decision description for re-establishing Cape Colony. |
+
+## Gaza consolidation and succession — 19 December 2026
+
+The journal entry `je_sb_gaza_succession` and events `sb_gaza_succession.090`, `.100`, `.101`, `.102` and `.110`–`.113` remain under review. Check the countdown, the palace coup and insurrection previews, the starting scores and the incident choices. The existing raid, compact, bar and button rows above reflect the revised figures.
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_can_pay_tt` | Default, reserve and player borrowing requirements for the muster and three paid incident choices. |
