@@ -18,6 +18,21 @@
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
 
+## Patch 0.23.7 · Map editor replay
+
+The editor export adds four land roads into Lourenço Marques. The exported binary and farm locator file are pinned as authored. The Natal and Eastern Transvaal farm hubs now point to the editor placements in `x7ACC38` and `xA30505`.
+
+| Route | Spline endpoints |
+|---|---|
+| Eastern Transvaal to Lourenço Marques | City `121100` and wood `26404` |
+| Northern Transvaal to Lourenço Marques | City `121200` and wood `26404` |
+| Zululand to Lourenço Marques | Port `25703` and port `26403` |
+| Zambezi to Lourenço Marques | Mine `25402` and mine `26402` |
+
+Offline checks confirm all four roads stay in their two endpoint states. Four internal Lourenço Marques strips retain their geometry under new IDs. The 24 existing points rewritten by the editor each move by one float32 step and retain their raster pixels.
+
+**Pending DP replay.** Cold-launch the intended map stack and reproduce the Gaza–Zoutpansberg deployment from a fresh war. Verify that a front is available and formations can deploy. Check the launch and war logs for the anchor, harbour and travel-node conditions in `SUP-05`. [Release gates](../../tools/deferred_release_gates.json)
+
 ## Patch 0.23.6 · Pending DP replay
 
 Use fresh campaigns. The 0.23.5 saves document the faults and cannot exercise new play admission or ownership records.
@@ -32,9 +47,9 @@ Use fresh campaigns. The 0.23.5 saves document the faults and cannot exercise ne
 | At succession, inspect the two scores at 99.75 and the remaining months at normal and scaled UI sizes. Exercise Muster and paid choices in `101.b`, `111.c` and `112.b`. | Both labels fit. A player can borrow only below the credit limit. Default blocks payment. AI needs cash. Check the actual debit and a held option after reserves change. |
 | Branch before either score reaches 100 and before month 48. | Suppression alone exiles the rival. A completed coup wins ties, seats the rival without war, exiles the incumbent and applies 5% local non-Nguni radicals and 12 months of Uneasy Succession Compromise. An unresolved contest starts mobilisation at month 48. The same journal stays open through war, with insurrection if only one state remains or mobilisation fails over 12 months. |
 
-### DP spline editor handoff
+### 0.23.6 spline editor notes
 
-The shipped network still lacks all three direct links below. The 1855 Gaza–Zoutpansberg save shows a missing front. Whether the roads restore deployment requires a fresh war after the editor pass. Use the Spline Network Tool for curved land roads (style `0`). Coordinates below are game **X, Z**, with PNG row `3615 − round(Z)`. Each crossing lists two adjacent land pixels.
+The 0.23.6 network lacked the three direct links proposed below. The 1855 Gaza–Zoutpansberg save showed a missing front. These editor notes record the proposed routes. Coordinates are game **X, Z**, with PNG row `3615 − round(Z)`. Each crossing lists two adjacent land pixels.
 
 | Route | Suggested anchors and crossing |
 |---|---|
@@ -50,7 +65,7 @@ Northern Transvaal has only its city anchor. Check each missing anchor in the ed
 | Mine `121202` | 4748.00, 977.00 | `xDABE56` | `xD9521C` |
 | Wood `121204` | 4804.74, 976.02 | `x9EC141` | `xC9D165` |
 
-After DP saves the network, compare the three links and anchor locations, run `repair_launch_spline.validate_link_endpoints`, then refresh the [connectivity manifest](../../tools/map_connectivity_manifest.json) and override hash for the reviewed binary. Recheck map and naval validation before testing deployment. No spline, locator, state or manifest change is included here.
+The [0.23.7 map editor replay](#patch-0237--map-editor-replay) records the actual exported anchors and pending deployment check.
 
 ## Gaza and Southern Africa
 

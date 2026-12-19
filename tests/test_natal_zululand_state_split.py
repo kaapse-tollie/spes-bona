@@ -43,7 +43,7 @@ EXPECTED_HUBS = {
     "STATE_NATAL": {
         "city": "x5B124F",
         "port": "x279045",
-        "farm": "xE0EB02",
+        "farm": "x7ACC38",
         "mine": "x552449",
         "wood": "x7ACC38",
     },

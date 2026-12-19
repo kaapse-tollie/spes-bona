@@ -6,6 +6,7 @@ from tests.test_zulu_court_politics import CourtRuntime, definitions as parcel_d
 from tests.test_zulu_frontier_followup import block, field
 from tests.test_zulu_institutions_laws import ROOT as PARCEL_ROOT
 from tools.check_override_inventory import extract_top_level_blocks as parcel_blocks
+from tools.validate import HUB_RE
 
 
 class GuerrillaParcelRuntime(CourtRuntime):
@@ -130,10 +131,10 @@ class GuerrillaParcelRuntime(CourtRuntime):
 
 
 class GuerrillaParcelTests(unittest.TestCase):
-    def test_manifest_protects_all_thirty_hubs_and_uses_live_fixed_city(self):
+    def test_manifest_protects_hub_provinces_and_uses_live_fixed_city(self):
         rt = GuerrillaParcelRuntime()
         manifests = {}
-        hubs = set()
+        hubs = {}
         for key, _, value in rt.effects['sb_bg_each_parcel']:
             if key.startswith('p:'):
                 city = key[2:]
@@ -143,7 +144,7 @@ class GuerrillaParcelTests(unittest.TestCase):
             region = row['REGION']
             source = rt.map_blocks[region]
             self.assertEqual(city, re.search(r'\bcity\s*=\s*"(x[\dA-F]+)"', source)[1])
-            hubs.update(re.findall(r'\b(?:city|port|farm|mine|wood)\s*=\s*"(x[\dA-F]+)"', source))
+            hubs.update({(region, kind): province for kind, province in HUB_RE.findall(source)})
             impassable = re.search(r'\bimpassable\s*=\s*\{([^}]*)\}', source)
             self.assertTrue(impassable is None or row['ID'] not in impassable[1])
             self.assertEqual(rt.provinces[row['ID']]['region']['id'], region)
@@ -154,7 +155,11 @@ class GuerrillaParcelTests(unittest.TestCase):
             'x11A090', 'xB1F868', 'xCD31DB', 'x1A084B', 'xBFA16B', 'xE882CE',
         })
         self.assertEqual(len(hubs), 30)
-        self.assertTrue(hubs.isdisjoint(manifests))
+        self.assertEqual(hubs["STATE_NATAL", "farm"], hubs["STATE_NATAL", "wood"])
+        self.assertEqual(hubs["STATE_EAST_TRANSVAAL", "farm"], "xA30505")
+        hub_provinces = set(hubs.values())
+        self.assertEqual(len(hub_provinces), 29)
+        self.assertTrue(hub_provinces.isdisjoint(manifests))
 
     def test_neutral_owners_lose_no_parcels_and_only_seed_returns_to_ora(self):
         rt = GuerrillaParcelRuntime()

@@ -3,6 +3,8 @@ from pathlib import Path
 import hashlib
 import json
 import re
+import struct
+import subprocess
 import unittest
 
 from tools import repair_launch_spline as repair
@@ -13,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "Docs/compatibility/evidence/1_15_0_map"
 SPLINE = "gfx/map/spline_network/spline_network.splnet"
 STATES = "map_data/state_regions/04_subsaharan_africa.txt"
+PRE_EDITOR_RELEASE = "3333fb20e2486b58d8a04ab96cf596359a2146af"
 
 
 def scalar(block, name):
@@ -29,10 +32,14 @@ class CurrentMapRebaseTests(unittest.TestCase):
         cls.native_states = validate.parse_state_blocks(cls.game / STATES)
         cls.states = validate.parse_state_blocks(ROOT / STATES)
         cls.world = json.loads((EVIDENCE / "world_rebase.json").read_text())
+        cls.pre_editor_spline = subprocess.check_output(
+            ["git", "show", f"{PRE_EDITOR_RELEASE}:{SPLINE}"], cwd=ROOT,
+        )
 
     def test_native_spline_records_outside_authored_delta_remain_exact(self):
         evidence = json.loads((EVIDENCE / "spline_merge.json").read_text())
-        current_bytes = (ROOT / SPLINE).read_bytes()
+        # Audit the historical merge and launch repair against their shipped bytes.
+        current_bytes = self.pre_editor_spline
         native_bytes = (self.game / SPLINE).read_bytes()
         launch = json.loads((ROOT / "Docs/compatibility/evidence/1_15_0_launch_2026_11_05/map_repair.json").read_text())
         self.assertEqual(launch["result_spline_sha256"], hashlib.sha256(current_bytes).hexdigest())
@@ -66,6 +73,62 @@ class CurrentMapRebaseTests(unittest.TestCase):
                              {key: value for key, value in final.items() if key not in changed})
             self.assertFalse((set(delta["removed"]) - restored) & final.keys())
             self.assertTrue(set(delta["added"] + delta["modified"]) <= final.keys())
+
+    def test_editor_spline_adds_four_roads_and_preserves_the_previous_network(self):
+        data = (ROOT / SPLINE).read_bytes()
+        previous, current = spline.parse(self.pre_editor_spline), spline.parse(data)
+        self.assertEqual(data, spline.serialize(current))
+        spline.validate_references(current)
+        repair.validate_link_endpoints(current)
+
+        # The editor rekeys four internal Lourenço Marques strips without changing their geometry.
+        retained = {repair.link_key(26404, anchor, style) for anchor, style in
+                    ((26400, 0), (26401, 0), (26402, 1), (26403, 1))}
+        roads = {repair.link_key(start, end, 0): length for start, end, length in
+                 ((121100, 26404, 11), (121200, 26404, 15), (25703, 26403, 9), (25402, 26402, 17))}
+        self.assertEqual({"added": sorted(roads), "removed": [], "modified": sorted(retained)},
+                         spline.delta(previous.links, current.links))
+
+        old_links, links = map(spline.record_map, (previous.links, current.links))
+        old_strips, strips = map(spline.record_map, (previous.strips, current.strips))
+        retired_strips, new_strips, route_points = [], [], []
+        for key in sorted(retained):
+            old_id, = old_links[key].payload
+            new_id, = links[key].payload
+            self.assertEqual(old_strips[old_id].payload, strips[new_id].payload, key)
+            retired_strips.append(old_id)
+            new_strips.append(new_id)
+        for key, length in roads.items():
+            strip_id, = links[key].payload
+            geometry = strips[strip_id].payload
+            self.assertEqual(length, len(geometry), key)
+            new_strips.append(strip_id)
+            route_points.extend(geometry[1:-1])
+        self.assertEqual({"added": sorted(new_strips), "removed": sorted(retired_strips), "modified": []},
+                         spline.delta(previous.strips, current.strips))
+
+        # Only these existing coordinates changed by one float32 step on export.
+        rounded = [
+            38400, 38503, 102003, 268443944, 268455061, 268455068, 268455069, 268455071,
+            268455072, 277140725, 277141243, 277141248, 277141283, 277141289, 277143890,
+            277143892, 277143903, 277143904, 277143915, 277144423, 277144700, 277148277,
+            277148278, 277148282,
+        ]
+        self.assertEqual({"added": sorted(route_points), "removed": [], "modified": rounded},
+                         spline.delta(previous.points, current.points))
+        old_points, points = map(spline.record_map, (previous.points, current.points))
+        for key in rounded:
+            before, after = old_points[key].payload, points[key].payload
+            old_bits, new_bits = (struct.unpack("<II", struct.pack("<ff", *xy)) for xy in (before, after))
+            self.assertEqual(1, sum(abs(a - b) for a, b in zip(old_bits, new_bits)), key)
+            self.assertEqual(tuple(map(round, before)), tuple(map(round, after)), key)
+
+    def test_editor_farms_match_the_declared_hubs_and_raster_sample_contract(self):
+        manifest = json.loads((ROOT / "tools/map_connectivity_manifest.json").read_text())
+        for state, province in (("STATE_NATAL", "x7ACC38"), ("STATE_EAST_TRANSVAAL", "xA30505")):
+            with self.subTest(state=state):
+                self.assertEqual(province, dict(validate.HUB_RE.findall(self.states[state]))["farm"])
+                self.assertIn({"state": state, "kind": "farm"}, manifest["locator_samples"])
 
     def test_native_land_state_naval_anchors_have_matching_land_port_anchors(self):
         # Sea-region anchors are outside the land-state set. Do not require a
