@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 19 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.7` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 19 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.8` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -17,6 +17,16 @@
 | 09 | Follow a regional land route and a naval route on the fresh map. Include Hereroland’s building port and check the Benin and Bas Congo river cases with corresponding Vanilla controls. | Record the selected port, formation, route, arrival or failure, and any new pathfinding log lines. Compare each native control on the same build. [Naval graph check](../../tools/check_naval_network.py) |
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
+
+## Patch 0.23.8 · Gaza consolidation
+
+**Pending DP replay.** In `gaza_bound-too-quick-sb-23-7_1839_07_08.v3`, the journal had already closed on 5 July. The Lourenço Marques state total still showed 122,183 radicals while its pops had 182,694. Use the earlier saves below to check when turmoil updates.
+
+| Checkpoint and action | Expected result |
+| --- | --- |
+| From `gaza_10-sb-23-7-1839_07_04.v3`, leave the seat choice open, then choose the north. Check days 29 and 30 after answering. Repeat with the south. | Only the north starts a 30-day wait. Verify that turmoil updates before success is possible. At expiry, 25% turmoil or positive obstinance still blocks completion. The south still needs to incorporate Zambezia while held. |
+| From `gaza_bound-too-quick-sb-23-7_1839_07_08.v3`, try both answers and let the event expire in a third branch. | Gaza defaults to the shared court. Its Shangaan pops and characters become Machangana, and 1% of each Tsonga pop in Gaza joins them, subject to rounding. Check population totals and the red Nguni warning. The other choice retains Shangaan, assimilation and the unification route. |
+| Complete an inherited Gaza journal as Nguni under Strict-Historical. Inspect the choice and let it expire. | Only the assimilation choice appears. The nation keeps its Nguni primary culture. |
 
 ## Patch 0.23.7 · Map editor replay
 
