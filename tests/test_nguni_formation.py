@@ -22,6 +22,8 @@ NGN = block('common/country_formation/sb_formable_countries.txt', 'NGN')
 FORM = field(NGN, 'possible')
 TRIGGERS = definitions('common/scripted_triggers/sb_nguni_triggers.txt')
 EFFECTS = definitions('common/scripted_effects/sb_nguni_effects.txt')
+EFFECTS['sb_sync_swz_east_transvaal_claim_state'] = block(
+    'common/scripted_effects/sb_swazi_effects.txt', 'sb_sync_swz_east_transvaal_claim_state')
 TRIGGERS.update({k: v for k, v in definitions('common/scripted_triggers/sb_eastern_sphere_triggers.txt').items()
                  if k.startswith('sb_gaza_')})
 EFFECTS.update({k: v for k, v in definitions('common/scripted_effects/sb_eastern_sphere_effects.txt').items()
@@ -29,6 +31,7 @@ EFFECTS.update({k: v for k, v in definitions('common/scripted_effects/sb_eastern
 BIRTH, REACTION = 'sb_formation.020', 'sb_formation.030'
 EVENTS = {key: block('events/sb_formation_events.txt', key) for key in (BIRTH, REACTION)}
 COMPLETED = 'sb_nguni_nation_completed_var'
+ASSIMILATION = {'sb_gaza_consolidated_var': 1, 'sb_gaza_bullhorn_unlocked_var': 1}
 SHOWN = field(JE, 'is_shown_when_inactive')
 POSSIBLE = field(JE, 'possible')
 OVERLORD = 'sb_cap_xho_client_overlord_scope'
@@ -74,9 +77,6 @@ class NguniRuntime(FormationRuntime):
                 passed = any(s['owner'] is target for s in scope.get('neighbours', []))
             elif key == 'any_neighbouring_state':
                 passed = any(self.condition(value, s, scope) for s in scope.get('neighbours', []))
-            elif key == 'any_direct_subject':
-                passed = any(self.condition(value, c, scope) for c in self.refs.values()
-                             if c.get('overlord') is scope)
             elif key == 'has_state_in_state_region':
                 passed = any(s['owner'] is scope for s in self.refs['s:' + value]['states'])
             else:
@@ -118,16 +118,18 @@ class JournalAndFormationTests(unittest.TestCase):
         self.assertEqual('je_group_historical_content', field(JE, 'group'))
         for key in ('header', 'effect_header', 'conclusion_desc'):
             self.assertTrue(field(OUTCOME, key))
-        self.assertCountEqual(['cd:' + tag for tag in FOUNDERS], direct(field(SHOWN, 'OR'), 'country_definition'))
+        founders = field(TRIGGERS['sb_nguni_nation_available'], 'OR')
+        self.assertCountEqual(['cd:' + tag for tag in FOUNDERS], direct(founders, 'country_definition'))
         self.assertEqual(['no'], direct(POSSIBLE, 'is_subject'))
         self.assertEqual([[('text', '=', 'sb_nguni_activation_lands_tt'),
                            ('sb_nguni_controls_activation_land', '=', 'yes')]], direct(POSSIBLE, 'custom_tooltip'))
-        self.assertNotIn('sb_nguni_nation_available', TRIGGERS)
         for gate in (COMPLETE, FORM):
             self.assertEqual(['yes'], list(nested(gate, 'sb_nguni_controls_core_eastern_sphere_land')))
         for tag, tech, land in product((*FOUNDERS, 'NGI', 'CAP'), (True, False), (True, False)):
             rt = NguniRuntime(tag)
             actor = rt.founder
+            if tag == 'GZA':
+                actor['vars'].update(ASSIMILATION)
             if not tech:
                 actor['technologies'].clear()
             if not land:
@@ -148,29 +150,29 @@ class JournalAndFormationTests(unittest.TestCase):
                 self.assertFalse(rt.condition(gate, rt.founder), reason)
             self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), rt.founder))
 
-    def test_shared_court_closes_the_journal_and_blocks_even_a_completed_route(self):
-        rt = NguniRuntime('GZA')
-        actor = rt.founder
-        actor['vars']['sb_gaza_shared_court_var'] = 1
-        for gate in (SHOWN, POSSIBLE, COMPLETE):
-            self.assertFalse(rt.condition(gate, actor))
-        self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), actor))
-        actor['vars'][COMPLETED] = 1
-        for gate in (FORM, TRIGGERS['sb_can_use_nguni_uplift_decisions']):
-            self.assertFalse(rt.condition(gate, actor))
-        del actor['vars']['sb_gaza_shared_court_var']
-        for gate in (FORM, TRIGGERS['sb_can_use_nguni_uplift_decisions']):
-            self.assertTrue(rt.condition(gate, actor))
-
-    def test_gaza_must_answer_the_closing_event_before_forming(self):
-        rt = NguniRuntime('GZA')
-        actor = rt.founder
-        rt.effect(REWARD, actor)
-        self.assertTrue(rt.condition(FORM, actor))
-        actor['vars']['sb_gaza_consolidated_var'] = 1
-        self.assertFalse(rt.condition(FORM, actor))
-        actor['vars']['sb_gaza_bullhorn_unlocked_var'] = 1
-        self.assertTrue(rt.condition(FORM, actor))
+    def test_only_the_assimilation_answer_admits_gaza_even_without_amabutho(self):
+        self.assertNotIn('sb_nguni_gaza_path_tt', nested(FORM, 'text'))
+        invalid = field(outcome_nodes(JE, 'invalid'), 'trigger')
+        for stage, variables in (
+                ('before', {}), ('failed', {'sb_gaza_consolidation_failed_var': 1}),
+                ('unanswered', {'sb_gaza_consolidated_var': 1}),
+                ('shared', {'sb_gaza_consolidated_var': 1, 'sb_gaza_shared_court_var': 1}),
+                ('assimilation', ASSIMILATION)):
+            rt = NguniRuntime('GZA')
+            actor = rt.founder
+            actor['vars'].update(variables)
+            for gate in (SHOWN, POSSIBLE, COMPLETE):
+                self.assertEqual(stage == 'assimilation', rt.condition(gate, actor), stage)
+            self.assertEqual(stage != 'assimilation', rt.condition(invalid, actor), stage)
+            self.assertFalse(rt.condition(FORM, actor))
+            if stage == 'assimilation':
+                rt.effect(REWARD, actor)
+                self.assertTrue(rt.condition(FORM, actor))
+            else:
+                actor['vars'][COMPLETED] = 1  # Pre-0.23.9 completion
+                self.assertFalse(rt.condition(FORM, actor))
+                if stage == 'shared':
+                    self.assertFalse(rt.condition(TRIGGERS['sb_can_use_nguni_uplift_decisions'], actor))
 
     def test_founder_receipt_law_and_native_gates(self):
         self.assertEqual(['sb_nguni_unlock_uplift_decisions_tt'], direct(REWARD, 'custom_tooltip'))
@@ -181,12 +183,17 @@ class JournalAndFormationTests(unittest.TestCase):
         for tag in FOUNDERS:
             rt = NguniRuntime(tag)
             actor = rt.founder
+            if tag == 'GZA':
+                actor['vars'].update(ASSIMILATION)
             self.assertFalse(rt.condition(FORM, actor))
             actor['laws'].clear()
             self.assertFalse(rt.condition(COMPLETE, actor))
             actor['laws'].add(SUPREMACY)
             rt.effect(REWARD, actor)
-            self.assertEqual({COMPLETED, f'sb_ngu_inherited_{tag.lower()}_content_var'}, set(actor['vars']))
+            expected = {COMPLETED, f'sb_ngu_inherited_{tag.lower()}_content_var'}
+            if tag == 'GZA':
+                expected.update(ASSIMILATION)
+            self.assertEqual(expected, set(actor['vars']))
             self.assertTrue(rt.condition(FORM, actor))
             for key, value in (('is_at_war', True), ('is_active_in_diplomatic_play', True),
                                ('overlord', rt.country_for('GBR')), ('id', 'NGI'), ('laws', set())):
@@ -254,6 +261,8 @@ class JournalAndFormationTests(unittest.TestCase):
     def test_each_other_kingdom_must_be_dead_or_directly_annexable(self):
         for tag in FOUNDERS:
             rt = NguniRuntime(tag)
+            if tag == 'GZA':
+                rt.founder['vars'].update(ASSIMILATION)
             other = rt.country_for('POR', alive=True)
             for rival in set(FOUNDERS) - {tag}:
                 actor = rt.country_for(rival, alive=True, primary_cultures={'cu:zulu'})
@@ -265,7 +274,7 @@ class JournalAndFormationTests(unittest.TestCase):
                 actor.update(alive=False)
                 self.assertTrue(rt.condition(COMPLETE, rt.founder))
 
-    def test_only_named_live_direct_subjects_block_formation(self):
+    def test_named_live_direct_subjects_must_be_annexable(self):
         for tag in (*FOUNDERS, *CLIENTS):
             rt = NguniRuntime('SWZ' if tag == 'ZUL' else 'ZUL')
             lord = rt.founder
@@ -286,6 +295,29 @@ class JournalAndFormationTests(unittest.TestCase):
                 actor['primary_cultures'] = {culture}
                 self.assertEqual(culture != 'cu:tsonga', rt.condition(FORM, lord), (tag, culture))
 
+    def test_every_absorbed_subject_must_meet_the_liberty_limit_only_at_formation(self):
+        for kind, culture in product(ANNEXABLE, CULTURES | {'cu:nguni'}):
+            rt = NguniRuntime()
+            founder = rt.founder
+            for tag in ('SWZ', 'TST'):
+                rt.country_for(tag, alive=True, overlord=founder, is_subject_type='subject_type_' + kind,
+                               primary_cultures={culture}, liberty_desire=25)
+            outsider = rt.country_for('CAP', alive=True, overlord=founder, is_subject_type='subject_type_puppet',
+                                      primary_cultures={'cu:tsonga'}, liberty_desire=98)
+            for tag in ('SWZ', 'TST'):
+                actor = rt.refs['c:' + tag]
+                actor['liberty_desire'] = 25.01
+                for gate in (POSSIBLE, COMPLETE):
+                    self.assertTrue(rt.condition(gate, founder))
+                founder['vars'][COMPLETED] = 1
+                self.assertFalse(rt.condition(FORM, founder), (kind, culture, tag))
+                actor['liberty_desire'] = 25
+                self.assertTrue(rt.condition(FORM, founder))
+                del founder['vars'][COMPLETED]
+            founder['vars'][COMPLETED] = 1
+            rt.refs['c:TST'].update(overlord=outsider, liberty_desire=98)
+            self.assertTrue(rt.condition(FORM, founder))
+
     def test_story_markers_do_not_block_the_journal_or_formation(self):
         natal = ('sb_natal_story_launch_pending_var', 'sb_natal_story_launch_retry_queued_var',
                  'sb_natal_story_launch_lease_var', 'sb_natal_story_play_scope',
@@ -297,6 +329,7 @@ class JournalAndFormationTests(unittest.TestCase):
         for gate in (SHOWN, POSSIBLE, COMPLETE, FORM):
             self.assertNotIn('sb_nguni_settlements_resolved_tt', nested(gate, 'text'))
             rt = NguniRuntime('GZA')
+            rt.founder['vars'].update(ASSIMILATION)
             if gate is FORM:
                 rt.founder['vars'][COMPLETED] = 1
             zul = rt.country_for('ZUL', alive=True, overlord=rt.founder, is_subject_type='subject_type_puppet',
@@ -554,6 +587,23 @@ class ClientTests(unittest.TestCase):
 
 
 class BirthTests(unittest.TestCase):
+    def test_swazi_founder_ends_the_inheritance_chain_on_formation_itself(self):
+        rt = NguniRuntime('SWZ')
+        actor = rt.founder
+        rt.effect(REWARD, actor)
+        actor['primary_cultures'] = CULTURES | {'cu:nguni'}
+        actor['id'] = 'NGN'
+        rt.refs['c:NGN'] = rt.refs.pop('c:SWZ')
+        rt.global_vars.update(sb_swz_east_transvaal_claim_tracked_global_var=1,
+                              sb_swz_east_transvaal_claim_checked_global_var=1,
+                              sb_swz_east_transvaal_claim_holder_scope=actor,
+                              sb_swz_east_transvaal_claim_province_scope={'state': {'owner': actor}})
+        FlagRuntime.dispatch(rt, FORMED, 'on_country_formed', 'sb_on_ngn_country_formed', actor)
+        self.assertIn('sb_swz_east_transvaal_claim_inherited_global_var', rt.global_vars)
+        self.assertNotIn('sb_swz_east_transvaal_claim_holder_scope', rt.global_vars)
+        self.assertNotIn('sb_swz_east_transvaal_claim_province_scope', rt.global_vars)
+        self.assertEqual(['NGN'], rt.refs['s:STATE_EAST_TRANSVAAL']['claims'])
+
     def test_native_callback_once_per_ngn_preserves_the_founders_journals(self):
         handler = 'sb_on_ngn_country_formed'
         dispatch = field(block(FORMED, handler), 'effect')

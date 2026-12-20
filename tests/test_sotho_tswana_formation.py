@@ -104,6 +104,9 @@ class FormationRuntime(SettlementRuntime):
                 passed = self.ref(value, scope)['land'] is scope
             elif key == 'any_subject_or_below':
                 passed = any(self.condition(value, subject, scope) for subject in self.subjects(scope))
+            elif key == 'any_direct_subject':
+                passed = any(self.condition(value, actor, scope) for actor in self.refs.values()
+                             if actor.get('overlord') is scope)
             elif key == 'country_has_primary_culture':
                 passed = value in scope.get('primary_cultures', ())
             elif key == 'has_technology_researched':
@@ -384,12 +387,12 @@ class FormationTests(unittest.TestCase):
         checks.update({f'sb_sta_{tag.lower()}_integrated': '' for tag in CLIENTS})
         for key, suffix in checks.items():
             self.assertEqual([(key + suffix, '=', 'yes')], tips[key + '_tt'])
-        self.assertEqual(len(checks) + 3, len(direct(POSSIBLE, 'custom_tooltip')))
+        self.assertIn('sb_formation_subject_liberty_desire_tt', tips)
+        self.assertEqual(len(checks) + 4, len(direct(POSSIBLE, 'custom_tooltip')))
         annexable = TRIGGERS['sb_is_annexable_level_one_subject_of_root']
         self.assertCountEqual(['subject_type_' + t for t in ANNEXABLE], nested(annexable, 'is_subject_type'))
         self.assertNotIn('subject_type_tributary', str(STA))
         self.assertNotIn('subject_type_protectorate', str(STA))
-        self.assertNotIn('liberty_desire', str(STA))
 
     def test_story_markers_do_not_block_otherwise_valid_sta_formation(self):
         self.rt.global_vars['sb_bechuanaland_corridor_watch_global_var'] = 1
@@ -441,12 +444,26 @@ class FormationTests(unittest.TestCase):
             self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
             for kind, lord in product(ANNEXABLE + LEVEL_TWO + OTHER_LEVEL_ONE, (self.bst, other)):
                 client.update(overlord=lord, is_subject_type='subject_type_' + kind,
-                              liberty_desire=95 if kind in ANNEXABLE else 0)
+                              liberty_desire=25 if kind in ANNEXABLE else 0)
                 self.assertEqual(kind in ANNEXABLE and lord is self.bst, self.rt.condition(POSSIBLE, self.bst),
                                  (tag, kind, lord['id']))
             client.update(overlord=self.bst, is_subject_type='subject_type_vassal', primary_cultures={'cu:zulu'})
             self.assertFalse(self.rt.condition(POSSIBLE, self.bst), tag)
             client['alive'] = False
+
+    def test_liberty_limit_includes_unnamed_targets_but_excludes_foreign_cultures_and_indirect_subjects(self):
+        for kind, culture in product(ANNEXABLE, ('cu:sotho', 'cu:pedi', 'cu:tswana')):
+            other = self.rt.country_for('CAP', alive=True, overlord=self.bst, is_subject_type='subject_type_puppet',
+                                        primary_cultures={'cu:zulu'}, liberty_desire=99)
+            targets = [self.rt.country_for(tag, alive=True, overlord=self.bst, is_subject_type='subject_type_' + kind,
+                                           primary_cultures={culture}, liberty_desire=25) for tag in (*CLIENTS, 'TST')]
+            self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
+            for actor in targets:
+                actor['liberty_desire'] = 25.01
+                self.assertFalse(self.rt.condition(POSSIBLE, self.bst), (actor['id'], kind, culture))
+                actor['liberty_desire'] = 25
+            targets[-1].update(overlord=other, liberty_desire=99)
+            self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
 
     def test_split_transvaal_after_nationalism_and_recognition(self):
         del self.bst['vars'][COMPLETED]
@@ -464,6 +481,8 @@ class FormationTests(unittest.TestCase):
         pdi['is_subject_type'] = 'subject_type_crown_land'
         self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
         pdi['is_subject_type'] = 'subject_type_puppet'
+        self.assertFalse(self.rt.condition(POSSIBLE, self.bst))
+        pdi['liberty_desire'] = tsw['liberty_desire'] = 25
         self.assertTrue(self.rt.condition(POSSIBLE, self.bst))
 
 

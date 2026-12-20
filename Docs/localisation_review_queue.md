@@ -1192,7 +1192,7 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_synthesis_tt` | Hidden cultural synthesis summary for `sb_formation.010`. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_rivals_resolved_tt` | KwaNguni rival eastern courts resolution tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_unlock_uplift_decisions_tt` | KwaNguni JE completion tooltip unlocking post-JE Nguni land-border uplift decisions (replaces retired `sb_nguni_centralize_clients_tt`). |
-| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_gaza_path_tt` | Gaza formation gate while resolving consolidation. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_formation_subject_liberty_desire_tt` | All subjects absorbed by either national formation must have at most 25 liberty desire. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_nation_completed_tt` | KwaNguni native formation JE completion prerequisite tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_subjects_integrated_tt` | KwaNguni direct Nguni client level-1 integration tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation` | KwaNguni 10-year +20% assimilation modifier name. |

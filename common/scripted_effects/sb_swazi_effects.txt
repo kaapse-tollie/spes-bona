@@ -54,6 +54,109 @@ sb_sync_swz_east_transvaal_claim_state = {
 		}
 		set_global_variable = sb_swz_east_transvaal_claim_inherited_global_var
 	}
+
+	# A province survives a split-state merger. The former global inheritance
+	# flag alone cannot identify a previous claimant.
+	if = {
+		limit = {
+			has_global_variable = sb_swz_east_transvaal_claim_tracked_global_var
+			NOT = { has_global_variable = sb_swz_east_transvaal_claim_checked_global_var }
+		}
+		set_global_variable = sb_swz_east_transvaal_claim_checked_global_var
+		if = {
+			limit = {
+				NOT = { has_global_variable = sb_swz_east_transvaal_claim_inherited_global_var }
+				c:SWZ ?= { is_country_alive = yes }
+			}
+			set_global_variable = { name = sb_swz_east_transvaal_claim_holder_scope value = c:SWZ }
+		}
+		# A pre-patch Zulu victory is identifiable only with the campaign
+		# record, the existing claim and all seven former Swazi provinces.
+		else_if = {
+			limit = {
+				has_global_variable = sb_swz_east_transvaal_claim_inherited_global_var
+				NOT = { c:SWZ ?= { is_country_alive = yes } }
+				c:ZUL ?= {
+					is_country_alive = yes
+					has_variable = sb_court_swazi_result_var
+					var:sb_court_swazi_ruler_scope ?= { has_modifier = sb_court_swazi_victory }
+					has_claim = s:STATE_EAST_TRANSVAAL
+					p:xA30505.state.owner = this
+					p:x90A090.state.owner = this
+					p:x884936.state.owner = this
+					p:x73CDE8.state.owner = this
+					p:x25A652.state.owner = this
+					p:x50A011.state.owner = this
+					p:x452304.state.owner = this
+				}
+			}
+			set_global_variable = { name = sb_swz_east_transvaal_claim_holder_scope value = c:ZUL }
+		}
+		if = {
+			limit = { has_global_variable = sb_swz_east_transvaal_claim_holder_scope }
+			set_global_variable = { name = sb_swz_east_transvaal_claim_province_scope value = p:xA30505 }
+		}
+	}
+	if = {
+		limit = {
+			has_global_variable = sb_swz_east_transvaal_claim_province_scope
+			OR = {
+				has_global_variable = sb_swz_east_transvaal_claim_ceded_global_var
+				c:NGN ?= { has_variable = sb_ngu_inherited_swz_content_var }
+			}
+		}
+		remove_global_variable = sb_swz_east_transvaal_claim_holder_scope
+		remove_global_variable = sb_swz_east_transvaal_claim_province_scope
+	}
+	else_if = {
+		limit = {
+			has_global_variable = sb_swz_east_transvaal_claim_province_scope
+			exists = global_var:sb_swz_east_transvaal_claim_province_scope.state.owner
+			NOT = { global_var:sb_swz_east_transvaal_claim_holder_scope ?= global_var:sb_swz_east_transvaal_claim_province_scope.state.owner }
+		}
+		if = {
+			# Follow the holder's remaining land after a partial loss. Vanilla
+			# includes Southern Africa in new_world and East Africa in old_world.
+			# If the last state moved before elimination, retain the province
+			# until the next enforcement or monthly check confirms the result.
+			limit = { global_var:sb_swz_east_transvaal_claim_holder_scope ?= { is_country_alive = yes } }
+			random_province_in_new_world = {
+				limit = { state.owner ?= global_var:sb_swz_east_transvaal_claim_holder_scope }
+				set_global_variable = { name = sb_swz_east_transvaal_claim_province_scope value = this }
+			}
+			if = {
+				limit = { NOT = { global_var:sb_swz_east_transvaal_claim_province_scope.state.owner ?= global_var:sb_swz_east_transvaal_claim_holder_scope } }
+				random_province_in_old_world = {
+					limit = { state.owner ?= global_var:sb_swz_east_transvaal_claim_holder_scope }
+					set_global_variable = { name = sb_swz_east_transvaal_claim_province_scope value = this }
+				}
+			}
+		}
+		else = {
+			set_global_variable = sb_swz_east_transvaal_claim_inherited_global_var
+			global_var:sb_swz_east_transvaal_claim_province_scope.state.owner = {
+				if = {
+					limit = {
+						is_country_alive = yes
+						OR = {
+							country_definition = cd:GZA
+							country_definition = cd:ZUL
+							country_definition = cd:NGN
+						}
+					}
+					set_global_variable = { name = sb_swz_east_transvaal_claim_holder_scope value = this }
+					if = {
+						limit = { NOT = { has_claim = s:STATE_EAST_TRANSVAAL } }
+						s:STATE_EAST_TRANSVAAL = { add_claim = prev }
+					}
+				}
+				else = {
+					remove_global_variable = sb_swz_east_transvaal_claim_holder_scope
+					remove_global_variable = sb_swz_east_transvaal_claim_province_scope
+				}
+			}
+		}
+	}
 }
 
 sb_swazi_raise_defensive_muster = {

@@ -18,10 +18,14 @@ HOOKS = definitions('common/on_actions/sb_orange_river.txt')
 RIVER = 'state_trait_sb_orange_river'
 REGIONS = ('NORTHERN_CAPE', 'BECHUANALAND', 'GRIQUALAND_WEST', 'NAMAQUALAND')
 DISTRICTS = ('x73CDE8', 'x25A652', 'x50A011', 'x452304')
+SWAZILAND = ('xA30505', 'x90A090', 'x884936', *DISTRICTS)
 EVENTS = 'events/sb_swazi_border_events.txt'
 CEDED = 'sb_swz_east_transvaal_claim_ceded_global_var'
 TRACKED = 'sb_swz_east_transvaal_claim_tracked_global_var'
 INHERITED = 'sb_swz_east_transvaal_claim_inherited_global_var'
+HOLDER = 'sb_swz_east_transvaal_claim_holder_scope'
+SITE = 'sb_swz_east_transvaal_claim_province_scope'
+SYNC = 'sb_sync_swz_east_transvaal_claim_state'
 INHERITANCE = definition('common/on_actions/sb_regional_on_action_handlers.txt',
                          'sb_on_swz_east_transvaal_claim_inheritance')
 
@@ -38,6 +42,8 @@ class BorderRuntime(RefugeeRuntime):
         self.regions = {name: {'id': name, 'traits': [], 'states': []}
                         for name in (*REGIONS, 'BOTSWANA', 'EAST_TRANSVAAL')}
         self.regions['EAST_TRANSVAAL']['claims'] = ['SWZ']
+        self.provinces = {p: {'state': {'owner': self.countries['SWZ'],
+                                       'state_region': self.regions['EAST_TRANSVAAL']}} for p in SWAZILAND}
         self.districts = dict.fromkeys(DISTRICTS, 'SWZ')
         self.lots = {district: [] for district in DISTRICTS}
         self.people = []
@@ -62,7 +68,11 @@ class BorderRuntime(RefugeeRuntime):
     def ref(self, key, scope, prev=None):
         key = key.strip('"')
         if key.startswith('p:'):
-            return self.countries[self.districts[key.split('.')[0][2:]]]
+            name, _, link = key[2:].partition('.')
+            if name in DISTRICTS and link == 'state.owner':
+                return self.countries[self.districts[name]]
+            province = self.provinces[name]
+            return self.ref(link, province) if link else province
         if key.startswith('region_state:'):
             return self.fragments.get(key.split(':')[1])
         if key.startswith('cu:'):
@@ -104,6 +114,13 @@ class BorderRuntime(RefugeeRuntime):
                 self.hidden += 1
                 self.effect(value, scope, prev)
                 self.hidden -= 1
+            elif key in ('random_province_in_new_world', 'random_province_in_old_world'):
+                for province in self.provinces.values():
+                    if province.get('world', 'new_world') != key.removeprefix('random_province_in_'):
+                        continue
+                    if self.condition(args['limit'], province, scope):
+                        self.effect([n for n in value if n[0] != 'limit'], province, scope)
+                        break
             elif key.startswith(('s:STATE_', 'region_state:')) or key in ('culture', 'religion'):
                 target = self.ref(key, scope, prev)
                 if target is not None:
@@ -192,17 +209,27 @@ class BorderRuntime(RefugeeRuntime):
         option = statements(named_option(object_block(EVENTS, 'sb_swazi_border.3'), 'sb_swazi_border.3.a'))
         self.effect([n for n in option if n[0] == 'c:SWZ'], self.scopes['root'])
 
-    def owner_change(self, tag, *, region='EAST_TRANSVAAL', alive=True):
+    def owner_change(self, tag, *, region='EAST_TRANSVAAL', alive=True, provinces=None, notify=True):
         owner = self.countries.setdefault(tag, dict(id=tag, vars={}))
         state = dict(owner=owner, state_region=self.regions[region])
         owner.update(alive=alive, states=[state])
+        if provinces is None:
+            provinces = SWAZILAND if region == 'EAST_TRANSVAAL' else ()
+        for name in provinces:
+            self.provinces[name]['state'] = state
+            if name in DISTRICTS:
+                self.districts[name] = tag
         if region != 'EAST_TRANSVAAL':
             owner['states'].append(dict(owner=owner, state_region=self.regions['EAST_TRANSVAAL']))
         self.scopes = {'root': state}
-        if not self.condition(fields(INHERITANCE)['trigger'], state):
+        if not notify or not self.condition(fields(INHERITANCE)['trigger'], state):
             return False
         self.effect(fields(INHERITANCE)['effect'], state)
         return True
+
+    def track(self):
+        self.countries['SWZ']['alive'] = True
+        self.effect(SALE[SYNC], self.countries['CAP'])
 
 
 @patch.dict(EFFECTS, SALE)
@@ -217,7 +244,7 @@ class SwaziFoodSecurityTests(unittest.TestCase):
             world.countries['SWZ']['alive'] = alive
             world.effect([sync], world.scopes['root'])
             self.assertEqual(alive, TRACKED in world.global_vars)
-            del world.countries['SWZ']
+            world.countries['SWZ']['alive'] = False
             world.effect([sync], world.countries['CAP'])
             self.assertEqual(alive, world.owner_change('GZA'))
             self.assertEqual(alive, INHERITED in world.global_vars)
@@ -229,25 +256,23 @@ class SwaziFoodSecurityTests(unittest.TestCase):
                          region[-2:])
         for tag in ('ZUL', 'GZA', 'NGN'):
             world = BorderRuntime()
-            world.countries['SWZ']['alive'] = True
-            world.global_vars[TRACKED] = 1
+            world.track()
             world.accept()
             self.assertIn(CEDED, world.global_vars)
-            self.assertFalse(world.owner_change(tag))
             world.countries['SWZ']['alive'] = False
-            self.assertTrue(world.owner_change(tag))
-            self.assertIn(INHERITED, world.global_vars)
+            world.owner_change(tag)
+            world.effect(SALE[SYNC], world.countries['CAP'])
+            self.assertNotIn(HOLDER, world.global_vars)
             self.assertEqual([], world.regions['EAST_TRANSVAAL']['claims'])
 
-    def test_only_eastern_transvaal_consumes_inheritance_even_for_an_ineligible_annexer(self):
+    def test_only_the_tracked_split_passes_the_claim_and_an_ineligible_annexer_ends_the_chain(self):
         eligible = ('GZA', 'ZUL', 'NGN')
         for tag, alive, claimed in product((*eligible, 'TRN', 'GBR', 'NAL'), (True, False), (True, False)):
             with self.subTest(tag=tag, alive=alive, claimed=claimed):
                 world = BorderRuntime()
-                world.countries['SWZ']['alive'] = True
-                world.global_vars[TRACKED] = 1
-                self.assertFalse(world.owner_change(tag, alive=alive))
-                del world.countries['SWZ']
+                world.track()
+                self.assertFalse(world.owner_change(tag, alive=alive, provinces=()))
+                world.countries['SWZ']['alive'] = False
                 claims = world.regions['EAST_TRANSVAAL']['claims']
                 claims[:] = [tag] if claimed else []
                 # Even an owner with a prior Eastern Transvaal split cannot collect elsewhere.
@@ -257,20 +282,98 @@ class SwaziFoodSecurityTests(unittest.TestCase):
                 self.assertIn(INHERITED, world.global_vars)
                 expected = [tag] if claimed or (tag in eligible and alive) else []
                 self.assertEqual(expected, claims)
-                self.assertFalse(world.owner_change('GZA'))
+                world.owner_change('GZA', provinces=())
                 self.assertEqual(expected, claims)
+
+    def test_follow_the_actual_holder_both_directions_across_reload_and_prior_claims(self):
+        for first, second in (('ZUL', 'GZA'), ('GZA', 'ZUL'), ('NGN', 'GZA'), ('ZUL', 'NGN')):
+            for existing in (True, False):
+                world = BorderRuntime()
+                world.track()
+                world.regions['EAST_TRANSVAAL']['claims'] = ['TRN'] + ([first] if existing else [])
+                world.countries['SWZ']['alive'] = False
+                world.owner_change(first)
+                self.assertIs(world.countries[first], world.global_vars[HOLDER])
+                world = deepcopy(world)
+                world.owner_change(second, provinces=())
+                self.assertEqual(['TRN', first], world.regions['EAST_TRANSVAAL']['claims'])
+                world.countries[first]['alive'] = False
+                world.owner_change(second)
+                world.owner_change(second)
+                world.effect(SALE[SYNC], world.countries['CAP'])
+                self.assertIs(world.countries[second], world.global_vars[HOLDER])
+                self.assertEqual(['TRN', first, second], world.regions['EAST_TRANSVAAL']['claims'])
+
+    def test_partial_loss_reselects_the_holders_own_land_before_a_later_full_annexation(self):
+        for area, region in (('new_world', 'BOTSWANA'), ('old_world', 'MOCAMBIQUE')):
+            world = BorderRuntime()
+            world.track()
+            world.countries['SWZ']['alive'] = False
+            world.owner_change('ZUL')
+            world.regions.setdefault(region, {'id': region})
+            world.provinces['other'] = {'state': {'owner': world.countries['ZUL'],
+                                                  'state_region': world.regions[region]}, 'world': area}
+            world.owner_change('GZA')
+            self.assertNotIn('GZA', world.regions['EAST_TRANSVAAL']['claims'])
+            self.assertIs(world.provinces['other'], world.global_vars[SITE])
+            world.countries['ZUL']['alive'] = False
+            world.owner_change('NGN', region=region, provinces=('other',))
+            self.assertEqual(['SWZ', 'ZUL', 'NGN'], world.regions['EAST_TRANSVAAL']['claims'])
+
+    def test_last_land_moves_before_the_country_is_removed(self):
+        world = BorderRuntime()
+        world.track()
+        world.owner_change('GZA')
+        self.assertNotIn('GZA', world.regions['EAST_TRANSVAAL']['claims'])
+        self.assertIn(SITE, world.global_vars)
+        world.countries['SWZ']['alive'] = False
+        world.effect(SALE[SYNC], world.countries['CAP'])
+        self.assertIs(world.countries['GZA'], world.global_vars[HOLDER])
+        self.assertEqual(['SWZ', 'GZA'], world.regions['EAST_TRANSVAAL']['claims'])
+
+    def test_missed_or_merged_callback_uses_actual_new_owner_without_renewing_a_broken_chain(self):
+        for annexer in ('GZA', 'TRN'):
+            world = BorderRuntime()
+            world.track()
+            world.countries['SWZ']['alive'] = False
+            world.owner_change(annexer, notify=False)
+            world.owner_change('ZUL', provinces=())
+            world.effect(SALE[SYNC], world.countries['CAP'])
+            self.assertEqual(annexer == 'GZA', 'GZA' in world.regions['EAST_TRANSVAAL']['claims'])
+            world.countries[annexer]['alive'] = False
+            world.owner_change('ZUL')
+            world.effect(SALE[SYNC], world.countries['CAP'])
+            self.assertEqual(annexer == 'GZA', 'ZUL' in world.regions['EAST_TRANSVAAL']['claims'])
+
+    def test_old_swazi_victory_needs_the_prior_claim_all_districts_and_victory_receipt(self):
+        for missing in (None, 'victory', 'claim', 'sold', *SWAZILAND):
+            world = BorderRuntime()
+            world.global_vars.update({TRACKED: 1, INHERITED: 1})
+            world.owner_change('ZUL', notify=False)
+            zul = world.countries['ZUL']
+            zul['vars'].update(sb_court_swazi_result_var=1, sb_court_swazi_ruler_scope={
+                'modifiers': {} if missing == 'victory' else {'sb_court_swazi_victory': 1}})
+            if missing in SWAZILAND:
+                world.owner_change('TRN', provinces=(missing,), notify=False)
+            if missing == 'sold':
+                world.global_vars[CEDED] = 1
+            claims = world.regions['EAST_TRANSVAAL']['claims']
+            claims[:] = [] if missing == 'claim' else ['ZUL']
+            world.effect(SALE[SYNC], world.countries['CAP'])
+            zul['alive'] = False
+            world.owner_change('GZA')
+            self.assertEqual(missing is None, 'GZA' in claims, missing)
 
     def test_swaziland_forming_nguni_blocks_inheritance_even_after_nguni_disappears(self):
         world = BorderRuntime()
-        world.global_vars[TRACKED] = 1
-        del world.countries['SWZ']
+        world.track()
+        world.countries['SWZ']['alive'] = False
         world.countries['NGN'] = dict(id='NGN', vars={'sb_ngu_inherited_swz_content_var': 1})
-        self.assertFalse(world.owner_change('NGN'))
-        self.assertNotIn(INHERITED, world.global_vars)
+        world.owner_change('NGN')
         world.effect(SALE['sb_sync_swz_east_transvaal_claim_state'], world.countries['NGN'])
         self.assertIn(INHERITED, world.global_vars)
-        del world.countries['NGN']
-        self.assertFalse(world.owner_change('GZA'))
+        world.countries['NGN']['alive'] = False
+        world.owner_change('GZA')
         self.assertEqual(['SWZ'], world.regions['EAST_TRANSVAAL']['claims'])
 
     def test_legacy_sale_is_remembered_before_annexation_from_each_foreign_hook(self):
@@ -297,8 +400,8 @@ class SwaziFoodSecurityTests(unittest.TestCase):
                 self.assertIn(TRACKED, world.global_vars)
                 ceded = sold or (resolved and not claim)
                 self.assertEqual(ceded, CEDED in world.global_vars)
-                del world.countries['SWZ']
-                self.assertTrue(world.owner_change('ZUL'))
+                swz['alive'] = False
+                world.owner_change('ZUL')
                 self.assertEqual(not ceded, 'ZUL' in claims)
 
     def test_all_partial_ownerships_keep_each_native_split_together(self):

@@ -154,18 +154,20 @@ class PrecisionPerformanceTests(unittest.TestCase):
 
     def test_nguni_formation_requires_all_ten_gates(self):
         # The formation fixtures themselves use PulseRuntime during import.
-        from tests.test_nguni_formation import COMPLETED, NguniRuntime
+        from tests.test_nguni_formation import ASSIMILATION, COMPLETED, NguniRuntime
 
         nodes = definition('common/country_formation/sb_formable_countries.txt', 'NGN')
         current = field(nodes, 'possible')
         self.assertEqual(10, len(current))
-        self.assertEqual('f6063ab9c8d71a272a7fdd6e20d96b2a83bda93104d418988050f1cb62f5a54a',
+        self.assertEqual('24adeb7f57e58a08cb016f56d42d5b80517e830fd0f81f81e59dd953aaabba11',
                          digest(sorted(current, key=repr)))
-        for gates in product((False, True), repeat=10):
-            peace, no_play, founder, independent, law, receipt, eligible, fervour, territory, integrated = gates
+        for gates in product((False, True), repeat=11):
+            peace, no_play, founder, independent, law, receipt, eligible, fervour, territory, integrated, loyal = gates
             rt = NguniRuntime('GZA' if founder else 'NGI')
             actor = rt.founder
-            if not eligible:
+            if eligible:
+                actor['vars'].update(ASSIMILATION)
+            else:
                 actor['vars']['sb_gaza_shared_court_var'] = 1
             actor.update(is_at_war=not peace, is_active_in_diplomatic_play=not no_play)
             if not independent:
@@ -179,6 +181,7 @@ class PrecisionPerformanceTests(unittest.TestCase):
             if not territory:
                 rt.refs['s:STATE_EAST_TRANSVAAL']['states'].clear()
             rt.country_for('MTB', alive=True, overlord=actor, primary_cultures={'cu:ndebele'},
+                           liberty_desire=25 if loyal else 25.01,
                            is_subject_type='subject_type_vassal' if integrated else 'subject_type_tributary')
             self.assertEqual(all(gates), rt.condition(current, actor), gates)
 

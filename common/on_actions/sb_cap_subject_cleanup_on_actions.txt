@@ -33,6 +33,10 @@ sb_on_ngn_country_formed = {
 	effect = {
 		set_variable = sb_ngn_birth_of_new_nation_fired_var
 		sb_nguni_apply_formation_inheritance = yes
+		if = {
+			limit = { has_variable = sb_ngu_inherited_swz_content_var }
+			sb_sync_swz_east_transvaal_claim_state = yes
+		}
 		trigger_event = { id = sb_formation.020 popup = yes }
 	}
 }

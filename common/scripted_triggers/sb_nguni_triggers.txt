@@ -1,15 +1,32 @@
 ﻿# Spes Bona - Nguni formation triggers
 
-sb_nguni_nation_candidate = {
+# .090.b records the choice even if the current army law cannot take Bullhorn Tactics.
+sb_nguni_court_allows_nationhood = {
+	trigger_if = {
+		limit = { country_definition = cd:GZA }
+		has_variable = sb_gaza_consolidated_var
+		has_variable = sb_gaza_bullhorn_unlocked_var
+		NOR = {
+			has_variable = sb_gaza_shared_court_var
+			has_variable = sb_gaza_consolidation_failed_var
+		}
+	}
+}
+
+sb_nguni_nation_available = {
 	OR = {
 		country_definition = cd:ZUL
 		country_definition = cd:SWZ
 		country_definition = cd:GZA
 	}
-	is_subject = no
 	NOT = { exists = c:NGN }
 	NOT = { has_variable = sb_nguni_nation_completed_var }
-	NOT = { has_variable = sb_gaza_shared_court_var }
+	sb_nguni_court_allows_nationhood = yes
+}
+
+sb_nguni_nation_candidate = {
+	sb_nguni_nation_available = yes
+	is_subject = no
 }
 
 sb_is_nguni_annexable_level_one_subject_of_root = {

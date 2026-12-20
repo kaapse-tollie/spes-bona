@@ -5,27 +5,11 @@
 	icon = "gfx/interface/icons/invention_icons/nationalism.dds"
 
 	is_shown_when_inactive = {
-		OR = {
-			country_definition = cd:ZUL
-			country_definition = cd:SWZ
-			country_definition = cd:GZA
-		}
-		NOT = { exists = c:NGN }
-		NOT = { has_variable = sb_nguni_nation_completed_var }
-		NOT = { has_variable = sb_gaza_shared_court_var }
+		sb_nguni_nation_available = yes
 	}
 
 	possible = {
-		hidden_trigger = {
-			OR = {
-				country_definition = cd:ZUL
-				country_definition = cd:SWZ
-				country_definition = cd:GZA
-			}
-			NOT = { exists = c:NGN }
-			NOT = { has_variable = sb_nguni_nation_completed_var }
-			NOT = { has_variable = sb_gaza_shared_court_var }
-		}
+		hidden_trigger = { sb_nguni_nation_available = yes }
 		is_subject = no
 		custom_tooltip = {
 			text = sb_nguni_activation_lands_tt

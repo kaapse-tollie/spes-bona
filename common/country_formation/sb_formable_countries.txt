@@ -63,6 +63,16 @@ STA = {
 			text = sb_sta_pdi_integrated_tt
 			sb_sta_pdi_integrated = yes
 		}
+		custom_tooltip = {
+			text = sb_formation_subject_liberty_desire_tt
+			NOT = {
+				any_direct_subject = {
+					is_country_alive = yes
+					sb_is_sta_annexable_level_one_subject_of_root = yes
+					liberty_desire > 25
+				}
+			}
+		}
 	}
 }
 
@@ -100,18 +110,8 @@ NGN = {
 		custom_tooltip = {
 			text = sb_nguni_nation_completed_tt
 			has_variable = sb_nguni_nation_completed_var
-		}
-		# Once consolidation finishes, wait for .090.b before allowing formation.
-		trigger_if = {
-			limit = { country_definition = cd:GZA }
-			custom_tooltip = {
-				text = sb_nguni_gaza_path_tt
-				NOT = { has_variable = sb_gaza_shared_court_var }
-				OR = {
-					NOT = { has_variable = sb_gaza_consolidated_var }
-					has_variable = sb_gaza_bullhorn_unlocked_var
-				}
-			}
+			# Earlier saves could complete the journal before the court chose a path.
+			sb_nguni_court_allows_nationhood = yes
 		}
 		custom_tooltip = {
 			text = sb_nguni_culture_fervor_tt
@@ -133,6 +133,16 @@ NGN = {
 		custom_tooltip = {
 			text = sb_nguni_subjects_integrated_tt
 			sb_nguni_subjects_integrated = yes
+		}
+		custom_tooltip = {
+			text = sb_formation_subject_liberty_desire_tt
+			NOT = {
+				any_direct_subject = {
+					is_country_alive = yes
+					sb_is_nguni_annexable_level_one_subject_of_root = yes
+					liberty_desire > 25
+				}
+			}
 		}
 	}
 }
