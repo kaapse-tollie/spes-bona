@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 implementation
 
-**1 December 2026 (CMF updated 12 December 2026).** Spes Bona `0.23.8` targets Victoria 3 `1.15.3`, Steam public build `27028128`, all DLC, and CMF `1.68.2 + sb-1.15.3-r2`. The game port changes the political strength granted by seven army laws and merges three state-history changes; the 12 December dependency update rebases CMF from `1.68.0 + sb-1.15.3-r1` to `1.68.2 + sb-1.15.3-r2`. DP’s fresh-campaign replay is pending. [Runtime matrix](1_15_3_runtime_matrix.md)
+**1 December 2026 (CMF updated 12 December 2026).** Spes Bona `0.23.9` targets Victoria 3 `1.15.3`, Steam public build `27028128`, all DLC, and CMF `1.68.2 + sb-1.15.3-r2`. The game port changes the political strength granted by seven army laws and merges three state-history changes; the 12 December dependency update rebases CMF from `1.68.0 + sb-1.15.3-r1` to `1.68.2 + sb-1.15.3-r2`. DP’s fresh-campaign replay is pending. [Runtime matrix](1_15_3_runtime_matrix.md)
 
 ## Upstream evidence
 
@@ -26,7 +26,7 @@ All five army-law replacements match their installed Vanilla objects byte for by
 | National Militia | 5 | 1 | — |
 | Mass Conscription | 10 | 1 | — |
 | Amabutho System | 15 | 2 | 5 |
-| Chiefly Levy | 10 | 1 | 1.5 |
+| Chiefly Levy | 10 | 1 | 2.5 |
 
 The Contested Crown fixture verifies 24 Vanilla sources or objects, 16 native defines and one CMF source. The Chiefdoms fixture verifies 16 CMF movement bodies and the permitted SB differences. Each retained its prior hash or value on the new installation. [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) · [Chiefdoms contracts](chiefdoms_uprising_contracts_1_15_3.json)
 
