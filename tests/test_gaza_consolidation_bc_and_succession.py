@@ -1401,13 +1401,13 @@ class ConsolidationTests(GazaTestCase):
                 self.assertNotIn('set_capital', rt.trace)
                 self.assertEqual({'recently_conquered_state': 120}, rt.north['modifiers'])
                 for state in g['states']:
-                    self.assertEqual([(c, .05) for c in state['cultures'] if c not in ('cu:shangaan', 'cu:ngoni')],
+                    self.assertEqual([(c, .01) for c in state['cultures'] if c not in ('cu:shangaan', 'cu:ngoni')],
                                      [(c, v) for c, v in state['add_radicals_in_state'] if v != .30])
             else:
                 self.assertIn('sb_gaza_seat_north_var', g['vars'])
                 self.assertEqual({'sb_gaza_tributary_courts': -1, REGIMENTS: -1}, g['modifiers'])
-                self.assertEqual([('cu:tsonga', .03), ('cu:shona', .03)], rt.lm['add_loyalists_in_state'])
-                self.assertEqual([('cu:shona', .03), ('cu:sena', .03), ('cu:tonga', .03)], rt.north['add_loyalists_in_state'])
+                self.assertEqual([('cu:tsonga', .01), ('cu:shona', .01)], rt.lm['add_loyalists_in_state'])
+                self.assertEqual([('cu:shona', .01), ('cu:sena', .01), ('cu:tonga', .01)], rt.north['add_loyalists_in_state'])
                 self.assertIs(rt.north, g['capital'])
                 self.assertEqual([('cu:tsonga', .10), ('cu:shona', .10)], rt.lm['add_radicals_in_state'][-2:])
                 self.assertEqual(2, len(rt.north['add_radicals_in_state']))

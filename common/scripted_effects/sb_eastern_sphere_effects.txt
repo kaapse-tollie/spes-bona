@@ -34,7 +34,18 @@ sb_gaza_apply_startup_consolidation_effects = {
 				add_acceptance = { target = cu:sena value = -65 }
 			}
 		}
-		sb_gaza_add_local_radicals = { VALUE = 0.30 }
+	}
+}
+
+# The intro covers a missed global setup. Never infer a missed grant from cached totals.
+sb_gaza_seed_opening_radicals = {
+	if = {
+		limit = {
+			sb_gaza_has_target_holdings = yes
+			has_variable = sb_gaza_opening_radicals_pending_var
+		}
+		remove_variable = sb_gaza_opening_radicals_pending_var
+		sb_gaza_add_radicals = { VALUE = 0.30 }
 	}
 }
 
@@ -667,6 +678,7 @@ sb_gaza_clear_state_modifiers = {
 }
 
 sb_gaza_clear_runtime = {
+	remove_variable = sb_gaza_opening_radicals_pending_var
 	s:STATE_LOURENCO_MARQUES = { sb_gaza_clear_state_modifiers = yes }
 	s:STATE_ZAMBEZIA = { sb_gaza_clear_state_modifiers = yes }
 	every_political_movement = {
