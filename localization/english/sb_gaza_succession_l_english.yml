@@ -1,8 +1,10 @@
 ﻿l_english:
  # ### TO REVIEW ###
  je_sb_gaza_succession:0 "The Gaza Succession"
- je_sb_gaza_succession_reason:0 "Soshangane's sons have divided the royal household. Each brother can call on Nguni regiments and tributary chiefs, and each has sent messengers to Gaza's neighbours. The reigning king has four years to break his brother's following.\n\nIf #b $sb_gaza_succession_suppression_bar$#! reaches #v 100#! first, the rival flees. If #b $sb_gaza_succession_peril_bar$#! reaches #v 100#!, even in a tie, the rival takes the throne in a palace coup. If neither has prevailed by the end of #v 48 months#!, the regiments mobilise for [concept_civil_war]."
- je_sb_gaza_succession_status:0 "#b Months remaining#!  [JournalEntry.GetCountry.MakeScope.ScriptValue('sb_gaza_succession_months_remaining')|v0]\nBreak the rival's following before he seizes the throne or the regiments go to war."
+ je_sb_gaza_succession_reason:0 "Soshangane's sons have divided the royal household. Each brother can call on Nguni regiments and tributary chiefs, and each has sent messengers to Gaza's neighbours. The reigning king has four years to break his brother's following. Across the kingdom, a surplus of loyalists strengthens the king and a surplus of radicals helps his rival.\n\nIf #b $sb_gaza_succession_suppression_bar$#! reaches #v 100#! first, the rival flees. If #b $sb_gaza_succession_peril_bar$#! reaches #v 100#!, even in a tie, the rival takes the throne in a palace coup. If neither has prevailed by the end of #v 48 months#!, the regiments mobilise for [concept_civil_war]."
+ je_sb_gaza_succession_status:0 "#b Months remaining#!  [JournalEntry.GetCountry.MakeScope.ScriptValue('sb_gaza_succession_months_remaining')|v0]\nWhen the rival returns in month #v 24#!, only a bribe can avert a coup at #n 90#! or more coup progress."
+ je_sb_gaza_succession_supplied_status:0 "$je_sb_gaza_succession_status$\nPortuguese supplies add #n +0.50#! coup progress per paid month."
+ je_sb_gaza_succession_interdict_status:0 "$je_sb_gaza_succession_status$\nInterdiction limits Portuguese supplies to #n +0.25#! coup progress for #n @money!100#! and #n -1#! [concept_relations] per shipment."
  je_sb_gaza_succession_mobilising_status:0 "Four years have passed. The rival prince is mustering his forces for [concept_civil_war]. If he cannot raise a separate host, his followers will take up arms in the districts."
  je_sb_gaza_succession_war_status:0 "The regiments have taken sides. Victory in the [concept_civil_war] will decide who holds the royal kraal."
  je_sb_gaza_succession_peril_tt:0 "#b $sb_gaza_succession_peril_bar$#! has reached #v 100#!, including a tie at #v 100#!."
@@ -25,7 +27,7 @@
  sb_gaza_indunas:0 "Concessions to the Indunas"
  sb_gaza_indunas_legitimacy:0 "Divided Royal Council"
  sb_gaza_tributaries:0 "Tributary Exemptions"
- sb_gaza_interdict_patron:0 "Border Watch Against Foreign Patrons"
+ sb_gaza_civil_war_victor:0 "Victor of the Gaza Civil War"
  sb_gaza_fortifying:0 "Fortifying the Royal Kraal"
  sb_gaza_compromise:0 "Uneasy Succession Compromise"
  sb_gaza_claimant_mobilisation:0 "Rival Claimant's Mobilisation"
@@ -38,12 +40,11 @@
  sb_gaza_succession_peril_bar_desc:0 "Rival coup progress  [JournalEntry.GetCurrentBarValue(ScriptedProgressBar.Self)|v2]/100"
  sb_gaza_succession_suppression_base_tt:0 "Royal court authority"
  sb_gaza_succession_high_legitimacy_tt:0 "High [concept_legitimacy] (#v 75+#!)"
- sb_gaza_succession_stability_tt:0 "Low national [concept_turmoil] (below #v 15%#!)"
+ sb_gaza_succession_loyalists_tt:0 "Nationwide loyalist lead (#p +0.10#! per five percentage points, up to #v +0.25#!)"
  sb_gaza_succession_peril_base_tt:0 "Rival claimant's intrigues"
  sb_gaza_succession_low_legitimacy_tt:0 "Low [concept_legitimacy] (below #v 50#!)"
  sb_gaza_succession_defiance_tt:0 "Defied Soshangane's 1853 preference"
- sb_gaza_succession_patron_tt:0 "Foreign patron backing the rival"
- sb_gaza_succession_unrest_tt:0 "Non-Nguni [concept_turmoil] or [concept_obstinance] in Gaza's holdings"
+ sb_gaza_succession_radicals_tt:0 "Nationwide radical lead (#n +0.10#! per five percentage points, up to #v +0.50#!)"
 
  # TO REVIEW (non-event/JE keys)
  sb_gaza_succession_can_pay_tt:0 "Gaza must be free of [concept_default] and able to pay #v 25%#! of [concept_gold_reserves] capacity."
@@ -57,8 +58,20 @@
  sb_gaza_succession_tributaries_button_desc:0 "Remit provincial levies for #v 24 months#! to quiet subject headmen and deny the rival claimant recruits across the river districts."
  sb_gaza_succession_tributaries_button_tt:0 "#b $sb_gaza_succession_peril_bar$#! falls by #p -12#! and #p 5%#! of local non-Nguni [Concept('concept_pop', '$concept_pops|q$')] cease to be [concept_radical]."
  sb_gaza_succession_interdict_patron_button:0 "Interdict Foreign Supply"
- sb_gaza_succession_interdict_patron_button_desc:0 "Patrol the coastal approaches and border drifts to cut off arms, envoys, and shelter reaching the rival claimant from his foreign patron."
- sb_gaza_succession_interdict_patron_button_tt:0 "#b $sb_gaza_succession_peril_bar$#! falls by #p -18#!."
+ sb_gaza_succession_interdict_patron_button_desc:0 "Post guards at the river crossings to seize powder and shot on their way from Portugal to the rival camps."
+ sb_gaza_succession_interdict_patron_button_tt:0 "Each month Portugal pays for supplies, spend #n @money!100#! and lose #n 1#! [concept_relations] with Portugal to halve the increase in $sb_gaza_succession_peril_bar$ from #n +0.50#! to #n +0.25#!."
+
+ # TO REVIEW (non-event/JE keys)
+ sb_gaza_can_interdict_tt:0 "We can pay #v @money!100#! and are free of [concept_default]."
+ sb_gaza_succession_end_interdiction_button:0 "Withdraw the Border Guards"
+ sb_gaza_succession_end_interdiction_button_desc:0 "Let the caravans cross the frontier without interference."
+ sb_gaza_succession_end_interdiction_button_tt:0 "End the monthly cost and loss of [concept_relations]. Each Portuguese shipment will again add #n +0.50#! coup progress."
+ sb_gaza_fund_rival:0 "Supply the Gaza Claimant"
+ sb_gaza_fund_rival_desc:0 "Send powder and shot across the frontier for #n @money!750#! a month. Each shipment advances the claimant's coup by #v 0.50#!, or #v 0.25#! if intercepted. $sb_gaza_supply_reward_tt$"
+ sb_gaza_can_ship_tt:0 "We share a land border with the claimant's country, the contest remains open and we can pay #v @money!750#! without being in [concept_default]."
+ sb_gaza_end_funding:0 "Halt Shipments to Gaza"
+ sb_gaza_end_funding_desc:0 "Stop the monthly payment and deliveries. We may resume while the succession remains open. Any shipment already paid for still counts towards the reward."
+ sb_gaza_supply_reward_tt:0 "Once we have paid for one shipment, a victory by coup or civil war grants us #p +1,000#! [concept_involvement] in Southern Africa and #p +1,000#! in East Africa."
 
  # TO REVIEW (non-event/JE keys)
  movement_sb_gaza_succession:0 "Gaza Claimant's Faction"
@@ -103,18 +116,20 @@
 
  # ### TO REVIEW ###
  sb_gaza_succession.101.t:0 "The Brother Returns"
- sb_gaza_succession.101.d:0 "[SCOPE.sCharacter('sb_gaza_rival').GetFirstName] has rallied discontented indunas and frontier tributaries against [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName]'s rule in [ROOT.GetCountry.GetName]. With armed followings gathering in the outer districts, the court must either muster the regiments to hold the advantage or buy time through concessions."
+ sb_gaza_succession.101.d:0 "[SCOPE.sCharacter('sb_gaza_rival').GetFirstName] has returned with a following of his own. Several of the [Glossary('glossary_sb_izinduna','izinduna')] who pledged their regiments to [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName] have sent men to his camp."
  sb_gaza_succession.101.d.por:0 "[SCOPE.sCharacter('sb_gaza_rival').GetFirstName] has won powder, muskets, and coastal refuge from [SCOPE.sCountry('sb_gaza_backer').GetName] along Delagoa Bay, turning his claim against [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName] into an armed challenge backed from [GetStateRegion('STATE_LOURENCO_MARQUES').GetName]."
  sb_gaza_succession.101.d.swz:0 "[SCOPE.sCharacter('sb_gaza_rival').GetFirstName] has secured warriors and refuge from [SCOPE.sCountry('sb_gaza_backer').GetName] across the southern border, marching back to contest [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName]'s hold on [ROOT.GetCountry.GetName]."
- sb_gaza_succession.101.f:0 "Scouts brought two pieces of news from the southern approaches: a column of warriors wearing unfamiliar feather tufts had crossed the dry riverbed at night, and three tributary headmen had missed the season's muster without sending word. At the royal enclosure, the indunas sharpened spears beside the grain pits while envoys waited outside the gate with offers of cattle and safe passage."
+ sb_gaza_succession.101.f:0 "At the morning muster the king's herald called out the names of the missing men. One old commander answered for both his sons. The elder was guarding the cattle, he said. The younger had gone to fetch him.\n\nFrom the ridge beyond the cattle pens came the answering cry of a regiment."
  sb_gaza_succession.101.f.por:0 "Scouts brought two pieces of news from the southern approaches: a column of warriors wearing unfamiliar feather tufts had crossed the dry riverbed at night, and three tributary headmen had missed the season's muster without sending word. At the royal enclosure, the indunas sharpened spears beside the grain pits while envoys waited outside the gate with offers of cattle and safe passage.\n\n'What Umzila needed also was not so much men as arms and ammunition, and these the captain was able to furnish in the shape of a supply of firelocks and a quantity of gunpowder.'\n— George McCall Theal, #italic History of South Africa, 1908#!"
  sb_gaza_succession.101.f.swz:0 "Scouts brought two pieces of news from the southern approaches: a column of warriors wearing unfamiliar feather tufts had crossed the dry riverbed at night, and three tributary headmen had missed the season's muster without sending word. At the royal enclosure, the indunas sharpened spears beside the grain pits while envoys waited outside the gate with offers of cattle and safe passage.\n\n'...Mswati had divided his army into three parts, employing the other two sections to bottle up the Portuguese in Lourenço Marques, and to cut off communication between Mzila and the Trans-Vaal.'\n— Philip Bonner, #italic Kings, Commoners and Concessionaires, 1983#!"
- sb_gaza_succession.101.a:0 "Strike at [SCOPE.sCharacter('sb_gaza_rival').GetFirstName]'s border camps."
- sb_gaza_succession.101.b:0 "Pay [SCOPE.sCountry('sb_gaza_backer').GetName] to withhold its backing."
+ sb_gaza_succession.101.a:0 "Strike now and break his following."
+ sb_gaza_succession.101.b:0 "Bribe the [Glossary('glossary_sb_izinduna','izinduna')] to call their men home."
+ sb_gaza_succession.101.b.legacy:0 "Pay [SCOPE.sCountry('sb_gaza_backer').GetName] to withhold its backing."
  sb_gaza_succession.101.c:0 "Fortify the approaches to the royal kraal."
- sb_gaza_succession.101.a.tt:0 "#b $sb_gaza_succession_suppression_bar$#! increases by #p +12#! and #b $sb_gaza_succession_peril_bar$#! increases by #n +10#!."
- sb_gaza_succession.101.b.tt:0 "#b $sb_gaza_succession_suppression_bar$#! falls by #n -5#! and #b $sb_gaza_succession_peril_bar$#! falls by #p -25#!."
- sb_gaza_succession.101.c.tt:0 "#b $sb_gaza_succession_suppression_bar$#! increases by #p +6#! and #b $sb_gaza_succession_peril_bar$#! falls by #p -8#!."
+ sb_gaza_succession.101.a.tt:0 "#b $sb_gaza_succession_suppression_bar$#! increases by #p +25#! (to [ROOT.GetCountry.MakeScope.ScriptValue('sb_gaza_strike_suppression')|v2]) and #b $sb_gaza_succession_peril_bar$#! increases by #n +30#! (to [ROOT.GetCountry.MakeScope.ScriptValue('sb_gaza_strike_coup')|v2])."
+ sb_gaza_succession.101.b.tt:0 "#b $sb_gaza_succession_suppression_bar$#! increases by #p +8#! (to [ROOT.GetCountry.MakeScope.ScriptValue('sb_gaza_bribe_suppression')|v2]) and #b $sb_gaza_succession_peril_bar$#! falls by #p -5#! (to [ROOT.GetCountry.MakeScope.ScriptValue('sb_gaza_bribe_coup')|v2])."
+ sb_gaza_succession.101.c.tt:0 "#b $sb_gaza_succession_suppression_bar$#! increases by #p +12#! (to [ROOT.GetCountry.MakeScope.ScriptValue('sb_gaza_fortify_suppression')|v2]) and #b $sb_gaza_succession_peril_bar$#! increases by #n +10#! (to [ROOT.GetCountry.MakeScope.ScriptValue('sb_gaza_fortify_coup')|v2])."
+ sb_gaza_succession.101.coup.tt:0 "#n The rival will seize the throne, even if suppression also reaches 100.#!"
  sb_gaza_succession.101.a.legacy.tt:0 "Holds the advantage for #b [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName]#! when the succession settles in #v one year#!. Yielding the throne to [SCOPE.sCharacter('sb_gaza_rival').GetFirstName] then will provoke non-Nguni unrest."
  sb_gaza_succession.101.b.legacy.tt:0 "Shifts momentum towards #b [SCOPE.sCharacter('sb_gaza_rival').GetFirstName]#! when the succession settles in #v one year#!. Keeping [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName] on the throne then will provoke non-Nguni unrest."
 
@@ -130,6 +145,7 @@
  sb_gaza_succession.102.a:0 "[SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName] holds the royal kraal."
  sb_gaza_succession.102.b:0 "[SCOPE.sCharacter('sb_gaza_rival').GetFirstName] claims the throne."
  sb_gaza_succession.102.c:0 "The kingdom knows its ruler."
+ sb_gaza_succession.102.victor.tt:0 "Victory in the civil war has earned [ROOT.GetCountry.GetRuler.GetFullName] #p +25#! [concept_popularity] for life."
 
  # ### TO REVIEW ###
  sb_gaza_succession.110.t:0 "A Silent Regiment"
@@ -174,3 +190,26 @@
  sb_gaza_succession.113.a.tt:0 "#b $sb_gaza_succession_suppression_bar$#! falls by #n -12#!, #b $sb_gaza_succession_peril_bar$#! falls by #p -25#!, and #p 5%#! of local non-Nguni [Concept('concept_pop', '$concept_pops|q$')] cease to be [concept_radical]. The truce slows the coup but does not extend the #v 48-month#! deadline for [concept_civil_war]."
  sb_gaza_succession.113.b.tt:0 "#b $sb_gaza_succession_suppression_bar$#! increases by #p +12#! and #b $sb_gaza_succession_peril_bar$#! increases by #n +8#!."
  sb_gaza_succession.113.c.tt:0 "#b $sb_gaza_succession_suppression_bar$#! increases by #p +5#! and #b $sb_gaza_succession_peril_bar$#! falls by #p -12#!."
+
+ # ### TO REVIEW ###
+ sb_gaza_succession.120.t:0 "Two Sons of Soshangane"
+ sb_gaza_succession.120.d:0 "[SCOPE.sCharacter('sb_gaza_rival').GetFullName] asks us to send arms across the frontier to help him wrest the throne of [SCOPE.sCountry('sb_gaza_court').GetName] from his brother, [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName]. We can supply the claimant or recognise the reigning king."
+ sb_gaza_succession.120.f:0 "The envoy has brought a musket to the governor's table. He draws the ramrod, slips it down the barrel and marks the depth with his thumb. The governor asks how many such pieces the prince requires.\n\nThe envoy lays a lead ball beside the musket. He has enough guns, he says. What he needs is shot of this size, every month."
+ sb_gaza_succession.120.a:0 "Sponsor [SCOPE.sCharacter('sb_gaza_rival').GetFirstName]'s claim."
+ sb_gaza_succession.120.a.funding.tt:0 "Unlocks the decision to supply the claimant for #n @money!750#! per month. Each shipment adds #v +0.50#! coup progress, halved if intercepted."
+ sb_gaza_succession.120.a.victory.tt:0 "$sb_gaza_supply_reward_tt$"
+ sb_gaza_succession.120.b:0 "Recognise [SCOPE.sCharacter('sb_gaza_incumbent').GetFirstName] as king."
+
+ # ### TO REVIEW ###
+ sb_gaza_succession.121.t:0 "A Prince Without a Kingdom"
+ sb_gaza_succession.121.d:0 "Defeated in the struggle for Gaza's throne, [SCOPE.sCharacter('sb_gaza_mawewe').GetFullName] has crossed into [ROOT.GetCountry.GetName]. We have received him at court."
+ sb_gaza_succession.121.f:0 "At the entrance to the royal enclosure the prince asked where his people might build their homes. A councillor pointed out a stretch of grazing land. Only then did the son of Soshangane ask where he himself was to sleep."
+ sb_gaza_succession.121.a:0 "Make room for him among us."
+ sb_gaza_succession.121.a.tt:0 "The prince joins our court. #v 2%#! of each Shangaan or Machangana community in Gaza's part of [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] will follow him to our capital."
+
+ # ### TO REVIEW ###
+ sb_gaza_succession.122.t:0 "The Exile's Claim"
+ sb_gaza_succession.122.d:0 "[SCOPE.sCharacter('sb_gaza_mawewe').GetFullName], once a fugitive at our court, now rules [ROOT.GetCountry.GetName]. He has laid claim to [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] in our name."
+ sb_gaza_succession.122.f:0 "The first messengers sent out by the new ruler took the road his followers had travelled into exile. At each homestead they were to give his name, recite the names of his fathers and ask who still remembered the boundaries of their cattle lands."
+ sb_gaza_succession.122.a:0 "Let them remember whose son he is."
+ sb_gaza_succession.122.a.tt:0 "[ROOT.GetCountry.GetName] now holds a [concept_claim] on [GetStateRegion('STATE_LOURENCO_MARQUES').GetName]."

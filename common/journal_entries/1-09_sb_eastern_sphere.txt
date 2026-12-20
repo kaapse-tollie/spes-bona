@@ -152,6 +152,7 @@ je_sb_gaza_succession = {
 	scripted_button = sb_gaza_succession_indunas_button
 	scripted_button = sb_gaza_succession_tributaries_button
 	scripted_button = sb_gaza_succession_interdict_patron_button
+	scripted_button = sb_gaza_succession_end_interdiction_button
 
 	status_desc = {
 		first_valid = {
@@ -162,6 +163,14 @@ je_sb_gaza_succession = {
 			triggered_desc = {
 				trigger = { has_variable = sb_gaza_dynastic_war_prep_var }
 				desc = je_sb_gaza_succession_mobilising_status
+			}
+			triggered_desc = {
+				trigger = { sb_gaza_receiving_shipments = yes has_variable = sb_gaza_interdict_var sb_gaza_can_interdict = yes }
+				desc = je_sb_gaza_succession_interdict_status
+			}
+			triggered_desc = {
+				trigger = { sb_gaza_receiving_shipments = yes }
+				desc = je_sb_gaza_succession_supplied_status
 			}
 			desc = je_sb_gaza_succession_status
 		}

@@ -16,9 +16,13 @@ sb_gaza_succession_suppression_bar = {
 				limit = { owner = { government_legitimacy >= 75 } }
 				add = { desc = sb_gaza_succession_high_legitimacy_tt value = 0.25 }
 			}
-			progress_condition = {
-				limit = { owner = { country_turmoil < 0.15 } }
-				add = { desc = sb_gaza_succession_stability_tt value = 0.25 }
+			add = {
+				desc = sb_gaza_succession_loyalists_tt
+				value = owner.loyalist_fraction
+				subtract = owner.radical_fraction
+				multiply = 2
+				min = 0
+				max = 0.25
 			}
 		}
 	}
@@ -44,24 +48,13 @@ sb_gaza_succession_peril_bar = {
 				limit = { owner = { has_variable = sb_gaza_preference_defied_var } }
 				add = { desc = sb_gaza_succession_defiance_tt value = 0.25 }
 			}
-			progress_condition = {
-				limit = { owner = { sb_gaza_has_patron = yes } }
-				add = { desc = sb_gaza_succession_patron_tt value = 0.25 }
-			}
-			progress_condition = {
-				limit = {
-					owner = {
-						any_scope_state = {
-							OR = { state_region = s:STATE_LOURENCO_MARQUES state_region = s:STATE_ZAMBEZIA }
-							OR = { turmoil >= 0.25 obstinance > 0 }
-							any_scope_pop = {
-								culture = { NOT = { has_discrimination_trait = heritage_nguni } }
-								OR = { pop_radical_fraction >= 0.25 state = { obstinance > 0 } }
-							}
-						}
-					}
-				}
-				add = { desc = sb_gaza_succession_unrest_tt value = 0.50 }
+			add = {
+				desc = sb_gaza_succession_radicals_tt
+				value = owner.radical_fraction
+				subtract = owner.loyalist_fraction
+				multiply = 2
+				min = 0
+				max = 0.50
 			}
 		}
 	}

@@ -1371,7 +1371,7 @@ New/updated `# ### TO REVIEW ###` event and journal namespaces: `je_sb_gaza_succ
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_indunas` | Gaza succession indunas button Authority cost modifier name (−150 Authority, 18m). |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_indunas_legitimacy` | Gaza succession indunas button Legitimacy cost modifier name (−10% current Legitimacy, 18m). |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_tributaries` | Gaza succession tributaries button tax-exemption modifier name (−15% tax collection, 24m). |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_interdict_patron` | Gaza succession interdict-patron button Influence cost modifier name (−100 Influence, 24m). |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_civil_war_victor` | Gaza’s civil war victor gains 25 popularity for life. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_fortifying` | Gaza succession incident/crisis fortification Authority cost modifier name (−100 Authority). |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_compromise` | Gaza succession compromise/fallback penalty modifier name (−15 base Legitimacy, −10% tax collection). |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_claimant_mobilisation` | Gaza dynastic revolution claimant movement mobilisation modifier name. |
@@ -1382,12 +1382,12 @@ New/updated `# ### TO REVIEW ###` event and journal namespaces: `je_sb_gaza_succ
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_bar_desc` | Rival coup progress with a live two-decimal score out of 100. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_suppression_base_tt` | Suppression progress bar base factor label. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_high_legitimacy_tt` | Suppression progress bar high legitimacy factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_stability_tt` | Suppression progress bar low turmoil factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_loyalists_tt` | Nationwide loyalist lead and cap for suppression. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_peril_base_tt` | Rival coup progress bar base factor label. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_low_legitimacy_tt` | Rival coup progress bar low legitimacy factor label. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_defiance_tt` | Rival coup progress bar defied-1853-preference factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_patron_tt` | Rival coup progress bar active foreign patron factor label. |
-| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_unrest_tt` | Rival coup progress bar non-Nguni turmoil/obstinance factor label. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_supply_reward_tt` | Victory reward after the first paid shipment. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_radicals_tt` | Nationwide radical lead and cap for coup progress. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button` | Gaza succession Muster Loyal Regiments button name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_desc` | Muster cost and player borrowing below the credit limit. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_muster_button_tt` | Muster grants 16 suppression and 10 coup progress, with 5% local non-Nguni radicals. |
@@ -1400,6 +1400,15 @@ New/updated `# ### TO REVIEW ###` event and journal namespaces: `je_sb_gaza_succ
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_interdict_patron_button` | Gaza succession Interdict Foreign Supply button name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_interdict_patron_button_desc` | Gaza succession Interdict Foreign Supply button description. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_interdict_patron_button_tt` | Gaza succession Interdict Foreign Supply button effect tooltip. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_can_interdict_tt` | Interdiction costs £100 per paid shipment. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_end_interdiction_button` | Withdraw the border guards. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_end_interdiction_button_desc` | Ending interdiction. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_end_interdiction_button_tt` | Restored coup progress and end of diplomatic and treasury costs. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_fund_rival` | Portuguese funding decision. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_fund_rival_desc` | Funding costs £750 per shipment. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_end_funding` | Portuguese withdrawal decision. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_end_funding_desc` | First paid shipment still counts. |
+| `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_can_ship_tt` | Border and payment check for Portuguese supplies. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession` | Gaza dynastic revolution political movement key. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession_name` | Gaza dynastic revolution political movement name. |
 | `localization/english/sb_gaza_succession_l_english.yml` | `movement_sb_gaza_succession_short` | Gaza dynastic revolution political movement short label. |
@@ -1432,3 +1441,7 @@ The journal entry `je_sb_gaza_succession` and events `sb_gaza_succession.090`, `
 | File | Key | Notes |
 |---|---|---|
 | `localization/english/sb_gaza_succession_l_english.yml` | `sb_gaza_succession_can_pay_tt` | Default and payment capacity tooltip for the muster and three paid incident choices. |
+
+## 0.23.9 · Gaza succession
+
+Review the national support factors, monthly interdiction, the domestic choices in .101 and the victor's reward in .102. Check the Portuguese offer (.120) with both brothers, the Swazi reception (.121) and the secret accession (.122). The two portraits distinguish the rival from the king in the Portuguese petition. The Swazi events follow the single subject presentation of regency.2. Check names, costs, wrapping and portraits in game.

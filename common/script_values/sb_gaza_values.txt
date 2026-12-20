@@ -57,3 +57,32 @@ sb_gaza_captive_sink_priority = {
 		else_if = { limit = { state_region = s:STATE_ZAMBEZIA } add = 1 }
 	}
 }
+
+# Country scope. A shipment can draw on cash and unused credit.
+sb_gaza_available_funds = {
+	value = gold_reserves
+	min = 0
+	add = { value = credit subtract = principal min = 0 }
+}
+
+# Show the same capped values as the journal when answering The Brother Returns.
+sb_gaza_current_suppression = {
+	if = {
+		limit = { has_journal_entry = je_sb_gaza_succession }
+		value = "je:je_sb_gaza_succession.scripted_bar_progress(sb_gaza_succession_suppression_bar)"
+	}
+}
+
+sb_gaza_current_coup = {
+	if = {
+		limit = { has_journal_entry = je_sb_gaza_succession }
+		value = "je:je_sb_gaza_succession.scripted_bar_progress(sb_gaza_succession_peril_bar)"
+	}
+}
+
+sb_gaza_strike_suppression = { value = sb_gaza_current_suppression add = 25 max = 100 }
+sb_gaza_strike_coup = { value = sb_gaza_current_coup add = 30 max = 100 }
+sb_gaza_bribe_suppression = { value = sb_gaza_current_suppression add = 8 max = 100 }
+sb_gaza_bribe_coup = { value = sb_gaza_current_coup subtract = 5 min = 0 }
+sb_gaza_fortify_suppression = { value = sb_gaza_current_suppression add = 12 max = 100 }
+sb_gaza_fortify_coup = { value = sb_gaza_current_coup add = 10 max = 100 }

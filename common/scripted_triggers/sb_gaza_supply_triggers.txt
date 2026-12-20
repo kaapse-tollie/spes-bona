@@ -1,0 +1,47 @@
+﻿# Gaza can meet Portugal anywhere on land, including after forming kwaNguni.
+sb_gaza_portuguese_border = {
+	any_scope_state = {
+		c:POR ?= { is_country_alive = yes is_land_adjacent_to_state = prev }
+	}
+}
+
+# The Portuguese event may still be open when the succession ends.
+sb_gaza_offer_live = {
+	c:POR ?= this
+	exists = scope:sb_gaza_rival
+	exists = scope:sb_gaza_incumbent
+	scope:sb_gaza_court ?= {
+		var:sb_gaza_supply_offer_var ?= 1
+		sb_gaza_succession_actions_live = yes
+		sb_gaza_portuguese_border = yes
+		var:sb_gaza_rival_scope ?= scope:sb_gaza_rival
+		var:sb_gaza_incumbent_scope ?= scope:sb_gaza_incumbent
+	}
+}
+
+# Portugal owns the pledge. Keep it through a temporary break in contact.
+sb_gaza_can_ship = {
+	c:POR ?= this
+	in_default = no
+	sb_gaza_available_funds >= 750
+	exists = var:sb_gaza_backed_prince_scope
+	var:sb_gaza_client_scope ?= {
+		sb_gaza_succession_actions_live = yes
+		sb_gaza_portuguese_border = yes
+		var:sb_gaza_rival_scope ?= prev.var:sb_gaza_backed_prince_scope
+	}
+}
+
+# From the journal owner, check the exact court named in the bargain.
+sb_gaza_receiving_shipments = {
+	c:POR ?= {
+		var:sb_gaza_client_scope ?= prev
+		has_variable = sb_gaza_funding_var
+		sb_gaza_can_ship = yes
+	}
+}
+
+sb_gaza_can_interdict = {
+	in_default = no
+	sb_gaza_available_funds >= 100
+}

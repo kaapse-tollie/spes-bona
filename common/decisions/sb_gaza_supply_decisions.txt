@@ -1,0 +1,24 @@
+﻿sb_gaza_fund_rival = {
+	is_shown = {
+		has_variable = sb_gaza_client_scope
+		NOT = { has_variable = sb_gaza_funding_var }
+		var:sb_gaza_client_scope ?= { sb_gaza_succession_actions_live = yes }
+	}
+	possible = {
+		custom_tooltip = { text = sb_gaza_can_ship_tt hidden_trigger = { sb_gaza_can_ship = yes } }
+	}
+	when_taken = {
+		if = { limit = { sb_gaza_can_ship = yes } set_variable = sb_gaza_funding_var }
+	}
+	ai_chance = { value = 0 }
+}
+
+sb_gaza_end_funding = {
+	is_shown = { has_variable = sb_gaza_funding_var }
+	possible = { always = yes }
+	when_taken = {
+		remove_variable = sb_gaza_funding_var
+		var:sb_gaza_client_scope ?= { remove_variable = sb_gaza_interdict_var }
+	}
+	ai_chance = { value = 0 }
+}

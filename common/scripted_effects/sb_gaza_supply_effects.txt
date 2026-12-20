@@ -1,0 +1,96 @@
+﻿# Gaza owns the succession clock. Keep Lisbon's answer tied to these brothers.
+sb_gaza_offer_sponsorship = {
+	if = {
+		limit = {
+			NOT = { has_variable = sb_gaza_supply_offer_var }
+			sb_gaza_portuguese_border = yes
+			sb_gaza_succession_actions_live = yes
+		}
+		set_variable = { name = sb_gaza_supply_offer_var value = 1 }
+		save_scope_as = sb_gaza_court
+		sb_gaza_save_contenders = yes
+		c:POR = { trigger_event = { id = sb_gaza_succession.120 popup = yes } }
+	}
+}
+
+# Only a paid shipment counts. Record it before the added progress can install the rival.
+sb_gaza_supply_month = {
+	if = {
+		limit = { c:POR ?= { var:sb_gaza_client_scope ?= prev } }
+		c:POR = {
+			if = {
+				limit = { sb_gaza_can_ship = no }
+				remove_variable = sb_gaza_funding_var
+			}
+			else_if = { limit = { is_ai = yes } set_variable = sb_gaza_funding_var }
+		}
+		if = {
+			limit = { sb_gaza_receiving_shipments = yes }
+			c:POR = {
+				add_treasury = -750
+				set_variable = sb_gaza_shipped_var
+			}
+			if = {
+				limit = { has_variable = sb_gaza_interdict_var sb_gaza_can_interdict = yes }
+				add_treasury = -100
+				change_relations = { country = c:POR value = -1 }
+				sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = 0.25 }
+			}
+			else = {
+				remove_variable = sb_gaza_interdict_var
+				sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = 0.50 }
+			}
+		}
+		else = { remove_variable = sb_gaza_interdict_var }
+	}
+}
+
+# Mobilisation ends deliveries but preserves the paid commitment through the split.
+sb_gaza_stop_shipments = {
+	remove_variable = sb_gaza_interdict_var
+	c:POR ?= {
+		if = { limit = { var:sb_gaza_client_scope ?= prev } remove_variable = sb_gaza_funding_var }
+	}
+}
+
+# Only the confirmed victor may fulfil the promise. A faction leader is not a winner.
+sb_gaza_reward_sponsor = {
+	if = {
+		limit = {
+			OR = { var:sb_gaza_102_resolved_var ?= 3 var:sb_gaza_102_resolved_var ?= 8 }
+			exists = scope:sb_gaza_rival
+			ruler ?= scope:sb_gaza_rival
+			c:POR ?= {
+				is_country_alive = yes
+				has_variable = sb_gaza_shipped_var
+				var:sb_gaza_backed_prince_scope ?= scope:sb_gaza_rival
+				OR = {
+					var:sb_gaza_client_scope ?= prev
+					AND = {
+						exists = prev.var:sb_gaza_dynastic_opponent_scope
+						var:sb_gaza_client_scope ?= prev.var:sb_gaza_dynastic_opponent_scope
+					}
+				}
+			}
+		}
+		c:POR = {
+			remove_variable = sb_gaza_shipped_var
+			add_involvement = { strategic_region = sr:region_southern_africa value = 1000 }
+			add_involvement = { strategic_region = sr:region_east_africa value = 1000 }
+		}
+	}
+}
+
+sb_gaza_clear_sponsorship = {
+	remove_variable = sb_gaza_supply_offer_var
+	remove_variable = sb_gaza_interdict_var
+	c:POR ?= {
+		if = {
+			limit = { var:sb_gaza_client_scope ?= prev }
+			remove_variable = sb_gaza_client_scope
+			remove_variable = sb_gaza_backed_prince_scope
+			remove_variable = sb_gaza_funding_var
+			remove_variable = sb_gaza_shipped_var
+		}
+	}
+}

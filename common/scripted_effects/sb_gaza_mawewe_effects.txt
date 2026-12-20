@@ -1,0 +1,61 @@
+﻿# Character scope, after the transfer. Refuge does not make Mawewe the Swazi heir.
+sb_gaza_receive_mawewe = {
+	sb_gaza_retain_prince = yes
+	set_variable = sb_gaza_swazi_refugee_var
+	save_scope_as = sb_gaza_mawewe
+	owner = {
+		if = {
+			limit = { exists = capital }
+			set_variable = { name = sb_gaza_followers_source_scope value = scope:sb_gaza_refuge_source days = 7 }
+			if = {
+				limit = { exists = scope:sb_gaza_refuge_source.var:sb_gaza_dynastic_opponent_scope }
+				set_variable = { name = sb_gaza_followers_opponent_scope value = scope:sb_gaza_refuge_source.var:sb_gaza_dynastic_opponent_scope days = 7 }
+			}
+			sb_gaza_settle_mawewe_followers = yes
+		}
+		trigger_event = { id = sb_gaza_succession.121 popup = yes }
+	}
+}
+
+# Keep the two sides on the host through native reunion. Never draw from Portugal's share.
+sb_gaza_settle_mawewe_followers = {
+	if = {
+		limit = {
+			var:sb_gaza_followers_source_scope ?= { is_country_alive = yes }
+			var:sb_gaza_followers_opponent_scope ?= { is_country_alive = yes has_state_in_state_region = STATE_LOURENCO_MARQUES }
+		}
+		trigger_event = { on_action = sb_gaza_recheck_mawewe_followers days = 1 }
+	}
+	else = {
+		if = {
+			limit = { var:sb_gaza_followers_source_scope ?= { is_country_alive = yes } }
+			var:sb_gaza_followers_source_scope = { save_temporary_scope_as = sb_gaza_departure }
+		}
+		else_if = {
+			# A winning uprising can be folded back into its original country.
+			limit = {
+				var:sb_gaza_followers_opponent_scope ?= {
+					is_country_alive = yes
+					sb_gaza_is_gaza_origin = yes
+					var:sb_gaza_102_resolved_var ?= 3
+				}
+			}
+			var:sb_gaza_followers_opponent_scope = { save_temporary_scope_as = sb_gaza_departure }
+		}
+		remove_variable = sb_gaza_followers_source_scope
+		remove_variable = sb_gaza_followers_opponent_scope
+		if = {
+			limit = { exists = capital exists = scope:sb_gaza_departure }
+			capital = { save_temporary_scope_as = sb_gaza_refuge_capital }
+			scope:sb_gaza_departure = {
+				every_scope_state = {
+					limit = { state_region = s:STATE_LOURENCO_MARQUES }
+					every_scope_pop = {
+						limit = { OR = { culture = cu:shangaan culture = cu:shangaan_tsonga } }
+						move_partial_pop = { state = scope:sb_gaza_refuge_capital population_ratio = 0.02 }
+					}
+				}
+			}
+		}
+	}
+}

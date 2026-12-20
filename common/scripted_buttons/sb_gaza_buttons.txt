@@ -210,27 +210,41 @@ sb_gaza_succession_tributaries_button = {
 sb_gaza_succession_interdict_patron_button = {
 	name = sb_gaza_succession_interdict_patron_button
 	desc = sb_gaza_succession_interdict_patron_button_desc
-	visible = { sb_gaza_succession_actions_live = yes sb_gaza_has_patron = yes }
-	cooldown = { months = 24 }
-
+	visible = {
+		sb_gaza_receiving_shipments = yes
+		NOT = { has_variable = sb_gaza_interdict_var }
+	}
+	possible = {
+		custom_tooltip = { text = sb_gaza_can_interdict_tt hidden_trigger = { sb_gaza_can_interdict = yes } }
+	}
 	effect = {
 		if = {
-			limit = { sb_gaza_muzila_has_backing = yes }
-			change_relations = { country = c:POR value = -20 }
+			limit = { sb_gaza_receiving_shipments = yes sb_gaza_can_interdict = yes }
+			custom_tooltip = sb_gaza_succession_interdict_patron_button_tt
+			hidden_effect = { set_variable = sb_gaza_interdict_var }
 		}
-		else_if = {
-			limit = { sb_gaza_has_patron = yes }
-			change_relations = { country = c:SWZ value = -20 }
-		}
-		add_modifier = { name = sb_gaza_interdict_patron months = 24 }
-		custom_tooltip = sb_gaza_succession_interdict_patron_button_tt
-		hidden_effect = { sb_gaza_shift_bars = { SUPPRESSION = 0 PERIL = -18 } }
 	}
-
 	ai_chance = {
 		value = 0
 		if = {
 			limit = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" >= 40 } }
+			add = 60
+		}
+	}
+}
+
+sb_gaza_succession_end_interdiction_button = {
+	name = sb_gaza_succession_end_interdiction_button
+	desc = sb_gaza_succession_end_interdiction_button_desc
+	visible = { sb_gaza_succession_actions_live = yes has_variable = sb_gaza_interdict_var }
+	effect = {
+		custom_tooltip = sb_gaza_succession_end_interdiction_button_tt
+		hidden_effect = { remove_variable = sb_gaza_interdict_var }
+	}
+	ai_chance = {
+		value = 0
+		if = {
+			limit = { je:je_sb_gaza_succession ?= { "scripted_bar_progress(sb_gaza_succession_peril_bar)" < 25 } }
 			add = 60
 		}
 	}

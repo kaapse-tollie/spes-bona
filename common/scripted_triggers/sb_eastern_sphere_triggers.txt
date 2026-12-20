@@ -233,6 +233,7 @@ sb_gaza_legacy_contest = {
 	}
 }
 
+# Compatibility for pre-journal .101 popups only.
 sb_gaza_muzila_has_backing = {
 	var:sb_gaza_rival_scope ?= { has_template = GZA_mzila }
 	c:POR ?= { is_country_alive = yes has_state_in_state_region = STATE_LOURENCO_MARQUES }
@@ -255,13 +256,11 @@ sb_gaza_challenge_live = {
 		sb_gaza_legacy_contest = yes
 		AND = {
 			sb_gaza_succession_actions_live = yes
-			has_variable = sb_gaza_101_fired_var
-			scope:sb_gaza_patron_crisis ?= this
-			sb_gaza_has_patron = yes
-			OR = {
-				AND = { sb_gaza_muzila_has_backing = yes scope:sb_gaza_backer ?= c:POR }
-				AND = { sb_gaza_muzila_has_backing = no scope:sb_gaza_backer ?= c:SWZ }
-			}
+			var:sb_gaza_101_fired_var ?= 1
+			exists = scope:sb_gaza_rival
+			exists = scope:sb_gaza_incumbent
+			var:sb_gaza_rival_scope ?= scope:sb_gaza_rival
+			var:sb_gaza_incumbent_scope ?= scope:sb_gaza_incumbent
 		}
 	}
 }

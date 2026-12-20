@@ -1,0 +1,60 @@
+﻿namespace = sb_gaza_succession
+
+sb_gaza_succession.121 = {
+	type = country_event
+	placement = root
+	title = sb_gaza_succession.121.t
+	desc = sb_gaza_succession.121.d
+	flavor = sb_gaza_succession.121.f
+	gui_window = event_window_1char_tabloid
+	left_icon = scope:sb_gaza_mawewe
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:SWZ
+		scope:sb_gaza_mawewe ?= {
+			has_variable = sb_gaza_swazi_refugee_var
+			is_character_alive = yes
+			owner = root
+		}
+	}
+	cancellation_trigger = {
+		NOT = { scope:sb_gaza_mawewe ?= { is_character_alive = yes owner = root } }
+	}
+
+	option = {
+		name = sb_gaza_succession.121.a
+		default_option = yes
+		custom_tooltip = sb_gaza_succession.121.a.tt
+	}
+}
+
+sb_gaza_succession.122 = {
+	type = country_event
+	placement = root
+	title = sb_gaza_succession.122.t
+	desc = sb_gaza_succession.122.d
+	flavor = sb_gaza_succession.122.f
+	gui_window = event_window_1char_tabloid
+	left_icon = scope:sb_gaza_mawewe
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once = yes
+
+	trigger = {
+		country_definition = cd:SWZ
+		ruler ?= scope:sb_gaza_mawewe
+		ruler = { has_template = GZA_mawewe }
+	}
+	cancellation_trigger = { NOT = { ruler ?= scope:sb_gaza_mawewe } }
+
+	option = {
+		name = sb_gaza_succession.122.a
+		default_option = yes
+		custom_tooltip = sb_gaza_succession.122.a.tt
+	}
+}

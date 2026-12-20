@@ -38,6 +38,7 @@ sb_gaza_clear_endorsement = {
 
 # Leave only the permanent accession and settlement receipts and any earned aftermath.
 sb_gaza_succession_cleanup = {
+	sb_gaza_clear_sponsorship = yes
 	var:sb_gaza_soshangane_scope ?= { sb_gaza_release_founder = yes }
 	sb_gaza_clear_endorsement = yes
 	if = {
@@ -45,7 +46,6 @@ sb_gaza_succession_cleanup = {
 		if = { limit = { has_modifier = sb_gaza_indunas } remove_modifier = sb_gaza_indunas }
 		if = { limit = { has_modifier = sb_gaza_indunas_legitimacy } remove_modifier = sb_gaza_indunas_legitimacy }
 		if = { limit = { has_modifier = sb_gaza_tributaries } remove_modifier = sb_gaza_tributaries }
-		if = { limit = { has_modifier = sb_gaza_interdict_patron } remove_modifier = sb_gaza_interdict_patron }
 		if = { limit = { has_modifier = sb_gaza_fortifying } remove_modifier = sb_gaza_fortifying }
 		if = { limit = { has_modifier = sb_gaza_compromise } remove_modifier = sb_gaza_compromise }
 	}
@@ -199,6 +199,7 @@ sb_gaza_open_succession = {
 			}
 			else = { sb_gaza_shift_bars = { SUPPRESSION = 10 PERIL = 25 } }
 			remove_variable = sb_gaza_founder_preference_var
+			sb_gaza_offer_sponsorship = yes
 		}
 		else = {
 			remove_variable = sb_gaza_succession_rework_var
@@ -228,7 +229,7 @@ sb_gaza_save_contenders = {
 	var:sb_gaza_rival_scope ?= { save_scope_as = sb_gaza_rival }
 }
 
-# Each month is visited once. Reserve four separate incident dates.
+# Resolve domestic drift before charging for supplies. Each incident has its own date.
 sb_gaza_succession_monthly = {
 	if = {
 		limit = { has_variable = sb_gaza_dynastic_war_active_var }
@@ -244,22 +245,18 @@ sb_gaza_succession_monthly = {
 		sb_gaza_check_peril = yes
 		if = {
 			limit = { sb_gaza_succession_actions_live = yes }
+			sb_gaza_offer_sponsorship = yes
+			sb_gaza_supply_month = yes
+		}
+		if = {
+			limit = { sb_gaza_succession_actions_live = yes }
 			change_variable = { name = sb_gaza_succession_month_var add = 1 }
 			if = { limit = { var:sb_gaza_succession_month_var >= 48 } sb_gaza_start_dynastic_war_prep = yes }
 			else_if = { limit = { var:sb_gaza_succession_month_var = 4 } trigger_event = { id = sb_gaza_succession.110 popup = yes } }
 			else_if = { limit = { var:sb_gaza_succession_month_var = 12 } trigger_event = { id = sb_gaza_succession.111 popup = yes } }
+			else_if = { limit = { var:sb_gaza_succession_month_var = 24 } trigger_event = { id = sb_gaza_succession.101 popup = yes } }
 			else_if = { limit = { var:sb_gaza_succession_month_var = 28 } trigger_event = { id = sb_gaza_succession.112 popup = yes } }
 			else_if = { limit = { var:sb_gaza_succession_month_var = 40 } trigger_event = { id = sb_gaza_succession.113 popup = yes } }
-			else_if = {
-				limit = {
-					var:sb_gaza_succession_month_var >= 18
-					var:sb_gaza_succession_month_var <= 32
-					sb_gaza_has_patron = yes
-					NOT = { has_variable = sb_gaza_101_fired_var }
-				}
-				save_scope_as = sb_gaza_patron_crisis
-				trigger_event = { id = sb_gaza_succession.101 popup = yes }
-			}
 		}
 	}
 }
@@ -305,6 +302,7 @@ sb_gaza_check_peril = {
 
 # Only an unresolved contest can advance the country clock to month 48.
 sb_gaza_start_dynastic_war_prep = {
+	sb_gaza_stop_shipments = yes
 	set_variable = sb_gaza_dynastic_war_prep_var
 	set_variable = { name = sb_gaza_mobilisation_month_var value = 0 }
 	sb_gaza_mobilise_claimant = yes
@@ -565,7 +563,13 @@ sb_gaza_clear_mobilisation = {
 # Character scope. A defeated ruler must leave office before changing countries.
 sb_gaza_flee = {
 	if = {
-		limit = { is_character_alive = yes }
+		limit = {
+			is_character_alive = yes
+			trigger_if = {
+				limit = { has_template = GZA_mawewe }
+				exists = scope:sb_gaza_refuge_source
+			}
+		}
 		if = { limit = { is_in_void = yes } free_character_from_void = yes }
 		if = { limit = { is_interest_group_leader = yes } remove_as_interest_group_leader = yes }
 		if = {
@@ -575,9 +579,13 @@ sb_gaza_flee = {
 		if = { limit = { has_role_of_type = ruler } remove_character_role = ruler }
 		if = { limit = { has_role_of_type = heir } remove_character_role = heir }
 		if = {
-			limit = { has_template = GZA_mawewe c:SWZ ?= { is_country_alive = yes is_subject = no } }
+			limit = { has_template = GZA_mawewe c:SWZ ?= { is_country_alive = yes } }
 			if = { limit = { is_in_exile_pool = yes } free_from_exile_effect = yes }
 			transfer_character = c:SWZ
+			if = {
+				limit = { owner ?= c:SWZ is_in_exile_pool = no }
+				sb_gaza_receive_mawewe = yes
+			}
 		}
 		else_if = {
 			limit = { has_template = GZA_mzila c:POR ?= { is_country_alive = yes has_state_in_state_region = STATE_LOURENCO_MARQUES } }
@@ -628,11 +636,6 @@ sb_gaza_resolve_succession = {
 		if = {
 			limit = { has_variable = sb_gaza_102_resolved_var var:sb_gaza_102_resolved_var <= 3 }
 			if = {
-				limit = { var:sb_gaza_102_resolved_var = 3 }
-				scope:sb_gaza_incumbent ?= { sb_gaza_flee = yes }
-			}
-			else = { scope:sb_gaza_rival ?= { sb_gaza_flee = yes } }
-			if = {
 				limit = {
 					OR = {
 						var:sb_gaza_102_resolved_var = 1
@@ -643,8 +646,18 @@ sb_gaza_resolve_succession = {
 						}
 					}
 				}
+				save_scope_as = sb_gaza_refuge_source
 				add_modifier = { name = sb_gaza_throne_settled months = 24 }
+				if = {
+					limit = { has_variable = sb_gaza_dynastic_war_active_var }
+					var:sb_gaza_candidate_scope = { add_modifier = { name = sb_gaza_civil_war_victor } }
+				}
 			}
+			if = {
+				limit = { var:sb_gaza_102_resolved_var = 3 }
+				scope:sb_gaza_incumbent ?= { sb_gaza_flee = yes }
+			}
+			else = { scope:sb_gaza_rival ?= { sb_gaza_flee = yes } }
 		}
 		else_if = {
 			limit = { var:sb_gaza_102_resolved_var ?= 8 }
@@ -653,6 +666,7 @@ sb_gaza_resolve_succession = {
 			if = {
 				limit = { ruler ?= scope:sb_gaza_rival }
 				scope:sb_gaza_rival = { cleanup_ruler_character_roles = yes }
+				save_scope_as = sb_gaza_refuge_source
 				scope:sb_gaza_incumbent ?= { sb_gaza_flee = yes }
 				sb_gaza_succession_unrest = { AMOUNT = 0.05 }
 				if = { limit = { has_modifier = sb_gaza_compromise } remove_modifier = sb_gaza_compromise }
@@ -677,6 +691,7 @@ sb_gaza_resolve_succession = {
 			add_treasury = sb_gaza_succession_payment
 			add_modifier = { name = sb_gaza_compromise months = 36 }
 		}
+		sb_gaza_reward_sponsor = yes
 		var:sb_gaza_dynastic_opponent_scope ?= { sb_gaza_succession_cleanup = yes }
 		sb_gaza_succession_cleanup = yes
 		if = {

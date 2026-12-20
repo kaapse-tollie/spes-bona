@@ -1,0 +1,35 @@
+﻿on_ruler_selected = { on_actions = { sb_gaza_on_mawewe_accession } }
+
+sb_gaza_recheck_mawewe_followers = {
+	trigger = {
+		country_definition = cd:SWZ
+		is_country_alive = yes
+		OR = {
+			has_variable = sb_gaza_followers_source_scope
+			has_variable = sb_gaza_followers_opponent_scope
+		}
+	}
+	effect = { sb_gaza_settle_mawewe_followers = yes }
+}
+
+# The incoming ruler owns the receipt. An interest group leadership change is insufficient.
+sb_gaza_on_mawewe_accession = {
+	trigger = {
+		has_variable = sb_gaza_swazi_refugee_var
+		has_template = GZA_mawewe
+		is_character_alive = yes
+		is_ruler_of_own_country = yes
+		owner ?= { country_definition = cd:SWZ is_country_alive = yes }
+	}
+	effect = {
+		remove_variable = sb_gaza_swazi_refugee_var
+		save_scope_as = sb_gaza_mawewe
+		owner = {
+			if = {
+				limit = { NOT = { has_claim = s:STATE_LOURENCO_MARQUES } }
+				s:STATE_LOURENCO_MARQUES = { add_claim = c:SWZ }
+			}
+			trigger_event = { id = sb_gaza_succession.122 popup = yes }
+		}
+	}
+}
