@@ -246,6 +246,13 @@ class SouthernAfricanHistory(unittest.TestCase):
                 self.assertEqual(["tsonga"] if owner == "SWZ" else [],
                                  [p["culture"] for p in pops if p.get("pop_type") == "slaves"])
 
+    def test_ndebele_start_with_only_eastern_transvaal_as_a_homeland(self):
+        states = statements(read(ROOT / "common/history/states/00_states.txt"))
+        self.assertEqual(["s:STATE_EAST_TRANSVAAL"], [
+            region for region, _, body in states
+            for key, _, culture in body if key == "add_homeland" and culture == "cu:ndebele"
+        ])
+
     def test_ndebele_homeland_requires_an_mtb_destination_in_zambezi(self):
         states = read(ROOT / "common/history/states/00_states.txt")
         initial = [v for k, _, v in statements(child(states, "s:STATE_ZAMBEZI")) if k == "add_homeland"]

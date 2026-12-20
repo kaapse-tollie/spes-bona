@@ -95,7 +95,7 @@ class CompatibilityTests(unittest.TestCase):
     def test_custom_levies_grant_the_approved_flat_bonuses(self):
         for filename, key, bonuses in (
             ("03_sb_amabutho_system.txt", "law_sb_amabutho_system", ("15", "2", "5")),
-            ("04_sb_chiefly_levy.txt", "law_sb_chiefly_levy", ("10", "1", "1.5")),
+            ("04_sb_chiefly_levy.txt", "law_sb_chiefly_levy", ("10", "1", "2.5")),
         ):
             with self.subTest(law=key):
                 law = find_object(read(ROOT, "common/laws/" + filename), key)
@@ -106,9 +106,11 @@ class CompatibilityTests(unittest.TestCase):
     @unittest.skipIf(GAME is None, "Victoria 3 game root unavailable")
     def test_state_history_preserves_every_regional_block_and_inherits_the_native_changes(self):
         sb, native = history_blocks(ROOT), history_blocks(GAME)
-        # A1 homelands and the Ndebele homeland deferred until Mzilikazi's retreat.
+        # A1 homelands, the Ndebele start in Eastern Transvaal and their later retreat.
         preserved = COVERAGE["state_history"]["preserved_sb_history_block_sha256"] | {
             "STATE_MOCAMBIQUE": "45374d30c950b4748537d129eec993b814043234ff858c3de1d2c6eb3706aeaf",
+            "STATE_NORTHERN_TRANSVAAL": "a098fc72f34fc227cde72fe2dcc840cb1b8024bbf62716c8111a3687ae042fdd",
+            "STATE_TRANSVAAL": "9386d346ea316634d39ddd111fa65bf37b977e7a8e7f0095e07e3b8b9049fbc4",
             "STATE_ZAMBEZI": "567acbdc4b1b3c72d9d3450e88ffcc6d773738f85086cf16cd5130b87e6cd590",
             "STATE_ZAMBEZIA": "08616a0f7e9899b81e2c04c8f1af256a161d211183a2b8bf3ff3804e8dc4e66d",
             "STATE_ZAMBIA": "72d198328a940a1f3c1876970a28af300bfa68e3fcb6ba3674bdf0d74df5bdee",

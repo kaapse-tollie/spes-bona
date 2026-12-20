@@ -109,7 +109,7 @@ class ReformGateTests(unittest.TestCase):
     def test_customary_army_laws_grant_flat_political_strength(self):
         for filename, key, officers, soldiers, aristocrats in (
             ('03_sb_amabutho_system.txt', 'law_sb_amabutho_system', '15', '2', '5'),
-            ('04_sb_chiefly_levy.txt', 'law_sb_chiefly_levy', '10', '1', '1.5'),
+            ('04_sb_chiefly_levy.txt', 'law_sb_chiefly_levy', '10', '1', '2.5'),
         ):
             with self.subTest(law=key):
                 law = find_object(read(ROOT, 'common/laws/' + filename), key)
