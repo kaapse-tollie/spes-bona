@@ -1,0 +1,193 @@
+﻿# All callers are decisions or the founder's journal. The live country
+# grouping in each tooltip identifies the partner even after a name change.
+sb_mza_display_union = {
+	if = {
+		limit = { NOT = { has_journal_entry = je_sb_mza_union } }
+		every_country = {
+			limit = { sb_mza_opening_blocker = yes }
+			custom_tooltip = sb_mza_subjection_needed_tt
+		}
+	}
+	else = {
+		every_country = {
+			limit = {
+				is_country_alive = yes
+				NOT = { this = root }
+				NOT = { is_country_type = decentralized }
+			}
+			if = {
+				limit = { sb_mza_required_partner = yes }
+				if = {
+					limit = { sb_is_annexable_level_one_subject_of_root = no }
+					custom_tooltip = sb_mza_level_needed_tt
+				}
+				else_if = {
+					limit = { liberty_desire > 25 }
+					custom_tooltip = sb_mza_loyalty_needed_tt
+				}
+			}
+			else_if = {
+				limit = { sb_mza_holds_core_land = yes }
+				custom_tooltip = sb_mza_foreign_land_tt
+			}
+		}
+		every_decentralized_country = {
+			limit = { is_country_alive = yes }
+			if = {
+				limit = { sb_mza_uplift_target = yes }
+				custom_tooltip = sb_mza_uplift_needed_tt
+			}
+			else_if = {
+				limit = { sb_mza_required_partner = yes }
+				custom_tooltip = sb_mza_level_needed_tt
+			}
+			else_if = {
+				limit = { sb_mza_holds_core_land = yes }
+				custom_tooltip = sb_mza_foreign_land_tt
+			}
+		}
+	}
+	if = {
+		limit = { country_definition = cd:NGN }
+		custom_tooltip = sb_mza_form_mzansi_tt
+	}
+	else_if = {
+		limit = { country_definition = cd:STA }
+		custom_tooltip = sb_mza_form_borwa_tt
+	}
+}
+
+sb_mza_uplift = {
+	if = {
+		limit = { sb_mza_can_uplift = { TAG = $TAG$ } }
+		c:$TAG$ ?= {
+			if = {
+				limit = { country_definition = cd:XHO }
+				sb_nguni_centralize_xhosa_client = yes
+			}
+			else = { sb_nguni_centralize_client = yes }
+
+			sb_mza_retire_trek_opener = yes
+		}
+	}
+}
+
+# Target scope. If Oranje disappeared before the opener, retire its
+# reservation and the monthly retry only after the client pact succeeded.
+sb_mza_retire_trek_opener = {
+	if = {
+		limit = {
+			country_definition = cd:MTB
+			is_direct_subject_of = root
+			NOT = { has_variable = sb_ndebele_opening_play_fired }
+		}
+		set_variable = sb_ndebele_opening_play_fired
+		if = {
+			limit = { has_variable = sb_great_trek_opening_event_reserved_var }
+			remove_variable = sb_great_trek_opening_event_reserved_var
+		}
+	}
+}
+
+# State region scope. Existing merged and unrelated homelands survive.
+sb_mza_replace_homeland = {
+	if = {
+		limit = { is_homeland = cu:$FROM$ }
+		if = {
+			limit = { NOT = { is_homeland = cu:$TO$ } }
+			add_homeland = cu:$TO$
+		}
+		remove_homeland = cu:$FROM$
+	}
+}
+
+sb_mza_synthesis = {
+	if = {
+		limit = { NOT = { country_has_primary_culture = cu:nguni } }
+		add_primary_culture = cu:nguni
+	}
+	if = {
+		limit = { NOT = { country_has_primary_culture = cu:sotho_tswana } }
+		add_primary_culture = cu:sotho_tswana
+	}
+	every_primary_culture = {
+		limit = { NOR = { this = cu:nguni this = cu:sotho_tswana } }
+		root = { remove_primary_culture = prev }
+	}
+
+	every_scope_state = {
+		state_region = {
+			if = {
+				limit = { NOT = { any_scope_state = { owner = { NOT = { this = root } } } } }
+				sb_mza_replace_homeland = { FROM = sotho TO = sotho_tswana }
+				sb_mza_replace_homeland = { FROM = pedi TO = sotho_tswana }
+				sb_mza_replace_homeland = { FROM = tswana TO = sotho_tswana }
+				sb_mza_replace_homeland = { FROM = zulu TO = nguni }
+				sb_mza_replace_homeland = { FROM = swazi TO = nguni }
+				sb_mza_replace_homeland = { FROM = xhosa TO = nguni }
+				sb_mza_replace_homeland = { FROM = ndebele TO = nguni }
+				sb_mza_replace_homeland = { FROM = shangaan TO = nguni }
+				sb_mza_replace_homeland = { FROM = shangaan_tsonga TO = nguni }
+				sb_mza_replace_homeland = { FROM = ngoni TO = nguni }
+			}
+		}
+	}
+
+	if = {
+		limit = {
+			has_variable = sb_mza_founder_var
+			var:sb_mza_founder_var = cd:NGN
+		}
+		every_scope_pop = {
+			limit = {
+				OR = {
+					culture = cu:sotho
+					culture = cu:pedi
+					culture = cu:tswana
+				}
+			}
+			change_pop_culture = { target = cu:sotho_tswana value = 0.01 }
+		}
+	}
+	else_if = {
+		limit = {
+			has_variable = sb_mza_founder_var
+			var:sb_mza_founder_var = cd:STA
+		}
+		every_scope_pop = {
+			limit = {
+				OR = {
+					culture = cu:zulu
+					culture = cu:swazi
+					culture = cu:xhosa
+					culture = cu:ndebele
+					culture = cu:shangaan
+					culture = cu:shangaan_tsonga
+					culture = cu:ngoni
+				}
+			}
+			change_pop_culture = { target = cu:nguni value = 0.01 }
+		}
+	}
+
+	if = {
+		limit = { has_modifier = sb_ngn_birth_of_new_nation }
+		remove_modifier = sb_ngn_birth_of_new_nation
+	}
+	if = {
+		limit = { has_modifier = sb_sta_birth_of_new_nation }
+		remove_modifier = sb_sta_birth_of_new_nation
+	}
+	add_modifier = { name = sb_mza_birth_of_new_nation years = 10 }
+}
+
+sb_mza_form_union = {
+	# Record the immediate founder, even if the country was previously Gaza.
+	set_variable = { name = sb_mza_founder_var value = country_definition }
+	every_direct_subject = {
+		limit = { sb_mza_joins_union = yes }
+		root = { annex = prev }
+	}
+	change_tag = MZA
+	sb_mza_synthesis = yes
+}

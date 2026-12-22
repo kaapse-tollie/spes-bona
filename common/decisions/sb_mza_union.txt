@@ -1,0 +1,150 @@
+﻿sb_mza_uplift_pdi = {
+	is_shown = { sb_mza_shows_uplift = { TAG = PDI } }
+	possible = { sb_mza_can_uplift = { TAG = PDI } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = PDI } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_tsw = {
+	is_shown = { sb_mza_shows_uplift = { TAG = TSW } }
+	possible = { sb_mza_can_uplift = { TAG = TSW } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = TSW } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_vnd = {
+	is_shown = { sb_mza_shows_uplift = { TAG = VND } }
+	possible = { sb_mza_can_uplift = { TAG = VND } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = VND } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_tso = {
+	is_shown = { sb_mza_shows_uplift = { TAG = TSO } }
+	possible = { sb_mza_can_uplift = { TAG = TSO } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = TSO } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_mnc = {
+	is_shown = { sb_mza_shows_uplift = { TAG = MNC } }
+	possible = { sb_mza_can_uplift = { TAG = MNC } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = MNC } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_mtp = {
+	is_shown = { sb_mza_shows_uplift = { TAG = MTP } }
+	possible = { sb_mza_can_uplift = { TAG = MTP } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = MTP } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_msh = {
+	is_shown = { sb_mza_shows_uplift = { TAG = MSH } }
+	possible = { sb_mza_can_uplift = { TAG = MSH } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = MSH } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_mtb = {
+	is_shown = { sb_mza_shows_uplift = { TAG = MTB } }
+	possible = { sb_mza_can_uplift = { TAG = MTB } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = MTB } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_xho = {
+	is_shown = { sb_mza_shows_uplift = { TAG = XHO } }
+	possible = { sb_mza_can_uplift = { TAG = XHO } }
+	when_taken = {
+		custom_tooltip = sb_nguni_uplift_xho_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = XHO } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_msk = {
+	is_shown = { sb_mza_shows_uplift = { TAG = MSK } }
+	possible = { sb_mza_can_uplift = { TAG = MSK } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = MSK } }
+	}
+	ai_chance = { value = 100 }
+}
+
+sb_mza_uplift_ngi = {
+	is_shown = { sb_mza_shows_uplift = { TAG = NGI } }
+	possible = { sb_mza_can_uplift = { TAG = NGI } }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_effect_tt
+		hidden_effect = { sb_mza_uplift = { TAG = NGI } }
+	}
+	ai_chance = { value = 100 }
+}
+
+# New or released countries may also be eligible through a current primary.
+sb_mza_uplift_others = {
+	is_shown = {
+		sb_mza_journal_open = yes
+		any_decentralized_country = { sb_mza_additional_target = yes }
+	}
+	possible = { sb_mza_can_uplift_others = yes }
+	when_taken = {
+		custom_tooltip = sb_mza_uplift_others_effect_tt
+		hidden_effect = {
+			if = {
+				limit = { sb_mza_can_uplift_others = yes }
+				every_decentralized_country = {
+					limit = {
+						sb_mza_additional_target = yes
+						sb_mza_at_peace = yes
+					}
+					sb_nguni_centralize_client = yes
+				}
+			}
+		}
+	}
+	ai_chance = { value = 100 }
+}
+
+# Show the individual blockers even before the journal opens.
+sb_mza_form = {
+	is_shown = { sb_mza_founder = yes }
+	possible = { sb_mza_can_form = yes }
+	when_taken = {
+		show_as_tooltip = { sb_mza_display_union = yes }
+		hidden_effect = {
+			if = {
+				limit = { sb_mza_can_form = yes }
+				sb_mza_form_union = yes
+			}
+		}
+	}
+	ai_chance = { value = 100 }
+}

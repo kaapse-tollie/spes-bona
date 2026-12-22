@@ -148,6 +148,8 @@ class GazaRuntime(PatchRuntime):
         return movement
 
     def ref(self, key, scope, prev=None):
+        if key.startswith(('cd:', 'movement_type:')):
+            return key
         if key == 'root':
             return self.scopes['root']
         if key == 'je:' + SUCCESSION_JE:
@@ -156,8 +158,6 @@ class GazaRuntime(PatchRuntime):
             return self.bars[key.split('(')[1].split(')')[0]]
         if key.startswith('"scripted_bar_progress('):
             return scope[key.split('(')[1].split(')')[0]]
-        if key.startswith('movement_type:'):
-            return key
         if key == 'state_region':
             return self.refs[scope['state_region']]
         if key.startswith('local_var:'):
@@ -2154,6 +2154,35 @@ class DynasticCrisisTests(GazaTestCase):
                 self.reply_portugal(rt, answer)
             self.assertNotIn('change_relations', rt.por)
             self.assertFalse(rt.por['vars'])
+
+    def test_gaza_dynasty_alone_keeps_the_contest_and_existing_shipment_schedule_in_mzansi(self):
+        for founder, inherited in product(('cd:NGN', 'cd:STA', None), (False, True)):
+            rt = self.accession(preference=0)
+            g = rt.country
+            self.offer_portugal(rt)
+            self.start_funding(rt)
+            rt.effect(field(SUCCESSION_BUTTONS['sb_gaza_succession_interdict_patron_button'], 'effect'), g)
+            rt.effect(SUPPLY_PULSE, g)
+            self.assertIn('sb_gaza_shipped_var', rt.por['vars'])
+            g['vars'][MONTH] = 23
+            g['id'] = 'MZA'
+            if founder:
+                g['vars']['sb_mza_founder_var'] = founder
+            if inherited:
+                g['vars']['sb_ngu_inherited_gza_content_var'] = 1
+            keep = founder == 'cd:NGN' and inherited
+            self.assertFalse(rt.condition(GATES['sb_gaza_is_gaza_origin'], g))
+            self.assertEqual(keep, rt.condition(GATES['sb_gaza_contest_live'], g))
+            self.assertEqual(not keep, rt.condition(field(direct(CRISIS, 'outcome')[-1], 'trigger'), g))
+            if keep:
+                rt.effect(SUPPLY_PULSE, g)
+                self.assertEqual(24, g['vars'][MONTH])
+                self.assertEqual('sb_gaza_succession.101', g['queue'][-1]['id'])
+                self.assertEqual((18500, 19800, 10.50), (rt.por['gold_reserves'], g['gold_reserves'], rt.bars[BARS[1]]))
+                self.assertIs(g['vars']['sb_gaza_rival_scope'], rt.por['vars']['sb_gaza_backed_prince_scope'])
+                self.assertIn('sb_gaza_interdict_var', g['vars'])
+                g['country_has_monarchy_law'] = False
+                self.assertTrue(rt.condition(field(direct(CRISIS, 'outcome')[-1], 'trigger'), g))
 
     def test_paid_shipments_and_interdiction_only_charge_active_months(self):
         start, stop = [SUCCESSION_BUTTONS['sb_gaza_succession_' + key + '_button']

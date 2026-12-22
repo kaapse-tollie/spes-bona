@@ -1,0 +1,341 @@
+﻿# Country scope throughout unless noted. ROOT is the prospective founder.
+sb_mza_founder = {
+	OR = {
+		country_definition = cd:NGN
+		country_definition = cd:STA
+	}
+	NOT = { c:MZA ?= { is_country_alive = yes } }
+}
+
+# A preview has the originating actor but no union or founder marker yet.
+sb_mza_is_borwa = {
+	OR = {
+		AND = {
+			country_definition = cd:MZA
+			var:sb_mza_founder_var ?= cd:STA
+		}
+		AND = {
+			country_definition = cd:STA
+			exists = scope:initiator
+			NOT = { exists = scope:target }
+			NOT = { scope:overlord ?= this }
+		}
+	}
+}
+
+sb_mza_journal_open = {
+	sb_mza_founder = yes
+	is_subject = no
+	has_journal_entry = je_sb_mza_union
+}
+
+sb_mza_southern_bantu = {
+	any_primary_culture = { has_discrimination_trait = tradition_southern_bantu }
+}
+
+# Check the live country type, including countries centralised by another power.
+sb_mza_centralised_neighbour = {
+	is_country_alive = yes
+	NOT = { this = root }
+	NOT = { is_country_type = decentralized }
+	sb_mza_southern_bantu = yes
+}
+
+sb_mza_opening_blocker = {
+	sb_mza_centralised_neighbour = yes
+	NOT = { is_direct_subject_of = root }
+}
+
+# The opposing kingdoms remain necessary even if they lose their original
+# territory. New tributaries are still required after their decision disappears.
+sb_mza_required_partner = {
+	is_country_alive = yes
+	NOT = { this = root }
+	OR = {
+		sb_mza_centralised_neighbour = yes
+		AND = {
+			root = { country_definition = cd:NGN }
+			OR = {
+				country_definition = cd:BST
+				country_definition = cd:STA
+				country_definition = cd:PDI
+				country_definition = cd:TSW
+			}
+		}
+		AND = {
+			root = { country_definition = cd:STA }
+			OR = {
+				country_definition = cd:ZUL
+				country_definition = cd:SWZ
+				country_definition = cd:GZA
+				country_definition = cd:NGN
+			}
+		}
+	}
+}
+
+sb_mza_joins_union = {
+	sb_mza_required_partner = yes
+	sb_is_annexable_level_one_subject_of_root = yes
+	liberty_desire <= 25
+}
+
+# State region scope. Ignore claims and occupation. Every actual split must
+# transfer on formation, including when a qualifying subject owns all of it.
+sb_mza_controls_region = {
+	any_scope_state = { always = yes }
+	NOT = {
+		any_scope_state = {
+			owner = {
+				NOT = { this = root }
+				sb_mza_joins_union = no
+			}
+		}
+	}
+}
+
+# Country scope for the formation preview. Include non-participants occupying
+# a required region even when they have no Southern Bantu primary.
+sb_mza_holds_core_land = {
+	OR = {
+		has_state_in_state_region = STATE_NATAL
+		has_state_in_state_region = STATE_ZULULAND
+		has_state_in_state_region = STATE_LOURENCO_MARQUES
+		has_state_in_state_region = STATE_VRYSTAAT
+		has_state_in_state_region = STATE_DRAKENSBERG
+		has_state_in_state_region = STATE_TRANSVAAL
+		has_state_in_state_region = STATE_NORTHERN_TRANSVAAL
+		has_state_in_state_region = STATE_EAST_TRANSVAAL
+		has_state_in_state_region = STATE_ZAMBEZI
+	}
+}
+
+# Use this same border predicate for offers and compulsory uplift. Temporary
+# diplomatic or local delays only affect whether an offer can be taken today.
+sb_mza_uplift_target = {
+	is_country_alive = yes
+	is_country_type = decentralized
+	is_subject = no
+	sb_mza_southern_bantu = yes
+	sb_has_land_connection_to_root = yes
+}
+
+# The older JE rewards continue to provide their own individual decisions.
+# Matabele needs a regional alternative if the Trek never takes it north.
+sb_mza_has_earlier_offer = {
+	OR = {
+		AND = {
+			root = { sb_can_use_sta_uplift_decisions = yes }
+			OR = {
+				country_definition = cd:TSW
+				country_definition = cd:PDI
+			}
+		}
+		AND = {
+			root = { sb_can_use_nguni_uplift_decisions = yes }
+			OR = {
+				country_definition = cd:NGI
+				country_definition = cd:XHO
+				country_definition = cd:MSK
+				AND = {
+					country_definition = cd:MTB
+					has_variable = sb_ndebele_opening_play_fired
+					has_state_in_state_region = STATE_ZAMBEZI
+				}
+			}
+		}
+	}
+}
+
+# Matabele scope. A back-down or peace can queue the delayed settlement
+# before the colonisation pact is visible. A held .002 must also finish.
+sb_mza_trek_settled = {
+	NOT = { has_variable = sb_great_trek_opening_launch_lease_var }
+	trigger_if = {
+		limit = { c:ORA ?= { is_country_alive = yes } }
+		has_variable = sb_ndebele_opening_play_fired
+		NOT = { has_variable = sb_great_trek_opening_event_reserved_var }
+		c:ORA = {
+			NOR = {
+				has_variable = sb_great_trek_opening_play_scope
+				has_variable = sb_great_trek_goal_accepted_pending_var
+				has_variable = sb_great_trek_outcome_delivery_pending_var
+				has_variable = sb_great_trek_outcome_delivery_queued_var
+				has_variable = sb_great_trek_outcome_popup_receipt_var
+			}
+		}
+	}
+}
+
+sb_mza_at_peace = {
+	is_at_war = no
+	custom_tooltip = { text = sb_nguni_no_diplomatic_play_tt is_active_in_diplomatic_play = no }
+}
+
+# Founder scope. Retain the established frontier guards for both routes.
+sb_mza_shows_uplift = {
+	sb_mza_journal_open = yes
+	c:$TAG$ ?= {
+		sb_mza_uplift_target = yes
+		sb_mza_has_earlier_offer = no
+	}
+}
+
+sb_mza_can_uplift = {
+	hidden_trigger = { sb_mza_shows_uplift = { TAG = $TAG$ } }
+	sb_mza_at_peace = yes
+	c:$TAG$ ?= { sb_mza_at_peace = yes }
+	sb_mza_uplift_local_clear = { TARGET = c:$TAG$ }
+}
+
+# Founder scope. Shared by the regional and Azanian offers.
+sb_mza_uplift_local_clear = {
+	trigger_if = {
+		limit = { $TARGET$ ?= { country_definition = cd:TSW } }
+		custom_tooltip = { text = sb_sta_uplift_tsw_corridor_clear_tt sb_sta_tsw_uplift_corridor_clear = yes }
+	}
+	trigger_if = {
+		limit = { $TARGET$ ?= { country_definition = cd:XHO } }
+		custom_tooltip = { text = sb_nguni_uplift_xho_frontier_clear_tt sb_nguni_xho_uplift_frontier_clear = yes }
+	}
+	trigger_if = {
+		limit = { $TARGET$ ?= { country_definition = cd:MTB } }
+		custom_tooltip = { text = sb_mza_mtb_trek_clear_tt $TARGET$ ?= { sb_mza_trek_settled = yes } }
+	}
+}
+
+# Countries outside the 1836 list can also gain a Southern Bantu primary.
+# Never let the general decision bypass the named decisions' local guards.
+sb_mza_additional_target = {
+	sb_mza_uplift_target = yes
+	NOR = {
+		country_definition = cd:PDI
+		country_definition = cd:TSW
+		country_definition = cd:VND
+		country_definition = cd:TSO
+		country_definition = cd:MNC
+		country_definition = cd:MTP
+		country_definition = cd:MSH
+		country_definition = cd:MTB
+		country_definition = cd:XHO
+		country_definition = cd:MSK
+		country_definition = cd:NGI
+	}
+}
+
+sb_mza_can_uplift_others = {
+	hidden_trigger = { sb_mza_journal_open = yes }
+	sb_mza_at_peace = yes
+	custom_tooltip = {
+		text = sb_mza_uplift_others_ready_tt
+		any_decentralized_country = {
+			sb_mza_additional_target = yes
+			sb_mza_at_peace = yes
+		}
+	}
+}
+
+# A held first formation event still owes the founder its original synthesis.
+sb_mza_previous_formation_resolved = {
+	trigger_if = {
+		limit = { country_definition = cd:STA has_variable = sb_sta_birth_of_new_nation_fired_var }
+		country_has_primary_culture = cu:sotho_tswana
+	}
+	trigger_if = {
+		limit = { country_definition = cd:NGN has_variable = sb_ngn_birth_of_new_nation_fired_var }
+		NOT = { country_has_primary_culture = cu:zulu }
+	}
+}
+
+sb_mza_can_form = {
+	hidden_trigger = { sb_mza_founder = yes }
+	is_subject = no
+	has_technology_researched = pan-nationalism
+	trigger_if = {
+		limit = { NOT = { has_journal_entry = je_sb_mza_union } }
+		custom_tooltip = {
+			text = sb_mza_opening_subjects_tt
+			NOT = { any_country = { sb_mza_opening_blocker = yes } }
+		}
+	}
+	custom_tooltip = { text = sb_mza_journal_open_tt has_journal_entry = je_sb_mza_union }
+	sb_mza_at_peace = yes
+	custom_tooltip = { text = sb_aza_previous_formation_tt sb_mza_previous_formation_resolved = yes }
+	has_law = law_type:law_national_supremacy
+	trigger_if = {
+		limit = { country_definition = cd:NGN }
+		custom_tooltip = {
+			text = sb_mza_sotho_tswana_fervor_tt
+			OR = {
+				cu:sotho = { culture_current_fervor >= 25 }
+				cu:tswana = { culture_current_fervor >= 25 }
+				cu:pedi = { culture_current_fervor >= 25 }
+				cu:sotho_tswana = { culture_current_fervor >= 25 }
+			}
+		}
+	}
+	trigger_else = {
+		custom_tooltip = {
+			text = sb_nguni_culture_fervor_tt
+			OR = {
+				cu:zulu = { culture_current_fervor >= 25 }
+				cu:swazi = { culture_current_fervor >= 25 }
+				cu:xhosa = { culture_current_fervor >= 25 }
+				cu:ndebele = { culture_current_fervor >= 25 }
+				cu:shangaan = { culture_current_fervor >= 25 }
+				cu:shangaan_tsonga = { culture_current_fervor >= 25 }
+				cu:ngoni = { culture_current_fervor >= 25 }
+				cu:nguni = { culture_current_fervor >= 25 }
+			}
+		}
+	}
+	custom_tooltip = {
+		text = sb_mza_integration_tt
+		NOT = {
+			any_country = {
+				sb_mza_required_partner = yes
+				sb_mza_joins_union = no
+			}
+		}
+	}
+	custom_tooltip = {
+		text = sb_mza_uplifts_complete_tt
+		NOT = { any_decentralized_country = { sb_mza_uplift_target = yes } }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_natal_tt
+		s:STATE_NATAL = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_zululand_tt
+		s:STATE_ZULULAND = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_lourenco_marques_tt
+		s:STATE_LOURENCO_MARQUES = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_vrystaat_tt
+		s:STATE_VRYSTAAT = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_drakensberg_tt
+		s:STATE_DRAKENSBERG = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_transvaal_tt
+		s:STATE_TRANSVAAL = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_northern_transvaal_tt
+		s:STATE_NORTHERN_TRANSVAAL = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_east_transvaal_tt
+		s:STATE_EAST_TRANSVAAL = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_zambezi_tt
+		s:STATE_ZAMBEZI = { sb_mza_controls_region = yes }
+	}
+}
