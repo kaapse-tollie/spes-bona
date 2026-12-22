@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 21 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.10` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 22 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.11` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -18,7 +18,33 @@
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
 
+## Patch 0.23.11 · Southern Bantu union, Zulu Court and Gaza AI
+
+**Pending DP replay.** The named saves are DP’s own.
+
+| Checkpoint and action | Expected result |
+| --- | --- |
+| New 1836 ZUL game. Open the MTB v ORA play. | Joining MTB is blocked with a reason. Joining ORA stays open. |
+| 1842 save. Let a month pass, then watch Cetshwayo gain a supporter. | His coalition, including the newcomer, counts for Mpande and shows as carried through Cetshwayo. |
+| ZUL, demand that a claimant renounce. Click twice before answering. | One pop-up. A refusal shows +25 Prominence and +10 Popularity. |
+| 1894 save. Answer both queued pop-ups. | Only the first has any effect. |
+| ZUL, let the ruler die. Repeat with a child king under a regent. | Prerogative falls to 0 at once and stays there until the succession settles. |
+| ZUL with no living adult claimant. Advance through several Januaries. | Each January carries a 10% chance of the distant brother’s event. He joins the court as a claimant. |
+| ZUL, change trade law. | Reach falls by 5, 10 or 15 points under Mercantilism, Protectionism or Free Trade. Progress Conditions lists every law’s effect. |
+| 1885 save, before forming. Open KwaNguni. (Both chiefdoms border the founder here, so an indirect border needs another game.) | Blocked until XHO and MTB are uplifted or annexed, including one reached only through another chiefdom. A foothold in Lourenço Marques is enough. |
+| 1919 save. Open Mzansi. | Blocked: all five subjects are above 25 Liberty Desire. The tooltip never shows “Never”. |
+| Same campaign, with subjects at 25 or less. Mozambique owns all of Zambezia and the Cape owns part of Natal, so first take a foothold in Zambezia and the rest of Natal. Complete the movement, then form Mzansi. | Vassals and tributaries both join. Claims cover every Southern Bantu homeland outside the new borders: at least Eastern Cape, Botswana, Bechuanaland, Zambezia and Zambia, plus Griqualand West, Namaqualand and Moçambique unless already owned. State names update and `sb_formation.040` fires once. |
+| Eligible socialist founder, including one outside Southern Africa. Form Azania. | Azania appears under formable nations. The founder’s cultures are kept. Bantu vassals and puppets join, whether or not they share the founder’s recognised status; all other subjects keep their land. Formation is blocked while a non-Bantu vassal holds land in West Transvaal. |
+| Observer run to 1845. Watch Gaza from the first day. | Both SB strategies are in place before the first monthly update. Solvent on low taxes, the Tsonga movement suppressed, Lourenço Marques held more often and Zambezia being incorporated. Vanilla strategies return when the journal ends. |
+| Observer run past Malaria Prevention. | Each eligible European power gets one event and 7,500 progress. No event follows in a save where a European great power already has it, even when that power later learns something else. |
+| 1900 save with a diamond-field holder that has no Anglo-African, Boer or Afrikaner primary culture. | The labour journal closes without applying its rewards. |
+| Cape, Boer and British-culture (GBR) diamond-field holders, before and after founding De Beers. | The Cape and Boer countries may found it; GBR may not. Rhodes takes the company only under an Anglo-African primary culture. |
+| Before and after researching Egalitarianism. | Promote Social Mobility unlocks with it, for the Zulu Court and Gaza too. |
+| ZUL court and a chiefist leader’s tooltip. | Secure Pledge and Chiefly Federalist use their new icons at every size. |
+
 ## Patch 0.23.10 · Mzansi, Borwa, Azania
+
+0.23.11 replaces the Mzansi and Azania formation rows below. Neither uses a decision any more.
 
 | Check | Expected result |
 |---|---|
