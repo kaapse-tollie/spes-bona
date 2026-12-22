@@ -125,3 +125,51 @@ sb_court_on_civil_war_won = { effect = { sb_court_resolve_dynastic_win = yes if 
 sb_court_recheck_reunion_play = {
  effect = { if = { limit = { exists = var:sb_court_reunion_war_scope } sb_court_find_reunion_play = yes } }
 }
+
+# A single bounded chain on the original country. A player can take control
+# outside a diplomatic callback. Reconcile both sides even after that switch.
+sb_court_check_preparation = {
+ trigger = { has_variable = sb_court_preparation_partner_scope }
+ effect = {
+  if = {
+   limit = {
+    OR = {
+     NOT = { has_modifier = sb_court_dynastic_preparation }
+     sb_court_preparation_pair_live = no
+     NOT = {
+      var:sb_court_preparation_partner_scope ?= {
+       has_modifier = sb_court_dynastic_preparation
+       prev.var:sb_court_dynastic_opponent_scope ?= this
+      }
+     }
+    }
+   }
+   if = {
+    limit = {
+     var:sb_court_preparation_partner_scope ?= {
+      prev.var:sb_court_dynastic_opponent_scope ?= this
+      var:sb_court_dynastic_opponent_scope ?= prev
+     }
+    }
+    sb_court_reconcile_dynastic_supply = yes
+    var:sb_court_dynastic_opponent_scope = { sb_court_reconcile_dynastic_supply = yes }
+   }
+   sb_court_end_preparation = yes
+  }
+  else_if = {
+   limit = {
+    NOT = { has_variable = sb_court_preparation_week_var }
+    sb_court_muster_ready = yes
+    var:sb_court_dynastic_opponent_scope = { sb_court_muster_ready = yes }
+   }
+   sb_court_end_preparation = yes
+  }
+  else = {
+   if = {
+    limit = { NOT = { has_variable = sb_court_preparation_week_var } }
+    set_variable = { name = sb_court_preparation_week_var days = 7 }
+   }
+   trigger_event = { on_action = sb_court_check_preparation days = 1 }
+  }
+ }
+}

@@ -121,6 +121,15 @@ sb_court_rebuild_dynastic_forces = {
   sb_court_distribute_dynastic_staff = { TYPE = soldiers SHARE = sb_court_dynastic_soldier_share }
   sb_court_distribute_dynastic_staff = { TYPE = officers SHARE = sb_court_dynastic_officer_share }
   sb_court_fill_dynastic_recruitment = yes
+  # Check the old army before replacing its units. Only this fresh split can
+  # open preparation when the exact play binds, including its next-day retry.
+  if = {
+   limit = {
+    sb_court_can_prepare_muster = yes
+    scope:sb_court_dynastic_rebels = { sb_court_can_prepare_muster = yes }
+   }
+   set_variable = { name = sb_court_fresh_muster_var days = 2 }
+  }
   scope:sb_court_dynastic_incumbent_country = { sb_court_replace_dynastic_forces = yes }
   scope:sb_court_dynastic_rival_country = { sb_court_replace_dynastic_forces = yes }
   sb_court_record_barracks_relocation = yes

@@ -64,3 +64,32 @@ sb_court_dynastic_soldier_share = {
   divide = { value = scope:sb_court_dynastic_incumbent_country.sb_court_muster_soldier_jobs add = scope:sb_court_dynastic_rival_country.sb_court_muster_soldier_jobs }
  }
 }
+
+# Count staffed battalions in actual armies, not levels or aggregate manpower.
+# The two quotas belong to separate buildings in the recorded muster state.
+sb_court_staffed_regulars = {
+ value = 0
+ every_military_formation = {
+  limit = { is_army = yes }
+  every_combat_unit = {
+   limit = {
+    manpower > 0
+    building ?= { is_building_type = building_barrack state = scope:sb_court_readiness_country.var:sb_court_muster_state_scope }
+   }
+   add = 1
+  }
+ }
+}
+sb_court_staffed_levies = {
+ value = 0
+ every_military_formation = {
+  limit = { is_army = yes }
+  every_combat_unit = {
+   limit = {
+    manpower > 0
+    building ?= { is_building_type = building_sb_court_muster state = scope:sb_court_readiness_country.var:sb_court_muster_state_scope }
+   }
+   add = 1
+  }
+ }
+}

@@ -820,6 +820,18 @@ sb_court_reconcile_dynastic_supply = {
    set_variable = sb_court_dynastic_player_involved_var
    var:sb_court_dynastic_opponent_scope = { set_variable = sb_court_dynastic_player_involved_var }
   }
+  # Player participation and war start notify both camps before deployment.
+  if = {
+   limit = {
+    has_modifier = sb_court_dynastic_preparation
+    OR = {
+     has_variable = sb_court_dynastic_player_involved_var
+     is_at_war = yes
+     var:sb_court_reunion_play_scope ?= { is_war = yes }
+    }
+   }
+   sb_court_end_preparation = yes
+  }
   if = {
    limit = {
     NOT = { has_variable = sb_court_dynastic_player_involved_var }
@@ -851,6 +863,8 @@ sb_court_reconcile_dynastic_supply = {
  else = { sb_court_clear_dynastic_supply = yes }
 }
 sb_court_clear_dynastic_supply = {
+ remove_variable = sb_court_fresh_muster_var
+ if = { limit = { has_modifier = sb_court_dynastic_preparation } sb_court_end_preparation = yes }
  if = { limit = { has_modifier = sb_court_wartime_provisions } remove_modifier = sb_court_wartime_provisions }
  if = { limit = { has_modifier = sb_court_dynastic_ai_supply } remove_modifier = sb_court_dynastic_ai_supply }
  if = { limit = { has_modifier = sb_court_dynastic_ai_muster } remove_modifier = sb_court_dynastic_ai_muster }

@@ -141,3 +141,38 @@ sb_court_demobilise_dynastic_muster = {
   remove_variable = sb_court_muster_state_scope
  }
 }
+
+# Original country scope. Use the same hard expiry for both camps. Nothing
+# in the daily safety check or the weekly readiness check renews the hold.
+sb_court_begin_preparation = {
+ if = {
+  limit = {
+   sb_court_preparation_pair_live = yes
+   NOT = { any_military_formation = { is_army = yes is_mobilized = yes } }
+   var:sb_court_dynastic_opponent_scope = { NOT = { any_military_formation = { is_army = yes is_mobilized = yes } } }
+  }
+  sb_court_hold_muster = yes
+  var:sb_court_dynastic_opponent_scope = { sb_court_hold_muster = yes }
+  set_variable = { name = sb_court_preparation_week_var days = 7 }
+  trigger_event = { on_action = sb_court_check_preparation days = 1 }
+ }
+}
+
+# Keep the original pair available for cleanup if either war record is lost.
+sb_court_hold_muster = {
+ set_variable = { name = sb_court_preparation_partner_scope value = var:sb_court_dynastic_opponent_scope days = 42 }
+ add_modifier = { name = sb_court_dynastic_preparation days = 42 }
+}
+
+sb_court_end_preparation = {
+ var:sb_court_preparation_partner_scope ?= {
+  if = { limit = { var:sb_court_preparation_partner_scope ?= prev } sb_court_release_muster = yes }
+ }
+ sb_court_release_muster = yes
+}
+
+sb_court_release_muster = {
+ if = { limit = { has_modifier = sb_court_dynastic_preparation } remove_modifier = sb_court_dynastic_preparation }
+ remove_variable = sb_court_preparation_week_var
+ remove_variable = sb_court_preparation_partner_scope
+}

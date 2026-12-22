@@ -1445,3 +1445,9 @@ The journal entry `je_sb_gaza_succession` and events `sb_gaza_succession.090`, `
 ## 0.23.9 · Gaza succession
 
 Review the national support factors, monthly interdiction, the domestic choices in .101 and the victor's reward in .102. Check the Portuguese offer (.120) with both brothers, the Swazi reception (.121) and the secret accession (.122). The two portraits distinguish the rival from the king in the Portuguese petition. The Swazi events follow the single subject presentation of regency.2. Check names, costs, wrapping and portraits in game.
+
+## 0.23.10 · Mzansi, Borwa, Azania
+
+| File | Keys | Context |
+| --- | --- | --- |
+| `localization/english/sb_court_muster_l_english.yml` | `sb_court_dynastic_preparation` | The Contested Crown |

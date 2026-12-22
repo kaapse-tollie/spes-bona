@@ -55,6 +55,13 @@ sb_court_bind_reunion_play = {
 		if = {
 			limit = { initiator = { play_participant_has_war_goal_of_type_against = { type = sb_zulu_take_power target = scope:sb_court_reunion_play.target } } }
 			remove_war_goal = { who = initiator type = annex_country }
+			target = {
+				if = {
+					limit = { has_variable = sb_court_fresh_muster_var }
+					remove_variable = sb_court_fresh_muster_var
+					sb_court_begin_preparation = yes
+				}
+			}
 		}
 		else = { initiator = { remove_variable = sb_court_reunion_play_scope } }
 	}

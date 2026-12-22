@@ -38,6 +38,12 @@ sb_court_dynastic_ai_muster = {
  state_conscription_rate_mult = -10
 }
 
+# Hold the daily increment at zero even with ordinary positive speed modifiers.
+sb_court_dynastic_preparation = {
+ icon = "gfx/interface/icons/timed_modifier_icons/modifier_rifle_negative.dds"
+ military_formation_mobilization_speed_mult = -10
+}
+
 # Replacement levies only. Native CValueCalculator clamps the multiplier at zero;
 # -10 leaves room for ordinary positive conscription modifiers without a second pool.
 # Unlike a negative additive rate, this cannot produce negative recruitment capacity.

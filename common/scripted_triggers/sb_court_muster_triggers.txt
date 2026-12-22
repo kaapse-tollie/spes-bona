@@ -5,3 +5,77 @@ sb_court_muster_civilian = {
  NOR = { is_pop_type = soldiers is_pop_type = officers is_pop_type = slaves }
  OR = { is_pop_type = peasants is_employed = no }
 }
+
+# Country scope. Holding mobilisation only helps irregulars before the first
+# positive increment. An AI order during the hold need not imply progress.
+sb_court_can_prepare_muster = {
+ is_ai = yes
+ is_country_alive = yes
+ has_variable = sb_court_muster_active_var
+ NOT = { has_variable = sb_court_dynastic_player_involved_var }
+ NOT = { has_variable = sb_court_dynastic_ended_var }
+ is_at_war = no
+ OR = { var:sb_court_regular_quota_var > 0 var:sb_court_conscript_quota_var > 0 }
+ NOT = {
+  any_military_formation = {
+   is_army = yes
+   any_combat_unit = {
+    OR = {
+     mobilization > 0
+     NOT = { has_unit_type = unit_type:combat_unit_type_irregular_infantry }
+    }
+   }
+  }
+ }
+}
+
+# The play belongs to the uprising, the native civil war to the original country.
+sb_court_preparation_pair_live = {
+ save_temporary_scope_as = sb_court_preparation_origin
+ exists = var:sb_court_dynastic_war_scope
+ any_civil_war = { this = scope:sb_court_preparation_origin.var:sb_court_dynastic_war_scope }
+ var:sb_court_dynastic_opponent_scope ?= {
+  var:sb_court_dynastic_opponent_scope ?= scope:sb_court_preparation_origin
+  var:sb_court_dynastic_war_scope ?= scope:sb_court_preparation_origin.var:sb_court_dynastic_war_scope
+  var:sb_court_reunion_play_scope ?= {
+   is_diplomatic_play_type = dp_revolution
+   initiator = prev
+   target = scope:sb_court_preparation_origin
+   is_war = no
+   sb_play_allows_ai_history = yes
+   save_temporary_scope_as = sb_court_preparation_play
+  }
+  sb_court_preparation_side_live = yes
+ }
+ sb_court_preparation_side_live = yes
+}
+
+sb_court_preparation_side_live = {
+ sb_court_can_prepare_muster = yes
+ save_temporary_scope_as = sb_court_preparation_side
+ NOT = {
+  any_diplomatic_play = {
+   NOT = { this = scope:sb_court_preparation_play }
+   sb_play_has_committed_country = { COUNTRY = scope:sb_court_preparation_side }
+  }
+ }
+}
+
+# Rebuilt battalions come from two separate buildings in the pinned state.
+# Extra regulars elsewhere cannot stand in for an unstaffed temporary levy.
+sb_court_muster_ready = {
+ save_temporary_scope_as = sb_court_readiness_country
+ var:sb_court_muster_state_scope ?= {
+  owner = scope:sb_court_readiness_country
+ }
+ sb_court_staffed_regulars >= var:sb_court_regular_quota_var
+ sb_court_staffed_levies >= var:sb_court_conscript_quota_var
+ any_military_formation = { is_army = yes any_combat_unit = { manpower > 0 } }
+ NOT = {
+  any_military_formation = {
+   is_army = yes
+   any_combat_unit = { manpower > 0 }
+   organization_target < 100
+  }
+ }
+}

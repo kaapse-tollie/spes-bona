@@ -62,6 +62,7 @@ sb_save_frontier_recruitment_state = {
 sb_restore_ai_frontier_force_floor = {
 	if = {
 		limit = {
+			NOT = { has_variable = sb_court_muster_active_var }
 			is_ai = yes
 			is_country_alive = yes
 			OR = {
