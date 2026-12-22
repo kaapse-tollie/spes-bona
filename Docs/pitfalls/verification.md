@@ -39,6 +39,10 @@ ignore fixed-point truncation or replace native caps with unrestricted sums.
 Independently check API spellings and scope contracts against installed sources;
 a test interpreter can reproduce the same mistaken assumption as the script.
 
+SB's test runtimes raise an error on an unknown effect but treat an unknown
+trigger as false. A new scripted trigger that the runtime has not loaded can make
+a passing negative test meaningless. Load it, and assert a case where it is true.
+
 <a id="verify-04"></a>
 
 ## VERIFY-04 — A crash stack identifies the failing operation, not necessarily its cause

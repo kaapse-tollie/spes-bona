@@ -97,6 +97,7 @@ class CourtCoercion(unittest.TestCase):
 
         def event_weights(rt):
             result={}
+            rt.effect([('sb_court_mark_offer','=','yes')],rt.country)  # the event's immediate
             for option in options:
                 if not rt.condition(option.get('trigger',[]),rt.country): continue
                 chance=option['ai_chance']
@@ -233,7 +234,7 @@ class CourtCoercion(unittest.TestCase):
         self.assertEqual(100,rt.country['modifiers']['sb_court_committed_authority'])
         self.assertTrue(prince['alive'])
         self.assertFalse(prince.get('is_in_exile_pool',False))
-        self.assertEqual(65,rt.ref('prominence',prince))
+        self.assertEqual(80,rt.ref('prominence',prince))
         self.assertFalse(prince.get('sb_court_purge_rulers'))
         self.assertNotIn('sb_court_public_discredit',king.get('modifiers',{}))
         attempt(rt,prince,True,.999)
@@ -284,6 +285,10 @@ class CourtCoercion(unittest.TestCase):
         rt.advance(1)
         self.assertNotIn('sb_court_renunciation_cooldown_var',prince['vars'])
         self.assertNotIn('sb_court_claim_defended',prince['modifiers'])
+        modifiers=(ROOT/'common/static_modifiers/sb_court_modifiers.txt').read_text(encoding='utf-8-sig')
+        defended=dict((k,v) for k,_,v in statements(find_object(modifiers,'sb_court_claim_defended')))
+        self.assertEqual(('25','10'),(defended['character_prominence_add'],defended['character_popularity_add']))
+        self.assertIn("('name', '=', 'sb_court_claim_defended'), ('years', '=', '10')",str(EFFECTS['sb_court_confrontation']))
         self.assertEqual(200,rt.country['modifiers']['sb_court_committed_authority'])
         attempt(rt,prince,False,.999)
         self.assertEqual(300,rt.country['modifiers']['sb_court_committed_authority'])

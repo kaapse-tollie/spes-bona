@@ -26,6 +26,58 @@ sb_court_capture_accession = {
  }
 }
 
+# Country scope. A ruler's death ends their standing at once. Prerogative stays at zero
+# until another ruler takes power or the succession is closed. A living challenge and
+# Mpande's retirement also open an accession, but leave the reigning king's own standing.
+sb_court_begin_interregnum = {
+ if = {
+  # A child king's reign outlasts his regent.
+  limit = { has_variable = sb_institutions_active_var NOT = { has_variable = sb_court_interregnum_var } NOT = { var:sb_court_minor_sovereign_scope ?= { is_character_alive = yes } } }
+  set_variable = sb_court_interregnum_var
+  set_variable = { name = sb_prerogative_var value = 0 }
+  set_variable = { name = sb_prerogative_last_change_var value = 0 }
+  sb_institutions_recalculate = yes
+ }
+}
+# Campaigns from before 0.23.11 can hold an open succession that never reset Prerogative.
+# An incumbent who was never recorded is not a vacancy.
+sb_court_reconcile_vacant_throne = {
+ if = {
+  limit = {
+   sb_court_has_royal_law = yes
+   has_variable = sb_court_accession_open_var
+   has_variable = sb_court_incumbent_scope
+   NOT = { has_variable = sb_court_dynastic_war_scope }
+   NOT = { var:sb_court_incumbent_scope ?= { is_character_alive = yes } }
+  }
+  sb_court_begin_interregnum = yes
+ }
+}
+# Federated Chiefdoms has no royal succession to finish, so an unsettled one closes with the
+# reform. A crisis or war already under way settles its own record.
+sb_court_close_obsolete_accession = {
+ if = {
+  limit = {
+   has_variable = sb_court_accession_open_var
+   sb_court_has_royal_law = no
+   NOT = { has_variable = sb_court_dynastic_crisis_var }
+   NOT = { has_variable = sb_court_dynastic_war_scope }
+  }
+  sb_court_accession_cleanup = yes
+ }
+}
+sb_court_end_interregnum = {
+ if = {
+  limit = { has_variable = sb_court_interregnum_var }
+  remove_variable = sb_court_interregnum_var
+  # A closed case leaves the ruler already in place as the new incumbent.
+  if = {
+   limit = { NOT = { has_law = law_type:law_sb_federated_chiefdoms } ruler ?= { is_character_alive = yes } NOT = { var:sb_court_incumbent_scope ?= { is_character_alive = yes } } }
+   set_variable = { name = sb_court_incumbent_scope value = ruler }
+  }
+ }
+}
+
 # Refresh live candidates without replacing a still-valid selection while its popup is open.
 sb_court_refresh_accession = {
  save_scope_as = sb_court_country
@@ -67,6 +119,12 @@ sb_court_reconcile_succession = {
   ruler = { save_scope_as = sb_court_outgoing }
   sb_court_capture_accession = yes
  }
+ # Before 0.23.11 a refused crisis kept its answered pop-up reserved. An open peaceful
+ # accession never has a rival recorded, so this pair can only be that case.
+ if = {
+  limit = { has_variable = sb_court_accession_open_var has_variable = sb_court_accession_popup_var has_variable = sb_court_accession_rival_scope NOT = { has_variable = sb_court_dynastic_war_scope } NOT = { has_variable = sb_court_dynastic_crisis_var } }
+  remove_variable = sb_court_accession_popup_var
+ }
  if = {
   limit = { has_variable = sb_court_accession_open_var NOT = { has_variable = sb_court_accession_popup_var } NOT = { has_variable = sb_court_dynastic_war_scope } NOT = { has_variable = sb_court_dynastic_crisis_var } }
   sb_court_refresh_accession = yes
@@ -90,6 +148,7 @@ sb_court_accession_cleanup = {
  remove_variable = sb_court_accession_rival_scope
  remove_variable = sb_court_predecessor_scope
  clear_variable_list = sb_court_accession_candidates
+ sb_court_end_interregnum = yes
 }
 
 # Winner is a saved character. A peaceful accession and a verified dynastic victory share this.
@@ -133,6 +192,12 @@ sb_court_install_successor = {
       limit = { var:sb_court_successor_pledge_scope ?= { sb_court_dynastic_candidate = yes } }
       set_variable = { name = sb_court_endorsement_var value = -1 }
       set_variable = { name = sb_court_claimant_scope value = var:sb_court_successor_pledge_scope }
+     }
+     # Those already backing the new ruler as a claimant now serve them on the throne.
+     else_if = {
+      limit = { var:sb_court_claimant_scope ?= scope:sb_court_successor }
+      set_variable = { name = sb_court_endorsement_var value = 1 }
+      remove_variable = sb_court_claimant_scope
      }
      else_if = { limit = { OR = { var:sb_court_outgoing_endorsement_var ?= 1 var:sb_court_endorsement_var = 1 } } set_variable = { name = sb_court_endorsement_var value = 0 } }
     }
@@ -192,7 +257,12 @@ sb_court_answer_accession = {
    sb_court_refresh_accession = yes
    if = {
     limit = { has_variable = sb_court_accession_open_var }
-    if = { limit = { exists = var:sb_court_accession_rival_scope } sb_court_reserve_dynastic_crisis = { REASON = 2 } }
+    if = {
+     limit = { exists = var:sb_court_accession_rival_scope }
+     sb_court_reserve_dynastic_crisis = { REASON = 2 }
+     # Another conflict can refuse the reservation. Let the monthly check try again.
+     if = { limit = { NOT = { has_variable = sb_court_dynastic_crisis_var } } remove_variable = sb_court_accession_popup_var }
+    }
     else = { var:sb_court_accession_nominee_scope = { save_scope_as = sb_court_successor } sb_court_install_successor = yes }
    }
   }

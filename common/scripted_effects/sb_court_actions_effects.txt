@@ -1,7 +1,28 @@
-﻿sb_court_prepare_succession_choice = {
+﻿# Country scope. Each pop-up carries the number of the offer it shows, so an older copy
+# cannot settle or dismiss a later negotiation.
+sb_court_open_offer = {
+ if = { limit = { NOT = { has_variable = sb_court_offer_count_var } } set_variable = { name = sb_court_offer_count_var value = 0 } }
+ # Tooltip previews do not execute the counter initialisation above.
+ if = {
+  limit = { has_variable = sb_court_offer_count_var }
+  change_variable = { name = sb_court_offer_count_var add = 1 }
+  set_variable = { name = sb_court_offer_id_var value = var:sb_court_offer_count_var }
+ }
+ set_variable = sb_court_action_open_var
+}
+sb_court_mark_offer = {
+ if = {
+  limit = { has_variable = sb_court_offer_id_var }
+  save_scope_value_as = { name = sb_court_offer_id value = var:sb_court_offer_id_var }
+ }
+}
+sb_court_dismiss_offer = {
+ if = { limit = { sb_court_offer_is_current = yes } sb_court_action_cleanup = yes }
+}
+sb_court_prepare_succession_choice = {
  save_scope_as = sb_court_country
  sb_court_action_cleanup = yes
- set_variable = sb_court_action_open_var
+ sb_court_open_offer = yes
  set_variable = { name = sb_court_candidate_index_var value = 0 }
  # Visit each eligible candidate once; missing positions must never repeat the last actor.
  ordered_in_list = {
@@ -40,11 +61,11 @@ sb_court_recognize_candidate = {
    has_variable = sb_institutions_active_var
    NOT = { has_law = law_type:law_sb_federated_chiefdoms }
    NOR = { has_variable = sb_court_civil_war_var has_variable = sb_court_dynastic_crisis_var has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_war_scope }
-   var:sb_prerogative_var >= 25
-   $CANDIDATE$ ?= { sb_court_recognisable_successor = yes }
+   $CANDIDATE$ ?= { sb_court_recognisable_successor = yes sb_court_recognition_affordable = yes }
   }
-  sb_change_prerogative = { VALUE = -25 }
   $CANDIDATE$ = { save_scope_as = new_heir_scope }
+  # Charge before the appointment can change which branch holds the succession.
+  sb_change_prerogative = { VALUE = scope:new_heir_scope.sb_court_recognition_payment }
   sb_court_install_recognized_successor = yes
  }
  sb_court_action_cleanup = yes
@@ -65,6 +86,7 @@ sb_court_install_recognized_successor = {
 
 
 sb_court_action_cleanup = {
+ remove_variable = sb_court_offer_id_var
  remove_variable = sb_court_offer_king_backing_var
  remove_variable = sb_court_offer_rival_backing_var
  remove_variable = sb_court_offer_rival_share_var
@@ -110,5 +132,6 @@ sb_court_suspend = {
  sb_court_action_cleanup = yes
  sb_court_episode_cleanup = yes
  if = { limit = { NOT = { has_variable = sb_court_dynastic_war_scope } } sb_court_accession_cleanup = yes }
+ sb_court_end_interregnum = yes
  remove_variable = sb_court_dynastic_test_pending_var
 }

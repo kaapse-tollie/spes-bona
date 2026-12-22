@@ -4,13 +4,14 @@ sb_court_episode_house = {
  NOT = { sb_court_dynastic_candidate = yes } NOT = { is_ruler_of_own_country = yes }
  NOT = { has_variable = sb_court_retired_var }
 }
-sb_court_episode_neutral = { sb_court_episode_house = yes sb_court_recruitable_backer = yes var:sb_court_endorsement_var = 0 }
+# A house whose promise already counts through a prince backing his father is not free to recruit.
+sb_court_episode_neutral = { sb_court_episode_house = yes sb_court_recruitable_backer = yes var:sb_court_endorsement_var = 0 NOT = { has_variable = sb_court_carried_endorsement_var } }
 sb_court_episode_ally = { sb_court_episode_house = yes var:sb_court_endorsement_var = 1 }
 sb_court_campaign_defector = {
  sb_court_episode_ally = yes sb_court_recruitable_backer = yes
  NOT = { has_template = ZUL_ndlela_kasompisi }
 }
-sb_court_episode_opponent = { sb_court_episode_house = yes var:sb_court_endorsement_var = -1 var:sb_court_claimant_scope ?= { sb_court_royal_candidate = yes } }
+sb_court_episode_opponent = { sb_court_episode_house = yes NOT = { var:sb_court_carried_endorsement_var ?= 1 } var:sb_court_endorsement_var = -1 var:sb_court_claimant_scope ?= { sb_court_royal_candidate = yes } }
 sb_court_episode_chief = {
  sb_court_episode_neutral = yes NOT = { var:sb_court_alignment_var = 1 }
  OR = {

@@ -170,7 +170,7 @@ class Runtime:
                 self.calls.append((key, scope['tag']))
             # Court identity/callback behaviour is executed in test_zulu_court_rework;
             # the minor-heir grant is covered in test_zulu_recognition_backing.
-            elif key in ('sb_court_check_claimant_challenge', 'sb_court_reconcile_dynastic_record', 'sb_court_update_heir_blocker', 'sb_court_ensure_roster', 'sb_court_select_chiefly_head', 'sb_court_monthly_housekeeping', 'sb_court_sync_chiefly_concessions', 'sb_court_annual_allegiances', 'sb_court_reconcile_minor_backing', 'sb_court_mpande_sons_come_of_age', 'sb_court_deck_monthly', 'sb_court_suspend', 'sb_zululand_suspend_contest_interventions', 'sb_zulu_monthly_dynasty_housekeeping', 'sb_zululand_check_political_settlement'):
+            elif key in ('sb_court_check_claimant_challenge', 'sb_court_reconcile_vacant_throne', 'sb_court_close_obsolete_accession', 'sb_court_reconcile_dynastic_record', 'sb_court_update_heir_blocker', 'sb_court_ensure_roster', 'sb_court_select_chiefly_head', 'sb_court_monthly_housekeeping', 'sb_court_sync_chiefly_concessions', 'sb_court_annual_allegiances', 'sb_court_reconcile_minor_backing', 'sb_court_mpande_sons_come_of_age', 'sb_court_deck_monthly', 'sb_court_suspend', 'sb_zululand_suspend_contest_interventions', 'sb_zulu_monthly_dynasty_housekeeping', 'sb_zululand_check_political_settlement'):
                 self.calls.append((key, scope['tag']))
             else: raise AssertionError(key)
 
@@ -222,7 +222,7 @@ class InstitutionalArithmeticTests(unittest.TestCase):
             for line in (ROOT/'localization/english'/path).read_text(encoding='utf-8-sig').splitlines():
                 match = re.fullmatch(r'\s*(\w+):\d* "(.*)"', line)
                 if match: loc[match[1]] = match[2]
-        self.assertEqual('Prerogative', loc['je_sb_zulu_kingdom'])
+        self.assertEqual('The Zulu Court', loc['je_sb_zulu_kingdom'])
         # The context-free key is used in the lobby, type-only in-game hovers
         # and foreign-country previews. No selector can dereference a missing JE.
         self.assertNotRegex(loc['je_sb_zulu_kingdom'], r'[\[$]')

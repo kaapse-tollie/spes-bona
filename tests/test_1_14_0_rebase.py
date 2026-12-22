@@ -106,9 +106,12 @@ class RebaseTests(unittest.TestCase):
             "localization/english/replace/sb_effects_l_english.yml",
         }
         v023_dec17_keyed = {
-            ("common/decrees/zz_sb_institutions_social_mobility.txt", "REPLACE", "decree_promote_social_mobility"),
             ("common/scripted_rules/zz_sb_gaza_diplomatic_play_rules.txt", "REPLACE", "can_start_diplomatic_plays_against"),
             ("common/scripted_rules/zz_sb_swazi_join_rules.txt", "REPLACE", "can_join_side_in_diplomatic_play"),
+        }
+        v023_11_dec22_keyed = {
+            ("common/decrees/zz_sb_institutions_social_mobility.txt", "REPLACE", key)
+            for key in ("decree_promote_social_mobility", "decree_promote_social_mobility_tsarpoints")
         }
         v023_dec17_collisions = {
             ("localization/english/replace/sb_effects_l_english.yml", "ADD_TREASURY_EFFECT_FIRST_POSITIVE"),
@@ -144,6 +147,9 @@ class RebaseTests(unittest.TestCase):
                 continue
             if entry.get("path") == "localization/english/replace/cultures_l_english.yml":
                 self.assertEqual("2026-12-19", entry["rebase_date"], entry)
+                continue
+            if (entry.get("mod_path"), entry.get("directive"), entry.get("key")) in v023_11_dec22_keyed:
+                self.assertEqual("2026-12-22", entry["rebase_date"], entry)
                 continue
             if entry.get("path") in v023_4_dec18_paths:
                 self.assertEqual("2026-12-18", entry["rebase_date"], entry)

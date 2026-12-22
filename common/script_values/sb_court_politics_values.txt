@@ -2,7 +2,10 @@
 sb_court_member_weight = { value = prominence min = 0 }
 sb_court_member_endorsement = {
  value = 0
- if = { limit = { var:sb_court_endorsement_var = 1 } value = var:sb_court_represented_weight_var multiply = 100 }
+ # A coalition its prince has carried counts for that prince's patron.
+ if = { limit = { var:sb_court_carried_endorsement_var ?= 1 } value = var:sb_court_represented_weight_var multiply = 100 }
+ else_if = { limit = { var:sb_court_carried_endorsement_var ?= -1 } value = var:sb_court_represented_weight_var multiply = -100 }
+ else_if = { limit = { var:sb_court_endorsement_var = 1 } value = var:sb_court_represented_weight_var multiply = 100 }
  else_if = { limit = { var:sb_court_endorsement_var = -1 var:sb_court_claimant_scope ?= { is_character_alive = yes } } value = var:sb_court_represented_weight_var multiply = -100 }
 }
 # Country scope. Only personally uncommitted prominence receives the trial discount.
@@ -46,6 +49,10 @@ sb_court_patronage_price = {
  multiply = var:sb_court_action_actor_scope.sb_court_pledge_fraction
 }
 sb_court_patronage_payment = { value = 0 if = { limit = { has_variable = sb_court_offer_price_var } value = var:sb_court_offer_price_var multiply = -1 } }
+
+# Character scope. Recognising a prince from outside the reigning branch costs three times as much.
+sb_court_recognition_price = { value = 75 if = { limit = { sb_court_of_reigning_house = yes } value = 25 } }
+sb_court_recognition_payment = { value = sb_court_recognition_price multiply = -1 }
 
 # Character scope. Doubled playtest prices: 40% at 10, 100% at 50, 160% at 100.
 sb_court_pledge_prominence = { value = prominence min = 10 max = 100 }
@@ -129,6 +136,7 @@ sb_court_claimant_identity_order = {
  if = { limit = { has_template = ZUL_solomon_heir } value = 93 }
  if = { limit = { has_template = ZUL_mbuyazi_successor } value = 92 }
  if = { limit = { has_template = ZUL_uthumbu_successor } value = 91 }
+ if = { limit = { has_template = SB_ZUL_distant_brother } value = 90 }
 }
 
 sb_court_episode_current_price = {

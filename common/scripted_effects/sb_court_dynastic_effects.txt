@@ -90,7 +90,7 @@ sb_court_snapshot_dynastic_coalitions = {
   else = {
    if = { limit = { sb_court_member_endorsement > 0 } sb_court_snapshot_dynastic_house = { SIDE = incumbent } }
    else_if = {
-    limit = { sb_court_member_endorsement < 0 var:sb_court_claimant_scope ?= scope:sb_court_country.var:sb_court_dynastic_rival_scope }
+    limit = { sb_court_opposes_for = { PATRON = scope:sb_court_country.var:sb_court_dynastic_rival_scope } }
     sb_court_snapshot_dynastic_house = { SIDE = rival }
    }
   }
@@ -164,8 +164,9 @@ sb_court_snapshot_dynastic_character = {
     else_if = { limit = { var:sb_court_successor_pledge_scope ?= scope:sb_court_country.var:sb_court_dynastic_rival_scope } sb_court_snapshot_dynastic_member = { SIDE = rival } }
    }
    else = {
-    if = { limit = { var:sb_court_endorsement_var ?= 1 } sb_court_snapshot_dynastic_member = { SIDE = incumbent } }
-    else_if = { limit = { var:sb_court_endorsement_var ?= -1 var:sb_court_claimant_scope ?= scope:sb_court_country.var:sb_court_dynastic_rival_scope } sb_court_snapshot_dynastic_member = { SIDE = rival } }
+    if = { limit = { OR = { var:sb_court_endorsement_var ?= 1 var:sb_court_carried_endorsement_var ?= 1 } } sb_court_snapshot_dynastic_member = { SIDE = incumbent } }
+    else_if = { limit = { var:sb_court_carried_to_scope ?= scope:sb_court_country.var:sb_court_dynastic_rival_scope } sb_court_snapshot_dynastic_member = { SIDE = rival } }
+    else_if = { limit = { NOT = { has_variable = sb_court_carried_endorsement_var } var:sb_court_endorsement_var ?= -1 var:sb_court_claimant_scope ?= scope:sb_court_country.var:sb_court_dynastic_rival_scope } sb_court_snapshot_dynastic_member = { SIDE = rival } }
    }
   }
  }
@@ -364,6 +365,8 @@ sb_court_track_dynastic_war = {
      set_variable = { name = sb_prerogative_var value = 0 }
      set_variable = { name = sb_prerogative_last_change_var value = 0 }
     }
+    # Each prince now rules one side, so their Prerogative may move again.
+    remove_variable = sb_court_interregnum_var
    }
    scope:sb_court_dynastic_rebels = { sb_court_copy_dynastic_firearms = yes }
    # Keep the same penalty on both countries even if native IG inheritance omits it.
@@ -763,6 +766,7 @@ sb_court_capture_vacant_accession = {
    limit = { sb_court_dynastic_candidate = yes var:sb_court_home_scope ?= scope:sb_court_country }
    scope:sb_court_country = { add_to_variable_list = { name = sb_court_accession_candidates target = prev } }
   }
+  sb_court_begin_interregnum = yes
   sb_court_refresh_accession = yes
   sb_court_reconcile_succession = yes
  }

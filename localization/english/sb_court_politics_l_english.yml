@@ -1,6 +1,6 @@
 ﻿l_english:
  # TO REVIEW (non-event/JE keys)
- sb_court_institutions_active_tt:0 "The Prerogative [concept_journal_entry] is active."
+ sb_court_institutions_active_tt:0 "The [concept_journal_entry] #v $je_sb_zulu_kingdom$#! is active."
  sb_court_no_constitutional_war_tt:0 "No constitutional [concept_civil_war] is in progress."
  sb_court_no_pending_negotiation_tt:0 "No court negotiation or succession choice is awaiting a response."
  sb_court_prerogative_25_tt:0 "Prerogative is at least #v 25#!."
@@ -18,10 +18,10 @@
  Ntuli:0 "Ntuli"
  Mdlalose:0 "Mdlalose"
  sb_court_recognize_successor_button:0 "Recognise a Successor"
- sb_court_recognize_successor_button_desc:0 "Choose a living royal claimant and spend #n 25#! Prerogative to recognise them as [concept_heir]. Roughly half the [concept_prominence] of your present supporters will pledge to them for the next succession without abandoning your rule; existing succession promises are preserved."
+ sb_court_recognize_successor_button_desc:0 "Choose a living royal claimant to recognise as [concept_heir]. This costs #n 25#! Prerogative for the reigning branch and #n 75#! for a claimant from any other branch. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise."
  sb_court_accommodation_button:0 "Negotiate an Accommodation"
  sb_court_accommodation_button_desc:0 "Spend 25 Prerogative to seek the opposing leadership’s acceptance of the current constitutional settlement."
- sb_court_recognize_successor_tt:0 "Spend #n 25#! Prerogative and recognise the selected candidate as [concept_heir]. Roughly half the [concept_prominence] of your present supporters will pledge to them for the next succession, without abandoning you. Supporters already pledged to another prince keep their promise."
+ sb_court_recognize_successor_tt:0 "Spend #n 25#! Prerogative and recognise the selected candidate as [concept_heir]. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise."
  sb_court_patronage_cost_tt:0 "Cost: #bold @money![SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_price_var').GetValue|0]#! · [concept_gold_reserves]: @money![SCOPE.sCountry('sb_court_country').GetGoldReserves|0]"
  sb_court_patronage_backing_tt:0 "[SCOPE.sCharacter('sb_court_actor').GetFullName] pledges personal co-operation to [SCOPE.sCharacter('sb_court_quote_ruler').GetFullName] (#v [SCOPE.sCharacter('sb_court_actor').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#! [concept_prominence]). Constitutional alignment and future succession pledges remain unchanged."
  sb_court_politics_004_offer_tt:0 "Spend 25 Prerogative to seek an accommodation. A royal claimant accepting chiefly rule also renounces the conflicting claim."
@@ -100,7 +100,7 @@
  sb_court_confront_rival_desc:0 "Demand that this rival renounce their claim, or send men to seize and kill them. Demanding renunciation spends #v 25#! Prerogative and commits #v 100#! [concept_authority] for #v ten years#!; sending men spends #v 50#! Prerogative and commits #v 200#! [concept_authority] for #v ten years#!. The chances of success are shown before you decide."
  sb_court_pledge_representative_tt:0 "This living adult house head or unaffiliated councillor is present in our court, has positive [concept_prominence], is neither the ruler, a royal claimant nor an agitator, and has not pledged co-operation to the incumbent."
  sb_court_confrontation_available_tt:0 "This living adult royal claimant is present in our court and has neither retired nor renounced their claim."
- sb_court_confrontation_tt:0 "Cost: #v 25#! Prerogative; #v 100#! [concept_authority] committed for #v ten years#! (available [concept_authority]: #v [SCOPE.sCountry('sb_court_country').MakeScope.ScriptValue('sb_court_available_authority')|0]#!).\n\nPossible effects:\n• #bold [SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_submission_var').GetValue|1]%#!: [SCOPE.sCharacter('sb_court_actor').GetFullName] renounces [SCOPE.sCharacter('sb_court_actor').GetHerHis] claim and loses any recognition as heir. Current supporters become uncommitted, and succession pledges to [SCOPE.sCharacter('sb_court_actor').GetHerHim] are released; constitutional allegiances remain unchanged.\n• #bold [SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_refusal_var').GetValue|1]%#!: [SCOPE.sCharacter('sb_court_actor').GetFullName] refuses and gains #v +10#! [concept_prominence] for #v ten years#!.\n\nYou may demand renunciation again after ten years; sending men to seize and kill this rival remains a separate choice. Both outcomes incur the cost."
+ sb_court_confrontation_tt:0 "Cost: #v 25#! Prerogative; #v 100#! [concept_authority] committed for #v ten years#! (available [concept_authority]: #v [SCOPE.sCountry('sb_court_country').MakeScope.ScriptValue('sb_court_available_authority')|0]#!).\n\nPossible effects:\n• #bold [SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_submission_var').GetValue|1]%#!: [SCOPE.sCharacter('sb_court_actor').GetFullName] renounces [SCOPE.sCharacter('sb_court_actor').GetHerHis] claim and loses any recognition as heir. Current supporters become uncommitted, and succession pledges to [SCOPE.sCharacter('sb_court_actor').GetHerHim] are released; constitutional allegiances remain unchanged.\n• #bold [SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_refusal_var').GetValue|1]%#!: [SCOPE.sCharacter('sb_court_actor').GetFullName] refuses and gains #v +25#! [concept_prominence] and #v +10#! [concept_popularity] for #v ten years#!.\n\nYou may demand renunciation again after ten years; sending men to seize and kill this rival remains a separate choice. Both outcomes incur the cost."
  sb_court_purge_tt:0 "Cost: #v 50#! Prerogative; #v 200#! [concept_authority] committed for #v ten years#! (available [concept_authority]: #v [SCOPE.sCountry('sb_court_country').MakeScope.ScriptValue('sb_court_available_authority')|0]#!).\n\nPossible effects:\n• #bold [SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_capture_var').GetValue|1]%#!: [SCOPE.sCharacter('sb_court_actor').GetFullName] is killed; current supporters become uncommitted, succession pledges to [SCOPE.sCharacter('sb_court_actor').GetHerHim] end, and other members of the royal house are spared."
  movement_sb_dynastic_test:0 "Dynastic Rivalry"
  movement_sb_dynastic_test_name:0 "Dynastic Rivalry"
@@ -215,7 +215,7 @@
  sb_court_committed_authority:0 "Authority Committed at Court"
  sb_court_claim_defended:0 "A Claim Defended"
  notification_sb_court_renunciation_refused_name:0 "Renunciation Refused"
- notification_sb_court_renunciation_refused_desc:0 "[SCOPE.sCharacter('sb_court_actor').GetFullName] refuses to renounce [SCOPE.sCharacter('sb_court_actor').GetHerHis] claim and gains #v +10#! [concept_prominence] for #v ten years#!. [SCOPE.sCharacter('sb_court_actor').GetSheHe|U] remains at court with the same supporters."
+ notification_sb_court_renunciation_refused_desc:0 "[SCOPE.sCharacter('sb_court_actor').GetFullName] refuses to renounce [SCOPE.sCharacter('sb_court_actor').GetHerHis] claim and gains #v +25#! [concept_prominence] and #v +10#! [concept_popularity] for #v ten years#!. [SCOPE.sCharacter('sb_court_actor').GetSheHe|U] remains at court with the same supporters."
  notification_sb_court_renunciation_refused_tooltip:0 "#header $notification_sb_court_renunciation_refused_name$#!\n$TOOLTIP_DELIMITER$\n$notification_sb_court_renunciation_refused_desc$"
 
  # TO REVIEW (non-event/JE keys)
@@ -241,3 +241,10 @@
  sb_chiefs_roster_entry_text:0 "[Character.GetCustom('sb_chiefs_roster_entry_summary')]"
  sb_chiefs_roster_house_summary:0 "#b [Character.GetCustom('sb_court_house_name')]#!\nHouse leader · [concept_prominence] #v [Character.GetProminence|1]#! · House total: #v [Character.MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#!\n[Character.GetCustom('sb_chiefs_movement_support')]"
  sb_chiefs_roster_councillor_summary:0 "Unaffiliated councillor · [concept_prominence] #v [Character.GetProminence|1]#!\n[Character.GetCustom('sb_chiefs_movement_support')]"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_court_recognize_branch_tt:0 "Spend #n 75#! Prerogative, because this candidate belongs to another royal branch, and recognise them as [concept_heir]. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise."
+ sb_court_recognition_price_tt:0 "We can afford to recognise at least one claimant: #v 25#! Prerogative for the reigning branch, #v 75#! for any other."
+ sb_court_roster_carried_incumbent:0 "Allegiance: [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName], who backs [Character.MakeScope.Var('sb_court_home_scope').GetCountry.GetRuler.GetFullName]"
+ sb_court_roster_carried_claimant:0 "Allegiance: [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName], who backs [Character.MakeScope.Var('sb_court_carried_to_scope').GetCharacter.GetFullName]"
+ sb_court_carried_supporter_row:0 "• [Character.GetFullName] · pledged [concept_prominence] [Character.MakeScope.Var('sb_court_represented_weight_var').GetValue|1] · through [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName]"

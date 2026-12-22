@@ -254,6 +254,7 @@ sb_court_calculate_backing = {
     }
    }
   }
+  sb_court_resolve_carried_coalitions = yes
   every_in_list = {
    variable = sb_court_members
    limit = { has_variable = sb_court_representative_var has_variable = sb_court_represented_weight_var sb_court_member_of_country = yes }
@@ -271,6 +272,39 @@ sb_court_calculate_backing = {
    }
   }
   if = { limit = { sb_chiefs_contest_country = yes } sb_chiefs_update_prominence_pressure = yes }
+ }
+}
+# Country scope. While Cetshwayo or Mbuyazi backs his father, the whole of his coalition
+# counts for Mpande, however it has grown. Supporters keep their own pledge to the prince,
+# so the coalition is his again once Mpande dies or the prince breaks with him.
+sb_court_resolve_carried_coalitions = {
+ every_in_list = {
+  variable = sb_court_members
+  limit = { var:sb_court_home_scope ?= scope:sb_court_country }
+  remove_variable = sb_court_carried_by_scope
+  remove_variable = sb_court_carried_to_scope
+  remove_variable = sb_court_carried_endorsement_var
+  if = {
+   limit = { sb_court_adult_member = yes NOT = { sb_court_backs_father = yes } }
+   if = {
+    limit = { var:sb_court_endorsement_var ?= -1 var:sb_court_claimant_scope ?= { sb_court_backs_father = yes } }
+    set_variable = { name = sb_court_carried_by_scope value = var:sb_court_claimant_scope }
+   }
+   # A house promised only to his succession follows him unless it already serves another patron.
+   else_if = {
+    limit = { var:sb_court_endorsement_var ?= 0 var:sb_court_successor_pledge_scope ?= { sb_court_backs_father = yes } }
+    set_variable = { name = sb_court_carried_by_scope value = var:sb_court_successor_pledge_scope }
+   }
+   if = {
+    limit = { var:sb_court_carried_by_scope ?= { var:sb_court_endorsement_var = 1 } }
+    set_variable = { name = sb_court_carried_endorsement_var value = 1 }
+   }
+   else_if = {
+    limit = { exists = var:sb_court_carried_by_scope }
+    set_variable = { name = sb_court_carried_endorsement_var value = -1 }
+    set_variable = { name = sb_court_carried_to_scope value = var:sb_court_carried_by_scope.var:sb_court_claimant_scope }
+   }
+  }
  }
 }
 sb_court_annual_alignment = {
@@ -356,6 +390,7 @@ sb_court_monthly_housekeeping = {
  sb_court_introduce_known_children = yes
  sb_court_spawn_dated_cast = yes
  sb_court_later_princes_monthly = yes
+ sb_court_distant_brother_yearly = yes
  sb_court_prepare_dunn_offer = yes
  sb_court_reconcile_succession = yes
  sb_court_select_chiefly_head = yes
@@ -377,7 +412,7 @@ sb_court_spawn_dated_cast = {
   }
  }
  if = {
-  limit = { year >= 1857 NOT = { has_global_variable = sb_court_john_dunn_created_var } }
+  limit = { year >= 1857 NOT = { has_global_variable = sb_court_john_dunn_created_var } sb_court_british_natal_context = yes }
   set_global_variable = sb_court_john_dunn_created_var
   if = { limit = { NOT = { is_template_used = SB_ZUL_john_dunn } }
   create_character = { template = SB_ZUL_john_dunn on_created = { owner = { save_scope_as = sb_court_country } add_character_role = politician sb_court_register_character = { FOLLOWING = 7 ALIGNMENT = 0 ENDORSEMENT = 0 } add_trait = sb_court_trader set_global_variable = { name = sb_court_dunn_identity_scope value = this } } }
@@ -472,7 +507,7 @@ sb_court_count_representative = {
   change_variable = { name = sb_court_weight_var add = prev.var:sb_court_represented_weight_var }
   change_variable = { name = sb_court_weighted_endorsement_var add = prev.sb_court_member_endorsement }
   change_variable = { name = sb_court_representatives_var add = 1 }
-  if = { limit = { prev = { var:sb_court_endorsement_var = 1 } } change_variable = { name = sb_court_incumbent_weight_var add = prev.var:sb_court_represented_weight_var } }
+  if = { limit = { prev = { sb_court_member_endorsement > 0 } } change_variable = { name = sb_court_incumbent_weight_var add = prev.var:sb_court_represented_weight_var } }
   # Political backing includes local agitators; the attraction pool below does not.
   if = { limit = { prev = { var:sb_court_alignment_var = 1 } } change_variable = { name = sb_court_royal_political_weight_var add = prev.var:sb_court_represented_weight_var } }
   if = { limit = { prev = { var:sb_court_alignment_var = 2 } } change_variable = { name = sb_court_chiefly_political_weight_var add = prev.var:sb_court_represented_weight_var } }

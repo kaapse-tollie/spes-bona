@@ -31,6 +31,13 @@ sb_ir_army_deduction = {
  value = 5
  if = { limit = { has_law = law_type:law_sb_amabutho_system } value = 0 }
 }
+# Isolationism and its regional variants keep foreign trade in royal hands.
+sb_ir_trade_deduction = {
+ value = 0
+ if = { limit = { has_law_or_variant = law_type:law_mercantilism } value = 5 }
+ else_if = { limit = { has_law_or_variant = law_type:law_protectionism } value = 10 }
+ else_if = { limit = { has_law_or_variant = law_type:law_free_trade } value = 15 }
+}
 sb_institutional_reach = {
  value = 50
  subtract = sb_ir_governance_deduction
@@ -39,6 +46,7 @@ sb_institutional_reach = {
  subtract = sb_ir_distribution_deduction
  subtract = sb_ir_bureaucracy_deduction
  subtract = sb_ir_army_deduction
+ subtract = sb_ir_trade_deduction
  min = 0
  max = 50
 }
@@ -64,6 +72,7 @@ sb_prerogative_monthly_change = {
  multiply = 0.15
  min = -4
  max = 4
+ if = { limit = { has_variable = sb_court_interregnum_var } multiply = 0 }
 }
 sb_prerogative_clamped = { value = var:sb_prerogative_var min = -100 max = 100 }
 sb_prerogative_effect_scale = {

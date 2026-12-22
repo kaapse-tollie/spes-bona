@@ -239,6 +239,9 @@ class CourtRuntime:
             elif key == 'remove_global_variable': self.global_vars.pop(value,None)
             elif key == 'clear_saved_scope': self.scopes.pop(value, None)
             elif key == 'save_scope_as': self.scopes[value] = scope
+            elif key == 'save_scope_value_as':
+                saved = {k:v for k,_,v in value}
+                self.scopes[saved['name']] = self.ref(saved['value'], scope, prev)
             elif key == 'set_variable':
                 if isinstance(value, str): scope['vars'][value] = 1
                 else:

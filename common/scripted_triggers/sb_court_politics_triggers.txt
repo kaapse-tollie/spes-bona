@@ -47,6 +47,28 @@ sb_court_recognisable_successor = {
   sb_court_ai_recognition_candidate = yes
  }
 }
+# Character scope; the court's country pays the price that sb_court_recognition_payment charges.
+sb_court_recognition_affordable = {
+ var:sb_court_home_scope ?= { has_variable = sb_prerogative_var }
+ sb_court_recognition_price <= var:sb_court_home_scope.var:sb_prerogative_var
+}
+# Country event scope. The engine does not re-check an option's trigger when it executes the
+# option, so accepting effects test this as well. Copies queued before offers were numbered
+# stay valid only for their own participant, and only while no numbered offer is open.
+sb_court_offer_is_current = {
+ has_variable = sb_court_action_open_var
+ OR = {
+  AND = { exists = scope:sb_court_offer_id has_variable = sb_court_offer_id_var scope:sb_court_offer_id = var:sb_court_offer_id_var }
+  AND = {
+   NOT = { exists = scope:sb_court_offer_id }
+   NOT = { has_variable = sb_court_offer_id_var }
+   OR = {
+    NOT = { exists = var:sb_court_action_actor_scope }
+    AND = { exists = scope:sb_court_actor var:sb_court_action_actor_scope = scope:sb_court_actor }
+   }
+  }
+ }
+}
 # Character scope; shared by the AI button weight and final recognition validation.
 sb_court_ai_recognition_candidate = {
  sb_court_of_reigning_house = yes
@@ -77,7 +99,7 @@ sb_court_of_house = {
     var:sb_court_parent_scope ?= $HEAD$
     var:sb_court_presented_son_scope ?= $HEAD$
     $HEAD$.var:sb_court_parent_scope ?= this
-    AND = { exists = var:sb_court_parent_scope var:sb_court_parent_scope ?= $HEAD$.var:sb_court_parent_scope }
+    AND = { exists = var:sb_court_parent_scope $HEAD$ ?= { exists = var:sb_court_parent_scope } var:sb_court_parent_scope ?= $HEAD$.var:sb_court_parent_scope }
    }
   }
   AND = {
@@ -164,8 +186,36 @@ sb_court_living_dynast = {
   has_template = ZUL_mbuyazi_successor
   has_template = ZUL_uthumbu_successor
   has_template = SB_ZUL_hamu
+  has_template = SB_ZUL_distant_brother
   AND = { has_template = SB_ZUL_mthonga has_variable = sb_court_mthonga_declared_var }
   has_variable = sb_zululand_exiled_claimant_var
+ }
+}
+# Country scope. Children, retired princes and those who renounced their claim leave room for
+# a distant brother; any other grown claimant, resident or exiled, does not. A child king
+# needs his regent in office first.
+sb_court_lacks_grown_claimant = {
+ sb_court_dynastic_country = yes
+ ruler ?= { is_character_alive = yes is_adult = yes }
+ trigger_if = {
+  limit = { has_variable = sb_court_minor_sovereign_scope }
+  var:sb_court_minor_sovereign_scope ?= { is_character_alive = yes }
+  has_variable = sb_court_regent_scope
+  ruler ?= var:sb_court_regent_scope
+ }
+ NOR = {
+  has_variable = sb_court_accession_open_var
+  has_variable = sb_court_dynastic_crisis_var
+  has_variable = sb_court_dynastic_war_scope
+  has_variable = sb_court_civil_war_var
+  has_variable = sb_court_brothers_choice_var
+ }
+ NOT = {
+  any_in_list = {
+   variable = sb_court_members
+   sb_court_royal_candidate = yes
+   is_ruler_of_own_country = no
+  }
  }
 }
 # Minor candidates require explicit acknowledgement; only adults contribute their own prominence.
@@ -222,6 +272,15 @@ sb_court_pledge_target = {
  is_ruler_of_own_country = no
  NOT = { var:sb_court_endorsement_var = 1 }
  NOT = { has_variable = sb_court_retired_var }
+ sb_court_ai_needs_pledge = yes
+}
+# Character scope. A house that already counts for the king through his son adds nothing today.
+# A player may still pay for its own word, which would outlast a quarrel between the two.
+sb_court_ai_needs_pledge = {
+ trigger_if = {
+  limit = { var:sb_court_home_scope ?= { is_ai = yes } }
+  NOT = { var:sb_court_carried_endorsement_var ?= 1 }
+ }
 }
 sb_court_quoted_pledge_valid = {
  has_variable = sb_institutions_active_var
@@ -236,6 +295,7 @@ sb_court_quoted_pledge_valid = {
   NOT = { sb_court_dynastic_candidate = yes }
   NOT = { var:sb_court_endorsement_var = 1 }
   NOT = { is_ruler_of_own_country = yes }
+  sb_court_ai_needs_pledge = yes
  }
 }
 sb_court_major_candidate = {
@@ -267,6 +327,26 @@ sb_court_mpande_son_under_king = {
  var:sb_court_home_scope ?= {
   sb_court_dynastic_country = yes
   ruler ?= { has_template = ZUL_mpande_zulu is_character_alive = yes }
+ }
+}
+# Character scope. A son of Mpande who currently stands with his father, crowned or not.
+sb_court_backs_father = {
+ is_character_alive = yes
+ # He declares for his father on coming of age; until then he brings nobody with him.
+ is_adult = yes
+ OR = { has_template = ZUL_cetshwayo_heir has_template = ZUL_mbuyazi_heir }
+ var:sb_court_home_scope ?= scope:sb_court_country
+ OR = {
+  AND = { var:sb_court_endorsement_var ?= 1 scope:sb_court_country = { ruler ?= { has_template = ZUL_mpande_zulu } } }
+  AND = { var:sb_court_endorsement_var ?= -1 var:sb_court_claimant_scope ?= { has_template = ZUL_mpande_zulu is_character_alive = yes } }
+ }
+}
+# Character scope. Resolves a coalition a prince has carried to his own patron.
+sb_court_opposes_for = {
+ sb_court_member_endorsement < 0
+ OR = {
+  var:sb_court_carried_to_scope ?= $PATRON$
+  AND = { NOT = { has_variable = sb_court_carried_endorsement_var } var:sb_court_claimant_scope ?= $PATRON$ }
  }
 }
 sb_court_organised_rival = {

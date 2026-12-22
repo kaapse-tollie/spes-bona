@@ -25,6 +25,7 @@ sb_court_on_ruler_selected = {
      limit = { has_variable = sb_institutions_active_var sb_court_has_royal_law = yes scope:previous ?= { is_character_alive = no } NOT = { has_variable = sb_court_regent_scope } NOT = { has_variable = sb_court_dynastic_crisis_var } }
      scope:previous = { save_scope_as = sb_court_outgoing }
      sb_court_capture_accession = yes
+     sb_court_begin_interregnum = yes
     }
     if = {
      limit = { NOT = { has_variable = sb_court_accession_open_var } NOT = { has_variable = sb_court_dynastic_war_scope } NOT = { has_variable = sb_court_regent_scope } NOT = { has_variable = sb_court_dynastic_crisis_var } }
@@ -48,6 +49,7 @@ sb_court_on_ruler_selected = {
       set_variable = { name = sb_prerogative_last_change_var value = 0 }
      }
      if = { limit = { NOT = { has_law = law_type:law_sb_federated_chiefdoms } } set_variable = { name = sb_court_incumbent_scope value = ruler } }
+     sb_court_end_interregnum = yes
      remove_variable = sb_court_privileges_this_reign_var
      if = { limit = { ruler = { has_template = ZUL_mbuyazi_heir } } set_global_variable = sb_zulu_mbuyazi_succession_global_var }
      else_if = { limit = { ruler = { has_template = ZUL_cetshwayo_heir } } remove_global_variable = sb_zulu_mbuyazi_succession_global_var }
@@ -72,6 +74,18 @@ sb_court_on_character_death = {
      limit = { has_variable = sb_institutions_active_var sb_court_has_royal_law = yes var:sb_court_incumbent_scope ?= scope:sb_court_deceased NOT = { has_variable = sb_court_regent_scope } NOT = { has_variable = sb_court_dynastic_crisis_var } NOT = { has_variable = sb_court_selecting_head_var } }
      scope:sb_court_deceased = { save_scope_as = sb_court_outgoing }
      sb_court_capture_accession = yes
+    }
+    # A child king's reign ends with him, although his regent still holds the throne.
+    if = {
+     limit = { has_variable = sb_institutions_active_var sb_court_has_royal_law = yes var:sb_court_minor_sovereign_scope ?= scope:sb_court_deceased }
+     set_variable = { name = sb_prerogative_var value = 0 }
+     set_variable = { name = sb_prerogative_last_change_var value = 0 }
+     sb_institutions_recalculate = yes
+    }
+    # A ruler can also die while a challenge or war is already under way.
+    if = {
+     limit = { has_variable = sb_institutions_active_var sb_court_has_royal_law = yes var:sb_court_incumbent_scope ?= scope:sb_court_deceased }
+     sb_court_begin_interregnum = yes
     }
     every_in_list = {
      variable = sb_court_members limit = { var:sb_court_claimant_scope ?= scope:sb_court_deceased }

@@ -78,7 +78,7 @@ Clamp E at zero. A chiefly-council variant and any other relevant unlisted law r
 
 ## 3. Two separate reform gates
 
-- **Agreed:** Promote Social Mobility is unavailable while the Prerogative/institutional JE is active. On institutional exit, restore its ordinary Vanilla eligibility. Preserve its existing restrictions and check already-active decrees and ownership changes.
+- **Superseded in 0.23.11 by an Egalitarianism requirement.** Earlier agreement: Promote Social Mobility is unavailable while the Prerogative/institutional JE is active. On institutional exit, restore its ordinary Vanilla eligibility. Preserve its existing restrictions and check already-active decrees and ownership changes.
 - **Agreed:** countries start with Amabutho/the Basotho levy; firearms JE completion unlocks reform away through normal law enactment. Completing the JE does not force a replacement law or unlock Promote Social Mobility by itself.
 
 No additional education-growth or technology penalty is in this batch. The wider investigation remains `PT-20261017-05`. The decree's +25 percentage points Education Access is a plausible contributor to rapid literacy growth, not a measured explanation of the whole trajectory.

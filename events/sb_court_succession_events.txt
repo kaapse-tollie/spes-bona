@@ -259,6 +259,32 @@ sb_court_succession.007 = { # TO REVIEW
 
 # Manual diagnostic: check live entry conditions. New one-state choices activate
 # recruitment themselves; never retrofit an existing movement or war here.
+# TO REVIEW
+sb_court_succession.008 = {
+ type = country_event
+ placement = root
+ title = sb_court_succession.008.t
+ desc = sb_court_succession.008.d
+ flavor = sb_court_succession.008.f
+ gui_window = event_window_1char_tabloid
+ left_icon = scope:sb_court_distant_brother
+ on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+ icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+ duration = 3
+ trigger = { sb_court_lacks_grown_claimant = yes }
+ immediate = {
+  ruler = { save_scope_as = sb_court_ruler }
+  # During a minority he is the child king's brother, not the regent's.
+  var:sb_court_minor_sovereign_scope ?= { save_scope_as = sb_court_ruler }
+  sb_court_introduce_distant_brother = yes
+ }
+ option = {
+  name = sb_court_succession.008.a
+  default_option = yes
+  custom_tooltip = sb_court_succession.008.a.tt
+ }
+}
+
 sb_court_succession.990 = {
  orphan = yes # Manual console entry, following Vanilla debug events.
  type = country_event hidden = yes

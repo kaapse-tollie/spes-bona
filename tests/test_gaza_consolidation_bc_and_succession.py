@@ -1566,17 +1566,6 @@ class ConsolidationTests(GazaTestCase):
         rt.effect(pulse, g)
         self.assertTrue(all(not m['modifiers'] for m in subjects))
 
-    def test_social_mobility_follows_the_current_owner_and_active_journal(self):
-        decree = block('common/decrees/zz_sb_institutions_social_mobility.txt', 'REPLACE:decree_promote_social_mobility')
-        gate, = [v for v in direct(field(decree, 'state_trigger'), 'custom_tooltip')
-                 if field(v, 'text') == 'sb_gaza_social_mobility_available_tt']
-        self.rt.effect(OPENING, self.gaza)
-        self.assertFalse(self.rt.condition([('custom_tooltip', '=', gate)], self.north))
-        with patch.dict(self.north, owner=self.rt.por):
-            self.assertTrue(self.rt.condition([('custom_tooltip', '=', gate)], self.north))
-        self.gaza['journal_entries'].remove(JOURNAL)
-        self.assertTrue(self.rt.condition([('custom_tooltip', '=', gate)], self.north))
-
     def test_hearings_charge_reserve_capacity_and_require_an_active_subject_minority(self):
         rt, g = self.rt, self.gaza
         rt.open_journal()
@@ -2805,7 +2794,7 @@ class GazaScriptContracts(unittest.TestCase):
                     'sb_gaza_shared_court_tt',
                     'je_sb_consolidating_gaza_seat_tt', 'sb_gaza_compact_required_tt',
                     'sb_gaza_consolidation_diplomatic_plays_blocked_tt', SURGE, LOCK,
-                    'sb_gaza_social_mobility_available_tt', 'sb_gaza_030_keep_regiments_tt',
+                    'sb_gaza_030_keep_regiments_tt',
                     'sb_gaza_050_raid_transfer_tt', 'sb_gaza_050_raid_radicals_tt',
                     'sb_gaza_090_bullhorn_requires_amabutho_tt', 'sb_gaza_nguni_assimilation_drive_tt',
                     BULLHORN, BULLHORN + '_desc',

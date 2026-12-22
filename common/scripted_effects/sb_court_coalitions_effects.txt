@@ -14,7 +14,7 @@ sb_court_back_recognized_heir = {
   ruler ?= {
    every_in_list = {
     variable = sb_court_current_supporters
-    limit = { sb_court_member_of_country = yes sb_court_recruitable_backer = yes NOT = { sb_court_dynastic_candidate = yes } }
+    limit = { sb_court_member_of_country = yes sb_court_recruitable_backer = yes NOT = { sb_court_dynastic_candidate = yes } NOT = { has_variable = sb_court_carried_endorsement_var } }
     scope:sb_court_country = { change_variable = { name = sb_court_recognition_remaining_var add = prev.var:sb_court_represented_weight_var } }
     if = {
      limit = { var:sb_court_successor_pledge_scope ?= scope:sb_court_country.var:sb_court_recognized_heir_scope }
@@ -29,7 +29,7 @@ sb_court_back_recognized_heir = {
   ruler ?= {
    ordered_in_list = {
     variable = sb_court_current_supporters
-    limit = { sb_court_member_of_country = yes sb_court_recruitable_backer = yes NOT = { sb_court_dynastic_candidate = yes } NOT = { has_variable = sb_court_successor_pledge_scope } }
+    limit = { sb_court_member_of_country = yes sb_court_recruitable_backer = yes NOT = { sb_court_dynastic_candidate = yes } NOT = { has_variable = sb_court_carried_endorsement_var } NOT = { has_variable = sb_court_successor_pledge_scope } }
     order_by = var:sb_court_represented_weight_var
     if = {
      limit = { scope:sb_court_country = { var:sb_court_recognition_remaining_var > 0 } var:sb_court_represented_weight_var < scope:sb_court_country.var:sb_court_recognition_remaining_var }
@@ -46,6 +46,19 @@ sb_court_back_recognized_heir = {
  }
 }
 
+# Character scope; scope:sb_court_backer is the house being counted.
+sb_court_project_opposition = {
+ $PATRON$ = {
+  if = {
+   limit = { var:sb_court_home_scope ?= scope:sb_court_country }
+   change_variable = { name = sb_court_current_weight_var add = scope:sb_court_backer.var:sb_court_represented_weight_var }
+   if = { limit = { NOT = { this = scope:sb_court_backer } } add_to_variable_list = { name = sb_court_current_supporters target = scope:sb_court_backer } }
+  }
+  # Constitutional rebels may carry the patron into another court. Retain the
+  # opposition at home without overwriting the other country's projection.
+  else = { scope:sb_court_country = { change_variable = { name = sb_court_external_opposition_var add = scope:sb_court_backer.var:sb_court_represented_weight_var } } }
+ }
+}
 # Country scope, called after representative selection. Lists are projections, not extra votes.
 sb_court_calculate_coalitions = {
  save_scope_as = sb_court_country
@@ -88,16 +101,8 @@ sb_court_calculate_coalitions = {
   }
   else_if = {
    limit = { sb_court_member_endorsement < 0 }
-   var:sb_court_claimant_scope = {
-    if = {
-     limit = { var:sb_court_home_scope ?= scope:sb_court_country }
-     change_variable = { name = sb_court_current_weight_var add = scope:sb_court_backer.var:sb_court_represented_weight_var }
-     if = { limit = { NOT = { this = scope:sb_court_backer } } add_to_variable_list = { name = sb_court_current_supporters target = scope:sb_court_backer } }
-    }
-    # Constitutional rebels may carry the patron into another court. Retain the
-    # opposition at home without overwriting the other country's projection.
-    else = { scope:sb_court_country = { change_variable = { name = sb_court_external_opposition_var add = scope:sb_court_backer.var:sb_court_represented_weight_var } } }
-   }
+   if = { limit = { exists = var:sb_court_carried_to_scope } sb_court_project_opposition = { PATRON = var:sb_court_carried_to_scope } }
+   else = { sb_court_project_opposition = { PATRON = var:sb_court_claimant_scope } }
   }
   else = { scope:sb_court_country = { change_variable = { name = sb_court_current_unpledged_weight_var add = prev.var:sb_court_represented_weight_var } } }
   if = {
@@ -155,13 +160,17 @@ sb_court_open_pledge_quote = {
  save_scope_as = sb_court_offer_character
  save_scope_as = sb_court_actor
  scope:actor = {
-  save_scope_as = sb_court_country
-  set_variable = sb_court_action_open_var
-  set_variable = { name = sb_court_action_actor_scope value = scope:sb_court_offer_character }
-  set_variable = { name = sb_court_offer_ruler_scope value = ruler }
-  ruler = { save_scope_as = sb_court_quote_ruler }
-  set_variable = { name = sb_court_offer_price_var value = sb_court_patronage_price }
-  trigger_event = { id = sb_court_politics.002 popup = yes }
+  # A second click can be queued before the first has opened its pop-up.
+  if = {
+   limit = { NOT = { has_variable = sb_court_action_open_var } }
+   save_scope_as = sb_court_country
+   sb_court_open_offer = yes
+   set_variable = { name = sb_court_action_actor_scope value = scope:sb_court_offer_character }
+   set_variable = { name = sb_court_offer_ruler_scope value = ruler }
+   ruler = { save_scope_as = sb_court_quote_ruler }
+   set_variable = { name = sb_court_offer_price_var value = sb_court_patronage_price }
+   trigger_event = { id = sb_court_politics.002 popup = yes }
+  }
  }
 }
 sb_court_confirm_pledge = {

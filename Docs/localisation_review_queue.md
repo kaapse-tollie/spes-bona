@@ -336,7 +336,6 @@ text explains the internal preservation; the only new key is the modifier name.
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_prerogative_50_tt` | Readable institutional/court requirement; pending DP prose review. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_royal_candidate_available_tt` | 28 October: recognition also permits a living minor; no adult following is granted. Pending DP. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_adult_member_available_tt` | Readable institutional/court requirement; pending DP prose review. |
-| `localization/english/sb_institutions_l_english.yml` | `sb_institutions_social_mobility_available_tt` | Readable institutional/court requirement; pending DP prose review. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_institutions_reach_positive_tt` | Readable Institutional Reach condition; pending DP prose review. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_prerogative_country_title` | 7 November: used only by the live readout, where JournalEntry exists. Type-only JE names are context-free. Pending DP rendering review. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_prerogative_base_legitimacy` | 27 October: renamed Courtly Politics at DP's request; −25 Legitimacy at IR 50. Pending DP rendering review. |
@@ -1282,7 +1281,6 @@ Updated `# ### TO REVIEW ###` namespaces: `je_sb_consolidating_gaza` (Day-0 fram
 
 | File | Key | Notes |
 |---|---|---|
-| `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_social_mobility_available_tt` | Promote Social Mobility decree state-trigger tooltip while `je_sb_consolidating_gaza` is active. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_030_keep_regiments_tt` | Option `.030.b` tooltip noting `Nguni-Dominated Regiments` remains until Gaza consolidation concludes. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_transfer_tt` | Option `.050.a` visible tooltip exposing the 1,000-pop enslavement and cross-border transfer by culture and regions. |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `sb_gaza_050_raid_radicals_tt` | Option `.050.a` visible tooltip exposing +0.5% non-Nguni radicals in the raided donor region. |
@@ -1566,3 +1564,17 @@ Review the national support factors, monthly interdiction, the domestic choices 
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_sds_integrate_proposal_third_party_accepted_desc` | Azania |
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_sds_integrate_proposal_third_party_declined_name` | Azania |
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_sds_integrate_proposal_third_party_declined_desc` | Azania |
+
+## Version 0.23.11 — 22 December 2026
+
+New or changed general text awaiting DP review:
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognize_branch_tt` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognition_price_tt` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_roster_carried_incumbent` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_roster_carried_claimant` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_carried_supporter_row` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_institutions_l_english.yml` | `sb_ir_trade_adjustment` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_institutions_l_english.yml` | `sb_prerogative_interregnum_note` | Zulu Court 0.23.11 changes. |

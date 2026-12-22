@@ -106,7 +106,8 @@ class RecognitionBackingTests(unittest.TestCase):
             else:
                 rt.scopes['candidate'] = prince
                 rt.effect([('sb_court_recognize_candidate', '=', [('CANDIDATE','=','scope:candidate')])], rt.country)
-                self.assertEqual(75, rt.country['vars']['sb_prerogative_var'])
+                # Mpande belongs to a different branch from Dingane.
+                self.assertEqual(25, rt.country['vars']['sb_prerogative_var'])
             chosen = [h for h in houses if h['vars'].get('sb_court_successor_pledge_scope') is prince]
             self.assertEqual(50, sum(h['vars']['sb_court_represented_weight_var'] for h in chosen))
             # The newborn route has no later institutional recalc: its court
@@ -232,6 +233,9 @@ class RecognitionAITests(unittest.TestCase):
 
     def option_weight(self, option):
         trigger = next((v for k, _, v in option if k == 'trigger'), [])
+        # Answers belong to the request that is open.
+        self.rt.country['vars'].update(sb_court_action_open_var=1, sb_court_offer_id_var=1)
+        self.rt.scopes['sb_court_offer_id'] = 1
         if not self.rt.condition(trigger, self.rt.country):
             return 0
         chance = field(option, 'ai_chance')
@@ -310,8 +314,9 @@ class RecognitionAITests(unittest.TestCase):
             self.rt.country['is_ai'] = False
             self.rt.country['ruler']['template'] = ruler
             self.assertTrue(self.eligible(self.other))
-            self.recognise(self.sons[0])
-            self.recognise(self.sons[1])
+            for son in self.sons[:2]:
+                self.rt.country['vars']['sb_prerogative_var'] = 100
+                self.recognise(son)
             self.assertIs(self.sons[1], self.rt.country['vars']['sb_court_recognized_heir_scope'])
         self.rt.country['is_ai'] = True
         self.rt.country['ruler']['template'] = 'ZUL_dinuzulu_heir'

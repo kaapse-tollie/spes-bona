@@ -51,6 +51,14 @@ sb_chiefs_influence_policing_text = {
 sb_court_roster_endorsement = {
  type = character
  text = {
+  trigger = { var:sb_court_carried_endorsement_var ?= 1 var:sb_court_carried_by_scope ?= { is_character_alive = yes } var:sb_court_home_scope ?= { exists = ruler } }
+  localization_key = sb_court_roster_carried_incumbent
+ }
+ text = {
+  trigger = { var:sb_court_carried_to_scope ?= { is_character_alive = yes } var:sb_court_carried_by_scope ?= { is_character_alive = yes } }
+  localization_key = sb_court_roster_carried_claimant
+ }
+ text = {
   trigger = { var:sb_court_endorsement_var ?= 1 var:sb_court_home_scope ?= { exists = ruler } }
   localization_key = sb_court_roster_backs_incumbent
  }
@@ -59,6 +67,17 @@ sb_court_roster_endorsement = {
   localization_key = sb_court_roster_backs_claimant
  }
  text = { localization_key = sb_court_endorsement_uncommitted }
+}
+# The ruler's list names the prince who brought each carried house.
+sb_court_current_supporter_text = {
+ type = character
+ text = { trigger = { var:sb_court_carried_by_scope ?= { is_character_alive = yes } } localization_key = sb_court_carried_supporter_row }
+ text = { localization_key = sb_court_supporter_row }
+}
+sb_prerogative_interregnum_note = {
+ type = country
+ text = { trigger = { has_variable = sb_court_interregnum_var } localization_key = sb_prerogative_interregnum_note }
+ text = { localization_key = EMPTY_STRING }
 }
 sb_prerogative_title = {
  type = country
@@ -181,6 +200,12 @@ sb_ir_bureaucracy_adjustment = {
 sb_ir_army_adjustment = {
  type = country
  text = { trigger = { sb_ir_army_deduction > 0 } localization_key = sb_ir_army_adjustment }
+ text = { localization_key = EMPTY_STRING }
+}
+
+sb_ir_trade_adjustment = {
+ type = country
+ text = { trigger = { sb_ir_trade_deduction > 0 } localization_key = sb_ir_trade_adjustment }
  text = { localization_key = EMPTY_STRING }
 }
 

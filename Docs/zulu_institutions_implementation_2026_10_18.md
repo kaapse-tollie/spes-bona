@@ -102,7 +102,7 @@ Existing reviewed-localisation baseline mismatches in `sb_natal_crisis.050`, `sb
 | Equilibrium and shocks | Named following counted once; correct personal vs constitutional display; monthly convergence ≤4 points; court spending applies once | Pending DP |
 | Law combinations | IR cap after Local Police offset; mixed Monarchy/Council no contest victory; explicit exits; positive P reduces morale loss | Pending DP |
 | Army reform | Amabutho/Basotho levy cannot ordinarily be replaced before firearms completion; completion enables selection without forcing reform | Pending DP |
-| Decrees | Block new Social Mobility during institutional JE; existing decree invalidates on weekly check; state transfers respect new owner's eligibility; unrelated countries unchanged | Pending DP |
+| Decrees | **Superseded in 0.23.11.** Social Mobility unlocks with Egalitarianism for every country; the institutional JE no longer blocks it | Pending DP |
 | Institutional exit/re-entry | Effects/actions stop; returning does not reset P, endorsements, reward, seed enthusiasm or completed contest | Pending DP |
 | Succession rivalry | Recognize eligible existing heir for 25 P; named rival supporters remain distinct; legitimate succession and death preserve identities | Pending DP |
 | Chiefly head | Contemporary eligible supporter selected by prominence; no hereditary national crown; government reshuffle retains head; death creates vacancy | Pending DP |

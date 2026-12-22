@@ -26,7 +26,7 @@ The names **Royal/Chiefly Prerogative** remain working labels. They are not nati
 | Morale sign | agreed | High Prerogative reduces morale loss; low increases it. Military benefits depend on Amabutho. |
 | Elder Council | open/reopened | DP questions the old law, then considers a purpose-built variant. The PB-strength rationale stays rejected. |
 | Reusable institutional mechanics; country-specific narrative | agreed direction | Keep the political foundation separate from Zulu's narrative. Wider education/adoption mechanics are deferred. |
-| Promote Social Mobility | agreed, target clarified by DP | Block while the proposed Prerogative/institutional JE is active; restore ordinary availability when it closes. This is not the firearms JE gate. No runtime implementation yet because the new institutional JE remains design work. |
+| Promote Social Mobility | superseded in 0.23.11 by an Egalitarianism requirement; originally agreed, target clarified by DP | Block while the proposed Prerogative/institutional JE is active; restore ordinary availability when it closes. This is not the firearms JE gate. No runtime implementation yet because the new institutional JE remains design work. |
 | Firearms and army reform | agreed, clarified by DP | Start with Amabutho/Basotho levy; firearms JE completion unlocks reform away. Completion does not force a replacement law. |
 | Movement support and characters | agreed mechanism; provisional rates | Slow competing opportunities draw neutral named actors towards either constitutional camp. DP accepts this direction; illustrative yearly probabilities are still tuning. |
 | Activism in equilibrium | agreed correction | Remove it from the target calculation. It belongs in escalation, not a second measure of backing. |
@@ -92,6 +92,8 @@ Retain this order: start with the customary military system → obtain sustained
 Evidence: [firearms JE](../common/journal_entries/1-04_sb_firearms_acquisition.txt), [qualifying routes](../common/scripted_triggers/sb_firearms_triggers.txt), [Amabutho](../common/laws/03_sb_amabutho_system.txt), [Basotho levy](../common/laws/04_sb_chiefly_levy.txt).
 
 ## 2. Promote Social Mobility gate; wider reform deferred
+
+**Superseded in 0.23.11.** DP replaced this gate with an Egalitarianism requirement for every country, ahead of the same change in Vanilla.
 
 DP selected the **Prerogative/institutional JE** as the gate. While that country's JE is active, Promote Social Mobility is unavailable in its states. When the JE closes through the agreed constitutional/reach exit, the decree returns to ordinary Vanilla eligibility. Firearms completion by itself does not unlock this decree. Do not attach the restriction to an old unrelated JE or to every African country by tag/culture.
 

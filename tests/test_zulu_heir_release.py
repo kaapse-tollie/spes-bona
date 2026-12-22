@@ -142,7 +142,8 @@ class HeirRelease(unittest.TestCase):
         rt.run('sb_court_introduce_known_children');child=rt.scopes['sb_court_new_child']
         rt.scopes['candidate']=child
         rt.effect(statements('effect = { sb_court_recognize_candidate = { CANDIDATE = scope:candidate } }'),rt.country)
-        self.assertIs(child,rt.country['heir']);self.assertEqual(50,rt.country['vars']['sb_prerogative_var'])
+        # Dinuzulu belongs to Cetshwayo's branch, not Dingane's.
+        self.assertIs(child,rt.country['heir']);self.assertEqual(0,rt.country['vars']['sb_prerogative_var'])
         self.assertTrue(rt.condition(TRIGGERS['sb_court_dynastic_candidate'],child))
         self.assertEqual(0,child['vars']['sb_court_represented_weight_var'])
         self.assertEqual({},rt.scopes['root']['vars'])

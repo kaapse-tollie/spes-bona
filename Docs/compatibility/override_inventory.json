@@ -1315,23 +1315,6 @@
       }
     },
     {
-      "mod_path": "common/coat_of_arms/coat_of_arms/sb_countries.txt",
-      "directive": "REPLACE",
-      "key": "ZUL",
-      "mod_object_sha256": "eadedf9679471230202ba113e769c2833be374b43cfe92e1c1f55156c7ea9fec",
-      "scope": "Zulu presentation",
-      "intent": "Replace the Zulu coat of arms used by SB flag logic.",
-      "load_order": "keyed replacement; last effective REPLACE wins",
-      "owner": "Spes Bona maintainers",
-      "rebase_date": "2026-12-01",
-      "upstream": {
-        "path": "common/coat_of_arms/coat_of_arms/02_countries.txt",
-        "key": "ZUL",
-        "file_sha256": "1d73f5112611ecc5845601495404091344cdd32989c11d76085e9ac86569d4e2",
-        "object_sha256": "7f5f081415ce9ac3b3afbc3162ba14e69689ae43f5f94a4d7dbfe0c5db63aa07"
-      }
-    },
-    {
       "mod_path": "common/company_types/zz_sb_de_beers_override.txt",
       "directive": "REPLACE",
       "key": "company_de_beers",
@@ -1845,17 +1828,34 @@
       "mod_path": "common/decrees/zz_sb_institutions_social_mobility.txt",
       "directive": "REPLACE",
       "key": "decree_promote_social_mobility",
-      "mod_object_sha256": "b798f84ff682e53764e088a28233ef7ff388066de04af254bee8c4b3a0375d59",
-      "scope": "States whose current owner has the institutional JE or Gaza consolidation JE active",
-      "intent": "Keep the native local and overlord upgrade gates, caste restriction and AI weights. Add the SB owner-scoped active-institutions and Consolidating Gaza exclusions.",
+      "mod_object_sha256": "147de9f4d893b53ee2692b58cb7b1b16c06ed21e2d6bc83f46b7336917cf26c4",
+      "scope": "Every country",
+      "intent": "Follow the Vanilla change Paradox has announced: require Egalitarianism. Every other native field is unchanged. Retire this override once Vanilla ships the change.",
       "load_order": "keyed replacement; SB after CMF, last effective REPLACE wins",
       "owner": "Spes Bona maintainers",
-      "rebase_date": "2026-12-17",
+      "rebase_date": "2026-12-22",
       "upstream": {
         "path": "common/decrees/00_decree.txt",
         "key": "decree_promote_social_mobility",
         "file_sha256": "0116013dac7fd94fe6c4f2bf6d5e0cb7220cdebb94827ad4ba5bffb500f25721",
         "object_sha256": "ecc1fe405b5452f851e0878152794f61a17f619679bc7ff644eff2aa35799757"
+      }
+    },
+    {
+      "mod_path": "common/decrees/zz_sb_institutions_social_mobility.txt",
+      "directive": "REPLACE",
+      "key": "decree_promote_social_mobility_tsarpoints",
+      "mod_object_sha256": "39c7ca45332a14799362844d9cdf2416a20a011194bf290c97c15fcfcaac0298",
+      "scope": "Every country",
+      "intent": "Follow the Vanilla change Paradox has announced: require Egalitarianism. Every other native field is unchanged. Retire this override once Vanilla ships the change.",
+      "load_order": "keyed replacement; SB after CMF, last effective REPLACE wins",
+      "owner": "Spes Bona maintainers",
+      "rebase_date": "2026-12-22",
+      "upstream": {
+        "path": "common/decrees/00_decree.txt",
+        "key": "decree_promote_social_mobility_tsarpoints",
+        "file_sha256": "0116013dac7fd94fe6c4f2bf6d5e0cb7220cdebb94827ad4ba5bffb500f25721",
+        "object_sha256": "a2bda5ecf89e6d75bfadee6c65e236f6df3b92c9fe49eb8e810195d17963e05a"
       }
     },
     {

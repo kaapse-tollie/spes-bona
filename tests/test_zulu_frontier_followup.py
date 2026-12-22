@@ -145,7 +145,7 @@ class FrontierRuntime(CourtRuntime):
                 selected = next((a for a in scope['characters'] if self.condition(limit, a, scope)), None)
                 if selected is not None: self.effect([n for n in value if n[0] != 'limit'], selected, scope)
             elif key == 'sb_change_prerogative':
-                scope['vars']['sb_prerogative_var'] += float(field(value, 'VALUE'))
+                scope['vars']['sb_prerogative_var'] += self.ref(field(value, 'VALUE'), scope, prev)
             elif key == 'activate_law':
                 scope.setdefault('activations', []).append(value)
                 super().effect([node], scope, prev)

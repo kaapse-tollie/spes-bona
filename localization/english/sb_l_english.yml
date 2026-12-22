@@ -350,11 +350,13 @@ je_sb_great_trek_lobby:0 "Beyond the colonial boundary, the Voortrekkers remain 
  sb_transvaal_unity_bar_high:0 "Three Years Maintained"
 
 # ### TO REVIEW ###
- je_sb_zulu_kingdom:0 "Prerogative"
+ je_sb_zulu_kingdom:0 "The Zulu Court"
  je_sb_zulu_kingdom_reason:0 "[ROOT.GetCountry.GetCustom('sb_prerogative_flavour')]"
 je_sb_zulu_kingdom_lobby:0 "Post-Shaka Zululand is powerful but unsettled. Dingane's court stands between Boer encroachment, British interest at Port Natal, and rival claimants within the royal house."
  je_sb_zulu_kingdom_desc:0 "Win the co-operation of the great houses and build support for the present constitution. A royalist can favour a rival prince, and a chief can serve a king without abandoning his preference for chiefly rule. Their personal allegiances and constitutional preferences are shown separately below.\n\nPositive Prerogative strengthens the government; negative Prerogative weakens it and can leave the ruler exposed to a dynastic challenge from rival claimants. Institutional Reach determines how strongly these court politics affect the country."
  je_sb_zulu_kingdom_status:0 "Secure the great houses and keep rival claimants from gathering a stronger following."
+ je_sb_zulu_kingdom_advance:0 "#b Prerogative#! moves towards a target each month. The target rises when:\n• More [concept_prominence] at court backs the ruler\n• The ruler’s [concept_popularity] rises\n\n#b Institutional Reach#! starts at #v 50#! and cannot exceed it. One law restores up to:\n• [GetLawType('law_local_police').GetName]: #v +5#!"
+ je_sb_zulu_kingdom_deplete:0 "#b Prerogative#! moves towards a target each month. The target falls when:\n• More [concept_prominence] at court backs a rival claimant\n• The ruler’s [concept_popularity] falls\n\n#b Institutional Reach#! is reduced by these laws:\n• [GetLawType('law_mercantilism').GetName]: #v −5#!\n• [GetLawType('law_protectionism').GetName]: #v −10#!\n• [GetLawType('law_free_trade').GetName]: #v −15#!\n• [GetLawType('law_social_monarchy').GetName] or [GetLawType('law_sb_contested_social_crown').GetName]: #v −10#!\n• [GetLawType('law_oligarchy').GetName]: #v −5#!\n• [GetLawType('law_landed_voting').GetName]: #v −10#!\n• [GetLawType('law_wealth_voting').GetName]: #v −20#!\n• [GetLawType('law_census_voting').GetName]: #v −30#!\n• [GetLawType('law_universal_suffrage').GetName]: #v −50#!\n• [GetLawType('law_agrarianism').GetName]: #v −5#!\n• Any other economic system except [GetLawType('law_traditionalism').GetName] or [GetLawType('law_industry_banned').GetName]: #v −10#!\n• [GetLawType('law_appointed_bureaucrats').GetName]: #v −5#!\n• [GetLawType('law_elected_bureaucrats').GetName]: #v −10#!\n• [GetLawType('law_dedicated_police').GetName] or [GetLawType('law_militarized_police').GetName]: #v −5#!\n• Any army law except [GetLawType('law_sb_amabutho_system').GetName]: #v −5#!"
 
  # Trek Events
  # Stage 1 reward — ORA economy established

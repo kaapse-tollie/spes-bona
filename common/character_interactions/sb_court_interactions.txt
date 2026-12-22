@@ -1,6 +1,6 @@
 ﻿# The interacting country is scope:actor; never charge a foreign event ROOT.
 sb_court_secure_pledge = {
- icon = "gfx/interface/icons/generic_icons/ig_bolster.dds"
+ icon = "gfx/interface/icons/generic_icons/sb_secure_pledge.dds"
  show_requirements = yes
  potential = { has_variable = sb_court_registered_var var:sb_court_home_scope ?= scope:actor scope:actor = { has_variable = sb_institutions_active_var } }
  possible = {
@@ -37,10 +37,14 @@ sb_court_confront_rival = {
   hidden_effect = {
    save_scope_as = sb_court_offer_character
    scope:actor = {
-    set_variable = sb_court_action_open_var
-    set_variable = { name = sb_court_action_actor_scope value = scope:sb_court_offer_character }
-    set_variable = { name = sb_court_offer_ruler_scope value = ruler }
-    sb_court_quote_confrontation = yes
+    # A second click can be queued before the first has opened its pop-up.
+    if = {
+     limit = { NOT = { has_variable = sb_court_action_open_var } }
+     set_variable = sb_court_action_open_var
+     set_variable = { name = sb_court_action_actor_scope value = scope:sb_court_offer_character }
+     set_variable = { name = sb_court_offer_ruler_scope value = ruler }
+     sb_court_quote_confrontation = yes
+    }
    }
   }
  }

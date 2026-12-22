@@ -80,6 +80,7 @@ sb_institutions_reconcile = {
     limit = { has_global_variable = sb_institutions_lobby_ready_global_var }
     sb_court_ensure_roster = yes
     sb_institutions_seed_movements = yes
+    sb_court_close_obsolete_accession = yes
     sb_court_select_chiefly_head = yes
    }
    if = { limit = { NOT = { has_journal_entry = je_sb_zulu_kingdom } } add_journal_entry = { type = je_sb_zulu_kingdom } }
@@ -93,7 +94,7 @@ sb_institutions_reconcile = {
 }
 sb_change_prerogative = {
  if = {
-  limit = { sb_institutions_profile_country = yes sb_institutions_eligible = yes }
+  limit = { sb_institutions_profile_country = yes sb_institutions_eligible = yes NOT = { has_variable = sb_court_interregnum_var } }
   sb_institutions_initialize = yes
   change_variable = { name = sb_prerogative_var add = $VALUE$ }
   set_variable = { name = sb_prerogative_var value = sb_prerogative_clamped }
@@ -130,6 +131,7 @@ sb_institutions_monthly_update = {
  }
  if = {
   limit = { has_variable = sb_institutions_active_var }
+  sb_court_reconcile_vacant_throne = yes
   sb_zulu_monthly_dynasty_housekeeping = yes
   sb_court_monthly_housekeeping = yes
   sb_court_annual_allegiances = yes

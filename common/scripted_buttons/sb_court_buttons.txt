@@ -4,7 +4,6 @@
  possible = {
   sb_court_can_negotiate = yes
   custom_tooltip = { text = sb_court_no_pending_negotiation_tt NOT = { has_variable = sb_court_brothers_choice_var } }
-  custom_tooltip = { text = sb_court_prerogative_25_tt var:sb_prerogative_var >= 25 }
   custom_tooltip = {
    text = sb_court_royal_candidate_available_tt
    any_in_list = {
@@ -15,8 +14,24 @@
     trigger_if = { limit = { var:sb_court_home_scope = { is_ai = yes } } sb_court_ai_recognition_candidate = yes }
    }
   }
+  custom_tooltip = {
+   text = sb_court_recognition_price_tt
+   any_in_list = {
+    variable = sb_court_members
+    sb_court_living_dynast = yes
+    var:sb_court_home_scope ?= prev
+    NOT = { is_ruler_of_own_country = yes }
+    sb_court_recognition_affordable = yes
+    trigger_if = { limit = { var:sb_court_home_scope = { is_ai = yes } } sb_court_ai_recognition_candidate = yes }
+   }
+  }
  }
- effect = { hidden_effect = { sb_court_prepare_succession_choice = yes } }
+ effect = {
+  hidden_effect = {
+   # A second click can be queued before the first has opened its pop-up.
+   if = { limit = { NOT = { has_variable = sb_court_action_open_var } } sb_court_prepare_succession_choice = yes }
+  }
+ }
  ai_chance = {
   value = 0
   if = {

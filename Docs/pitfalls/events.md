@@ -39,8 +39,16 @@ retried under the same ID, validate the active attempt's identity or forbid reus
 of the cancelled ID. Check this at delivery and acceptance; an open reservation
 for the same recipient and episode is not sufficient. Test the sequence
 open → cancel → retry the same ID → accept the old popup: the old popup must be
-rejected. A passing in-memory fixture does not establish identity persistence
-across save/load or engine callbacks.
+rejected. DP's 1894 Zulu save held two copies of one confrontation, queued by two
+clicks: refuse a second request while one is open, and give each offer a number
+that its options and clean-up check. A passing in-memory fixture does not
+establish identity persistence across save/load or engine callbacks.
+
+An option's `trigger` decides whether the choice is offered. The game doesn't
+evaluate it again when the player answers, so a window left open can still run an
+option that is no longer valid. Repeat the identity check inside the option's
+effect. This comes from read-only static inspection of the 1.15.3 macOS binary;
+DP's 1894 replay remains pending.
 
 <a id="evt-03"></a>
 

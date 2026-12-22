@@ -138,22 +138,14 @@ class ReformGateTests(unittest.TestCase):
             self.assertTrue(members)
             self.assertFalse(eligible & members)
 
-    def test_decree_has_only_two_owner_gates_and_keeps_native_weekly_invalidation_contract(self):
-        source = read(GAME, 'common/decrees/00_decree.txt')
-        old = find_object(source, 'decree_promote_social_mobility')
-        new = find_object(read(ROOT, 'common/decrees/zz_sb_institutions_social_mobility.txt'), 'decree_promote_social_mobility', directive='REPLACE').removeprefix('REPLACE:')
-        for system, file, condition in (
-            ('institutions', 'institutions', ('has_variable', '=', 'sb_institutions_active_var')),
-            ('gaza', 'eastern_sphere', ('has_journal_entry', '=', 'je_sb_consolidating_gaza')),
-        ):
-            key = f'sb_{system}_social_mobility_available_tt'
-            tooltip = child(child(new, 'state_trigger'), 'custom_tooltip')
-            self.assertEqual([('text', '=', key), ('owner', '?=', [('NOT', '=', [condition])])], statements(tooltip))
-            self.assertIn(key + ':', read(ROOT, f'localization/english/sb_{file}_l_english.yml'))
-            new = new.replace(tooltip, '', 1)
-        self.assertEqual(tokens(old), tokens(new))
-        self.assertIn('invalidate the Decree on a weekly basis', source)
-        self.assertNotIn('sb_firearms_modernized_var', new)
+    def test_social_mobility_no_longer_depends_on_the_zulu_or_gaza_journals(self):
+        # Vanilla parity with the announced Egalitarianism gate is checked in test_1_15_overlay_contracts.
+        source = read(ROOT, 'common/decrees/zz_sb_institutions_social_mobility.txt')
+        for gate in ('sb_institutions_active_var', 'je_sb_consolidating_gaza', 'sb_firearms_modernized_var'):
+            self.assertNotIn(gate, source)
+        self.assertEqual(2, len(re.findall(r'unlocking_technologies\s*=\s*\{\s*egalitarianism\s*\}', source)))
+        for file in ('institutions', 'eastern_sphere'):
+            self.assertNotIn('social_mobility_available_tt', read(ROOT, f'localization/english/sb_{file}_l_english.yml'))
 
     def test_generic_absolutist_exclusion_tracks_active_profile_or_surviving_constituency(self):
         predicate = statements(find_object(read(ROOT, 'common/scripted_triggers/sb_institutions_reform_triggers.txt'), 'sb_uses_authored_zulu_movements'))
@@ -249,7 +241,7 @@ class ConstitutionalDefinitionTests(unittest.TestCase):
             'law_oligarchy': 'approve', 'law_landed_voting': 'disapprove', 'law_wealth_voting': 'disapprove',
             'law_census_voting': 'strongly_disapprove', 'law_universal_suffrage': 'strongly_disapprove',
             'law_technocracy': 'strongly_disapprove', 'law_single_party_state': 'strongly_disapprove', 'law_anarchy': 'strongly_disapprove',
-            'law_hereditary_bureaucrats': 'strongly_approve', 'law_appointed_bureaucrats': 'disapprove', 'law_elected_bureaucrats': 'strongly_disapprove',
+            'law_hereditary_bureaucrats': 'strongly_approve', 'law_military_bureaucrats': 'approve', 'law_appointed_bureaucrats': 'disapprove', 'law_elected_bureaucrats': 'strongly_disapprove',
             'law_traditionalism': 'strongly_approve', 'law_agrarianism': 'approve', 'law_interventionism': 'disapprove',
             'law_laissez_faire': 'disapprove', 'law_command_economy': 'disapprove',
             'law_cooperative_ownership': 'strongly_disapprove', 'law_extraction_economy': 'strongly_disapprove',

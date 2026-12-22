@@ -50,7 +50,7 @@ The current [institution effects](../common/scripted_effects/sb_institutions_eff
 - check claimant, succession and later princely events;
 - scale a base legitimacy penalty and Prerogative's political/military effects.
 
-There is **no generic Society or Production research penalty in the current institution modifiers**. The [Social Mobility decree override](../common/decrees/zz_sb_institutions_social_mobility.txt) already excludes countries with the active-institutions flag. Native Promote Social Mobility supplies +25 percentage points of education access and +25% qualification gain. Broadening the existing flag therefore changes education availability even without adding a new research modifier. [1], [2]
+There is **no generic Society or Production research penalty in the current institution modifiers**. The [Social Mobility decree override](../common/decrees/zz_sb_institutions_social_mobility.txt) excluded countries with the active-institutions flag until 0.23.11, which requires Egalitarianism instead. Native Promote Social Mobility supplies +25 percentage points of education access and +25% qualification gain. Since 0.23.11 the institutions flag no longer affects that decree, so broadening the flag leaves education access unchanged. [1], [2]
 
 The [country histories](../common/history/countries) and native tier-six helper supply the basic technology packages described above. International Trade requires Bureaucracy in the research tree, although the histories do not explicitly add Bureaucracy. **The engine-resolved ancestor list needs a save check before counting starting Society technologies.** History grants must not be treated as a verified exhaustive researched-tech list. [1], [2]
 
@@ -119,7 +119,7 @@ Check these interactions before selecting the magnitude:
 | Existing mechanism | Interaction with the proposed penalty |
 |---|---|
 | Literacy | Native literacy increases the innovation ceiling and adds technology spread. Lower starting literacy plus another research penalty can represent two real constraints, but needs separate justification and measurement. [2] |
-| Social Mobility exclusion | The existing institutional flag already withholds a substantial education-access and qualification boost. Adding a research modifier changes a third part of the development process. [1], [2] |
+| Social Mobility exclusion (removed in 0.23.11) | The institutional flag withheld a substantial education-access and qualification boost. Adding a research modifier changes a third part of the development process. [1], [2] |
 | Traditionalism | It already reduces investment efficiency and tax capacity and changes market-price effects. It has no direct native Production research penalty. These economic constraints can impede practical adoption even if research is available. [2] |
 | Industry Banned | It already contributes **−25% Production research and −25% Production spread**. Current IR gives it the same economy deduction as Traditionalism. Another −25% Production research contribution would total −50% from these two sources. [1], [2] |
 | Firearms challenge | It already contributes −25% Military research until completion. The **current** JE uses 260 qualifying weeks of small-arms market supply; imports and domestic output satisfy the same supply check. Slower Production research can delay domestic supply even if the military penalty is unchanged. The older audits' separate 24-month route description is superseded by the current working source. [1] |

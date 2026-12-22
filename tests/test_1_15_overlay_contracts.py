@@ -89,16 +89,17 @@ class OverlayContracts(unittest.TestCase):
         self.assertEqual(parse(native), parse(body))
 
     def test_social_mobility_preserves_native_country_gate_and_ai(self):
-        native = find_object((GAME / "common/decrees/00_decree.txt").read_text(encoding="utf-8-sig"), "decree_promote_social_mobility")
-        body = find_object((ROOT / "common/decrees/zz_sb_institutions_social_mobility.txt").read_text(encoding="utf-8-sig"), "decree_promote_social_mobility", directive="REPLACE")
-        for system, condition in (("institutions", "has_variable = sb_institutions_active_var"),
-                                  ("gaza", "has_journal_entry = je_sb_consolidating_gaza")):
-            branch = re.search(r"custom_tooltip\s*=\s*\{\s*text\s*=\s*sb_" + system + "_social_mobility_available_tt", body)
-            self.assertIsNotNone(branch, system)
-            delta = extract_braced_object(body, branch.start())
-            self.assertIn("owner ?= { NOT = { " + condition + " } }", delta)
-            body = body.replace(delta, "", 1)
-        self.assertEqual(parse(native), parse(body.removeprefix("REPLACE:")))
+        # Egalitarianism is the only difference in either form of the decree.
+        for key in ("decree_promote_social_mobility", "decree_promote_social_mobility_tsarpoints"):
+            with self.subTest(decree=key):
+                native = find_object((GAME / "common/decrees/00_decree.txt").read_text(encoding="utf-8-sig"), key)
+                body = find_object((ROOT / "common/decrees/zz_sb_institutions_social_mobility.txt").read_text(encoding="utf-8-sig"), key, directive="REPLACE")
+                body, count = re.subn(r"unlocking_technologies\s*=\s*\{\s*egalitarianism\s*\}", "", body)
+                self.assertEqual(1, count)
+                # A nested block of the same name would not unlock the decree.
+                self.assertRegex(find_object((ROOT / "common/decrees/zz_sb_institutions_social_mobility.txt").read_text(encoding="utf-8-sig"),
+                                             key, directive="REPLACE"), r"(?m)^(?:\t| )unlocking_technologies")
+                self.assertEqual(parse(re.sub(r"unlocking_technologies\s*=\s*\{[^}]*\}", "", native)), parse(body.removeprefix("REPLACE:")))
 
 
 if __name__ == "__main__":
