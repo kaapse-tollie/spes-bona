@@ -1,0 +1,61 @@
+﻿# Country scope. A splinter inheriting the founding record does not inherit these powers.
+sb_aza_sds_founder = {
+	has_variable = sb_aza_founded_var
+	country_definition = cd:AZA
+	is_country_alive = yes
+}
+
+sb_aza_sds_laws = {
+	has_law_or_variant = law_type:law_council_republic
+	has_law_or_variant = law_type:law_no_colonial_affairs
+}
+
+# Diplomatic action scope. The initiator is root, the recipient is target_country.
+sb_aza_sds_uplift_target = {
+	scope:target_country ?= {
+		is_country_alive = yes
+		is_country_type = decentralized
+		is_subject = no
+		sb_aza_is_african_territory_holder = yes
+	}
+}
+
+sb_aza_sds_can_uplift = {
+	hidden_trigger = {
+		sb_aza_sds_founder = yes
+		sb_aza_sds_uplift_target = yes
+	}
+	custom_tooltip = { text = sb_aza_sds_laws_tt sb_aza_sds_laws = yes }
+	sb_mza_at_peace = yes
+	scope:target_country ?= { sb_mza_at_peace = yes }
+	custom_tooltip = {
+		text = sb_uplift_land_border_tt
+		scope:target_country ?= { sb_has_land_connection_to_root = yes }
+	}
+	sb_mza_uplift_local_clear = { TARGET = scope:target_country }
+}
+
+sb_aza_sds_direct_target = {
+	scope:target_country ?= {
+		is_country_alive = yes
+		is_direct_subject_of = root
+		is_subject_type = subject_type_sb_aza_sds
+	}
+}
+
+sb_aza_sds_can_integrate = {
+	hidden_trigger = {
+		sb_aza_sds_founder = yes
+		sb_aza_sds_direct_target = yes
+	}
+	custom_tooltip = { text = sb_aza_sds_laws_tt sb_aza_sds_laws = yes }
+	sb_mza_at_peace = yes
+	scope:target_country ?= {
+		sb_mza_at_peace = yes
+		liberty_desire <= 0
+		custom_tooltip = {
+			text = sb_aza_sds_conversion_clear_tt
+			NOT = { has_variable = sb_aza_sds_conversion_pending_var }
+		}
+	}
+}

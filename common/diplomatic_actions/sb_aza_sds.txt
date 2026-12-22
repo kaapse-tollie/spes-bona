@@ -1,0 +1,95 @@
+﻿# Only the uplift action creates this pact. Neither law is a maintenance
+# condition, so a change of government cannot release a subject.
+sb_aza_sds = {
+	groups = { general }
+	show_in_lens = no
+	texture = "gfx/interface/icons/diplomatic_action_icons/puppet_15.dds"
+	potential = { always = no }
+
+	pact = {
+		cost = 10
+		has_junior_participant = yes
+		maintenance_paid_by = first_country
+		max_target_involvement = 5000
+		target_involvement_applies_to = source_country
+		relations_progress_per_day = 1
+		relations_improvement_max = 50
+		subject_type = subject_type_sb_aza_sds
+
+		actor_can_break = { is_diplomatic_play_committed_participant = no }
+		target_can_break = { always = no }
+		manual_break_effect = { create_bidirectional_truce = { country = scope:target_country months = 60 } }
+		auto_break_effect = {}
+	}
+
+	ai = {
+		evaluation_chance = { value = 0 }
+		will_break = { always = no }
+	}
+}
+
+sb_aza_sds_uplift = {
+	groups = { general }
+	texture = "gfx/interface/icons/diplomatic_action_icons/support_regime.dds"
+	requires_approval = no
+	should_notify_third_parties = no
+	show_effect_in_tooltip = yes
+	can_use_obligations = no
+
+	selectable = { sb_aza_sds_founder = yes }
+	potential = { sb_aza_sds_uplift_target = yes }
+	possible = { sb_aza_sds_can_uplift = yes }
+
+	accept_effect = {
+		custom_tooltip = sb_aza_sds_uplift_effect_tt
+		hidden_effect = {
+			if = {
+				limit = { sb_aza_sds_can_uplift = yes }
+				sb_aza_sds_establish = yes
+			}
+		}
+	}
+
+	ai = {
+		evaluation_chance = {
+			value = 0
+			if = { limit = { sb_aza_sds_founder = yes sb_aza_sds_laws = yes } add = 0.25 }
+		}
+		will_propose = { sb_aza_sds_can_uplift = yes }
+		propose_score = { value = 10 }
+	}
+}
+
+sb_aza_sds_integrate = {
+	groups = { overlord }
+	texture = "gfx/interface/icons/diplomatic_action_icons/doctrine_of_lapse.dds"
+	requires_approval = yes
+	uses_random_approval = no
+	should_notify_third_parties = no
+	show_effect_in_tooltip = yes
+	can_use_obligations = no
+
+	selectable = { sb_aza_sds_founder = yes }
+	potential = { sb_aza_sds_direct_target = yes }
+	possible = { sb_aza_sds_can_integrate = yes }
+
+	accept_effect = {
+		custom_tooltip = sb_aza_sds_integrate_effect_tt
+		hidden_effect = {
+			if = {
+				limit = { sb_aza_sds_can_integrate = yes }
+				sb_aza_sds_complete_integration = yes
+			}
+		}
+	}
+
+	ai = {
+		evaluation_chance = {
+			value = 0
+			if = { limit = { sb_aza_sds_founder = yes sb_aza_sds_laws = yes } add = 0.25 }
+		}
+		will_propose = { sb_aza_sds_can_integrate = yes }
+		propose_score = { value = 20 }
+		accept_score = { value = 100 }
+	}
+}

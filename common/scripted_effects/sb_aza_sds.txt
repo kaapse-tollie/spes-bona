@@ -1,0 +1,130 @@
+﻿# Both diplomatic actions enter with root = Azania and a revalidated target_country.
+sb_aza_sds_establish = {
+	scope:target_country = { set_country_type = unrecognized }
+	create_diplomatic_pact = { country = scope:target_country type = sb_aza_sds }
+	scope:target_country ?= {
+		if = {
+			limit = { is_direct_subject_of = root is_subject_type = subject_type_sb_aza_sds }
+			sb_mza_retire_trek_opener = yes
+			if = {
+				limit = { has_variable = sb_aza_sds_conversion_pending_var }
+				remove_variable = sb_aza_sds_conversion_pending_var
+			}
+		}
+		else_if = {
+			limit = { is_subject = no is_country_type = unrecognized }
+			set_country_type = decentralized
+		}
+	}
+}
+
+# States can merge during annexation. Keep the expected province count in each
+# affected region, including Azania's existing share but excluding third parties.
+sb_aza_sds_complete_integration = {
+	scope:target_country = {
+		every_primary_culture = {
+			limit = { sb_aza_is_bantu_culture = yes }
+			add_to_temporary_list = sb_aza_sds_primaries
+		}
+		every_scope_state = {
+			state_region = {
+				add_to_temporary_list = sb_aza_sds_regions
+				set_variable = {
+					name = sb_aza_sds_expected_provinces
+					value = {
+						value = 0
+						every_scope_state = {
+							limit = { OR = { owner = root owner = scope:target_country } }
+							add = num_provinces
+						}
+					}
+				}
+			}
+		}
+	}
+	annex = scope:target_country
+	if = {
+		limit = {
+			NOT = { scope:target_country ?= { is_country_alive = yes } }
+			any_in_list = { list = sb_aza_sds_regions always = yes }
+			any_in_list = {
+				list = sb_aza_sds_regions
+				count = all
+				any_scope_state = {
+					owner = root
+					num_provinces = state_region.var:sb_aza_sds_expected_provinces
+				}
+			}
+		}
+		every_in_list = {
+			list = sb_aza_sds_primaries
+			limit = { NOT = { is_primary_culture_of = root } }
+			root = { add_primary_culture = prev }
+		}
+	}
+	every_in_list = {
+		list = sb_aza_sds_regions
+		remove_variable = sb_aza_sds_expected_provinces
+	}
+}
+
+# Country scope. The law callback has a law root, the world pulse has no country root.
+# Mark each affected subject before attempting its conversion, so restoring the
+# laws cannot reinstate integration while an invalid ordinary pact is pending.
+sb_aza_sds_reconcile = {
+	save_temporary_scope_as = sb_aza_sds_overlord
+	every_direct_subject = {
+		limit = {
+			is_subject_type = subject_type_sb_aza_sds
+			OR = {
+				has_variable = sb_aza_sds_conversion_pending_var
+				scope:sb_aza_sds_overlord = { sb_aza_sds_laws = no }
+			}
+		}
+		set_variable = sb_aza_sds_conversion_pending_var
+		# Existing pacts use the rank and type limits of the two ordinary subject
+		# definitions. Neither type permits a major power or an equal-ranked subject.
+		if = {
+			limit = {
+				OR = { is_country_type = unrecognized is_country_type = recognized }
+				country_rank <= rank_value:minor_power
+				country_rank < scope:sb_aza_sds_overlord.country_rank
+			}
+			if = {
+				limit = {
+					scope:sb_aza_sds_overlord = {
+						is_country_type = unrecognized
+						country_rank >= rank_value:unrecognized_regional_power
+					}
+				}
+				sb_aza_sds_convert = { TYPE = subject_type_tributary }
+			}
+			else_if = {
+				limit = {
+					scope:sb_aza_sds_overlord = {
+						is_country_type = recognized
+						country_rank >= rank_value:minor_power
+					}
+				}
+				sb_aza_sds_convert = { TYPE = subject_type_protectorate }
+			}
+		}
+	}
+}
+
+# Direct subject scope. The native in-place change retains liberty desire.
+sb_aza_sds_convert = {
+	save_temporary_scope_value_as = { name = sb_aza_sds_liberty value = liberty_desire }
+	change_subject_type = $TYPE$
+	if = {
+		limit = {
+			is_direct_subject_of = scope:sb_aza_sds_overlord
+			is_subject_type = $TYPE$
+		}
+		if = {
+			limit = { NOT = { liberty_desire = scope:sb_aza_sds_liberty } }
+			add_liberty_desire = { value = scope:sb_aza_sds_liberty subtract = liberty_desire }
+		}
+		remove_variable = sb_aza_sds_conversion_pending_var
+	}
+}

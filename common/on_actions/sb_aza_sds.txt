@@ -1,0 +1,14 @@
+﻿on_law_activated = { on_actions = { sb_aza_sds_law_activated } }
+on_monthly_pulse = { on_actions = { sb_aza_sds_monthly } }
+
+# Includes imposed and scripted changes, excludes pending legislation.
+sb_aza_sds_law_activated = {
+	trigger = { owner ?= { sb_aza_sds_founder = yes } }
+	effect = { owner = { sb_aza_sds_reconcile = yes } }
+}
+
+# Retry in place if rank prevented conversion, even if the laws have returned.
+sb_aza_sds_monthly = {
+	trigger = { c:AZA ?= { sb_aza_sds_founder = yes } }
+	effect = { c:AZA = { sb_aza_sds_reconcile = yes } }
+}
