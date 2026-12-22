@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 19 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.9` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 21 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.10` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -17,6 +17,21 @@
 | 09 | Follow a regional land route and a naval route on the fresh map. Include Hereroland’s building port and check the Benin and Bas Congo river cases with corresponding Vanilla controls. | Record the selected port, formation, route, arrival or failure, and any new pathfinding log lines. Compare each native control on the same build. [Naval graph check](../../tools/check_naval_network.py) |
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
+
+## Patch 0.23.10 · Mzansi, Borwa, Azania
+
+| Check | Expected result |
+|---|---|
+| Gaza King's Preference endorsements | Either endorsement costs 100 Authority until succession and the neutral third option grants +5 Prestige with no Authority cost. The permanent 90-point warning no longer appears, and the coup warning appears only when its conditions are met. Consolidation .090.b → 20% non-Nguni radicals and .102 shows the Tsonga proverb. |
+| New Gaza wars snapshot | Either victory removes only the new defeat penalties, the result persists after reload and the older active war keeps its existing state. |
+| Zulu AI multi-state preparation before .004 | Preparation runs for AI sides only and ends on the weekly check once both sides have recruits in their assigned regular and levy battalions and each participating army has a target of 100 organisation, or after 42 days at the latest. Measure supplies and compare the first battle and reserves with 0.23.9. Player control cancels both. No instant grant occurs. |
+| NGN claims and JE access | NGN gains no new north or west Transvaal claims and keeps its existing independent claims. The journal entry opens only while the opening country is independent, has Pan-Nationalism and holds every living centralised Southern Bantu rival as a direct subject or through annexation. Uplift then reaches accessible decentralised neighbours through subjects. |
+| Nine whole regions requirement | All nine held whole and every required direct puppet or vassal at 25 liberty desire or less passes. Retest with 26, a foreign port and an extinct tag. National Supremacy and 25 fervour in the opposing family. |
+| Mzansi and Borwa formation | Mzansi shows a black hoist and Borwa shows blue. Each gains its new primary cultures, 1% of the opposite individual cultures, homelands and a ten-year 20% assimilation refresh. The Gaza-origin contest with Portuguese support carries into Mzansi and survives the month 23 reload. |
+| Azania formation with 9 or 10 whole direct African states (9 ✗, 10 ✓) | Formation requires Pan-Nationalism, Socialism, Mass Propaganda, Council Republic and either Racial Segregation or Cultural Exclusion. All African primaries with at least one Bantu culture are kept, Bantu cultures from every whole homeland are added and all Bantu homelands are claimed. Herero and Damara both remain founder primaries and Nguni appears only if its homeland is held whole. No Colonial Affairs is enacted automatically on founding. |
+| Azania backlash | Each foreign holder hit once, including through ports and deep subjects. 0 for African, -50 for Middle Eastern, -100 for others, mixed groups halve the largest loss |
+| Union of Socialist Azanian Republics | The socialist name and star both appear under Council Republic, both remain after repealing No Colonial Affairs alone and both disappear when Council Republic ends. The Liberation Front recruits African cultures only, with Bantu weighted 3 for pops and 5 for agitators. |
+| SDS uplift and AI integration at 0 liberty desire | Uplift adds no primary cultures and only successful integration adds Bantu primaries. The AI subject always accepts, and the human subject can decline and gains nothing. Losing either law converts to protectorate or tributary (recognised or unrecognised Azania respectively). Restoring the law does not reverse it. |
 
 ## Patch 0.23.9 · Southern Bantu balance and succession
 
