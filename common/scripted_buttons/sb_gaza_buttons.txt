@@ -17,6 +17,7 @@
 
 	effect = {
 		set_variable = sb_gaza_izinduna_lm_used_var
+		set_variable = { name = sb_gaza_settlement_recent_var value = 1 months = 1 }
 		every_scope_state = {
 			limit = { state_region = s:STATE_LOURENCO_MARQUES }
 			add_modifier = { name = sb_gaza_izinduna_settlement_state months = 60 }
@@ -28,6 +29,7 @@
 		value = 0
 		if = {
 			limit = {
+				sb_gaza_ai_can_fund_settlement = yes
 				any_scope_state = {
 					state_region = s:STATE_LOURENCO_MARQUES
 					OR = { turmoil >= 0.25 obstinance > 0 }
@@ -57,6 +59,7 @@ sb_gaza_izinduna_settlement_zambezia_button = {
 
 	effect = {
 		set_variable = sb_gaza_izinduna_zambezia_used_var
+		set_variable = { name = sb_gaza_settlement_recent_var value = 1 months = 1 }
 		every_scope_state = {
 			limit = { state_region = s:STATE_ZAMBEZIA }
 			add_modifier = { name = sb_gaza_izinduna_settlement_state months = 60 }
@@ -68,6 +71,12 @@ sb_gaza_izinduna_settlement_zambezia_button = {
 		value = 0
 		if = {
 			limit = {
+				sb_gaza_ai_can_fund_settlement = yes
+				# Lourenço Marques has first call on the treasury.
+				OR = {
+					has_variable = sb_gaza_izinduna_lm_used_var
+					NOT = { has_state_in_state_region = STATE_LOURENCO_MARQUES }
+				}
 				any_scope_state = {
 					state_region = s:STATE_ZAMBEZIA
 					OR = { turmoil >= 0.25 obstinance > 0 }
@@ -111,7 +120,17 @@ sb_gaza_royal_hearings_button = {
 	ai_chance = {
 		value = 0
 		if = {
-			limit = { gold_reserves >= sb_gaza_royal_hearings_price }
+			limit = {
+				gold_reserves >= sb_gaza_royal_hearings_price
+				any_political_movement = {
+					exists = culture
+					OR = {
+						sb_gaza_is_tsonga_movement = yes
+						sb_gaza_is_shona_movement = yes
+					}
+					political_movement_radicalism >= 0.75
+				}
+			}
 			add = 50
 		}
 	}

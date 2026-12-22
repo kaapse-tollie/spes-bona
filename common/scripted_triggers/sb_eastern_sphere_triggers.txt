@@ -84,6 +84,36 @@ sb_gaza_is_subject_minority_movement = {
 	}
 }
 
+sb_gaza_ai_has_construction_centre = {
+	any_scope_building = { is_building_type = building_construction_sector }
+}
+
+sb_gaza_ai_can_fund_construction = {
+	sb_gaza_ai_has_construction_centre = yes
+	in_default = no
+	scaled_gold_reserves >= 0.50
+}
+
+# The whole weekly balance, construction included, after whatever the first settlement
+# already costs. A settlement bought this month may not show in it yet.
+sb_gaza_ai_can_fund_settlement = {
+	NOT = { has_variable = sb_gaza_settlement_recent_var }
+	net_total_income > 500
+}
+
+sb_gaza_ai_can_start_reform = {
+	enacting_any_law = no
+	is_at_war = no
+	government_legitimacy >= 25
+}
+
+# Political movement scope. Subject peoples whose suppression matters least.
+sb_gaza_is_lesser_minority_movement = {
+	sb_gaza_is_subject_minority_movement = yes
+	sb_gaza_is_tsonga_movement = no
+	sb_gaza_is_shona_movement = no
+}
+
 # State scope. Only the two conquered holdings supply captives.
 sb_gaza_has_captive_donor = {
 	owner = root

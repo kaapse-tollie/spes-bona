@@ -302,6 +302,10 @@ sb_gaza_start_consolidation = {
 		}
 		add_journal_entry = { type = je_sb_consolidating_gaza }
 		if = {
+			limit = { is_ai = yes }
+			sb_gaza_ai_adopt_strategies = yes
+		}
+		if = {
 			limit = { has_variable = sb_gaza_001_fired_var }
 			sb_gaza_launch_subject_movements = yes
 			sb_gaza_sync_consolidation_activism = yes
@@ -536,6 +540,12 @@ sb_gaza_monthly_consolidation_pulse = {
 		s:STATE_LOURENCO_MARQUES = { sb_gaza_clear_transferred_settlements = yes }
 		s:STATE_ZAMBEZIA = { sb_gaza_clear_transferred_settlements = yes }
 		if = {
+			limit = { is_ai = yes }
+			sb_gaza_ai_adopt_strategies = yes
+			sb_gaza_ai_manage_movements = yes
+			sb_gaza_ai_start_reform = yes
+		}
+		if = {
 			limit = { NOT = { has_variable = sb_gaza_event_cooldown_var } }
 			sb_gaza_dispatch_episode = yes
 		}
@@ -677,12 +687,212 @@ sb_gaza_clear_state_modifiers = {
 	}
 }
 
+# Set at once in new and running campaigns, and again if a reroll displaces either.
+sb_gaza_ai_adopt_strategies = {
+	if = {
+		limit = { NOT = { has_strategy = ai_strategy_sb_gaza_consolidation } }
+		set_strategy = ai_strategy_sb_gaza_consolidation
+	}
+	if = {
+		limit = { NOT = { has_strategy = ai_strategy_sb_gaza_institutions } }
+		set_strategy = ai_strategy_sb_gaza_institutions
+	}
+}
+
+# An installed strategy survives its own possible check for years, so replace it.
+sb_gaza_ai_release_strategies = {
+	if = {
+		limit = { has_strategy = ai_strategy_sb_gaza_consolidation }
+		set_strategy = ai_strategy_agricultural_expansion
+	}
+	if = {
+		limit = { has_strategy = ai_strategy_sb_gaza_institutions }
+		set_strategy = ai_strategy_conservative_agenda
+	}
+}
+
+# Suppression costs 200 Authority. Take one step a month, so that the balance has
+# settled before the next. The Tsonga come first, then the Shona. The game may suppress
+# other subject peoples too, and those give way as soon as either needs the Authority.
+sb_gaza_ai_manage_movements = {
+	if = {
+		limit = {
+			OR = {
+				authority < 0
+				AND = {
+					authority < 200
+					any_political_movement = {
+						sb_gaza_is_tsonga_movement = yes
+						is_being_suppressed = no
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				any_political_movement = {
+					sb_gaza_is_lesser_minority_movement = yes
+					is_being_suppressed = yes
+				}
+			}
+			every_political_movement = {
+				limit = { sb_gaza_is_lesser_minority_movement = yes }
+				sb_gaza_ai_end_suppression = yes
+			}
+		}
+		else_if = {
+			limit = {
+				any_political_movement = {
+					sb_gaza_is_shona_movement = yes
+					is_being_suppressed = yes
+				}
+			}
+			every_political_movement = {
+				limit = { sb_gaza_is_shona_movement = yes }
+				sb_gaza_ai_end_suppression = yes
+			}
+		}
+		else_if = {
+			limit = { authority < 0 }
+			every_political_movement = {
+				limit = { sb_gaza_is_tsonga_movement = yes }
+				sb_gaza_ai_release_movement = yes
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			any_political_movement = {
+				sb_gaza_is_tsonga_movement = yes
+				is_being_suppressed = no
+			}
+		}
+		every_political_movement = {
+			limit = { sb_gaza_is_tsonga_movement = yes }
+			sb_gaza_ai_suppress_movement = yes
+		}
+	}
+	else_if = {
+		limit = {
+			any_political_movement = {
+				sb_gaza_is_shona_movement = yes
+				is_being_suppressed = no
+			}
+		}
+		if = {
+			limit = { authority >= 300 }
+			every_political_movement = {
+				limit = { sb_gaza_is_shona_movement = yes }
+				sb_gaza_ai_suppress_movement = yes
+			}
+		}
+		else_if = {
+			limit = { authority >= 100 }
+			every_political_movement = {
+				limit = { sb_gaza_is_lesser_minority_movement = yes }
+				sb_gaza_ai_end_suppression = yes
+			}
+		}
+	}
+}
+
+# Political movement scope, whoever began it.
+sb_gaza_ai_end_suppression = {
+	if = {
+		limit = { is_being_suppressed = yes }
+		set_suppression = no
+	}
+	if = {
+		limit = { has_variable = sb_gaza_ai_suppressed_var }
+		remove_variable = sb_gaza_ai_suppressed_var
+	}
+}
+
+# Political movement scope.
+sb_gaza_ai_suppress_movement = {
+	if = {
+		limit = { is_being_suppressed = no }
+		set_suppression = yes
+		set_variable = sb_gaza_ai_suppressed_var
+	}
+}
+
+# Political movement scope. Leave alone any suppression that this file did not start.
+sb_gaza_ai_release_movement = {
+	if = {
+		limit = { has_variable = sb_gaza_ai_suppressed_var }
+		if = {
+			limit = { is_being_suppressed = yes }
+			set_suppression = no
+		}
+		remove_variable = sb_gaza_ai_suppressed_var
+	}
+}
+
+# One reform at a time, at its ordinary odds. start_enactment ignores the game's two-year
+# wait after a failed or abandoned bill, so sb_gaza_ai_record_reform_attempt keeps one.
+sb_gaza_ai_start_reform = {
+	if = {
+		limit = { sb_gaza_ai_can_start_reform = yes }
+		if = {
+			limit = {
+				has_law = law_type:law_no_health_system
+				has_technology_researched = medical_degrees
+				NOT = { has_variable = sb_gaza_ai_hospital_wait_var }
+				"enactment_chance_for_law(law_type:law_charitable_health_system)" > 0.1
+			}
+			start_enactment = law_type:law_charitable_health_system
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_law = law_type:law_no_police
+					has_law = law_type:law_local_police
+				}
+				has_technology_researched = law_enforcement
+				NOT = { has_variable = sb_gaza_ai_police_wait_var }
+				"enactment_chance_for_law(law_type:law_dedicated_police)" > 0.1
+			}
+			start_enactment = law_type:law_dedicated_police
+		}
+		else_if = {
+			limit = {
+				has_law = law_type:law_no_police
+				has_technology_researched = tech_bureaucracy
+				NOT = { has_technology_researched = law_enforcement }
+				NOT = { has_variable = sb_gaza_ai_local_police_wait_var }
+				"enactment_chance_for_law(law_type:law_local_police)" > 0.1
+			}
+			start_enactment = law_type:law_local_police
+		}
+	}
+}
+
+# The bill still counts as in progress when the game reports its end. This also covers a
+# bill the game proposed itself. A bill that passed needs no wait, and the record is harmless.
+sb_gaza_ai_record_reform_attempt = {
+	if = {
+		limit = { is_enacting_law = law_type:law_charitable_health_system }
+		set_variable = { name = sb_gaza_ai_hospital_wait_var value = 1 days = 730 }
+	}
+	else_if = {
+		limit = { is_enacting_law = law_type:law_dedicated_police }
+		set_variable = { name = sb_gaza_ai_police_wait_var value = 1 days = 730 }
+	}
+	else_if = {
+		limit = { is_enacting_law = law_type:law_local_police }
+		set_variable = { name = sb_gaza_ai_local_police_wait_var value = 1 days = 730 }
+	}
+}
+
 sb_gaza_clear_runtime = {
 	remove_variable = sb_gaza_opening_radicals_pending_var
+	sb_gaza_ai_release_strategies = yes
 	s:STATE_LOURENCO_MARQUES = { sb_gaza_clear_state_modifiers = yes }
 	s:STATE_ZAMBEZIA = { sb_gaza_clear_state_modifiers = yes }
 	every_political_movement = {
 		limit = { sb_gaza_is_subject_minority_movement = yes }
+		sb_gaza_ai_release_movement = yes
 		if = {
 			limit = { has_modifier = sb_gaza_consolidation_activism }
 			remove_modifier = sb_gaza_consolidation_activism

@@ -182,6 +182,108 @@ ai_strategy_sb_frontier_levy_preservation = {
 	}
 }
 
+# Two restless conquests on about £1,100 a week. Both strategies apply only while
+# Gaza consolidates. sb_gaza_ai_release_strategies hands back to Vanilla's.
+ai_strategy_sb_gaza_consolidation = {
+	icon = "gfx/interface/icons/ai_strategy_icons/placate_population.dds"
+
+	type = administrative
+
+	desired_tax_level = low
+	max_tax_level = low
+	min_tax_level = very_low
+
+	# Additive. The capital's own construction output is enough until the reserves are sound.
+	wanted_construction_output = {
+		value = 0
+		if = {
+			limit = { sb_gaza_ai_can_fund_construction = no }
+			add = -10000
+		}
+	}
+
+	# With a construction centre, a new project must leave half the reserves untouched:
+	# the game's own floor is 10%, and this adds another 40%.
+	economic_vs_government_spending_balance = {
+		value = 0
+		if = {
+			limit = { sb_gaza_ai_has_construction_centre = yes }
+			add = -0.4
+		}
+	}
+
+	building_group_weights = {
+		bg_agriculture = 2.0
+		bg_ranching = 2.0
+		bg_construction = 0
+	}
+
+	# Inclusive with the default rule. The opening lock itself still blocks incorporation.
+	will_incorporate_state = {
+		scope:target_state = { state_region = s:STATE_ZAMBEZIA }
+	}
+
+	possible = {
+		is_ai = yes
+		has_journal_entry = je_sb_consolidating_gaza
+	}
+
+	weight = {
+		value = 100000
+	}
+}
+
+ai_strategy_sb_gaza_institutions = {
+	icon = "gfx/interface/icons/ai_strategy_icons/placate_population.dds"
+
+	type = political
+
+	# Without this the game drops the suppression that sb_gaza_ai_manage_movements starts.
+	anti_movements = {
+		movement_cultural_minority
+	}
+
+	# Let the healthcare and policing reforms run at the odds that started them.
+	min_law_chance_to_pass = {
+		value = 10
+	}
+
+	institution_scores = {
+		institution_health_system = {
+			value = 5000
+		}
+		institution_police = {
+			value = 5000
+		}
+	}
+
+	# This displaces the frontier levy strategy, so carry its wartime floor.
+	wanted_army_size = {
+		value = 0
+		if = {
+			limit = { sb_frontier_ai_force_floor_eligible = yes }
+			add = sb_frontier_wanted_army_size_add
+		}
+	}
+
+	conscript_battalion_ratio = {
+		value = 0
+		if = {
+			limit = { sb_frontier_ai_force_floor_eligible = yes }
+			add = sb_frontier_conscript_ratio_add
+		}
+	}
+
+	possible = {
+		is_ai = yes
+		has_journal_entry = je_sb_consolidating_gaza
+	}
+
+	weight = {
+		value = 100000
+	}
+}
+
 # A player-backed Natalia has already chosen resistance. Force the temporary
 # diplomatic stance immediately so the AI cannot reconsider before war begins.
 ai_strategy_sb_natalia_resistance = {

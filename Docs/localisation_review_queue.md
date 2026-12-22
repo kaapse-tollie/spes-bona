@@ -1578,3 +1578,7 @@ New or changed general text awaiting DP review:
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_carried_supporter_row` | Zulu Court 0.23.11 changes. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_ir_trade_adjustment` | Zulu Court 0.23.11 changes. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_prerogative_interregnum_note` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_consolidation` | AI strategy names shown while je_sb_consolidating_gaza runs |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_consolidation_desc` | AI strategy names shown while je_sb_consolidating_gaza runs |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_institutions` | AI strategy names shown while je_sb_consolidating_gaza runs |
+| `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_institutions_desc` | AI strategy names shown while je_sb_consolidating_gaza runs |

@@ -194,6 +194,12 @@ custom Python harnesses evaluated them cleanly. Use supported Vanilla idioms
 and confirm load acceptance in the target build; parser logs establish syntax
 rejection, while actual campaign choice frequencies still require replay.
 
+`set_strategy` installs a strategy at once, and the AI keeps it without checking
+`possible` again until its next re-roll, about 9.6 years later in 1.15.3. A
+strategy tied to a journal therefore needs an explicit replacement on every way
+out of that journal, and a check that puts it back if a re-roll displaces it. The
+retention rule comes from static inspection; observed AI behaviour is pending.
+
 <a id="evt-14"></a>
 
 ## EVT-14 — Fix routing failures in the implementation
