@@ -43,6 +43,20 @@ sb_is_nguni_annexable_level_one_subject_of_root = {
 	}
 }
 
+# Exclude Northern and Western Transvaal even if an older campaign retains
+# an Ndebele homeland there. Keep claims earned before formation.
+sb_nguni_unclaimed_homeland = {
+	NOR = {
+		this = s:STATE_NORTHERN_TRANSVAAL
+		this = s:STATE_TRANSVAAL
+	}
+	any_scope_state = {
+		is_homeland_of_country_cultures = root
+		NOT = { owner = root }
+		NOT = { has_claim_by = root }
+	}
+}
+
 # State region scope. One qualifying split is enough.
 sb_nguni_has_foothold = {
 	any_scope_state = {

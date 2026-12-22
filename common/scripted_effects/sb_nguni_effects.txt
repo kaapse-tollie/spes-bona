@@ -57,8 +57,6 @@ sb_nguni_apply_formation_inheritance = {
 	s:STATE_NATAL = { add_claim = ROOT }
 	s:STATE_ZULULAND = { add_claim = ROOT }
 	s:STATE_ZAMBEZI = { add_claim = ROOT }
-	s:STATE_NORTHERN_TRANSVAAL = { add_claim = ROOT }
-	s:STATE_TRANSVAAL = { add_claim = ROOT }
 	s:STATE_EAST_TRANSVAAL = { add_claim = ROOT }
 	s:STATE_LOURENCO_MARQUES = { add_claim = ROOT }
 	if = {
@@ -111,8 +109,16 @@ sb_nguni_apply_formation_inheritance = {
 }
 
 sb_ngn_apply_birth_of_new_nation_synthesis = {
-	# Check outstanding homeland claims while the constituent primaries still apply.
-	unification_claims_effect = yes
+	# Keep Vanilla's unification_claims_effect fallback, with the same exclusions
+	# as the explicit awards. Run before the constituent primaries are replaced.
+	if = {
+		limit = { any_state_region = { sb_nguni_unclaimed_homeland = yes } }
+		every_state_region = {
+			limit = { sb_nguni_unclaimed_homeland = yes }
+			add_claim = root
+		}
+	}
+	else = { add_loyalists = { value = 0.05 } }
 
 	custom_tooltip = sb_ngn_birth_of_new_nation_synthesis_tt
 	hidden_effect = {

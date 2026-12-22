@@ -77,6 +77,12 @@ class NguniRuntime(FormationRuntime):
                 passed = any(s['owner'] is target for s in scope.get('neighbours', []))
             elif key == 'any_neighbouring_state':
                 passed = any(self.condition(value, s, scope) for s in scope.get('neighbours', []))
+            elif key == 'any_state_region':
+                passed = any(self.condition(value, self.refs['s:STATE_' + name], scope) for name in REGIONS)
+            elif key == 'is_homeland_of_country_cultures':
+                passed = bool(scope.get('homelands', set()) & self.ref(value, scope)['primary_cultures'])
+            elif key == 'has_claim_by':
+                passed = self.ref(value, scope)['id'] in prev['claims']
             elif key == 'has_state_in_state_region':
                 passed = any(s['owner'] is scope for s in self.refs['s:' + value]['states'])
             else:
@@ -94,6 +100,13 @@ class NguniRuntime(FormationRuntime):
                 for state in scope['states']:
                     if self.condition(field(value, 'limit'), state, scope):
                         self.effect([n for n in value if n[0] != 'limit'], state, scope)
+            elif key == 'every_state_region':
+                for name in REGIONS:
+                    region = self.refs['s:STATE_' + name]
+                    if self.condition(field(value, 'limit'), region, scope):
+                        self.effect([n for n in value if n[0] != 'limit'], region, scope)
+            elif key == 'add_loyalists':
+                scope['loyalists'] = float(field(value, 'value'))
             elif key == 'add_claim':
                 scope['claims'].append(self.ref(value.lower() if value == 'ROOT' else value, scope)['id'])
             elif key == 'trigger_event' and field(value, 'id') == REACTION:
@@ -665,7 +678,8 @@ class BirthTests(unittest.TestCase):
                 self.assertEqual(17, actor['vars']['sb_gaza_je_months_var'])
                 self.assertEqual(25, actor['vars']['sb_gaza_next_leakage_month_var'])
             for name in REGIONS:
-                self.assertEqual([] if name == 'ZAMBEZIA' and not north else ['NGN'], rt.refs['s:STATE_' + name]['claims'])
+                added = name not in ('TRANSVAAL', 'NORTHERN_TRANSVAAL') and (name != 'ZAMBEZIA' or north)
+                self.assertEqual(['NGN'] if added else [], rt.refs['s:STATE_' + name]['claims'], name)
 
     def test_zambezia_claim_requires_land_or_integrated_msk(self):
         for case in ('land', 'puppet', 'tributary', 'foreign', 'dead'):
@@ -688,8 +702,20 @@ class BirthTests(unittest.TestCase):
         self.assertEqual(['yes'], direct(option, synthesis))
         self.assertEqual(['yes'], list(nested(EVENTS[BIRTH], synthesis)))
         actions = EFFECTS[synthesis]
-        self.assertEqual(('unification_claims_effect', '=', 'yes'), actions[0])
-        self.assertEqual(['yes'], list(nested(actions, 'unification_claims_effect')))
+        for existing, east in product((False, True), repeat=2):
+            rt = NguniRuntime('NGN')
+            rt.founder['primary_cultures'] = {'cu:ndebele'}
+            foreign = rt.country_for('TRN')
+            for name in ('NORTHERN_TRANSVAAL', 'TRANSVAAL', 'EAST_TRANSVAAL'):
+                region = rt.refs['s:STATE_' + name]
+                region['states'].append(dict(owner=foreign, homelands={'cu:ndebele'}))
+                if (name != 'EAST_TRANSVAAL' and existing) or (name == 'EAST_TRANSVAAL' and east):
+                    region['claims'].append('NGN')
+            rt.effect(actions[:2], rt.founder)
+            for name in ('NORTHERN_TRANSVAAL', 'TRANSVAAL'):
+                self.assertEqual(['NGN'] if existing else [], rt.refs['s:STATE_' + name]['claims'])
+            self.assertEqual(['NGN'], rt.refs['s:STATE_EAST_TRANSVAAL']['claims'])
+            self.assertEqual(.05 if east else None, rt.founder.get('loyalists'))
         self.assertEqual(['sb_ngn_birth_of_new_nation_synthesis_tt'], direct(actions, 'custom_tooltip'))
         self.assertCountEqual([
             [('name', '=', 'sb_ngn_birth_of_new_nation'), ('months', '=', '120')],
