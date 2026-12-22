@@ -1376,7 +1376,7 @@ class ConsolidationTests(GazaTestCase):
                 self.assertEqual({reward: 120}, g['modifiers'])
                 for state, cultures in ((rt.lm, MINORITIES[:2]), (rt.north, MINORITIES[1:3])):
                     self.assertEqual([] if choice else [(c, .20) for c in cultures], state.get('add_loyalists_in_state', []))
-                    self.assertEqual([(c, .30) for c in cultures] + ([(c, .10) for c in cultures] if choice else []),
+                    self.assertEqual([(c, .30) for c in cultures] + ([(c, .20) for c in cultures] if choice else []),
                                      state['add_radicals_in_state'])
                 self.assertEqual(bool(choice), 'sb_gaza_bullhorn_unlocked_var' in g['vars'])
                 self.assertEqual(bool(choice) and model != 'professional', rt.condition(field(amendment, 'possible'), g))
@@ -1985,7 +1985,7 @@ class DynasticCrisisTests(GazaTestCase):
         return rt
 
     def test_preference_and_actual_accession_select_the_two_starting_bars(self):
-        self.modifier('sb_gaza_royal_endorsement', country_authority_add='100')
+        self.modifier('sb_gaza_royal_endorsement', country_authority_add='-100')
         self.modifier('sb_gaza_uncommitted_succession', country_prestige_add='5')
         self.assertFalse(direct(CRISIS, 'is_shown_when_inactive'))
         self.assertFalse(direct(CRISIS, 'disable_evaluation'))
