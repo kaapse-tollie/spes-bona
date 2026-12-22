@@ -264,6 +264,10 @@ class GazaRuntime(PatchRuntime):
                         self.effect([n for n in value if n[0] != 'limit'], item, scope)
                         if key.startswith('random_'):
                             break
+            elif key == 'add_ideology':
+                scope['ideology'] = value
+            elif key == 'remove_ideology':
+                assert scope.pop('ideology') == value
             elif key == 'add_civil_war_progress':
                 scope['civil_war_progress'] += int(value)
             elif key == 'set_character_as_ruler':
@@ -2516,6 +2520,15 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertFalse(g['queue'])
             self.assertTrue(rt.condition(field(direct(CRISIS, 'outcome')[-1], 'trigger'), g))
 
+    @staticmethod
+    def add_igs(country):
+        names = ('armed_forces', 'devout', 'industrialists', 'intelligentsia', 'landowners',
+                 'petty_bourgeoisie', 'rural_folk', 'trade_unions')
+        country['igs'] = []
+        for name in names:
+            ig = country['ig:ig_' + name] = dict(id=name, vars={}, modifiers={})
+            country['igs'].append(ig)
+
     def start_mobilisation(self, rt):
         g = rt.country
         g['vars'][MONTH] = 47
@@ -2523,12 +2536,27 @@ class DynasticCrisisTests(GazaTestCase):
         self.assertIn(PREP, g['vars'])
         self.assertEqual(48, g['vars'][MONTH])
 
+    def test_an_existing_mobilisation_never_reconstructs_a_defeat_record(self):
+        rt = self.accession()
+        g = rt.country
+        self.add_igs(g)
+        self.start_mobilisation(rt)
+        del g['vars']['sb_gaza_igs_snapshotted_var']  # 0.23.9 campaign
+        rt.effect(SUPPLY_PULSE, g)
+        self.assertNotIn('sb_gaza_igs_snapshotted_var', g['vars'])
+        g['vars'].update(sb_gaza_dynastic_war_active_var=1, sb_gaza_dynastic_ended_var=1)
+        g['igs'][0]['modifiers']['revolution_lost_ig'] = 240
+        rt.effect(field(HOOKS['sb_gaza_on_civil_war_won'], 'effect'), g)
+        self.assertEqual(240, g['igs'][0]['modifiers']['revolution_lost_ig'])
+
     def test_deadlock_keeps_the_journal_open_and_failed_split_costs_the_country(self):
         failure, victory, coup, war, invalid = direct(CRISIS, 'outcome')
         self.assertFalse(direct(CRISIS, 'timeout'))
         for single_state in (False, True):
             rt = self.accession()
             g = rt.country
+            self.add_igs(g)
+            g['igs'][0]['modifiers']['revolution_lost_ig'] = 35
             if single_state:
                 rt.transfer(rt.north, rt.por)
             for outcome in (failure, victory, coup, war, invalid):
@@ -2551,6 +2579,9 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertEqual({'sb_gaza_compromise': 36}, g['modifiers'])
             self.assertNotIn(PREP, g['vars'])
             self.assertNotIn('coup_event_active', g['vars'])
+            self.assertNotIn('sb_gaza_igs_snapshotted_var', g['vars'])
+            self.assertNotIn('sb_gaza_prior_defeat_var', g['igs'][0]['vars'])
+            self.assertEqual({'revolution_lost_ig': 35}, g['igs'][0]['modifiers'])
             self.assertFalse(rt.condition(field(victory, 'trigger'), g))
 
     def test_dynastic_revolution_requires_the_named_rival_and_matching_crown(self):
@@ -2618,7 +2649,12 @@ class DynasticCrisisTests(GazaTestCase):
             if funded:
                 self.offer_portugal(rt)
                 self.start_funding(rt)
+            self.add_igs(g)
+            for ig in g['igs'][::2]:
+                ig['modifiers']['revolution_lost_ig'] = 35
             self.start_mobilisation(rt)
+            # Additional mobilisation attempts must never recapture this late penalty.
+            g['igs'][1]['modifiers']['revolution_lost_ig'] = 240
             self.assertNotIn('sb_gaza_funding_var', rt.por['vars'])
             self.assertEqual(funded, 'sb_gaza_shipped_var' in rt.por['vars'])
             faction, = g['movements']
@@ -2631,6 +2667,7 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertEqual(1, war['civil_war_progress'])
             rebel = dict(id='REV', vars={}, movements=[], journal_entries=set(), civil_war_origin_country=g,
                          country_has_monarchy_law=True)
+            self.add_igs(rebel)
             rt.scopes = {'root': g, 'target': rebel}
             self.assertFalse(rt.condition(field(start, 'trigger'), g))
             rebel['vars']['civil_war_type_var'] = 'movement_type:movement_sb_gaza_succession'
@@ -2639,6 +2676,7 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertIs(incumbent, g['ruler'])
             self.assertIs(rival, rebel['ruler'])
             for side in (g, rebel):
+                self.assertEqual(side['igs'][::2], [ig for ig in side['igs'] if 'sb_gaza_prior_defeat_var' in ig['vars']])
                 self.assertIs(war, side['vars']['sb_gaza_dynastic_war_scope'])
                 self.assertFalse(rt.condition(field(won, 'trigger'), side))
             with patch.dict(rebel['vars'], sb_gaza_dynastic_war_scope={}):
@@ -2649,9 +2687,18 @@ class DynasticCrisisTests(GazaTestCase):
             refuge = rt.refs['c:SWZ' if revolt_wins else 'c:POR']
             refuge['alive'] = host
             rt.scopes = {'root': winner}
+            for ig in winner['igs']:
+                ig['modifiers'].setdefault('revolution_lost_ig', 240)
+                ig['modifiers']['patronage'] = 7
             self.assertTrue(rt.condition(field(won, 'trigger'), winner))
             self.assertNotIn('involvement', rt.por)
             rt.effect(field(won, 'effect'), winner)
+            for n, ig in enumerate(winner['igs']):
+                self.assertEqual(n % 2 == 0, 'revolution_lost_ig' in ig['modifiers'])
+                self.assertEqual(7, ig['modifiers']['patronage'])
+            for side in (g, rebel):
+                self.assertNotIn('sb_gaza_igs_snapshotted_var', side['vars'])
+                self.assertFalse(any('sb_gaza_prior_defeat_var' in ig['vars'] for ig in side['igs']))
             self.assertEqual(INVOLVEMENT if funded and revolt_wins else [], rt.por.get('involvement', []))
             self.assertFalse(rt.por['vars'])
             for side in (g, rebel):

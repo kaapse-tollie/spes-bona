@@ -144,6 +144,14 @@ sb_gaza_on_civil_war_won = {
 		NOT = { has_variable = sb_gaza_102_resolved_var }
 	}
 	effect = {
+		# Only the authenticated victor can undo this war's native defeat penalty.
+		if = {
+			limit = { has_variable = sb_gaza_igs_snapshotted_var }
+			every_interest_group = {
+				limit = { has_modifier = revolution_lost_ig NOT = { has_variable = sb_gaza_prior_defeat_var } }
+				remove_modifier = revolution_lost_ig
+			}
+		}
 		if = {
 			limit = { has_variable = sb_gaza_rebel_side_var }
 			sb_gaza_resolve_succession = { RESULT = 3 }

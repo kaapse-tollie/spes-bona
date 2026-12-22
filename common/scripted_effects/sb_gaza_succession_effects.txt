@@ -303,6 +303,12 @@ sb_gaza_check_peril = {
 # Only an unresolved contest can advance the country clock to month 48.
 sb_gaza_start_dynastic_war_prep = {
 	sb_gaza_stop_shipments = yes
+	# Capture once, before the first attempt. Existing mobilisations have no baseline.
+	every_interest_group = {
+		remove_variable = sb_gaza_prior_defeat_var
+		if = { limit = { has_modifier = revolution_lost_ig } set_variable = sb_gaza_prior_defeat_var }
+	}
+	set_variable = sb_gaza_igs_snapshotted_var
 	set_variable = sb_gaza_dynastic_war_prep_var
 	set_variable = { name = sb_gaza_mobilisation_month_var value = 0 }
 	sb_gaza_mobilise_claimant = yes
@@ -396,6 +402,14 @@ sb_gaza_mobilise_claimant = {
 	}
 }
 
+# The two countries have distinct IG objects. Match them by type before settlement.
+sb_gaza_copy_ig_snapshot = {
+	if = {
+		limit = { root = { $IG$ = { has_variable = sb_gaza_prior_defeat_var } } }
+		$IG$ = { set_variable = sb_gaza_prior_defeat_var }
+	}
+}
+
 # Root is the origin. Its civil-war list, never the uprising's, owns the war.
 sb_gaza_track_dynastic_war = {
 	random_civil_war = {
@@ -419,6 +433,18 @@ sb_gaza_track_dynastic_war = {
 			set_variable = sb_gaza_dynastic_war_prep_var
 			set_variable = sb_gaza_dynastic_war_active_var
 			set_variable = sb_gaza_rebel_side_var
+			if = {
+				limit = { root = { has_variable = sb_gaza_igs_snapshotted_var } }
+				set_variable = sb_gaza_igs_snapshotted_var
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_armed_forces }
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_devout }
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_industrialists }
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_intelligentsia }
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_landowners }
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_petty_bourgeoisie }
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_rural_folk }
+				sb_gaza_copy_ig_snapshot = { IG = ig:ig_trade_unions }
+			}
 			set_variable = { name = sb_gaza_dynastic_opponent_scope value = root }
 			set_variable = { name = sb_gaza_dynastic_war_scope value = root.var:sb_gaza_dynastic_war_scope }
 			set_variable = { name = sb_gaza_original_monarchy_law_var value = root.var:sb_gaza_original_monarchy_law_var }
@@ -529,7 +555,9 @@ sb_gaza_clear_mobilisation = {
 		remove_variable = coup_event_active
 		remove_variable = sb_gaza_owns_coup_lock_var
 	}
+	remove_variable = sb_gaza_igs_snapshotted_var
 	every_interest_group = {
+		remove_variable = sb_gaza_prior_defeat_var
 		if = { limit = { has_ideology = ideology:ideology_sb_gaza_contested_crown } remove_ideology = ideology_sb_gaza_contested_crown }
 		if = { limit = { has_modifier = sb_gaza_claimant_sponsorship } remove_modifier = sb_gaza_claimant_sponsorship }
 	}
