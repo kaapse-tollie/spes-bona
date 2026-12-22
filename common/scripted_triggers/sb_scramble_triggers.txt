@@ -1,0 +1,21 @@
+﻿# Spes Bona - Malaria Prevention and the opening of the Scramble for Africa
+
+sb_scramble_is_european_power = {
+	is_country_alive = yes
+	is_subject = no
+	country_rank >= rank_value:major_power
+	capital ?= { is_in_geographic_region = geographic_region_europe }
+}
+
+sb_scramble_is_european_great_power = {
+	sb_scramble_is_european_power = yes
+	country_rank >= rank_value:great_power
+}
+
+# Campaigns begun before 0.23.11 paid for the research when Civilising Mission was learnt.
+sb_scramble_can_join = {
+	sb_scramble_is_european_power = yes
+	NOT = { has_technology_researched = malaria_prevention }
+	NOT = { has_variable = sb_malaria_prevention_cost_reduction_applied_var }
+	any_scope_state = { is_coastal = yes }
+}

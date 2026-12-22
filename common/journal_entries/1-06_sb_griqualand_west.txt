@@ -10,6 +10,7 @@ je_sb_griqualand_west_migrant_labour = {
 	icon = "gfx/interface/icons/event_icons/event_map.dds"
 
 	possible = {
+		sb_has_anglo_african_or_boer_primary = yes
 		has_global_variable = sb_kimberley_remaining_potential_seeded_var
 		p:x68B5E8.state.owner = root
 		s:STATE_GRIQUALAND_WEST = {
@@ -26,6 +27,7 @@ je_sb_griqualand_west_migrant_labour = {
 		effect = {
 			if = {
 				limit = {
+					sb_has_anglo_african_or_boer_primary = yes
 					s:STATE_GRIQUALAND_WEST = {
 						NOT = { is_homeland = cu:anglo_african }
 					}
@@ -42,6 +44,7 @@ je_sb_griqualand_west_migrant_labour = {
 			}
 			if = {
 				limit = {
+					sb_has_anglo_african_or_boer_primary = yes
 					s:STATE_GRIQUALAND_WEST = {
 						NOT = { sb_is_republican_homeland = yes }
 					}
@@ -62,6 +65,7 @@ je_sb_griqualand_west_migrant_labour = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			hidden_trigger = { sb_has_anglo_african_or_boer_primary = yes }
 			OR = {
 				custom_tooltip = {
 					text = je_sb_griqualand_west_migrant_labour_anglo_african_complete_tt
@@ -101,7 +105,10 @@ je_sb_griqualand_west_migrant_labour = {
 		flags = { hidden invalid_outcome }
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			NOT = { p:x68B5E8.state.owner = root }
+			OR = {
+				NOT = { p:x68B5E8.state.owner = root }
+				sb_has_anglo_african_or_boer_primary = no
+			}
 		}
 		effect = {}
 	}

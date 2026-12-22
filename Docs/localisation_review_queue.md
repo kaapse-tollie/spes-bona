@@ -1571,6 +1571,8 @@ New or changed general text awaiting DP review:
 
 | File | Key | Notes |
 |---|---|---|
+| `localization/english/sb_war_goal_contracts_l_english.yml` | `sb_ndebele_opening_allies_blocked_tt` | Reason no country can support the Ndebele in the opening highveld play. |
+| `localization/english/sb_scramble_l_english.yml` | `sb_scramble_malaria_deferred_tt` | Deferred research from the Scramble for Africa event. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognize_branch_tt` | Zulu Court 0.23.11 changes. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognition_price_tt` | Zulu Court 0.23.11 changes. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_roster_carried_incumbent` | Zulu Court 0.23.11 changes. |

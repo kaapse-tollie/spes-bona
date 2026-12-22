@@ -1,0 +1,22 @@
+﻿namespace = sb_scramble
+
+# The first European great power has learnt Malaria Prevention.
+sb_scramble.001 = {
+	type = country_event
+	placement = root
+	title = sb_scramble.001.t
+	desc = sb_scramble.001.d
+	flavor = sb_scramble.001.f
+	event_image = { video = "middleeast_jungle_expedition" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	duration = 3
+
+	trigger = { sb_scramble_can_join = yes }
+
+	option = {
+		name = sb_scramble.001.a
+		default_option = yes
+		sb_scramble_grant_malaria_progress = yes
+	}
+}

@@ -1,0 +1,75 @@
+﻿# Spes Bona - Malaria Prevention and the opening of the Scramble for Africa
+
+# Once per campaign. Record who already holds Malaria Prevention, so that a country learning
+# something else later is never mistaken for its discoverer. If a European great power is
+# among them, the Scramble opened before this version and nobody is paid again.
+sb_scramble_record_earlier_research = {
+	if = {
+		limit = { NOT = { has_global_variable = sb_scramble_research_recorded_global_var } }
+		set_global_variable = sb_scramble_research_recorded_global_var
+		every_country = {
+			limit = { has_technology_researched = malaria_prevention }
+			set_variable = sb_scramble_malaria_known_var
+			if = {
+				limit = {
+					sb_scramble_is_european_great_power = yes
+					NOT = { has_global_variable = sb_scramble_malaria_discovered_global_var }
+				}
+				set_global_variable = sb_scramble_malaria_discovered_global_var
+			}
+		}
+	}
+}
+
+# Country scope, called after every technology. The first European great power to learn
+# Malaria Prevention sets off the race once; its rivals each receive half the base cost.
+sb_scramble_reconcile_malaria_research = {
+	sb_scramble_record_earlier_research = yes
+	if = {
+		limit = {
+			has_technology_researched = malaria_prevention
+			NOT = { has_variable = sb_scramble_malaria_known_var }
+		}
+		set_variable = sb_scramble_malaria_known_var
+		if = {
+			limit = {
+				NOT = { has_global_variable = sb_scramble_malaria_discovered_global_var }
+				sb_scramble_is_european_great_power = yes
+			}
+			set_global_variable = sb_scramble_malaria_discovered_global_var
+			every_country = {
+				limit = { sb_scramble_can_join = yes }
+				trigger_event = { id = sb_scramble.001 popup = yes }
+			}
+		}
+	}
+	if = {
+		limit = {
+			has_variable = sb_scramble_malaria_progress_pending_var
+			has_technology_researched = civilizing_mission
+		}
+		remove_variable = sb_scramble_malaria_progress_pending_var
+		sb_scramble_grant_malaria_progress = yes
+	}
+}
+
+sb_scramble_grant_malaria_progress = {
+	if = {
+		limit = {
+			has_technology_researched = civilizing_mission
+			NOT = { has_technology_researched = malaria_prevention }
+		}
+		add_technology_progress = {
+			progress = 7500
+			technology = malaria_prevention
+		}
+	}
+	# The prerequisite still has to be learnt. Hold the research until it is.
+	else_if = {
+		limit = { NOT = { has_technology_researched = malaria_prevention } }
+		custom_tooltip = {
+			text = sb_scramble_malaria_deferred_tt
+			set_variable = sb_scramble_malaria_progress_pending_var
+		}
+	}
+}

@@ -190,9 +190,11 @@ class GazaDiplomaticPlayRules(unittest.TestCase):
                                           ('sb_chiefs_foreign_join_allowed', '=', 'yes')])
         natalia = ('custom_tooltip', '=', [('text', '=', 'sb_natalia_swazi_defender_blocked_tt'),
                                            ('sb_swazi_defender_join_allowed', '=', 'yes')])
+        ndebele = ('custom_tooltip', '=', [('text', '=', 'sb_ndebele_opening_allies_blocked_tt'),
+                                           ('sb_ndebele_opening_join_allowed', '=', 'yes')])
         for key in self.rules:
             with self.subTest(rule=key):
-                guards = [gaza, chiefs, natalia] if key == 'can_join_side_in_diplomatic_play' else [gaza]
+                guards = [gaza, chiefs, natalia, ndebele] if key == 'can_join_side_in_diplomatic_play' else [gaza]
                 self.assertEqual(guards + statements(find_object(native, key)), self.replacement(key))
 
     def test_only_the_initiator_or_joiner_is_restricted_until_the_journal_closes(self):

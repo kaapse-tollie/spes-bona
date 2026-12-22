@@ -480,18 +480,6 @@ sb_on_spes_bona_colony_created = {
 sb_on_spes_bona_acquired_technology = {
 	effect = {
 		if = { limit = { country_definition = cd:ZUL } sb_zululand_refresh_research_archive = yes }
-		if = {
-			limit = {
-				NOT = { has_variable = sb_malaria_prevention_cost_reduction_applied_var }
-				NOT = { has_technology_researched = malaria_prevention }
-				has_technology_researched = civilizing_mission
-				can_research = malaria_prevention
-			}
-			set_variable = sb_malaria_prevention_cost_reduction_applied_var
-			add_technology_progress = {
-				progress = 15000
-				technology = malaria_prevention
-			}
-		}
+		sb_scramble_reconcile_malaria_research = yes
 	}
 }

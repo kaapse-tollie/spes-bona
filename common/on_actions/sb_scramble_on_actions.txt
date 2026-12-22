@@ -1,0 +1,7 @@
+﻿# Spes Bona - record earlier Malaria Prevention research once, in new and running campaigns.
+on_monthly_pulse = { on_actions = { sb_on_scramble_research_record } }
+
+sb_on_scramble_research_record = {
+	trigger = { NOT = { has_global_variable = sb_scramble_research_recorded_global_var } }
+	effect = { sb_scramble_record_earlier_research = yes }
+}

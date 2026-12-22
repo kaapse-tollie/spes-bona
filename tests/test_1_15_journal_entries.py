@@ -121,6 +121,36 @@ def definition(path, key):
     return statements(extract_braced_object(source, matches[0].start()))
 
 
+def before_settler_primary_gate(nodes):
+    """Diamond labour gained one eligibility gate in 0.23.11; every earlier field stays pinned."""
+    gate = ('sb_has_anglo_african_or_boer_primary', '=', 'yes')
+    moved = ('NOT', '=', [('p:x68B5E8.state.owner', '=', 'root')])
+    result, found = [], 0
+    for key, op, value in nodes:
+        if (key, op, value) == gate or (key, value) == ('hidden_trigger', [gate]):
+            found += 1
+            continue
+        if (key, value) == ('OR', [moved, (gate[0], '=', 'no')]):
+            result.append(moved)
+            found += 1
+            continue
+        if isinstance(value, list):
+            value, inner = before_settler_primary_gate(value)
+            found += inner
+        result.append((key, op, value))
+    return result, found
+
+
+def settler_gate_paths(nodes, path=()):
+    """Every place a gate stands, so that one cannot move while the count stays the same."""
+    for index, (key, _, value) in enumerate(nodes):
+        here = path + (key if key not in ('if', 'outcome') else f'{key}{sum(n[0] == key for n in nodes[:index])}',)
+        if key == 'sb_has_anglo_african_or_boer_primary':
+            yield '/'.join(path), value
+        elif isinstance(value, list):
+            yield from settler_gate_paths(value, here)
+
+
 def before_culture_split(nodes):
     """Compare the unchanged 1.15 contracts after folding successor-aware predicates into their historical form."""
     previous = {
@@ -149,6 +179,12 @@ class JournalMigrationTests(unittest.TestCase):
                 continue
             with self.subTest(journal=record['key']):
                 nodes = before_culture_split(definition(ROOT / record['file'], record['key']))
+                if record['key'] == 'je_sb_griqualand_west_migrant_labour':
+                    self.assertEqual([('possible', 'yes'), ('on_monthly_pulse/effect/if0/limit', 'yes'),
+                                      ('on_monthly_pulse/effect/if1/limit', 'yes'), ('outcome0/trigger/hidden_trigger', 'yes'),
+                                      ('outcome1/trigger/OR', 'no')], list(settler_gate_paths(nodes)))
+                    nodes, gates = before_settler_primary_gate(nodes)
+                    self.assertEqual(5, gates)
                 self.assertEqual([('activation_description', '=', [('always', '=', 'yes')])],
                                  [n for n in nodes if n[0] == 'activation_description'])
                 amendment = CHIEFDOMS_AMENDMENTS.get(record['key'])

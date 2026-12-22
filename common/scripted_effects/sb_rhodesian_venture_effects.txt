@@ -1,14 +1,23 @@
 ﻿sb_de_beers_schedule_or_assign_cecil_rhodes = {
 	# The establishment callback runs before the new company is safe for executive replacement.
+	# A Boer republic keeps the executive its company already has.
 	if = {
-		limit = { NOT = { has_global_variable = sb_cecil_rhodes_entered_politics_global_var } }
+		limit = {
+			country_has_primary_culture = cu:anglo_african
+			NOT = { has_global_variable = sb_cecil_rhodes_entered_politics_global_var }
+		}
 		set_variable = sb_de_beers_rhodes_appointment_pending_var
 	}
 }
 
 sb_de_beers_complete_cecil_rhodes_appointment = {
 	if = {
-		limit = { has_global_variable = sb_cecil_rhodes_entered_politics_global_var }
+		limit = {
+			OR = {
+				has_global_variable = sb_cecil_rhodes_entered_politics_global_var
+				NOT = { country_has_primary_culture = cu:anglo_african }
+			}
+		}
 		remove_variable = sb_de_beers_rhodes_appointment_pending_var
 	}
 	else_if = {

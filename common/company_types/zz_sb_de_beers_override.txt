@@ -1,4 +1,5 @@
-﻿# De Beers must operate SB's diamond mines rather than vanilla gold fields.
+﻿# De Beers must operate SB's diamond mines rather than vanilla gold fields. Only an
+# Anglo-African or Boer country may found it; an established company keeps its charter.
 REPLACE:company_de_beers = {
 	icon = "gfx/interface/icons/company_icons/historical_company_icons/company_de_beers.dds"
 	background = "gfx/interface/icons/company_icons/company_backgrounds/comp_illu_mining.dds"
@@ -18,6 +19,10 @@ REPLACE:company_de_beers = {
 	potential = {
 		has_dlc_feature = mp1_content
 		has_interest_marker_in_region = sr:region_southern_africa
+		OR = {
+			sb_has_anglo_african_or_boer_primary = yes
+			has_company = company_type:company_de_beers
+		}
 	}
 
 	attainable = {

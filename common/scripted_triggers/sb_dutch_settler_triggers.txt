@@ -20,6 +20,15 @@ sb_has_southern_settler_primary = {
 	}
 }
 
+# De Beers and the diamond-labour settlement. The later Afrikaner merger replaces
+# Boer, so Afrikaner counts as its successor; Cape Dutch alone does not qualify.
+sb_has_anglo_african_or_boer_primary = {
+	OR = {
+		country_has_primary_culture = cu:anglo_african
+		sb_has_boer_or_afrikaner_primary = yes
+	}
+}
+
 # Pop or character scope
 sb_is_republican_settler = {
 	OR = {
