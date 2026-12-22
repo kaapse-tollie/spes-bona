@@ -89,7 +89,7 @@ sb_nguni_controls_activation_land = {
 
 sb_nguni_controls_core_eastern_sphere_land = {
 	s:STATE_ZULULAND = { sb_nguni_controls_full_region = yes }
-	s:STATE_LOURENCO_MARQUES = { sb_nguni_controls_full_region = yes }
+	s:STATE_LOURENCO_MARQUES = { sb_nguni_has_foothold = yes }
 	s:STATE_EAST_TRANSVAAL = { sb_nguni_has_foothold = yes }
 }
 
@@ -190,6 +190,74 @@ sb_has_land_connection_to_root = {
 				}
 			}
 		}
+	}
+}
+
+# Target country scope. A chiefdom the uplift decisions can take now or once its present
+# war, diplomatic play or frontier crisis has passed. The Matabele count only after they settle.
+sb_nguni_uplift_outstanding = {
+	is_country_alive = yes
+	is_subject = no
+	is_country_type = decentralized
+	OR = {
+		NOT = { country_definition = cd:MTB }
+		AND = {
+			has_variable = sb_ndebele_opening_play_fired
+			has_state_in_state_region = STATE_ZAMBEZI
+		}
+	}
+}
+
+# Target country scope. The target borders $TAG$, which can itself be uplifted and passes $STEP$.
+sb_nguni_borders_reachable_chiefdom = {
+	any_scope_state = {
+		save_temporary_scope_as = sb_uplift_link_state
+		c:$TAG$ ?= {
+			is_land_adjacent_to_state = scope:sb_uplift_link_state
+			sb_nguni_uplift_outstanding = yes
+			$STEP$ = yes
+		}
+	}
+}
+
+# Four chiefdoms make at most three links between the crown and the farthest of them.
+sb_nguni_reachable_through_one = {
+	OR = {
+		sb_has_land_connection_to_root = yes
+		sb_nguni_borders_reachable_chiefdom = { TAG = NGI STEP = sb_has_land_connection_to_root }
+		sb_nguni_borders_reachable_chiefdom = { TAG = XHO STEP = sb_has_land_connection_to_root }
+		sb_nguni_borders_reachable_chiefdom = { TAG = MTB STEP = sb_has_land_connection_to_root }
+		sb_nguni_borders_reachable_chiefdom = { TAG = MSK STEP = sb_has_land_connection_to_root }
+	}
+}
+
+sb_nguni_reachable_through_two = {
+	OR = {
+		sb_nguni_reachable_through_one = yes
+		sb_nguni_borders_reachable_chiefdom = { TAG = NGI STEP = sb_nguni_reachable_through_one }
+		sb_nguni_borders_reachable_chiefdom = { TAG = XHO STEP = sb_nguni_reachable_through_one }
+		sb_nguni_borders_reachable_chiefdom = { TAG = MTB STEP = sb_nguni_reachable_through_one }
+		sb_nguni_borders_reachable_chiefdom = { TAG = MSK STEP = sb_nguni_reachable_through_one }
+	}
+}
+
+sb_nguni_reachable_by_uplift = {
+	OR = {
+		sb_nguni_reachable_through_two = yes
+		sb_nguni_borders_reachable_chiefdom = { TAG = NGI STEP = sb_nguni_reachable_through_two }
+		sb_nguni_borders_reachable_chiefdom = { TAG = XHO STEP = sb_nguni_reachable_through_two }
+		sb_nguni_borders_reachable_chiefdom = { TAG = MTB STEP = sb_nguni_reachable_through_two }
+		sb_nguni_borders_reachable_chiefdom = { TAG = MSK STEP = sb_nguni_reachable_through_two }
+	}
+}
+
+# Founder scope and root. KwaNguni waits for every chiefdom its founder can still gather.
+sb_nguni_uplifts_resolved = {
+	NOR = {
+		c:NGI ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
+		c:XHO ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
+		c:MTB ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
+		c:MSK ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
 	}
 }
 

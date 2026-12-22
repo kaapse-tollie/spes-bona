@@ -233,7 +233,8 @@ class BorderRuntime(RefugeeRuntime):
 
 
 @patch.dict(EFFECTS, SALE)
-@patch.dict(TRIGGERS, {OUTSIDE: definitions('common/scripted_triggers/sb_swazi_triggers.txt')[OUTSIDE]})
+@patch.dict(TRIGGERS, {k: definitions('common/scripted_triggers/sb_swazi_triggers.txt')[k]
+                       for k in (OUTSIDE, 'sb_swz_claim_ends_with_union')})
 class SwaziFoodSecurityTests(unittest.TestCase):
     def test_only_a_living_swz_can_start_tracking_for_later_owner_changes(self):
         startup = definition('common/on_actions/sb_startup_on_action_handlers.txt', 'sb_on_game_started')

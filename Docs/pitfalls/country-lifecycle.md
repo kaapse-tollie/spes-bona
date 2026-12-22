@@ -135,3 +135,37 @@ Country
 replacement, revolution and restoration can preserve flags with Vanilla
 consumers. Inspect those readers and already-queued events before assuming a
 later cleanup hook prevents the inherited behaviour.
+
+<a id="life-11"></a>
+
+## LIFE-11 — Native formation replaces cultures and absorbs only some subjects
+
+In 1.15.3 the native formation path does these things in order. It changes the
+tag, replaces the founder's primary cultures with the definition's roster, puts
+back former primaries that pass `inherit_primary_culture`, annexes direct
+puppets, vassals, personal unions and crown lands of matching culture and country
+type, takes their land inside the footprint, then calls `on_country_formed`.
+Tributaries, protectorates and nested subjects stay out. Variables, journals and
+modifiers survive the tag change.
+
+- Record the founder's primaries beforehand if any must survive. `possible` should
+  check that the record is current, because no earlier hook runs at the founding.
+- Annex or release the remaining subjects in the `on_country_formed` handler.
+- Keep the footprint small when neighbours' land must not be seized, and put the
+  real territorial test in `possible`. The required state count is rounded, so a
+  low fraction of a one-region footprint asks for nothing.
+- The formation must name at least one region, but the founder need not hold any if
+  the rounded count is zero. It does need a primary culture shared with the definition
+  and a strictly lower tier.
+- The control count ignores land held by tributaries and protectorates. Nine regions
+  at 0.11 round up to one, so use 0.05 when subjects may hold them all.
+- The game skips annexable subjects whose country type differs from the founder's.
+  It takes footprint land from the rest if their culture doesn't match, and removes
+  any left landless. Annex the skipped ones in the handler and block formation while a
+  subject you mean to spare holds footprint land.
+- The formation window has no effect preview, so `possible` must state the
+  consequences.
+- `was_formed_from` reads the whole tag history. Use it instead of a founder flag.
+
+This order comes from read-only static inspection of the 1.15.3 macOS binary, not
+from an observed formation. DP's replay of Mzansi and Azania remains pending.

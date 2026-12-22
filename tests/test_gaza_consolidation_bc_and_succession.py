@@ -209,6 +209,8 @@ class GazaRuntime(PatchRuntime):
                 assert value == 'heritage_nguni'
                 ok = scope in ('cu:ngoni', 'cu:shangaan', 'cu:shangaan_tsonga', 'cu:zulu', 'cu:xhosa',
                                'cu:swazi', 'cu:nguni', 'cu:ndebele')
+            elif key == 'was_formed_from':
+                ok = value in scope.get('history', ())
             elif key == 'is_homeland':
                 ok = value in scope['homelands']
             elif key == 'has_employee_slots_filled':
@@ -2145,7 +2147,7 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertFalse(rt.por['vars'])
 
     def test_gaza_dynasty_alone_keeps_the_contest_and_existing_shipment_schedule_in_mzansi(self):
-        for founder, inherited in product(('cd:NGN', 'cd:STA', None), (False, True)):
+        for founder, inherited in product(('cd:NGN', 'GZA', None), (False, True)):
             rt = self.accession(preference=0)
             g = rt.country
             self.offer_portugal(rt)
@@ -2155,11 +2157,13 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertIn('sb_gaza_shipped_var', rt.por['vars'])
             g['vars'][MONTH] = 23
             g['id'] = 'MZA'
-            if founder:
+            if founder == 'GZA':
+                g['history'] = ['GZA']
+            elif founder:
                 g['vars']['sb_mza_founder_var'] = founder
             if inherited:
                 g['vars']['sb_ngu_inherited_gza_content_var'] = 1
-            keep = founder == 'cd:NGN' and inherited
+            keep = founder == 'GZA' or inherited
             self.assertFalse(rt.condition(GATES['sb_gaza_is_gaza_origin'], g))
             self.assertEqual(keep, rt.condition(GATES['sb_gaza_contest_live'], g))
             self.assertEqual(not keep, rt.condition(field(direct(CRISIS, 'outcome')[-1], 'trigger'), g))

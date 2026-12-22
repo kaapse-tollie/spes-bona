@@ -499,6 +499,9 @@ class NatalZululandStateSplitTests(unittest.TestCase):
         )
         for state in dispatched_states:
             self.assertIn(state, legacy_region)
+        # A naming helper without a call here never runs for these states.
+        helpers = set(re.findall(r"^(?:REPLACE:)?(STATE_[A-Z0-9_]+)_state_name_assign\s*=", text(names_path), re.M))
+        self.assertEqual(helpers & set(re.findall(r"STATE_[A-Z0-9_]+", legacy_region)), dispatched_states)
 
         east_transvaal = scoped_block(
             names_path, "STATE_EAST_TRANSVAAL_state_name_assign"

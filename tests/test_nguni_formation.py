@@ -1,5 +1,5 @@
 """Exercise KwaNguni's journal, client pacts, native formation and Cape handoff offline."""
-from itertools import product
+from itertools import permutations, product
 import unittest
 
 from tests.je_outcomes import outcome_nodes
@@ -24,6 +24,8 @@ TRIGGERS = definitions('common/scripted_triggers/sb_nguni_triggers.txt')
 EFFECTS = definitions('common/scripted_effects/sb_nguni_effects.txt')
 EFFECTS['sb_sync_swz_east_transvaal_claim_state'] = block(
     'common/scripted_effects/sb_swazi_effects.txt', 'sb_sync_swz_east_transvaal_claim_state')
+ENDS = 'sb_swz_claim_ends_with_union'
+TRIGGERS[ENDS] = block('common/scripted_triggers/sb_swazi_triggers.txt', ENDS)
 TRIGGERS.update({k: v for k, v in definitions('common/scripted_triggers/sb_eastern_sphere_triggers.txt').items()
                  if k.startswith('sb_gaza_')})
 EFFECTS.update({k: v for k, v in definitions('common/scripted_effects/sb_eastern_sphere_effects.txt').items()
@@ -81,6 +83,8 @@ class NguniRuntime(FormationRuntime):
                 passed = any(self.condition(value, self.refs['s:STATE_' + name], scope) for name in REGIONS)
             elif key == 'is_homeland_of_country_cultures':
                 passed = bool(scope.get('homelands', set()) & self.ref(value, scope)['primary_cultures'])
+            elif key == 'was_formed_from':
+                passed = value in scope.get('history', ())
             elif key == 'has_claim_by':
                 passed = self.ref(value, scope)['id'] in prev['claims']
             elif key == 'has_state_in_state_region':
@@ -100,6 +104,8 @@ class NguniRuntime(FormationRuntime):
                 for state in scope['states']:
                     if self.condition(field(value, 'limit'), state, scope):
                         self.effect([n for n in value if n[0] != 'limit'], state, scope)
+            elif key == 'sb_refresh_owned_state_names':
+                scope['renamed'] = set(scope['primary_cultures'])
             elif key == 'every_state_region':
                 for name in REGIONS:
                     region = self.refs['s:STATE_' + name]
@@ -237,12 +243,70 @@ class JournalAndFormationTests(unittest.TestCase):
             states = rt.refs['s:STATE_' + region]['states']
             opening = gate is POSSIBLE
             optional = opening and region == 'EAST_TRANSVAAL'
-            full = region == 'ZULULAND' or (not opening and region == 'LOURENCO_MARQUES')
+            full = region == 'ZULULAND'
             for owners, expected in (([], optional), ([foreign], optional), ([rt.founder], True),
                                      ([rt.founder, foreign], not full), ([foreign, rt.founder], not full)):
                 states[:] = [{'owner': owner} for owner in owners]
                 self.assertEqual(expected, rt.condition(gate, rt.founder),
                                  (region, opening, [owner['id'] for owner in owners]))
+
+    def test_formation_waits_for_every_chiefdom_the_founder_can_still_uplift(self):
+        def settled(rt, tag):
+            if tag == 'MTB':
+                actor = rt.refs['c:MTB']
+                actor['vars']['sb_ndebele_opening_play_fired'] = 1
+                rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': actor})
+        for tag in CLIENTS:
+            rt = NguniRuntime()
+            rt.founder['vars'][COMPLETED] = 1
+            actor = rt.neighbour(tag)
+            settled(rt, tag)
+            self.assertFalse(rt.condition(FORM, rt.founder), tag)
+            # A passing war or crisis still leaves the decision ahead of us.
+            for busy in ('is_at_war', 'is_active_in_diplomatic_play'):
+                actor[busy] = True
+                self.assertFalse(rt.condition(FORM, rt.founder), (tag, busy))
+                actor[busy] = False
+            for change in (dict(alive=False), dict(is_country_type='unrecognized'), dict(overlord=rt.country_for('POR'))):
+                before = {k: actor.get(k) for k in change}
+                actor.update(change)
+                self.assertTrue(rt.condition(FORM, rt.founder), (tag, change))
+                actor.update(before)
+                if actor.get('overlord') is None: actor.pop('overlord', None)
+            self.assertFalse(rt.condition(FORM, rt.founder), tag)
+            self.assertEqual('taken', rt.uplift(tag))
+            actor.update(is_subject_type='subject_type_vassal', primary_cultures={'cu:nguni'}, liberty_desire=25)
+            self.assertTrue(rt.condition(FORM, rt.founder), tag)
+
+    def test_a_chain_of_chiefdoms_counts_as_our_border_until_it_is_worked_through(self):
+        for count in range(1, 5):
+            for order in permutations(CLIENTS, count):
+                rt = NguniRuntime()
+                rt.founder['vars'][COMPLETED] = 1
+                near = rt.founder
+                for tag in order:
+                    near = rt.neighbour(tag, near)
+                    if tag == 'MTB':
+                        near['vars']['sb_ndebele_opening_play_fired'] = 1
+                        rt.refs['s:STATE_ZAMBEZI']['states'].append({'owner': near})
+                blockers = {k[2:]: v for k, _, v in field(TRIGGERS['sb_nguni_uplifts_resolved'], 'NOR')}
+                self.assertEqual(set(CLIENTS), set(blockers))
+                for tag in order:
+                    self.assertTrue(rt.condition(blockers[tag], rt.refs['c:' + tag]), order)
+                self.assertFalse(rt.condition(FORM, rt.founder), order)
+
+    def test_a_chiefdom_we_cannot_reach_or_uplift_does_not_block_formation(self):
+        for case in ('behind Portugal', 'behind a foreign subject', 'unsettled Matabele', 'behind unsettled Matabele'):
+            rt = NguniRuntime()
+            rt.founder['vars'][COMPLETED] = 1
+            por = rt.country_for('POR', alive=True)
+            if case == 'behind Portugal': rt.neighbour('XHO', por)
+            elif case == 'behind a foreign subject':
+                rt.neighbour('XHO', rt.neighbour('NGI', overlord=por))
+            else:
+                mtb = rt.neighbour('MTB')
+                if case.startswith('behind'): rt.neighbour('MSK', mtb)
+            self.assertTrue(rt.condition(FORM, rt.founder), case)
 
     def test_only_direct_annexable_nguni_subjects_can_supply_a_missing_split(self):
         for region, gate in product(CORE, (POSSIBLE, COMPLETE, FORM)):
@@ -254,7 +318,7 @@ class JournalAndFormationTests(unittest.TestCase):
                 rt.founder['vars'][COMPLETED] = 1
             foreign = rt.country_for('POR', alive=True)
             client = rt.country_for('TST', alive=True, primary_cultures={'cu:swazi'})
-            full = region == 'ZULULAND' or (not opening and region == 'LOURENCO_MARQUES')
+            full = region == 'ZULULAND'
             states = rt.refs['s:STATE_' + region]['states']
             states[:] = [{'owner': rt.founder if full else foreign}, {'owner': client}]
             for lord, kind in product((foreign, rt.founder), (*ANNEXABLE, *LEVEL_TWO, *OTHER_LEVEL_ONE)):
@@ -617,6 +681,18 @@ class BirthTests(unittest.TestCase):
         self.assertNotIn('sb_swz_east_transvaal_claim_province_scope', rt.global_vars)
         self.assertEqual(['NGN'], rt.refs['s:STATE_EAST_TRANSVAAL']['claims'])
 
+    def test_a_direct_swazi_founder_of_mzansi_ends_the_inheritance_chain_too(self):
+        for history, ended in ((['SWZ'], True), (['ZUL'], False)):
+            rt = NguniRuntime('MZA')
+            rt.founder['history'] = history
+            rt.global_vars.update(sb_swz_east_transvaal_claim_tracked_global_var=1,
+                                  sb_swz_east_transvaal_claim_checked_global_var=1,
+                                  sb_swz_east_transvaal_claim_holder_scope=rt.founder,
+                                  sb_swz_east_transvaal_claim_province_scope={'state': {'owner': rt.founder}})
+            rt.effect(EFFECTS['sb_sync_swz_east_transvaal_claim_state'], rt.founder)
+            self.assertEqual(ended, 'sb_swz_east_transvaal_claim_inherited_global_var' in rt.global_vars)
+            self.assertEqual(ended, 'sb_swz_east_transvaal_claim_holder_scope' not in rt.global_vars)
+
     def test_native_callback_once_per_ngn_preserves_the_founders_journals(self):
         handler = 'sb_on_ngn_country_formed'
         dispatch = field(block(FORMED, handler), 'effect')
@@ -756,6 +832,27 @@ class BirthTests(unittest.TestCase):
             self.assertEqual({'cu:zulu': 380, combined: 20}, totals(second))
             self.assertEqual({'cu:swazi': 95, combined: 5}, totals(third))
             self.assertEqual({'cu:xhosa': 200}, totals(foreign))
+            # Names follow the owner's new culture, so the refresh comes after the change.
+            self.assertEqual({combined}, country['renamed_for'])
+
+    def test_a_shared_lourenco_marques_keeps_its_homelands_until_wholly_held(self):
+        hidden = field(EFFECTS['sb_ngn_apply_birth_of_new_nation_synthesis'], 'hidden_effect')
+        awards = [n for n in hidden if n[0] == 'every_scope_state']
+        for shared in (True, False):
+            rt = SynthesisRuntime()
+            country = rt.scopes['root'] = dict(id='NGN', cultures={'cu:nguni'})
+            coast = {'cultures': {'cu:shangaan_tsonga', 'cu:tsonga'}}
+            natal = {'cultures': {'cu:zulu'}}
+            rt.regions = [coast, natal]
+            country['states'] = [dict(owner=country, state_region=r, pops=[]) for r in rt.regions]
+            coast['states'] = [country['states'][0]] + ([{'owner': {'id': 'POR'}}] if shared else [])
+            natal['states'] = [country['states'][1], {'owner': {'id': 'CAP'}}]
+            original = rt.ref
+            known = {'s:STATE_LOURENCO_MARQUES': coast, 'root': country}
+            rt.ref = lambda key, *a, **k: known[key] if key in known else original(key, *a, **k)
+            rt.effect(awards, country)
+            self.assertEqual({'cu:shangaan_tsonga', 'cu:tsonga'} if shared else {'cu:nguni', 'cu:tsonga'}, coast['cultures'])
+            self.assertEqual({'cu:nguni'}, natal['cultures'])
 
 
 class StoryInteropTests(unittest.TestCase):

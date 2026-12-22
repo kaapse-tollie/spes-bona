@@ -542,21 +542,23 @@ class SynthesisRuntime(SettlerRuntime):
                 size = int(scope['total_size'] * float(field(value, 'value')))
                 scope['total_size'] -= size
                 self.add_pop(scope['state'], size, field(value, 'target'), scope['is_pop_type'])
+            elif key == 'sb_refresh_owned_state_names':
+                scope['renamed_for'] = set(scope['cultures'])
             else:
                 super().effect([node], scope, prev)
 
 
 class BirthOfANationTests(unittest.TestCase):
-    def test_generic_unification_excludes_sta_and_ngn_and_preserves_vanilla(self):
+    def test_generic_unification_excludes_sb_nations_and_preserves_vanilla(self):
         relative = 'events/misc_unifications.txt'
         self.assertTrue((ROOT / relative).is_file(), 'The Vanilla formation.17 override is missing')
         generic = block(relative, 'formation.17')
         exclusions = field(field(generic, 'trigger'), 'NOR')
-        for tag in ('STA', 'NGN', 'SAF'):
+        for tag in ('STA', 'NGN', 'MZA', 'AZA', 'SAF'):
             self.assertIn(('c:' + tag, '?=', 'THIS'), exclusions)
         self.assertNotIn(('c:ROM', '?=', 'THIS'), exclusions)
         if GAME:
-            additions = b'\t\t\tc:STA ?= THIS\n\t\t\tc:NGN ?= THIS\n'
+            additions = b'\t\t\tc:STA ?= THIS\n\t\t\tc:NGN ?= THIS\n\t\t\tc:MZA ?= THIS\n\t\t\tc:AZA ?= THIS\n'
             self.assertEqual((GAME / relative).read_bytes(), (ROOT / relative).read_bytes().replace(additions, b'', 1))
 
     def test_only_sta_dispatches_once_even_before_answering(self):

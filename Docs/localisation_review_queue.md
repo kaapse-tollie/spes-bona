@@ -1453,19 +1453,10 @@ Review the national support factors, monthly interdiction, the domestic choices 
 | `localization/english/sb_mza_union_l_english.yml` | `MZA_ADJ` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `dyn_c_sb_borwa` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `dyn_c_sb_borwa_adj` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_opening_subjects_tt` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_form` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_form_desc` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_journal_open_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_integration_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_uplifts_complete_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_subjection_needed_tt` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_level_needed_tt` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_loyalty_needed_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_uplift_needed_tt` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foreign_land_tt` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_form_mzansi_tt` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_form_borwa_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_birth_of_new_nation` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_mtb_trek_clear_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_uplift_effect_tt` | Mzansi / Borwa |
@@ -1505,8 +1496,6 @@ Review the national support factors, monthly interdiction, the domestic choices 
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_controls_east_transvaal_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_controls_zambezi_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_sotho_tswana_fervor_tt` | Mzansi / Borwa |
-| `localization/english/sb_azania_l_english.yml` | `sb_form_azania` | Azania |
-| `localization/english/sb_azania_l_english.yml` | `sb_form_azania_desc` | Azania |
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_culture_tt` | Azania |
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_land_tt` | Azania |
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_form_tt` | Azania |
@@ -1580,7 +1569,31 @@ New or changed general text awaiting DP review:
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_carried_supporter_row` | Zulu Court 0.23.11 changes. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_ir_trade_adjustment` | Zulu Court 0.23.11 changes. |
 | `localization/english/sb_institutions_l_english.yml` | `sb_prerogative_interregnum_note` | Zulu Court 0.23.11 changes. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_uplifts_resolved_tt` | KwaNguni waits for outstanding uplift decisions. |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_nguni_fervor_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_border_needed_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_movement_completed_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_consolidation_closed_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_union_primaries_recorded_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_liberty_desire_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_unlock_mzansi_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_unlock_borwa_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_union_effects_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_union_result_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_transvaal_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_northern_transvaal_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_east_transvaal_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_vrystaat_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_drakensberg_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_zululand_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_natal_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_lourenco_marques_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_eastern_cape_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_botswana_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_bechuanaland_tt` | Mzansi / Borwa |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_zambezia_tt` | Mzansi / Borwa |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_consolidation` | AI strategy names shown while je_sb_consolidating_gaza runs |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_consolidation_desc` | AI strategy names shown while je_sb_consolidating_gaza runs |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_institutions` | AI strategy names shown while je_sb_consolidating_gaza runs |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_institutions_desc` | AI strategy names shown while je_sb_consolidating_gaza runs |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_footprint_subject_tt` | Azania formation requirement: protects other subjects’ land in the capital region |

@@ -1,5 +1,5 @@
-﻿# As for SAF, the decision owns the tag change. Native unification would
-# select annexations by primary culture instead of the agreed subject list.
+﻿# Any Southern Bantu nation can found the union. The Pan-Southern Bantu Movement
+# comes first. sb_on_mza_country_formed then annexes the remaining subjects.
 MZA = {
 	states = {
 		STATE_NATAL
@@ -12,7 +12,35 @@ MZA = {
 		STATE_EAST_TRANSVAAL
 		STATE_ZAMBEZI
 	}
-	required_states_fraction = 1.0
-	ai_will_do = { always = no }
-	possible = { always = no }
+
+	# Tributaries can hold all nine regions, but the game doesn't count theirs. 0.05
+	# rounds down to no regions, which leaves the land test to possible.
+	required_states_fraction = 0.05
+
+	ai_will_do = { always = yes }
+
+	potential = { sb_mza_founder = yes }
+
+	possible = { sb_mza_can_form = yes }
+}
+
+# The founder's primaries must share a culture with this roster, so the country
+# definition lists every African Bantu culture. sb_on_aza_country_formed restores
+# the founder's own. The footprint is the capital alone, because the game takes
+# puppets' and vassals' land inside it.
+AZA = {
+	states = { STATE_TRANSVAAL }
+
+	# The ten-region requirement is in possible. This leaves the capital optional.
+	required_states_fraction = 0.11
+
+	ai_will_do = { always = yes }
+
+	potential = {
+		NOT = { c:AZA ?= { is_country_alive = yes } }
+		NOT = { has_variable = sb_aza_founded_var }
+		sb_aza_has_eligible_primaries = yes
+	}
+
+	possible = { sb_aza_can_form = yes }
 }

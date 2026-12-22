@@ -150,6 +150,11 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 							is_homeland = cu:shangaan_tsonga
 							is_homeland = cu:ngoni
 						}
+						# A shared Lourenço Marques keeps its peoples' homelands on both sides of the border.
+						OR = {
+							NOT = { this = s:STATE_LOURENCO_MARQUES }
+							NOT = { any_scope_state = { NOT = { owner = root } } }
+						}
 					}
 					if = {
 						limit = { NOT = { is_homeland = cu:nguni } }
@@ -180,6 +185,7 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 			}
 			change_pop_culture = { target = cu:nguni value = 0.05 }
 		}
+		sb_refresh_owned_state_names = yes
 	}
 
 	add_modifier = { name = sb_ngn_birth_of_new_nation months = 120 }

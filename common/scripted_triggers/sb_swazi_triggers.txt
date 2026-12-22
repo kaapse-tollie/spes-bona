@@ -106,3 +106,14 @@ sb_swazi_defender_join_allowed = {
 sb_swazi_district_has_outside_owner = {
  NOR = { p:$DISTRICT$.state.owner = c:SWZ p:$DISTRICT$.state.owner = c:TRN }
 }
+
+# The union takes over the Swazi claim. A direct founder never passed through KwaNguni.
+sb_swz_claim_ends_with_union = {
+	OR = {
+		has_variable = sb_ngu_inherited_swz_content_var
+		AND = {
+			country_definition = cd:MZA
+			was_formed_from = SWZ
+		}
+	}
+}

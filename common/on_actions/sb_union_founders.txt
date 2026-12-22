@@ -1,0 +1,23 @@
+﻿on_monthly_pulse_country = {
+	on_actions = { sb_on_union_founder_monthly }
+}
+
+# Native formation cannot remember a founder's primaries, so keep a current record.
+sb_on_union_founder_monthly = {
+	trigger = {
+		NOT = { is_country_type = decentralized }
+		OR = {
+			AND = {
+				has_variable = sb_mza_movement_completed_var
+				sb_mza_founder = yes
+			}
+			AND = {
+				has_technology_researched = socialism
+				NOT = { has_variable = sb_aza_founded_var }
+				NOT = { c:AZA ?= { is_country_alive = yes } }
+				sb_aza_has_eligible_primaries = yes
+			}
+		}
+	}
+	effect = { sb_union_record_primaries = yes }
+}

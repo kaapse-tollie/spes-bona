@@ -1,59 +1,23 @@
-﻿# All callers are decisions or the founder's journal. The live country
-# grouping in each tooltip identifies the partner even after a name change.
-sb_mza_display_union = {
-	if = {
-		limit = { NOT = { has_journal_entry = je_sb_mza_union } }
-		every_country = {
-			limit = { sb_mza_opening_blocker = yes }
-			custom_tooltip = sb_mza_subjection_needed_tt
+﻿# Journal preview only. The live country grouping in each tooltip identifies
+# who still stands outside the movement even after a name change.
+sb_mza_display_outsiders = {
+	every_decentralized_country = {
+		limit = {
+			is_country_alive = yes
+			sb_mza_southern_bantu = yes
 		}
-	}
-	else = {
-		every_country = {
-			limit = {
-				is_country_alive = yes
-				NOT = { this = root }
-				NOT = { is_country_type = decentralized }
-			}
-			if = {
-				limit = { sb_mza_required_partner = yes }
-				if = {
-					limit = { sb_is_annexable_level_one_subject_of_root = no }
-					custom_tooltip = sb_mza_level_needed_tt
-				}
-				else_if = {
-					limit = { liberty_desire > 25 }
-					custom_tooltip = sb_mza_loyalty_needed_tt
-				}
-			}
-			else_if = {
-				limit = { sb_mza_holds_core_land = yes }
-				custom_tooltip = sb_mza_foreign_land_tt
-			}
+		if = {
+			limit = { sb_mza_uplift_target = yes }
+			custom_tooltip = sb_mza_uplift_needed_tt
 		}
-		every_decentralized_country = {
-			limit = { is_country_alive = yes }
-			if = {
-				limit = { sb_mza_uplift_target = yes }
-				custom_tooltip = sb_mza_uplift_needed_tt
-			}
-			else_if = {
-				limit = { sb_mza_required_partner = yes }
-				custom_tooltip = sb_mza_level_needed_tt
-			}
-			else_if = {
-				limit = { sb_mza_holds_core_land = yes }
-				custom_tooltip = sb_mza_foreign_land_tt
-			}
+		else = { custom_tooltip = sb_mza_border_needed_tt }
+	}
+	every_country = {
+		limit = {
+			sb_mza_centralised_neighbour = yes
+			NOT = { is_subject_of = root }
 		}
-	}
-	if = {
-		limit = { country_definition = cd:NGN }
-		custom_tooltip = sb_mza_form_mzansi_tt
-	}
-	else_if = {
-		limit = { country_definition = cd:STA }
-		custom_tooltip = sb_mza_form_borwa_tt
+		custom_tooltip = sb_mza_subjection_needed_tt
 	}
 }
 
@@ -101,6 +65,7 @@ sb_mza_replace_homeland = {
 	}
 }
 
+# The new nation keeps the founder's own primaries only from outside both families.
 sb_mza_synthesis = {
 	if = {
 		limit = { NOT = { country_has_primary_culture = cu:nguni } }
@@ -111,7 +76,17 @@ sb_mza_synthesis = {
 		add_primary_culture = cu:sotho_tswana
 	}
 	every_primary_culture = {
-		limit = { NOR = { this = cu:nguni this = cu:sotho_tswana } }
+		limit = {
+			NOR = {
+				this = cu:nguni
+				this = cu:sotho_tswana
+				AND = {
+					sb_union_was_founder_primary = yes
+					sb_mza_nguni_family_culture = no
+					sb_mza_sotho_tswana_family_culture = no
+				}
+			}
+		}
 		root = { remove_primary_culture = prev }
 	}
 
@@ -133,40 +108,40 @@ sb_mza_synthesis = {
 		}
 	}
 
+	# KwaNguni and the Sotho-Tswana Nation have already converted 5% of their own
+	# family. A founder that skipped that step does it here.
 	if = {
 		limit = {
-			has_variable = sb_mza_founder_var
-			var:sb_mza_founder_var = cd:NGN
+			NOT = { was_formed_from = NGN }
+			any_in_list = { variable = sb_union_founder_primaries sb_mza_nguni_family_culture = yes }
 		}
 		every_scope_pop = {
-			limit = {
-				OR = {
-					culture = cu:sotho
-					culture = cu:pedi
-					culture = cu:tswana
-				}
-			}
-			change_pop_culture = { target = cu:sotho_tswana value = 0.01 }
+			limit = { culture = { sb_mza_nguni_family_culture = yes NOT = { this = cu:nguni } } }
+			change_pop_culture = { target = cu:nguni value = 0.05 }
 		}
 	}
 	else_if = {
+		limit = { NOT = { was_formed_from = NGN } }
+		every_scope_pop = {
+			limit = { culture = { sb_mza_nguni_family_culture = yes NOT = { this = cu:nguni } } }
+			change_pop_culture = { target = cu:nguni value = 0.01 }
+		}
+	}
+	if = {
 		limit = {
-			has_variable = sb_mza_founder_var
-			var:sb_mza_founder_var = cd:STA
+			NOT = { was_formed_from = STA }
+			any_in_list = { variable = sb_union_founder_primaries sb_mza_sotho_tswana_family_culture = yes }
 		}
 		every_scope_pop = {
-			limit = {
-				OR = {
-					culture = cu:zulu
-					culture = cu:swazi
-					culture = cu:xhosa
-					culture = cu:ndebele
-					culture = cu:shangaan
-					culture = cu:shangaan_tsonga
-					culture = cu:ngoni
-				}
-			}
-			change_pop_culture = { target = cu:nguni value = 0.01 }
+			limit = { culture = { sb_mza_sotho_tswana_family_culture = yes NOT = { this = cu:sotho_tswana } } }
+			change_pop_culture = { target = cu:sotho_tswana value = 0.05 }
+		}
+	}
+	else_if = {
+		limit = { NOT = { was_formed_from = STA } }
+		every_scope_pop = {
+			limit = { culture = { sb_mza_sotho_tswana_family_culture = yes NOT = { this = cu:sotho_tswana } } }
+			change_pop_culture = { target = cu:sotho_tswana value = 0.01 }
 		}
 	}
 
@@ -179,15 +154,103 @@ sb_mza_synthesis = {
 		remove_modifier = sb_sta_birth_of_new_nation
 	}
 	add_modifier = { name = sb_mza_birth_of_new_nation years = 10 }
+	if = {
+		limit = { NOT = { has_modifier = unification_prestige } }
+		add_modifier = { name = unification_prestige days = very_long_modifier_time }
+	}
 }
 
-sb_mza_form_union = {
-	# Record the immediate founder, even if the country was previously Gaza.
-	set_variable = { name = sb_mza_founder_var value = country_definition }
-	every_direct_subject = {
-		limit = { sb_mza_joins_union = yes }
+# Culture scope. Claim every region where this people has a homeland under another owner.
+sb_mza_claim_homelands = {
+	every_scope_homeland_state = {
+		limit = {
+			NOT = { owner = root }
+			NOT = { has_claim_by = root }
+		}
+		state_region = { add_claim = root }
+	}
+}
+
+# The union speaks for all seventeen Southern Bantu peoples, whichever of them founded it.
+sb_mza_claim_every_homeland = {
+	cu:zulu = { sb_mza_claim_homelands = yes }
+	cu:swazi = { sb_mza_claim_homelands = yes }
+	cu:xhosa = { sb_mza_claim_homelands = yes }
+	cu:ndebele = { sb_mza_claim_homelands = yes }
+	cu:shangaan = { sb_mza_claim_homelands = yes }
+	cu:shangaan_tsonga = { sb_mza_claim_homelands = yes }
+	cu:ngoni = { sb_mza_claim_homelands = yes }
+	cu:nguni = { sb_mza_claim_homelands = yes }
+	cu:sotho = { sb_mza_claim_homelands = yes }
+	cu:pedi = { sb_mza_claim_homelands = yes }
+	cu:tswana = { sb_mza_claim_homelands = yes }
+	cu:sotho_tswana = { sb_mza_claim_homelands = yes }
+	cu:tsonga = { sb_mza_claim_homelands = yes }
+	cu:venda = { sb_mza_claim_homelands = yes }
+	cu:shona = { sb_mza_claim_homelands = yes }
+	cu:sena = { sb_mza_claim_homelands = yes }
+	cu:tonga = { sb_mza_claim_homelands = yes }
+}
+
+# Called once, after the game has changed the tag and annexed the direct subjects
+# it recognises. Formation required every other Southern Bantu state to be ours.
+sb_mza_complete_union = {
+	every_country = {
+		limit = { sb_mza_centralised_neighbour = yes }
 		root = { annex = prev }
 	}
-	change_tag = MZA
 	sb_mza_synthesis = yes
+
+	# These five are claimed even if play has changed whose homelands they are.
+	s:STATE_EASTERN_CAPE = { add_claim = root }
+	s:STATE_BOTSWANA = { add_claim = root }
+	s:STATE_BECHUANALAND = { add_claim = root }
+	s:STATE_ZAMBEZIA = { add_claim = root }
+	s:STATE_ZAMBIA = { add_claim = root }
+	sb_mza_claim_every_homeland = yes
+
+	# A direct founder also closes the business its own first formation would have.
+	if = { limit = { has_variable = sb_bst_cap_disarmament_pending_var } remove_variable = sb_bst_cap_disarmament_pending_var }
+	if = { limit = { has_variable = sb_bst_cap_disarmament_wait_var } remove_variable = sb_bst_cap_disarmament_wait_var }
+	if = {
+		limit = { sb_swz_claim_ends_with_union = yes }
+		sb_sync_swz_east_transvaal_claim_state = yes
+	}
+	if = {
+		limit = { has_journal_entry = je_sb_zulu_kingdom }
+		sb_institutions_reconcile = yes
+	}
+
+	clear_variable_list = sb_union_founder_primaries
+	sb_refresh_owned_state_names = yes
+}
+
+sb_union_record_primaries = {
+	if = {
+		limit = { sb_union_primaries_recorded = no }
+		if = {
+			limit = { has_variable_list = sb_union_founder_primaries }
+			clear_variable_list = sb_union_founder_primaries
+		}
+		every_primary_culture = {
+			root = { add_to_variable_list = { name = sb_union_founder_primaries target = prev } }
+		}
+	}
+}
+
+# Undo the definition roster that native formation has just installed.
+sb_union_restore_primaries = {
+	if = {
+		limit = { has_variable_list = sb_union_founder_primaries }
+		every_in_list = {
+			variable = sb_union_founder_primaries
+			limit = { NOT = { is_primary_culture_of = root } }
+			root = { add_primary_culture = prev }
+		}
+		every_primary_culture = {
+			limit = { sb_union_was_founder_primary = no }
+			root = { remove_primary_culture = prev }
+		}
+		clear_variable_list = sb_union_founder_primaries
+	}
 }

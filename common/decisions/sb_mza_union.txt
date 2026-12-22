@@ -132,19 +132,3 @@ sb_mza_uplift_others = {
 	}
 	ai_chance = { value = 100 }
 }
-
-# Show the individual blockers even before the journal opens.
-sb_mza_form = {
-	is_shown = { sb_mza_founder = yes }
-	possible = { sb_mza_can_form = yes }
-	when_taken = {
-		show_as_tooltip = { sb_mza_display_union = yes }
-		hidden_effect = {
-			if = {
-				limit = { sb_mza_can_form = yes }
-				sb_mza_form_union = yes
-			}
-		}
-	}
-	ai_chance = { value = 100 }
-}

@@ -10,6 +10,12 @@
 # mirror the vanilla culture-ownership pattern so the existing *_boer and
 # *_british localization keys are actually applied in play.
 # ============================================================================
+# Country scope. The game renames a state only when its owner changes, not when the
+# owner's primary cultures do.
+sb_refresh_owned_state_names = {
+	every_scope_state = { evaluate_and_assign_state_hub_dynamic_names = yes }
+}
+
 REPLACE:assign_state_name_region_southern_africa = {
 	if = {
 		limit = {
@@ -83,7 +89,15 @@ REPLACE:assign_state_name_region_southern_africa = {
 		}
 		STATE_ZAMBEZI_state_name_assign = yes
 	}
+	if = {
+		limit = {
+			state_region = {
+				s:STATE_LOURENCO_MARQUES ?= this
+			}
+		}
+		STATE_LOURENCO_MARQUES_state_name_assign = yes
 	}
+}
 STATE_NATAL_state_name_assign = {
 	if = {
 		limit = {

@@ -8,7 +8,8 @@ from tests.test_zulu_frontier_followup import block, field
 from tests.test_zulu_institutions_laws import GAME, ROOT
 
 
-DECISION = block('common/decisions/sb_azania_decisions.txt', 'sb_form_azania')
+FORM = block('common/country_formation/sb_mza_union.txt', 'AZA')
+EFFECTS_MZA = definitions('common/scripted_effects/sb_mza_union.txt')
 EVENT = block('events/sb_azania_events.txt', 'sb_aza.001')
 EFFECTS = definitions('common/scripted_effects/sb_azania_effects.txt')
 TRIGGERS = definitions('common/scripted_triggers/sb_azania_triggers.txt')
@@ -29,9 +30,48 @@ class AzaniaRuntime(FormationRuntime):
             technologies={'pan-nationalism', 'socialism', 'mass_propaganda'})
         self.actor['states'] = [dict(is_split_state='no', is_in_geographic_region=AFRICA,
                                      region='sr:region_southern_africa') for _ in range(10)]
+        self.actor['lists'] = {'sb_union_founder_primaries': ['cu:herero', 'cu:damara']}
+
+    def run(self, nodes, scope, prev=None):
+        """Execute the primary-culture record and its restoration. Returns the events sent."""
+        events = []
+        for key, _, arg in self.branches(nodes, scope, prev):
+            if key in EFFECTS_MZA:
+                events += self.run(EFFECTS_MZA[key], scope, prev)
+            elif key in ('every_primary_culture', 'every_in_list'):
+                items = scope['primary_cultures'] if key == 'every_primary_culture' else scope['lists'][field(arg, 'variable')]
+                limit = next((v for k, _, v in arg if k == 'limit'), [])
+                for culture in list(items):
+                    if self.condition(limit, culture, scope):
+                        events += self.run([n for n in arg if n[0] not in ('limit', 'variable')], culture, scope)
+            elif key == 'root':
+                events += self.run(arg, self.actor, scope)
+            elif key == 'add_to_variable_list':
+                scope['lists'].setdefault(field(arg, 'name'), []).append(self.ref(field(arg, 'target'), scope, prev))
+            elif key == 'clear_variable_list':
+                del scope['lists'][arg]
+            elif key == 'add_primary_culture':
+                scope['primary_cultures'].add(self.ref(arg, scope, prev))
+            elif key == 'remove_primary_culture':
+                scope['primary_cultures'].remove(self.ref(arg, scope, prev))
+            elif key == 'trigger_event':
+                events.append(field(arg, 'id'))
+            elif key == 'every_direct_subject':
+                body = [n for n in arg if n[0] != 'limit']
+                for subject in list(self.subjects_of(scope)):
+                    if self.condition(field(arg, 'limit'), subject, scope):
+                        events += self.run(body, subject, scope)
+            elif key == 'annex':
+                self.ref(arg, scope, prev)['alive'] = False
+            elif key != 'sb_refresh_owned_state_names':
+                raise AssertionError(key)
+        return events
+
+    def subjects_of(self, scope):
+        return [c for k, c in self.refs.items() if k.startswith('c:') and c.get('alive') and c.get('overlord') is scope]
 
     def ref(self, key, scope, prev=None):
-        if key.startswith(('geographic_region_', 'sr:')) or key in ('yes', 'no'):
+        if key.startswith(('geographic_region_', 'sr:', 's:')) or key in ('yes', 'no'):
             return key
         return super().ref(key, scope, prev)
 
@@ -41,8 +81,18 @@ class AzaniaRuntime(FormationRuntime):
             if key == 'hidden_trigger':
                 passed = self.condition(arg, scope, prev)
             elif key == 'any_in_list':
-                body = [n for n in arg if n[0] != 'list']
-                passed = any(self.condition(body, item, scope) for item in self.lists[field(arg, 'list')])
+                body = [n for n in arg if n[0] != 'variable']
+                passed = any(self.condition(body, item, scope) for item in scope['lists'].get(field(arg, 'variable'), ()))
+            elif key == 'has_variable_list':
+                passed = arg in scope['lists']
+            elif key == 'is_target_in_variable_list':
+                passed = self.ref(field(arg, 'target'), scope, prev) in scope['lists'].get(field(arg, 'name'), ())
+            elif key == 'was_formed_from':
+                passed = arg in scope.get('history', ())
+            elif key == 'root':
+                passed = self.condition(arg, self.actor, scope)
+            elif key == 'any_direct_subject':
+                passed = any(self.condition(arg, c, scope) for c in self.subjects_of(scope))
             elif key == 'any_primary_culture':
                 body = [n for n in arg if n[0] != 'count']
                 check = any if body == arg else all
@@ -95,10 +145,10 @@ class AzaniaTests(unittest.TestCase):
                                 ('nguni sotho_tswana', True), ('swahili portuguese', False),
                                 ('san', False), ('sb_raid_transfer', False)]:
             self.actor['primary_cultures'] = ['cu:' + c for c in group.split()]
-            self.assertEqual(eligible, self.rt.condition(field(DECISION, 'is_shown'), self.actor), group)
+            self.assertEqual(eligible, self.rt.condition(field(FORM, 'potential'), self.actor), group)
 
     def test_whole_direct_states_technology_laws_and_duplicate_founders(self):
-        possible = lambda: self.rt.condition(field(DECISION, 'possible'), self.actor)
+        possible = lambda: all(self.rt.condition(field(FORM, k), self.actor) for k in ('potential', 'possible'))
         self.assertTrue(possible())
         last = self.actor['states'][-1]
         last['is_split_state'] = 'yes'
@@ -116,39 +166,77 @@ class AzaniaTests(unittest.TestCase):
         self.rt.country_for('AZA', alive=True)
         self.assertFalse(possible())
 
-    def test_tag_change_preserves_all_primaries_without_importing_tag_default(self):
-        actions = field(field(DECISION, 'when_taken'), 'hidden_effect')
-        defaults = field(block('common/country_definitions/sb_unions.txt', 'AZA'), 'cultures')
+    def test_native_formation_restores_the_founders_own_primaries(self):
+        formed = block('common/on_actions/sb_cap_subject_cleanup_on_actions.txt', 'sb_on_aza_country_formed')
+        definition = block('common/country_definitions/sb_unions.txt', 'AZA')
+        roster = {'cu:' + name for name, _, _ in field(definition, 'cultures')}
+        self.assertEqual({c for c in self.groups if self.rt.condition(TRIGGERS['sb_aza_is_bantu_culture'], c)}, roster)
+        self.assertEqual('hegemony', field(definition, 'tier'))
+        self.assertEqual([('STATE_TRANSVAAL', None, None)], [(k, None, None) for k, _, _ in field(FORM, 'states')])
         for initial in ({'cu:herero', 'cu:damara'}, {'cu:nguni', 'cu:sotho_tswana'}):
-            for reset in (True, False):
+            for kept in (True, False):
                 rt = AzaniaRuntime(self.groups)
-                rt.lists = {}
                 actor = rt.actor
-                actor['primary_cultures'] = initial.copy()
-                events = []
-                for key, _, arg in rt.branches(actions, actor):
-                    if key == 'every_primary_culture':
-                        rt.lists[field(arg, 'add_to_temporary_list')] = actor['primary_cultures'].copy()
-                    elif key == 'change_tag':
-                        actor['id'] = arg
-                        if reset:
-                            actor['primary_cultures'] = {'cu:' + name for name, _, _ in defaults}
-                    elif key == 'every_in_list':
-                        self.assertEqual('prev', field(field(arg, 'root'), 'add_primary_culture'))
-                        for culture in rt.lists[field(arg, 'list')]:
-                            if rt.condition(field(arg, 'limit'), culture, actor):
-                                actor['primary_cultures'].add(culture)
-                    elif key == 'remove_primary_culture':
-                        actor['primary_cultures'].remove(arg)
-                    elif key == 'trigger_event':
-                        self.assertTrue(rt.condition(field(EVENT, 'trigger'), actor))
-                        events.append(field(arg, 'id'))
-                    else:
-                        self.fail(key)
+                actor.update(primary_cultures=set(initial), lists={})
+                self.assertFalse(rt.condition(field(FORM, 'possible'), actor))
+                rt.run(EFFECTS_MZA['sb_union_record_primaries'], actor)
+                self.assertTrue(rt.condition(field(FORM, 'possible'), actor))
+                actor['primary_cultures'].add('cu:swahili')
+                self.assertFalse(rt.condition(field(FORM, 'possible'), actor))
+                rt.run(EFFECTS_MZA['sb_union_record_primaries'], actor)
+                actor['primary_cultures'].remove('cu:swahili')
+                self.assertFalse(rt.condition(field(FORM, 'possible'), actor))
+                rt.run(EFFECTS_MZA['sb_union_record_primaries'], actor)
+                self.assertTrue(rt.condition(field(FORM, 'possible'), actor))
+                actor.update(id='AZA', primary_cultures=roster | (initial if kept else set()))
+                self.assertTrue(rt.condition(field(formed, 'trigger'), actor))
+                events = rt.run(field(formed, 'effect'), actor)
                 self.assertEqual(['sb_aza.001'], events)
                 self.assertEqual(initial, actor['primary_cultures'])
+                self.assertEqual({}, actor['lists'])
+                self.assertTrue(rt.condition(field(EVENT, 'trigger'), actor))
                 actor['vars'][field(field(EVENT, 'immediate'), 'set_variable')] = 1
                 self.assertFalse(rt.condition(field(EVENT, 'trigger'), actor))
+                self.assertFalse(rt.condition(field(formed, 'trigger'), actor))
+
+    def subject(self, tag, culture, pact, region=None):
+        country = self.rt.country_for(tag, alive=True, overlord=self.actor, is_subject_type='subject_type_' + pact,
+                                      primary_cultures={culture})
+        country['states'] = [dict(state_region='s:STATE_' + region)] if region else []
+        return country
+
+    def test_no_subject_can_lose_the_capital_region_to_the_founding(self):
+        possible = field(FORM, 'possible')
+        for tag, culture, pact, region, want in (
+                ('TRN', 'cu:boer', 'vassal', 'TRANSVAAL', False), ('TRN', 'cu:boer', 'puppet', 'TRANSVAAL', False),
+                ('TRN', 'cu:boer', 'vassal', 'NATAL', True), ('TRN', 'cu:boer', 'tributary', 'TRANSVAAL', True),
+                ('TSW', 'cu:tswana', 'vassal', 'TRANSVAAL', True)):
+            with self.subTest(tag, pact=pact, region=region):
+                self.setUp()
+                self.subject(tag, culture, pact, region)
+                self.assertEqual(want, self.rt.condition(possible, self.actor))
+
+    def test_founding_absorbs_bantu_vassals_the_game_leaves_behind(self):
+        formed = block('common/on_actions/sb_cap_subject_cleanup_on_actions.txt', 'sb_on_aza_country_formed')
+        # The game skips a subject whose country type differs from the founder's.
+        joining = [self.subject('XHO', 'cu:xhosa', 'puppet'), self.subject('VND', 'cu:venda', 'vassal')]
+        staying = [self.subject('SWZ', 'cu:swazi', 'tributary'), self.subject('TRN', 'cu:boer', 'vassal')]
+        self.actor.update(id='AZA', primary_cultures=set(self.actor['primary_cultures']))
+        self.rt.run(field(formed, 'effect'), self.actor)
+        self.assertEqual([False, False, True, True], [c['alive'] for c in joining + staying])
+
+    def test_names_follow_the_cultures_added_by_the_founding_event(self):
+        steps = [k for k, _, _ in field(EVENT, 'immediate')]
+        self.assertLess(steps.index('sb_aza_include_homelands'), steps.index('sb_refresh_owned_state_names'))
+
+    def test_monthly_record_covers_each_possible_founder(self):
+        monthly = field(block('common/on_actions/sb_union_founders.txt', 'sb_on_union_founder_monthly'), 'trigger')
+        self.assertTrue(self.rt.condition(monthly, self.actor))
+        for change in (dict(primary_cultures=['cu:british']), dict(technologies=set()),
+                       dict(vars={'sb_aza_founded_var': 1}), dict(is_country_type='decentralized')):
+            rt = AzaniaRuntime(self.groups)
+            rt.actor.update(change)
+            self.assertFalse(rt.condition(monthly, rt.actor), change)
 
     def test_homelands_claimed_globally_but_whole_ownership_required_for_primaries(self):
         include = EFFECTS['sb_aza_include_culture']
@@ -215,11 +303,15 @@ class AzaniaTests(unittest.TestCase):
                                          int.from_bytes(data[14:16], 'little')))
 
         self.rt.scopes.update(actor=self.actor, initiator=self.actor)
-        for tag, name, flag in [('STA', 'dyn_c_sb_borwa', 'MZA_borwa'), ('NGN', 'MZA', 'MZA')]:
-            self.actor.update(id=tag, vars={})
+        for tag, history, name, flag in [('STA', 'BST', 'dyn_c_sb_borwa', 'MZA_borwa'), ('NGN', 'ZUL', 'MZA', 'MZA'),
+                                         ('TSW', 'TSW', 'dyn_c_sb_borwa', 'MZA_borwa'), ('VND', 'VND', 'MZA', 'MZA')]:
+            self.actor.update(id=tag, vars={}, history=())
             check('MZA', name, flag)
-            self.actor.update(id='MZA', vars={'sb_mza_founder_var': 'cd:' + tag})
+            self.actor.update(id='MZA', history=(history, tag))
             check('MZA', name, flag)
+            if tag in ('STA', 'NGN'):  # Proclaimed by the old decision
+                self.actor.update(vars={'sb_mza_founder_var': 'cd:' + tag}, history=())
+                check('MZA', name, flag)
         self.actor['id'] = 'AZA'
         check('AZA', 'dyn_c_sb_usar', 'AZA_usar')
         self.actor['laws'].remove(COUNCIL)

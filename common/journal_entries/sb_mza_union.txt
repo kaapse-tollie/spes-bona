@@ -3,40 +3,43 @@
 	group = je_group_historical_content
 	icon = "gfx/interface/icons/invention_icons/pan_nationalism.dds"
 
-	is_shown_when_inactive = { sb_mza_founder = yes }
+	is_shown_when_inactive = { sb_mza_movement_available = yes }
 
 	possible = {
-		hidden_trigger = { sb_mza_founder = yes }
+		hidden_trigger = { sb_mza_movement_available = yes }
 		is_subject = no
 		has_technology_researched = pan-nationalism
-		custom_tooltip = {
-			text = sb_mza_opening_subjects_tt
-			NOT = { any_country = { sb_mza_opening_blocker = yes } }
-		}
 	}
 
 	status_desc = { desc = je_sb_mza_union_status }
 
-	# Keep the journal open through the last uplift and subject integration.
-	# The founder chooses when to use the formation decision.
+	# The movement ends before the nation is formed, as the Nguni and Sotho-Tswana
+	# movements do. The remaining chiefdoms can still be gathered afterwards.
 	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
-		trigger = { country_definition = cd:MZA }
+		trigger = { sb_mza_can_complete_movement = yes }
 		effect = {
-			show_as_tooltip = { sb_mza_display_union = yes }
+			show_as_tooltip = { sb_mza_display_outsiders = yes }
+			if = {
+				limit = { sb_mza_sotho_tswana_origin = yes }
+				custom_tooltip = sb_mza_unlock_borwa_tt
+			}
+			else = { custom_tooltip = sb_mza_unlock_mzansi_tt }
+			custom_tooltip = sb_mza_union_effects_tt
+			hidden_effect = {
+				set_variable = sb_mza_movement_completed_var
+				sb_union_record_primaries = yes
+			}
 		}
 	}
 
 	outcome = {
 		flags = { hidden invalid_outcome }
 		conclusion_desc = je_standard_failure_conclusion_desc
-		trigger = {
-			NOT = { country_definition = cd:MZA }
-			sb_mza_founder = no
-		}
+		trigger = { sb_mza_founder = no }
 		effect = {}
 	}
 

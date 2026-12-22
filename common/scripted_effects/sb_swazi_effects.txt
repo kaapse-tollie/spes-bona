@@ -50,7 +50,10 @@ sb_sync_swz_east_transvaal_claim_state = {
 	if = {
 		limit = {
 			NOT = { has_global_variable = sb_swz_east_transvaal_claim_inherited_global_var }
-			c:NGN ?= { has_variable = sb_ngu_inherited_swz_content_var }
+			OR = {
+				c:NGN ?= { sb_swz_claim_ends_with_union = yes }
+				c:MZA ?= { sb_swz_claim_ends_with_union = yes }
+			}
 		}
 		set_global_variable = sb_swz_east_transvaal_claim_inherited_global_var
 	}
@@ -102,7 +105,8 @@ sb_sync_swz_east_transvaal_claim_state = {
 			has_global_variable = sb_swz_east_transvaal_claim_province_scope
 			OR = {
 				has_global_variable = sb_swz_east_transvaal_claim_ceded_global_var
-				c:NGN ?= { has_variable = sb_ngu_inherited_swz_content_var }
+				c:NGN ?= { sb_swz_claim_ends_with_union = yes }
+				c:MZA ?= { sb_swz_claim_ends_with_union = yes }
 			}
 		}
 		remove_global_variable = sb_swz_east_transvaal_claim_holder_scope

@@ -9,7 +9,7 @@ on_become_independent = {
 }
 
 on_country_formed = {
-	on_actions = { sb_on_saf_flag_country_formed sb_on_bechuanaland_post_open_country_formed sb_on_afrikaner_country_formed sb_on_sta_country_formed sb_on_ngn_country_formed }
+	on_actions = { sb_on_saf_flag_country_formed sb_on_bechuanaland_post_open_country_formed sb_on_afrikaner_country_formed sb_on_sta_country_formed sb_on_ngn_country_formed sb_on_mza_country_formed sb_on_aza_country_formed }
 }
 
 sb_on_sta_country_formed = {
@@ -38,6 +38,42 @@ sb_on_ngn_country_formed = {
 			sb_sync_swz_east_transvaal_claim_state = yes
 		}
 		trigger_event = { id = sb_formation.020 popup = yes }
+	}
+}
+
+# Unions proclaimed by decision before 0.23.11 already have a founder record.
+sb_on_mza_country_formed = {
+	trigger = {
+		country_definition = cd:MZA
+		NOR = {
+			has_variable = sb_mza_founded_var
+			has_variable = sb_mza_founder_var
+		}
+	}
+	effect = {
+		set_variable = sb_mza_founded_var
+		sb_mza_complete_union = yes
+		trigger_event = { id = sb_formation.040 popup = yes }
+	}
+}
+
+sb_on_aza_country_formed = {
+	trigger = {
+		country_definition = cd:AZA
+		NOT = { has_variable = sb_aza_founded_var }
+	}
+	effect = {
+		sb_union_restore_primaries = yes
+		# The game leaves behind subjects of another country type, such as an
+		# unrecognised vassal of a recognised founder.
+		every_direct_subject = {
+			limit = {
+				sb_aza_absorbed_subject_type = yes
+				any_primary_culture = { sb_aza_is_bantu_culture = yes }
+			}
+			root = { annex = prev }
+		}
+		trigger_event = { id = sb_aza.001 popup = yes }
 	}
 }
 

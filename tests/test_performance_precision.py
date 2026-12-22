@@ -152,17 +152,18 @@ class PrecisionPerformanceTests(unittest.TestCase):
                 if movements: self.assertGreater(a.visits, b.visits)
             else: self.assertEqual(a.visits, b.visits)
 
-    def test_nguni_formation_requires_all_ten_gates(self):
+    def test_nguni_formation_requires_all_eleven_gates(self):
         # The formation fixtures themselves use PulseRuntime during import.
         from tests.test_nguni_formation import ASSIMILATION, COMPLETED, NguniRuntime
 
         nodes = definition('common/country_formation/sb_formable_countries.txt', 'NGN')
         current = field(nodes, 'possible')
-        self.assertEqual(10, len(current))
-        self.assertEqual('24adeb7f57e58a08cb016f56d42d5b80517e830fd0f81f81e59dd953aaabba11',
+        self.assertEqual(11, len(current))
+        self.assertEqual('a7d8cc7aed859f80a9f8e90a148b9ccfde79d8858a1e6e82ea10374f58f0baf7',
                          digest(sorted(current, key=repr)))
-        for gates in product((False, True), repeat=11):
-            peace, no_play, founder, independent, law, receipt, eligible, fervour, territory, integrated, loyal = gates
+        for gates in product((False, True), repeat=12):
+            (peace, no_play, founder, independent, law, receipt, eligible, fervour, territory, gathered,
+             integrated, loyal) = gates
             rt = NguniRuntime('GZA' if founder else 'NGI')
             actor = rt.founder
             if eligible:
@@ -180,6 +181,8 @@ class PrecisionPerformanceTests(unittest.TestCase):
                 rt.fervor.clear()
             if not territory:
                 rt.refs['s:STATE_EAST_TRANSVAAL']['states'].clear()
+            if not gathered:
+                rt.neighbour('XHO', primary_cultures={'cu:xhosa'})
             rt.country_for('MTB', alive=True, overlord=actor, primary_cultures={'cu:ndebele'},
                            liberty_desire=25 if loyal else 25.01,
                            is_subject_type='subject_type_vassal' if integrated else 'subject_type_tributary')

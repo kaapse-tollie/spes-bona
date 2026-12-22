@@ -13,16 +13,28 @@ sb_aza_has_eligible_primaries = {
 	}
 }
 
-sb_aza_can_form = {
-	hidden_trigger = {
-		NOT = { c:AZA ?= { is_country_alive = yes } }
-		NOT = { has_variable = sb_aza_founded_var }
+# Subject scope. Native formation can absorb these pacts, or take their land inside the
+# formation's footprint when their culture does not match.
+sb_aza_absorbed_subject_type = {
+	OR = {
+		is_subject_type = subject_type_puppet
+		is_subject_type = subject_type_vassal
+		is_subject_type = subject_type_personal_union
+		is_subject_type = subject_type_crown_land
 	}
+}
+sb_aza_can_form = {
+	# The formation window has no effect preview, so state the consequences first.
+	custom_tooltip = { text = sb_aza_form_tt always = yes }
 	custom_tooltip = {
 		text = sb_aza_culture_tt
 		sb_aza_has_eligible_primaries = yes
 	}
 	custom_tooltip = { text = sb_aza_previous_formation_tt sb_mza_previous_formation_resolved = yes }
+	trigger_if = {
+		limit = { sb_union_primaries_recorded = no }
+		custom_tooltip = { text = sb_union_primaries_recorded_tt always = no }
+	}
 	has_technology_researched = pan-nationalism
 	has_technology_researched = socialism
 	has_technology_researched = mass_propaganda
@@ -30,6 +42,16 @@ sb_aza_can_form = {
 	OR = {
 		has_law_or_variant = law_type:law_racial_segregation
 		has_law_or_variant = law_type:law_cultural_exclusion
+	}
+	custom_tooltip = {
+		text = sb_aza_footprint_subject_tt
+		NOT = {
+			any_direct_subject = {
+				sb_aza_absorbed_subject_type = yes
+				NOT = { any_primary_culture = { sb_aza_is_bantu_culture = yes } }
+				any_scope_state = { state_region = s:STATE_TRANSVAAL }
+			}
+		}
 	}
 	custom_tooltip = {
 		text = sb_aza_land_tt

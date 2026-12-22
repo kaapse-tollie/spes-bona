@@ -1,21 +1,48 @@
 ﻿# Country scope throughout unless noted. ROOT is the prospective founder.
 sb_mza_founder = {
-	OR = {
-		country_definition = cd:NGN
-		country_definition = cd:STA
+	sb_mza_southern_bantu = yes
+	NOR = {
+		is_country_type = decentralized
+		country_definition = cd:AZA
 	}
 	NOT = { c:MZA ?= { is_country_alive = yes } }
 }
 
-# A preview has the originating actor but no union or founder marker yet.
+sb_mza_movement_available = {
+	sb_mza_founder = yes
+	NOT = { has_variable = sb_mza_movement_completed_var }
+}
+
+sb_mza_sotho_tswana_origin = {
+	OR = {
+		country_definition = cd:BST
+		country_definition = cd:STA
+		country_definition = cd:TSW
+		country_definition = cd:PDI
+		was_formed_from = BST
+		was_formed_from = STA
+		was_formed_from = TSW
+		was_formed_from = PDI
+	}
+}
+
+# Unions proclaimed before 0.23.11 recorded their founder. A preview has the
+# originating actor but no union yet.
 sb_mza_is_borwa = {
 	OR = {
 		AND = {
 			country_definition = cd:MZA
-			var:sb_mza_founder_var ?= cd:STA
+			OR = {
+				var:sb_mza_founder_var ?= cd:STA
+				AND = {
+					NOT = { has_variable = sb_mza_founder_var }
+					sb_mza_sotho_tswana_origin = yes
+				}
+			}
 		}
 		AND = {
-			country_definition = cd:STA
+			NOT = { country_definition = cd:MZA }
+			sb_mza_sotho_tswana_origin = yes
 			exists = scope:initiator
 			NOT = { exists = scope:target }
 			NOT = { scope:overlord ?= this }
@@ -23,10 +50,14 @@ sb_mza_is_borwa = {
 	}
 }
 
+# Gathering stays open after the movement succeeds, until the union is formed.
 sb_mza_journal_open = {
 	sb_mza_founder = yes
 	is_subject = no
-	has_journal_entry = je_sb_mza_union
+	OR = {
+		has_journal_entry = je_sb_mza_union
+		has_variable = sb_mza_movement_completed_var
+	}
 }
 
 sb_mza_southern_bantu = {
@@ -41,47 +72,13 @@ sb_mza_centralised_neighbour = {
 	sb_mza_southern_bantu = yes
 }
 
-sb_mza_opening_blocker = {
-	sb_mza_centralised_neighbour = yes
-	NOT = { is_direct_subject_of = root }
-}
-
-# The opposing kingdoms remain necessary even if they lose their original
-# territory. New tributaries are still required after their decision disappears.
-sb_mza_required_partner = {
-	is_country_alive = yes
-	NOT = { this = root }
-	OR = {
-		sb_mza_centralised_neighbour = yes
-		AND = {
-			root = { country_definition = cd:NGN }
-			OR = {
-				country_definition = cd:BST
-				country_definition = cd:STA
-				country_definition = cd:PDI
-				country_definition = cd:TSW
-			}
-		}
-		AND = {
-			root = { country_definition = cd:STA }
-			OR = {
-				country_definition = cd:ZUL
-				country_definition = cd:SWZ
-				country_definition = cd:GZA
-				country_definition = cd:NGN
-			}
-		}
-	}
-}
-
 sb_mza_joins_union = {
-	sb_mza_required_partner = yes
-	sb_is_annexable_level_one_subject_of_root = yes
-	liberty_desire <= 25
+	sb_mza_centralised_neighbour = yes
+	is_subject_of = root
 }
 
 # State region scope. Ignore claims and occupation. Every actual split must
-# transfer on formation, including when a qualifying subject owns all of it.
+# transfer on formation, including when one of our subjects owns all of it.
 sb_mza_controls_region = {
 	any_scope_state = { always = yes }
 	NOT = {
@@ -94,19 +91,13 @@ sb_mza_controls_region = {
 	}
 }
 
-# Country scope for the formation preview. Include non-participants occupying
-# a required region even when they have no Southern Bantu primary.
-sb_mza_holds_core_land = {
+sb_mza_has_foothold = {
 	OR = {
-		has_state_in_state_region = STATE_NATAL
-		has_state_in_state_region = STATE_ZULULAND
-		has_state_in_state_region = STATE_LOURENCO_MARQUES
-		has_state_in_state_region = STATE_VRYSTAAT
-		has_state_in_state_region = STATE_DRAKENSBERG
-		has_state_in_state_region = STATE_TRANSVAAL
-		has_state_in_state_region = STATE_NORTHERN_TRANSVAAL
-		has_state_in_state_region = STATE_EAST_TRANSVAAL
-		has_state_in_state_region = STATE_ZAMBEZI
+		has_state_in_state_region = $REGION$
+		any_subject_or_below = {
+			sb_mza_southern_bantu = yes
+			has_state_in_state_region = $REGION$
+		}
 	}
 }
 
@@ -247,45 +238,35 @@ sb_mza_previous_formation_resolved = {
 	}
 }
 
-sb_mza_can_form = {
-	hidden_trigger = { sb_mza_founder = yes }
-	is_subject = no
-	has_technology_researched = pan-nationalism
-	trigger_if = {
-		limit = { NOT = { has_journal_entry = je_sb_mza_union } }
-		custom_tooltip = {
-			text = sb_mza_opening_subjects_tt
-			NOT = { any_country = { sb_mza_opening_blocker = yes } }
-		}
-	}
-	custom_tooltip = { text = sb_mza_journal_open_tt has_journal_entry = je_sb_mza_union }
-	sb_mza_at_peace = yes
-	custom_tooltip = { text = sb_aza_previous_formation_tt sb_mza_previous_formation_resolved = yes }
+# The movement needs these to succeed, and the union needs them to hold.
+sb_mza_union_requirements = {
 	has_law = law_type:law_national_supremacy
-	trigger_if = {
-		limit = { country_definition = cd:NGN }
-		custom_tooltip = {
-			text = sb_mza_sotho_tswana_fervor_tt
-			OR = {
-				cu:sotho = { culture_current_fervor >= 25 }
-				cu:tswana = { culture_current_fervor >= 25 }
-				cu:pedi = { culture_current_fervor >= 25 }
-				cu:sotho_tswana = { culture_current_fervor >= 25 }
-			}
+	custom_tooltip = {
+		text = sb_mza_nguni_fervor_tt
+		OR = {
+			cu:zulu = { culture_current_fervor >= 25 }
+			cu:shangaan = { culture_current_fervor >= 25 }
+			cu:ndebele = { culture_current_fervor >= 25 }
+			cu:xhosa = { culture_current_fervor >= 25 }
+			cu:nguni = { culture_current_fervor >= 25 }
+			cu:ngoni = { culture_current_fervor >= 25 }
 		}
 	}
-	trigger_else = {
-		custom_tooltip = {
-			text = sb_nguni_culture_fervor_tt
-			OR = {
-				cu:zulu = { culture_current_fervor >= 25 }
-				cu:swazi = { culture_current_fervor >= 25 }
-				cu:xhosa = { culture_current_fervor >= 25 }
-				cu:ndebele = { culture_current_fervor >= 25 }
-				cu:shangaan = { culture_current_fervor >= 25 }
-				cu:shangaan_tsonga = { culture_current_fervor >= 25 }
-				cu:ngoni = { culture_current_fervor >= 25 }
-				cu:nguni = { culture_current_fervor >= 25 }
+	custom_tooltip = {
+		text = sb_mza_sotho_tswana_fervor_tt
+		OR = {
+			cu:sotho = { culture_current_fervor >= 25 }
+			cu:tswana = { culture_current_fervor >= 25 }
+			cu:pedi = { culture_current_fervor >= 25 }
+			cu:sotho_tswana = { culture_current_fervor >= 25 }
+		}
+	}
+	custom_tooltip = {
+		text = sb_mza_uplifts_complete_tt
+		NOT = {
+			any_decentralized_country = {
+				is_country_alive = yes
+				sb_mza_southern_bantu = yes
 			}
 		}
 	}
@@ -293,34 +274,102 @@ sb_mza_can_form = {
 		text = sb_mza_integration_tt
 		NOT = {
 			any_country = {
-				sb_mza_required_partner = yes
-				sb_mza_joins_union = no
+				sb_mza_centralised_neighbour = yes
+				NOT = { is_subject_of = root }
 			}
 		}
 	}
 	custom_tooltip = {
-		text = sb_mza_uplifts_complete_tt
-		NOT = { any_decentralized_country = { sb_mza_uplift_target = yes } }
+		text = sb_mza_foothold_eastern_cape_tt
+		sb_mza_has_foothold = { REGION = STATE_EASTERN_CAPE }
 	}
 	custom_tooltip = {
-		text = sb_mza_controls_natal_tt
-		s:STATE_NATAL = { sb_mza_controls_region = yes }
+		text = sb_mza_foothold_botswana_tt
+		sb_mza_has_foothold = { REGION = STATE_BOTSWANA }
 	}
 	custom_tooltip = {
-		text = sb_mza_controls_zululand_tt
-		s:STATE_ZULULAND = { sb_mza_controls_region = yes }
+		text = sb_mza_foothold_bechuanaland_tt
+		sb_mza_has_foothold = { REGION = STATE_BECHUANALAND }
 	}
 	custom_tooltip = {
-		text = sb_mza_controls_lourenco_marques_tt
-		s:STATE_LOURENCO_MARQUES = { sb_mza_controls_region = yes }
+		text = sb_mza_foothold_zambezia_tt
+		sb_mza_has_foothold = { REGION = STATE_ZAMBEZIA }
+	}
+}
+
+# The union needs these eight regions in full, along with Zimbabwe.
+sb_mza_core_footholds = {
+	custom_tooltip = {
+		text = sb_mza_foothold_transvaal_tt
+		sb_mza_has_foothold = { REGION = STATE_TRANSVAAL }
 	}
 	custom_tooltip = {
-		text = sb_mza_controls_vrystaat_tt
-		s:STATE_VRYSTAAT = { sb_mza_controls_region = yes }
+		text = sb_mza_foothold_northern_transvaal_tt
+		sb_mza_has_foothold = { REGION = STATE_NORTHERN_TRANSVAAL }
 	}
 	custom_tooltip = {
-		text = sb_mza_controls_drakensberg_tt
-		s:STATE_DRAKENSBERG = { sb_mza_controls_region = yes }
+		text = sb_mza_foothold_east_transvaal_tt
+		sb_mza_has_foothold = { REGION = STATE_EAST_TRANSVAAL }
+	}
+	custom_tooltip = {
+		text = sb_mza_foothold_vrystaat_tt
+		sb_mza_has_foothold = { REGION = STATE_VRYSTAAT }
+	}
+	custom_tooltip = {
+		text = sb_mza_foothold_drakensberg_tt
+		sb_mza_has_foothold = { REGION = STATE_DRAKENSBERG }
+	}
+	custom_tooltip = {
+		text = sb_mza_foothold_zululand_tt
+		sb_mza_has_foothold = { REGION = STATE_ZULULAND }
+	}
+	custom_tooltip = {
+		text = sb_mza_foothold_natal_tt
+		sb_mza_has_foothold = { REGION = STATE_NATAL }
+	}
+	custom_tooltip = {
+		text = sb_mza_foothold_lourenco_marques_tt
+		sb_mza_has_foothold = { REGION = STATE_LOURENCO_MARQUES }
+	}
+}
+
+sb_mza_can_complete_movement = {
+	is_subject = no
+	sb_mza_union_requirements = yes
+	sb_mza_core_footholds = yes
+}
+
+sb_mza_can_form = {
+	# The formation window has no effect preview, so state the consequences first.
+	custom_tooltip = { text = sb_mza_union_effects_tt always = yes }
+	is_subject = no
+	sb_mza_at_peace = yes
+	custom_tooltip = {
+		text = sb_mza_movement_completed_tt
+		has_variable = sb_mza_movement_completed_var
+	}
+	trigger_if = {
+		limit = { has_journal_entry = je_sb_consolidating_gaza }
+		custom_tooltip = { text = sb_mza_consolidation_closed_tt always = no }
+	}
+	trigger_if = {
+		limit = { sb_mza_previous_formation_resolved = no }
+		custom_tooltip = { text = sb_aza_previous_formation_tt always = no }
+	}
+	# Refreshed monthly, so a recent change of primary cultures can delay the union.
+	trigger_if = {
+		limit = { sb_union_primaries_recorded = no }
+		custom_tooltip = { text = sb_union_primaries_recorded_tt always = no }
+	}
+	sb_mza_union_requirements = yes
+	custom_tooltip = {
+		text = sb_mza_liberty_desire_tt
+		NOT = {
+			any_subject_or_below = {
+				sb_mza_centralised_neighbour = yes
+				liberty_desire > 25
+			}
+		}
 	}
 	custom_tooltip = {
 		text = sb_mza_controls_transvaal_tt
@@ -335,7 +384,72 @@ sb_mza_can_form = {
 		s:STATE_EAST_TRANSVAAL = { sb_mza_controls_region = yes }
 	}
 	custom_tooltip = {
+		text = sb_mza_controls_vrystaat_tt
+		s:STATE_VRYSTAAT = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_drakensberg_tt
+		s:STATE_DRAKENSBERG = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_zululand_tt
+		s:STATE_ZULULAND = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_natal_tt
+		s:STATE_NATAL = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
+		text = sb_mza_controls_lourenco_marques_tt
+		s:STATE_LOURENCO_MARQUES = { sb_mza_controls_region = yes }
+	}
+	custom_tooltip = {
 		text = sb_mza_controls_zambezi_tt
 		s:STATE_ZAMBEZI = { sb_mza_controls_region = yes }
 	}
+}
+
+# Culture scope.
+sb_mza_nguni_family_culture = {
+	OR = {
+		this = cu:nguni
+		this = cu:zulu
+		this = cu:swazi
+		this = cu:xhosa
+		this = cu:ndebele
+		this = cu:shangaan
+		this = cu:shangaan_tsonga
+		this = cu:ngoni
+	}
+}
+
+sb_mza_sotho_tswana_family_culture = {
+	OR = {
+		this = cu:sotho_tswana
+		this = cu:sotho
+		this = cu:pedi
+		this = cu:tswana
+	}
+}
+
+# Native formation replaces the founder's primaries with the new nation's
+# roster. This list keeps the originals until on_country_formed restores them.
+sb_union_primaries_recorded = {
+	has_variable_list = sb_union_founder_primaries
+	NOT = {
+		any_primary_culture = {
+			NOT = { sb_union_was_founder_primary = yes }
+		}
+	}
+	NOT = {
+		any_in_list = {
+			variable = sb_union_founder_primaries
+			NOT = { is_primary_culture_of = root }
+		}
+	}
+}
+
+# Culture scope.
+sb_union_was_founder_primary = {
+	root = { is_target_in_variable_list = { name = sb_union_founder_primaries target = prev } }
 }

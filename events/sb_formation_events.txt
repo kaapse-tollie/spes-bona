@@ -84,6 +84,48 @@ sb_formation.020 = {
 	}
 }
 
+# The union of the south has been proclaimed and its synthesis applied
+sb_formation.040 = {
+	type = country_event
+	fire_only_once = yes
+	placement = root
+
+	title = sb_formation.040.t
+	desc = sb_formation.040.d
+	flavor = sb_formation.040.f
+
+	event_image = {
+		video = "africa_city_center"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:MZA
+	}
+
+	immediate = {
+		save_scope_as = formation_country
+		capital = {
+			region = {
+				save_scope_as = capital_region_scope
+			}
+		}
+		every_country = {
+			limit = { has_diplomatic_relevance = root }
+			post_notification = unification_notification_generic
+		}
+	}
+
+	option = {
+		name = sb_formation.040.a
+		default_option = yes
+		custom_tooltip = sb_mza_union_result_tt
+	}
+}
+
 # Cape reaction to the new Xhosa protector or tributary overlord
 sb_formation.030 = {
 	type = country_event
