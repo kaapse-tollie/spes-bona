@@ -1,0 +1,32 @@
+﻿namespace = sb_aza
+
+sb_aza.001 = {
+	type = country_event
+	placement = root
+	title = sb_aza.001.t
+	desc = sb_aza.001.d
+	flavor = sb_aza.001.f
+	event_image = { video = "unspecific_politicians_arguing" }
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = {
+		country_definition = cd:AZA
+		NOT = { has_variable = sb_aza_founded_var }
+	}
+	immediate = {
+		set_variable = sb_aza_founded_var
+		sb_aza_include_homelands = yes
+		sb_aza_apply_backlash = yes
+		if = {
+			limit = { NOT = { has_law = law_type:law_no_colonial_affairs } }
+			activate_law = law_type:law_no_colonial_affairs
+		}
+		create_political_movement = { type = movement_sb_azanian_liberation_front }
+	}
+	option = {
+		name = sb_aza.001.a
+		default_option = yes
+	}
+}

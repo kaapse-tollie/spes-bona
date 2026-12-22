@@ -1,0 +1,48 @@
+﻿movement_sb_azanian_liberation_front = {
+	category = movement_category_ideological
+	ideology = ideology_sb_azanian_liberation
+	character_ideologies = { ideology_communist_leader ideology_vanguardist }
+	active_law_radicalism_multiplier = 0.75
+
+	creation_trigger = { always = no }
+	creation_weight = { value = 0 }
+	disband_trigger = { owner = { NOT = { country_definition = cd:AZA } } }
+
+	character_support_trigger = {
+		culture = { has_discrimination_trait_group = heritage_group_african }
+	}
+	character_support_weight = {
+		value = 100
+		if = {
+			limit = { culture = { sb_aza_is_bantu_culture = yes } }
+			multiply = 5
+		}
+	}
+
+	pop_support_trigger = {
+		culture = { has_discrimination_trait_group = heritage_group_african }
+	}
+	pop_support_weight = {
+		add = { value = 20 desc = "POP_BASE_SUPPORT" }
+		if = {
+			limit = { scope:political_movement ?= { is_being_suppressed = yes } }
+			add = {
+				value = suppression_base_value
+				multiply = { value = -0.5 add = owner.modifier:country_suppression_attraction_factor }
+				desc = "concept_suppressed"
+			}
+		}
+		else_if = {
+			limit = { scope:political_movement ?= { is_being_bolstered = yes } }
+			add = {
+				value = bolstering_base_value
+				multiply = { value = 0.5 add = owner.modifier:country_bolster_attraction_factor }
+				desc = "concept_bolstered"
+			}
+		}
+		if = {
+			limit = { culture = { sb_aza_is_bantu_culture = yes } }
+			multiply = { value = 3 desc = "sb_aza_bantu_attraction" }
+		}
+	}
+}

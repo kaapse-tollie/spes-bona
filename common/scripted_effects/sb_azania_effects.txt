@@ -1,0 +1,101 @@
+﻿# Culture scope. A homeland qualifies even when nobody of this culture lives there.
+sb_aza_include_culture = {
+	every_scope_homeland_state = {
+		limit = { NOT = { has_claim_by = root } }
+		state_region = { add_claim = root }
+	}
+	if = {
+		limit = {
+			any_scope_homeland_state = {
+				owner = root
+				is_split_state = no
+			}
+			NOT = { is_primary_culture_of = root }
+		}
+		root = { add_primary_culture = prev }
+	}
+}
+
+# every_scope_culture only sees resident pops. The roster is checked against
+# the installed Bantu languages, while homelands are evaluated at formation.
+sb_aza_include_homelands = {
+	cu:baganda = { sb_aza_include_culture = yes }
+	cu:bakongo = { sb_aza_include_culture = yes }
+	cu:chewa = { sb_aza_include_culture = yes }
+	cu:cuwabo = { sb_aza_include_culture = yes }
+	cu:equatorial_bantu = { sb_aza_include_culture = yes }
+	cu:fang = { sb_aza_include_culture = yes }
+	cu:fluvian_bantu = { sb_aza_include_culture = yes }
+	cu:herero = { sb_aza_include_culture = yes }
+	cu:kavango_bantu = { sb_aza_include_culture = yes }
+	cu:kikuyu = { sb_aza_include_culture = yes }
+	cu:lacustrine_bantu = { sb_aza_include_culture = yes }
+	cu:lomwe = { sb_aza_include_culture = yes }
+	cu:luba = { sb_aza_include_culture = yes }
+	cu:lunda = { sb_aza_include_culture = yes }
+	cu:makua = { sb_aza_include_culture = yes }
+	cu:mongo = { sb_aza_include_culture = yes }
+	cu:ndebele = { sb_aza_include_culture = yes }
+	cu:ngoni = { sb_aza_include_culture = yes }
+	cu:nguni = { sb_aza_include_culture = yes }
+	cu:nyamwezi = { sb_aza_include_culture = yes }
+	cu:ovambo = { sb_aza_include_culture = yes }
+	cu:ovimbundu = { sb_aza_include_culture = yes }
+	cu:pedi = { sb_aza_include_culture = yes }
+	cu:ruanda = { sb_aza_include_culture = yes }
+	cu:rundi = { sb_aza_include_culture = yes }
+	cu:sena = { sb_aza_include_culture = yes }
+	cu:shangaan = { sb_aza_include_culture = yes }
+	cu:shangaan_tsonga = { sb_aza_include_culture = yes }
+	cu:shona = { sb_aza_include_culture = yes }
+	cu:sotho = { sb_aza_include_culture = yes }
+	cu:sotho_tswana = { sb_aza_include_culture = yes }
+	cu:sukuma = { sb_aza_include_culture = yes }
+	cu:swahili = { sb_aza_include_culture = yes }
+	cu:swazi = { sb_aza_include_culture = yes }
+	cu:tiv = { sb_aza_include_culture = yes }
+	cu:tonga = { sb_aza_include_culture = yes }
+	cu:tsonga = { sb_aza_include_culture = yes }
+	cu:tswana = { sb_aza_include_culture = yes }
+	cu:venda = { sb_aza_include_culture = yes }
+	cu:xhosa = { sb_aza_include_culture = yes }
+	cu:yao = { sb_aza_include_culture = yes }
+	cu:zulu = { sb_aza_include_culture = yes }
+}
+
+sb_aza_backlash = {
+	if = {
+		limit = {
+			any_primary_culture = {
+				NOR = {
+					has_discrimination_trait_group = heritage_group_african
+					has_discrimination_trait_group = heritage_group_middle_eastern
+				}
+			}
+		}
+		if = {
+			limit = { sb_aza_has_mixed_heritage = yes }
+			change_relations = { country = root value = -50 }
+		}
+		else = { change_relations = { country = root value = -100 } }
+	}
+	else_if = {
+		limit = { sb_aza_has_mixed_heritage = yes }
+		change_relations = { country = root value = -25 }
+	}
+	else = { change_relations = { country = root value = -50 } }
+}
+
+sb_aza_apply_backlash = {
+	every_country = {
+		limit = {
+			NOT = { is_country_type = decentralized }
+			sb_aza_faces_backlash = yes
+		}
+		sb_aza_backlash = yes
+	}
+	every_decentralized_country = {
+		limit = { sb_aza_faces_backlash = yes }
+		sb_aza_backlash = yes
+	}
+}

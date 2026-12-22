@@ -217,11 +217,19 @@ class BoerSlaveryTests(unittest.TestCase):
         self.rt.effect([(SWITCH, '=', 'yes')], other['ig:ig_landowners'])
         self.assertEqual({'ideology_pro_slavery'}, other['ig:ig_landowners']['ideologies'])
 
-    def test_only_imperialists_and_removable_variant_take_slavery_stances(self):
+    def test_only_imperialists_liberation_front_and_removable_variant_take_slavery_stances(self):
         stances = {key: dict((k, v) for k, _, v in field(body, 'lawgroup_slavery'))
                    for path in (ROOT / 'common/ideologies').glob('*.txt')
                    for key, body in definitions(path).items() if direct(body, 'lawgroup_slavery')}
-        self.assertEqual({VARIANT, 'ideology_sb_imperialist', 'ideology_sb_imperialist_leader'}, set(stances))
+        self.assertEqual({VARIANT, 'ideology_sb_imperialist', 'ideology_sb_imperialist_leader',
+                          'ideology_sb_azanian_liberation'}, set(stances))
+        self.assertEqual({
+            'law_slavery_banned': 'strongly_approve',
+            'law_colonial_slavery': 'strongly_disapprove',
+            'law_debt_slavery': 'strongly_disapprove',
+            'law_slave_trade': 'strongly_disapprove',
+            'law_legacy_slavery': 'strongly_disapprove',
+        }, stances['ideology_sb_azanian_liberation'])
         self.assertEqual('strongly_approve', stances['ideology_sb_imperialist']['law_slavery_banned'])
         law = block('common/laws/02_sb_inboekstelsel_slavery.txt', 'law_discrete_inboekstelsel')
         self.assertEqual('strongly_approve', stances[VARIANT][field(law, 'parent')])

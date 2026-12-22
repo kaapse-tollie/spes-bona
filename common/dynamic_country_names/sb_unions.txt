@@ -14,3 +14,20 @@
 		trigger = { scope:actor ?= { sb_mza_is_borwa = yes } }
 	}
 }
+
+AZA = {
+	dynamic_country_name = {
+		name = AZA
+		adjective = AZA_ADJ
+		is_main_tag_only = yes
+		priority = 1100
+		trigger = { always = yes }
+	}
+	dynamic_country_name = {
+		name = dyn_c_sb_usar
+		adjective = dyn_c_sb_usar_adj
+		is_main_tag_only = yes
+		priority = 1110
+		trigger = { scope:actor ?= { has_law_or_variant = law_type:law_council_republic } }
+	}
+}

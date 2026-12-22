@@ -1507,4 +1507,21 @@ Review the national support factors, monthly interdiction, the domestic choices 
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_controls_east_transvaal_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_controls_zambezi_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_sotho_tswana_fervor_tt` | Mzansi / Borwa |
+| `localization/english/sb_azania_l_english.yml` | `sb_form_azania` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `sb_form_azania_desc` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_culture_tt` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_land_tt` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_form_tt` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_backlash_tt` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `movement_sb_azanian_liberation_front` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `movement_sb_azanian_liberation_front_name` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `movement_sb_azanian_liberation_front_desc` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `ideology_sb_azanian_liberation` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `ideology_sb_azanian_liberation_desc` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_bantu_attraction` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `AZA` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `AZA_ADJ` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `dyn_c_sb_usar` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `dyn_c_sb_usar_adj` | Azania |
+| `localization/english/sb_azania_l_english.yml` | `movement_sb_azanian_liberation_front_short` | Azania |
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_previous_formation_tt` | Azania |

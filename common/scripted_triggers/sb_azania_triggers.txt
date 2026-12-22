@@ -1,0 +1,77 @@
+﻿# Culture. The temporary transfer identity is never a constituent people.
+sb_aza_is_bantu_culture = {
+	has_discrimination_trait_group = language_group_bantu
+	has_discrimination_trait_group = heritage_group_african
+	NOT = { this = cu:sb_raid_transfer }
+}
+
+sb_aza_has_eligible_primaries = {
+	any_primary_culture = { sb_aza_is_bantu_culture = yes }
+	any_primary_culture = {
+		count = all
+		has_discrimination_trait_group = heritage_group_african
+	}
+}
+
+sb_aza_can_form = {
+	hidden_trigger = {
+		NOT = { c:AZA ?= { is_country_alive = yes } }
+		NOT = { has_variable = sb_aza_founded_var }
+	}
+	custom_tooltip = {
+		text = sb_aza_culture_tt
+		sb_aza_has_eligible_primaries = yes
+	}
+	custom_tooltip = { text = sb_aza_previous_formation_tt sb_mza_previous_formation_resolved = yes }
+	has_technology_researched = pan-nationalism
+	has_technology_researched = socialism
+	has_technology_researched = mass_propaganda
+	has_law_or_variant = law_type:law_council_republic
+	OR = {
+		has_law_or_variant = law_type:law_racial_segregation
+		has_law_or_variant = law_type:law_cultural_exclusion
+	}
+	custom_tooltip = {
+		text = sb_aza_land_tt
+		any_scope_state = {
+			is_in_geographic_region = geographic_region_africa
+			is_split_state = no
+			count >= 10
+		}
+	}
+}
+
+# Holdings include treaty ports and split states.
+sb_aza_is_african_territory_holder = {
+	any_scope_state = {
+		OR = {
+			region = sr:region_nile_basin
+			region = sr:region_north_africa
+			region = sr:region_west_africa
+			region = sr:region_equatorial_africa
+			region = sr:region_southern_africa
+			region = sr:region_east_africa
+		}
+	}
+}
+
+sb_aza_has_mixed_heritage = {
+	any_primary_culture = {
+		save_temporary_scope_as = sb_aza_heritage
+		prev = {
+			any_primary_culture = {
+				NOT = { shares_heritage_trait_group_with_culture = scope:sb_aza_heritage }
+			}
+		}
+	}
+}
+
+sb_aza_faces_backlash = {
+	NOT = { this = root }
+	is_country_alive = yes
+	any_primary_culture = { NOT = { has_discrimination_trait_group = heritage_group_african } }
+	OR = {
+		sb_aza_is_african_territory_holder = yes
+		any_subject_or_below = { sb_aza_is_african_territory_holder = yes }
+	}
+}
