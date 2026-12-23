@@ -229,3 +229,17 @@ bookkeeping is unchanged.
 the trace `events/sb_cape_events.txt:725`. Full unit suite (166 tests) and the
 integrated validator pass at 0.18.4; a cold-launch re-check of `error.log` remains
 part of the release checklist.
+
+---
+
+## Playtest Round 2026-12-22
+
+### NAM-01 — Low / working as intended — Cape Colony colonised Namaqualand without a story flag
+
+**Resolution.** No change. SB opens the Namaqualand coast to any country that owns
+land in or beside the region and has Floating Harbour and Civilising Mission. The
+Cape has held Walvis Bay since 1836, so technology is its only remaining test.
+
+**Evidence.** In DP's 1874 campaign the Cape met both technologies by October 1874,
+before the 1875 war. The rule reads ownership, so the occupation of Northern Cape
+during that play had no part in it.

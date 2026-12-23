@@ -27,10 +27,10 @@ def text(path: str) -> str:
 class RebaseTests(unittest.TestCase):
     def test_release_metadata_targets_1_15_3_and_cmf_1_68_x(self):
         self.assertIn('supported_version="1.15.3"', text("descriptor.mod"))
-        self.assertIn('version="0.23.11"', text("descriptor.mod"))
+        self.assertIn('version="0.23.12"', text("descriptor.mod"))
         metadata = json.loads(text(".metadata/metadata.json"))
         self.assertEqual("1.15.3", metadata["supported_game_version"])
-        self.assertEqual("0.23.11", metadata["version"])
+        self.assertEqual("0.23.12", metadata["version"])
         relationships = [item for item in metadata["relationships"] if item["id"] == CMF_ID]
         self.assertEqual(["1.68.*"], [item["version"] for item in relationships])
 

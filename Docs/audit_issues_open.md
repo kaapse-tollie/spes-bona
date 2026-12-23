@@ -300,9 +300,6 @@ Closed FA findings are recorded in the completed register. What remains:
   ABY-on-emergence.
 - **KLR display name:** "Klip River County" vs historiographic "Klip River Republic" was
   reviewed and left unchanged unless DP asks (broad surface: loc, flags, file names, tests).
-- **Cape colonization of Namaqualand:** playtesting has occasionally shown Cape Colony
-  colonizing Namaqualand without the expected story flag. Reproduce the route and audit
-  every colonization-rights grant before changing the gate.
 
 ## 1.14 Open Beta 1 Findings Registered for Follow-up
 

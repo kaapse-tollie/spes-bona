@@ -1,4 +1,4 @@
-version="0.23.11"
+version="0.23.12"
 tags={
 	"Alternative History"
 	"Historical"

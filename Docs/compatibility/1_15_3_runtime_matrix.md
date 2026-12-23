@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 22 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.11` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 22 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.12` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -17,6 +17,43 @@
 | 09 | Follow a regional land route and a naval route on the fresh map. Include Hereroland’s building port and check the Benin and Bas Congo river cases with corresponding Vanilla controls. | Record the selected port, formation, route, arrival or failure, and any new pathfinding log lines. Compare each native control on the same build. [Naval graph check](../../tools/check_naval_network.py) |
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
+
+## Patch 0.23.12 · Zulu succession, Chiefly Council, civil-war armies and formations
+
+**Pending DP replay.** The named saves are DP’s own, all from 0.23.10 or 0.23.11.
+
+| Checkpoint and action | Expected result |
+| --- | --- |
+| Any save from before Mpande gives up his claim. Force him to renounce. | Cetshwayo claims for himself and keeps his supporters. |
+| April 1843 save. Wait a month. | Cetshwayo has his own claim back. |
+| January 1844 save. Wait a month. | Mbuyazi stands for himself. Mpande’s claim stays dropped, and His Father’s Son does not fire for him. |
+| Any save in which Mbuyazi or Cetshwayo backs a father who has not renounced. Open the court. | The son’s own coalition and its members are listed as standing behind his father. The father’s total counts them once. |
+| March 1845 save, where Mpande has already renounced. Wait a month, then open the court and the journal list. | Mbuyazi claims for himself. A house that serves somebody else but has promised him its support later is listed separately. KwaNguni and Pan-Southern Bantu appear under Potential. |
+| Confront a son who backs his father. | He cannot be chosen, and the tooltip says why. |
+| Present a son and let him come of age while his father rules. | He backs his father. If his father is dead or gone from court, he claims for himself. |
+| October 1874 save. Wait seven months. | Prerogative moves within a month. If the uprising is still brewing after six, the succession settles without a war and a message says so. |
+| The same wait, but let the new king die before the six months are up. | A fresh succession opens with its own six months. |
+| Before answering a succession’s war choice, let either contender die. | The window closes by itself and the succession is judged again on the claims that remain. |
+| ZUL with a rival above 25% of pledged Prominence, while another uprising is brewing. Try to have him killed. | Unavailable, with the reason shown. No Prerogative is spent. |
+| Recognised heir against a rival with 31%, then 40%, of pledged Prominence. | No challenge at 31%. A challenge is possible at 40%. Without a recognised heir the threshold is still 30%. |
+| November 1880 save. Wait a month without answering. Reload and answer it instead. | Left alone, the war choice closes by itself. Either way there is no war and Uthumbu is confirmed. |
+| Any earlier save that leads to a civil war from two or more states. Compare barracks before the split and a week after, without disbanding anything. | The totals match, or rise to one each if there were fewer than two. No levies or conscripts on either side. `debug.log` has nine “SB court war forces” lines for each side. |
+| The same war, after it ends. | Conscription is available again. The old levels do not return by themselves. |
+| March 1881 save. | Both sides keep the armies they already have. |
+| New ZUL game. Open movements. Later enact and repeal Chiefly Council. | amaKhosi exists from the start. The repeal event names the chiefs who leave and lists every effect. amaKhosi Activism climbs over the following months. |
+| ZUL with Chiefly Council. Let a foreign power enforce Regime Change. | The law goes, but no event fires and nobody is penalised. |
+| ZUL below 0 Prerogative. Wait for The Terms of Service and accept the Council. | It never appears at 0 or above. The law gives +100 Authority and the Prerogative breakdown shows +20. |
+| ZUL, amaKhosi constitutional revolt. Win as the king. | The king keeps his throne, even with a more prominent royal at court. |
+| The same revolt under a child king’s regent, then under a republic. | The child king keeps his throne. The republic keeps its own laws and ruler. |
+| First Fruits with uSuthu or amaKhosi above 0% Support. | Houses that join a movement are named. Princes with a claim never join. |
+| Before 1 March 1867, start an ordinary play against an AI Boer country. Play a country that is not Boer and has no alliance, overlord or power bloc in common with the others. | Every other free AI Boer or Afrikaner country joins its defence. One at war, in another play or under truce with the attacker stays out. Check that a country merely undecided about another play is still called. |
+| Attack an AI Boer subject of another country. | The other free AI Boer countries join, even when the overlord leads the defence. They stay out if the demand is only against the overlord. |
+| Great Trek, Natal and Bechuanaland scripted plays. | No Boer country is added to them. |
+| October 1884 save. Wait a month, then open KwaNguni. | Blocked by independent Xhosa, which has lost Native Warbands. |
+| Uplift any chiefdom, Sotho-Tswana country or Socialist Development State. | Native Warbands disappears with the uplift. |
+| Mzansi and Azania in the formation window. | Mzansi lists requirements only; its completed journal lists the effects. Azania opens with two short lines. |
+| Lourenço Marques in any running save after a month, once Gaza took up Tsonga. | Machangana is a homeland and Shangaan is not. |
+| Observer run to 1860. Watch Zululand. | amaKhosi does not cause constant uprisings. |
 
 ## Patch 0.23.11 · Southern Bantu union, Zulu Court and Gaza AI
 
