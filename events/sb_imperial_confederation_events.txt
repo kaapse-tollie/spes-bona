@@ -93,10 +93,12 @@ sb_imperial_confederation.030 = {
 		custom_tooltip = sb_imperial_confederation_030_vassalize_tt
 		hidden_effect = {
 			c:TRN ?= { set_variable = sb_imperial_confederation_delagoa_response_var }
+			sb_begin_scripted_play = yes
 			create_diplomatic_play = {
 				type = dp_make_protectorate
 				target_country = c:TRN
 			}
+			sb_end_scripted_play = yes
 		}
 		ai_chance = { base = 30 }
 	}
@@ -158,11 +160,13 @@ sb_imperial_confederation.031 = {
 		custom_tooltip = sb_imperial_confederation_031_refuse_tt
 		hidden_effect = {
 			c:POR ?= {
+				sb_begin_scripted_play = yes
 				create_diplomatic_play = {
 					type = dp_return_state
 					target_country = root
 					target_state = s:STATE_LOURENCO_MARQUES.region_state:TRN
 				}
+				sb_end_scripted_play = yes
 			}
 			random_diplomatic_play = {
 				limit = {

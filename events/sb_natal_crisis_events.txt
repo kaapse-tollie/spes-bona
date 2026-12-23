@@ -1133,7 +1133,9 @@ sb_natal_crisis.085 = {
 		}
 		default_option = yes
 		set_variable = sb_port_natal_british_annex_launch_lease_var
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = { type = dp_annex_war target_country = c:ZUL }
+		sb_end_scripted_play = yes
 		if = { limit = { has_variable = sb_port_natal_british_annex_launch_lease_var } remove_variable = sb_port_natal_british_annex_launch_lease_var trigger_event = { id = sb_natal_crisis.085 days = 30 popup = yes } }
 		ai_chance = {
 			base = 90
@@ -2060,12 +2062,15 @@ sb_natal_crisis.114 = {
 					limit = { p:x279045.state.owner = scope:natalia }
 					# Use the normal opening-phase defensive-demand selection after
 					# seizure; Natalia cannot demand the return of its own port.
+					sb_begin_scripted_play = yes
 					create_diplomatic_play = {
 						type = dp_make_protectorate
 						target_country = scope:natalia
 					}
+					sb_end_scripted_play = yes
 				}
 				else = {
+					sb_begin_scripted_play = yes
 					create_diplomatic_play = {
 						type = dp_make_protectorate
 						target_country = scope:natalia
@@ -2077,6 +2082,7 @@ sb_natal_crisis.114 = {
 							primary_demand = yes
 						}
 					}
+					sb_end_scripted_play = yes
 				}
 			}
 		random_diplomatic_play = {

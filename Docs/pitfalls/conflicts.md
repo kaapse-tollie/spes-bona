@@ -64,6 +64,22 @@ launch. Verify the committed participants on each side and who holds each
 counter-demand with either defensive leader. The save's `involved` list
 also includes countries that have yet to choose a side. [Klip River save and engine investigation](../compatibility/klip_river_secession_backers_2026_11_21.md)
 
+`add_target_backers` sets a country's side directly. It skips the native joining
+rules, so check wars, other plays, truces, treaties and power-bloc rules on each
+candidate first, and exclude both principals.
+
+The same overlord rule hides who was attacked from any reaction to the start of a
+play. Test `scope:target`, then its subjects among `any_scope_target_ally` against
+whom the initiator holds the opening demand. No trigger lists a play's war goals, so
+`play_participant_has_war_goal_of_type_against` has to name each type. A subject that
+merely joins its overlord's own quarrel holds no demand against it and must not count.
+
+A rule about ordinary plays needs a way to recognise scripted ones. A play's own
+type is enough when it has one. For a scripted play of an ordinary type, set a mark
+before `create_diplomatic_play` and clear it straight after: the start callback runs
+inside that effect, and a refused launch would otherwise leave the mark for the next
+play.
+
 <a id="war-05"></a>
 
 ## WAR-05 — A territorial target is not an army allocation

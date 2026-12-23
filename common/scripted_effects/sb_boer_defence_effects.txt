@@ -1,0 +1,25 @@
+﻿# Wrap every scripted play of an ordinary type in these two. The start callback runs inside
+# create_diplomatic_play; the closing call clears the mark when the launch was refused. A global
+# mark is needed because an overlord can lead the play in place of the country that created it.
+sb_begin_scripted_play = { set_global_variable = sb_scripted_play_launch_var }
+sb_end_scripted_play = {
+	if = { limit = { has_global_variable = sb_scripted_play_launch_var } remove_global_variable = sb_scripted_play_launch_var }
+}
+
+# Diplomatic play scope. An ordinary attack on an AI Boer republic brings in the others.
+sb_rally_boer_defence = {
+	if = {
+		limit = {
+			sb_is_ordinary_diplomatic_play = yes
+			scope:initiator ?= { sb_has_boer_or_afrikaner_primary = no }
+			sb_play_attacks_ai_boer_country = yes
+		}
+		save_scope_as = sb_boer_defence_play
+		every_country = {
+			limit = { sb_can_rally_to_boer_defence = yes }
+			save_scope_as = sb_boer_defender
+			scope:sb_boer_defence_play = { add_target_backers = { scope:sb_boer_defender } }
+		}
+	}
+	sb_end_scripted_play = yes
+}

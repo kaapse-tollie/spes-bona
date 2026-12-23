@@ -1,0 +1,99 @@
+﻿# Diplomatic play scope. Plays with their own story, and civil wars, keep their own sides.
+sb_is_ordinary_diplomatic_play = {
+	NOT = { has_global_variable = sb_scripted_play_launch_var }
+	NOR = {
+		is_diplomatic_play_type = dp_revolution
+		is_diplomatic_play_type = dp_secession
+		is_diplomatic_play_type = dp_sb_basotho_gun_war
+		is_diplomatic_play_type = dp_sb_bechuanaland_cap_sgo_return
+		is_diplomatic_play_type = dp_sb_bechuanaland_direct_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_proxy_namaqualand_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_direct_intervention
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_intervention_locked
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_direct
+		is_diplomatic_play_type = dp_sb_bechuanaland_warren_kimberley_locked
+		is_diplomatic_play_type = dp_sb_boer_guerrilla_war
+		is_diplomatic_play_type = dp_sb_griqualand_cap_return_wbl_locked
+		is_diplomatic_play_type = dp_sb_griqualand_cap_revoke_claim_locked
+		is_diplomatic_play_type = dp_sb_griqualand_cap_revoke_oranje_proxy_locked
+		is_diplomatic_play_type = dp_sb_griqualand_oranje_independent_return_wbl_proxy_locked
+		is_diplomatic_play_type = dp_sb_griqualand_oranje_return_wbl_locked
+		is_diplomatic_play_type = dp_sb_griqualand_oranje_return_wbl_proxy_locked
+		is_diplomatic_play_type = dp_sb_griqualand_oranje_revoke_cap_claim_locked
+		is_diplomatic_play_type = dp_sb_klip_river_punitive_expedition
+		is_diplomatic_play_type = dp_sb_klip_river_secession
+		is_diplomatic_play_type = dp_sb_martinus_humiliation
+		is_diplomatic_play_type = dp_sb_natal_crisis
+		is_diplomatic_play_type = dp_sb_nrp_boundary_confrontation
+		is_diplomatic_play_type = dp_sb_south_african_war
+		is_diplomatic_play_type = dp_sb_trn_zpb_crackdown_locked
+		is_diplomatic_play_type = dp_sb_xhosa_war_7
+		is_diplomatic_play_type = dp_sb_xhosa_war_8
+		is_diplomatic_play_type = dp_sb_xhosa_war_9
+	}
+}
+
+# Diplomatic play scope. An overlord can take over its subject's defence before the start callback
+# names the target, so a republic under foreign rule is found through the opening demand.
+sb_play_attacks_ai_boer_country = {
+	OR = {
+		scope:target ?= { is_country_alive = yes is_ai = yes sb_has_boer_or_afrikaner_primary = yes }
+		any_scope_target_ally = {
+			is_country_alive = yes
+			is_ai = yes
+			sb_has_boer_or_afrikaner_primary = yes
+			is_subject_of = scope:target
+			save_temporary_scope_as = sb_boer_under_attack
+			scope:initiator = {
+				OR = {
+					play_participant_has_war_goal_of_type_against = { type = annex_country target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = ban_slavery target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = colonization_rights target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = conquer_state target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = contain_threat target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = enforce_treaty_article target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = force_nationalization target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = foreign_investment_rights target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = humiliation target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = join_power_bloc target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = leave_power_bloc target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = liberate_country target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = make_dominion target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = make_protectorate target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = make_tributary target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = open_market target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = reduce_autonomy target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = regime_change target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = release_as_subject target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = return_state target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = revoke_all_claims target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = revoke_claim target = scope:sb_boer_under_attack }
+					play_participant_has_war_goal_of_type_against = { type = take_treaty_port target = scope:sb_boer_under_attack }
+				}
+			}
+		}
+	}
+}
+
+# Country scope, inside a diplomatic play. Forced entry skips the native joining rules, so
+# every commitment that would forbid it is checked here.
+sb_can_rally_to_boer_defence = {
+	is_country_alive = yes
+	is_ai = yes
+	is_subject = no
+	sb_has_boer_or_afrikaner_primary = yes
+	is_at_war = no
+	is_active_in_diplomatic_play = no
+	NOR = {
+		this = scope:initiator
+		this = scope:target
+		has_truce_with = scope:initiator
+		has_treaty_alliance_with = { TARGET = scope:initiator }
+		scope:initiator = { is_subject_of = prev }
+		AND = {
+			is_in_same_power_bloc = scope:initiator
+			power_bloc ?= { modifier:power_bloc_disallow_war_bool = yes }
+		}
+	}
+}

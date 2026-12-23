@@ -26,12 +26,14 @@ sb_frontier_ai_wars.010 = {
 
 	immediate = {
 		set_variable = sb_ora_phl_launch_lease_var
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = {
 			type = dp_return_state
 			target_country = c:PHL
 			target_state = s:STATE_VRYSTAAT.region_state:PHL
 			add_war_goal = { holder = root target_country = c:PHL type = humiliation }
 		}
+		sb_end_scripted_play = yes
 		if = {
 			limit = { has_variable = sb_ora_phl_launch_lease_var }
 			remove_variable = sb_ora_phl_launch_lease_var
@@ -56,6 +58,7 @@ sb_frontier_ai_wars.020 = {
 
 	immediate = {
 		set_variable = sb_ora_bst_1848_launch_lease_var
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = {
 			type = dp_return_state
 			target_country = c:BST
@@ -67,6 +70,7 @@ sb_frontier_ai_wars.020 = {
 				type = return_state
 			}
 		}
+		sb_end_scripted_play = yes
 		if = {
 			limit = { has_variable = sb_ora_bst_1848_launch_lease_var }
 			remove_variable = sb_ora_bst_1848_launch_lease_var
@@ -96,11 +100,13 @@ sb_frontier_ai_wars.025 = {
 
 	immediate = {
 		set_variable = sb_bst_trn_launch_lease_var
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = {
 			type = dp_annex_war
 			target_country = c:TRN
 			add_war_goal = { holder = c:TRN target_country = root type = annex_country }
 		}
+		sb_end_scripted_play = yes
 		if = {
 			limit = { has_variable = sb_bst_trn_launch_lease_var }
 			remove_variable = sb_bst_trn_launch_lease_var
@@ -132,11 +138,13 @@ sb_frontier_ai_wars.026 = {
 
 	immediate = {
 		set_variable = sb_bst_zpb_launch_lease_var
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = {
 			type = dp_annex_war
 			target_country = c:ZPB
 			add_war_goal = { holder = c:ZPB target_country = root type = annex_country }
 		}
+		sb_end_scripted_play = yes
 		if = {
 			limit = { has_variable = sb_bst_zpb_launch_lease_var }
 			remove_variable = sb_bst_zpb_launch_lease_var
@@ -162,7 +170,9 @@ sb_frontier_ai_wars.030 = {
 
 	immediate = {
 		set_variable = sb_ora_bst_1856_launch_lease_var
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = { type = dp_annex_war target_country = c:BST }
+		sb_end_scripted_play = yes
 		if = {
 			limit = { has_variable = sb_ora_bst_1856_launch_lease_var }
 			remove_variable = sb_ora_bst_1856_launch_lease_var
@@ -188,10 +198,12 @@ sb_frontier_ai_wars.040 = {
 				}
 			}
 			set_variable = sb_gaza_zulu_launch_lease_var
+			sb_begin_scripted_play = yes
 			create_diplomatic_play = {
 				type = dp_annex_war
 				target_country = c:GZA
 			}
+			sb_end_scripted_play = yes
 			# A residual lease means creation/on-start configuration was refused.
 			# Keep the follow-up marker so the existing monthly route can retry.
 			if = {

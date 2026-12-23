@@ -145,11 +145,13 @@ sb_swazi_frontier.094 = {
 		set_variable = sb_zulu_swazi_launch_lease_var
 		set_variable = { name = sb_zulu_swazi_target_state_scope value = s:STATE_EAST_TRANSVAAL.region_state:SWZ }
 		c:SWZ ?= { set_variable = sb_zulu_swazi_war_active_var }
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = {
 			type = dp_conquer_state
 			target_country = c:SWZ
 			target_state = s:STATE_EAST_TRANSVAAL.region_state:SWZ
 		}
+		sb_end_scripted_play = yes
 		# Only the matching on-start callback consumes this lease. A residual lease
 		# is explicit creation failure and must not be inferred from another play.
 		if = {
@@ -357,10 +359,10 @@ sb_swazi_frontier.098 = {
 			}
 			else = { custom_tooltip = sb_swazi_frontier.098.prerogative }
 			show_as_tooltip = {
-				every_in_list = { variable = sb_court_swazi_changes limit = { sb_court_episode_neutral = yes scope:sb_court_campaign_patron ?= { is_character_alive = yes NOT = { sb_court_mpande_son_under_king = yes } } } custom_tooltip = sb_court_campaign_opposition_tt }
+				every_in_list = { variable = sb_court_swazi_changes limit = { sb_court_episode_neutral = yes scope:sb_court_campaign_patron ?= { is_character_alive = yes NOT = { sb_court_son_under_king = yes } } } custom_tooltip = sb_court_campaign_opposition_tt }
 				every_in_list = {
 					variable = sb_court_swazi_defectors
-					limit = { sb_court_campaign_defector = yes scope:sb_court_country = { has_variable = sb_institutions_active_var } scope:sb_court_campaign_ruler ?= { is_character_alive = yes is_ruler_of_own_country = yes owner = scope:sb_court_country } scope:sb_court_campaign_patron ?= { is_character_alive = yes NOT = { sb_court_mpande_son_under_king = yes } } }
+					limit = { sb_court_campaign_defector = yes scope:sb_court_country = { has_variable = sb_institutions_active_var } scope:sb_court_campaign_ruler ?= { is_character_alive = yes is_ruler_of_own_country = yes owner = scope:sb_court_country } scope:sb_court_campaign_patron ?= { is_character_alive = yes NOT = { sb_court_son_under_king = yes } } }
 					custom_tooltip = sb_court_campaign_defector_tt
 				}
 			}

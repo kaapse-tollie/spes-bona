@@ -93,15 +93,21 @@ sb_frontier_absorb_dorsland_republic = {
 			}
 			if = {
 				limit = { c:LJT = { country_rank <= rank_value:insignificant_power } }
+				sb_begin_scripted_play = yes
 				create_diplomatic_play = { type = dp_annex_war target_country = c:LJT }
+				sb_end_scripted_play = yes
 			}
 			else_if = {
 				limit = { s:STATE_HEREROLAND.region_state:LJT = { has_claim_by = c:SWA is_treaty_port = no } }
+				sb_begin_scripted_play = yes
 				create_diplomatic_play = { type = dp_return_state target_country = c:LJT target_state = s:STATE_HEREROLAND.region_state:LJT }
+				sb_end_scripted_play = yes
 			}
 			else_if = {
 				limit = { s:STATE_HEREROLAND.region_state:LJT = { NOT = { has_claim_by = c:SWA } is_treaty_port = no } }
+				sb_begin_scripted_play = yes
 				create_diplomatic_play = { type = dp_conquer_state target_country = c:LJT target_state = s:STATE_HEREROLAND.region_state:LJT }
+				sb_end_scripted_play = yes
 			}
 		}
 	}

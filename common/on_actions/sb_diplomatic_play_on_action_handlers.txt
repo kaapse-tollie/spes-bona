@@ -2,6 +2,8 @@
 
 sb_on_spes_bona_diplomatic_play_started = {
 	effect = {
+		# First, before a handler below can open another play or consume a launch.
+		sb_rally_boer_defence = yes
 		sb_sync_swz_east_transvaal_claim_state = yes
 		if = { limit = { is_diplomatic_play_type = dp_revolution } sb_court_bind_reunion_play = yes }
 		sb_withdraw_ai_frontier_goods_exports_to_boers = yes

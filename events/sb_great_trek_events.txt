@@ -43,11 +43,13 @@ sb_great_trek.001 = {
 			}
 			set_variable = sb_ndebele_opening_play_fired
 			set_variable = sb_great_trek_opening_launch_lease_var
+			sb_begin_scripted_play = yes
 			create_diplomatic_play = {
 				# Vanilla native uprising carries the colonization-rights article.
 				type = dp_native_uprising
 				target_country = c:ORA
 			}
+			sb_end_scripted_play = yes
 			if = {
 				limit = { has_variable = sb_great_trek_opening_launch_lease_var }
 				remove_variable = sb_great_trek_opening_launch_lease_var

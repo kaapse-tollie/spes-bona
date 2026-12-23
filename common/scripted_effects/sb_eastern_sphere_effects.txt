@@ -2439,7 +2439,9 @@ sb_eastern_sphere_monthly_housekeeping = {
 			}
 		}
 		set_variable = sb_anglo_zulu_pressure_launch_lease_var
+		sb_begin_scripted_play = yes
 		create_diplomatic_play = { type = dp_annex_war target_country = c:ZUL }
+		sb_end_scripted_play = yes
 		if = { limit = { has_variable = sb_anglo_zulu_pressure_launch_lease_var } remove_variable = sb_anglo_zulu_pressure_launch_lease_var }
 	}
 }

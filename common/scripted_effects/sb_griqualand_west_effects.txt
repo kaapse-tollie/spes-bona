@@ -687,7 +687,9 @@ sb_griqualand_try_launch_submission_refusal = {
 			set_variable = sb_griqualand_west_ora_submission_war_var
 			scope:sb_griqualand_refused_claimant = {
 				set_variable = sb_griqualand_west_ora_submission_war_var
+				sb_begin_scripted_play = yes
 				create_diplomatic_play = { type = dp_make_protectorate target_country = c:WBL }
+				sb_end_scripted_play = yes
 			}
 		}
 		sb_griqualand_refusal_reconcile_launch_failure = yes
