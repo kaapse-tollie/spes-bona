@@ -22,20 +22,24 @@ sb_court_back_recognized_heir = {
     }
    }
   }
-  # Twice the remaining target: accept a whole house only if it brings the
-  # pledged total closer to half. Largest houses are considered first; a tie
-  # leaves room for a smaller house rather than overshooting the target.
-  set_variable = { name = sb_court_recognition_remaining_var value = { value = var:sb_court_recognition_remaining_var subtract = { value = var:sb_court_recognition_pledged_var multiply = 2 } } }
-  ruler ?= {
-   ordered_in_list = {
-    variable = sb_court_current_supporters
-    limit = { sb_court_member_of_country = yes sb_court_recruitable_backer = yes NOT = { sb_court_dynastic_candidate = yes } NOT = { has_variable = sb_court_carried_endorsement_var } NOT = { has_variable = sb_court_successor_pledge_scope } }
-    order_by = var:sb_court_represented_weight_var
-    if = {
-     limit = { scope:sb_court_country = { var:sb_court_recognition_remaining_var > 0 } var:sb_court_represented_weight_var < scope:sb_court_country.var:sb_court_recognition_remaining_var }
-     set_variable = { name = sb_court_successor_pledge_scope value = scope:sb_court_country.var:sb_court_recognized_heir_scope }
-     scope:sb_court_country = {
-      set_variable = { name = sb_court_recognition_remaining_var value = { value = var:sb_court_recognition_remaining_var subtract = { value = prev.var:sb_court_represented_weight_var multiply = 2 } } }
+  # A tooltip runs this without setting either counter.
+  if = {
+   limit = { has_variable = sb_court_recognition_remaining_var has_variable = sb_court_recognition_pledged_var }
+   # Twice the remaining target: accept a whole house only if it brings the
+   # pledged total closer to half. Largest houses are considered first; a tie
+   # leaves room for a smaller house rather than overshooting the target.
+   set_variable = { name = sb_court_recognition_remaining_var value = { value = var:sb_court_recognition_remaining_var subtract = { value = var:sb_court_recognition_pledged_var multiply = 2 } } }
+   ruler ?= {
+    ordered_in_list = {
+     variable = sb_court_current_supporters
+     limit = { sb_court_member_of_country = yes sb_court_recruitable_backer = yes NOT = { sb_court_dynastic_candidate = yes } NOT = { has_variable = sb_court_carried_endorsement_var } NOT = { has_variable = sb_court_successor_pledge_scope } }
+     order_by = var:sb_court_represented_weight_var
+     if = {
+      limit = { scope:sb_court_country = { var:sb_court_recognition_remaining_var > 0 } var:sb_court_represented_weight_var < scope:sb_court_country.var:sb_court_recognition_remaining_var }
+      set_variable = { name = sb_court_successor_pledge_scope value = scope:sb_court_country.var:sb_court_recognized_heir_scope }
+      scope:sb_court_country = {
+       set_variable = { name = sb_court_recognition_remaining_var value = { value = var:sb_court_recognition_remaining_var subtract = { value = prev.var:sb_court_represented_weight_var multiply = 2 } } }
+      }
      }
     }
    }
@@ -83,8 +87,10 @@ sb_court_calculate_coalitions = {
   set_variable = { name = sb_court_current_weight_var value = 0 }
   set_variable = { name = sb_court_current_share_var value = 0 }
   set_variable = { name = sb_court_rival_weight_var value = 0 }
+  set_variable = { name = sb_court_own_weight_var value = 0 }
   clear_variable_list = sb_court_supporters
   clear_variable_list = sb_court_current_supporters
+  clear_variable_list = sb_court_own_supporters
  }
  every_in_list = {
   variable = sb_court_members
@@ -105,13 +111,23 @@ sb_court_calculate_coalitions = {
    else = { sb_court_project_opposition = { PATRON = var:sb_court_claimant_scope } }
   }
   else = { scope:sb_court_country = { change_variable = { name = sb_court_current_unpledged_weight_var add = prev.var:sb_court_represented_weight_var } } }
+  # Display only: the coalition a prince brings his father. The father's total above already
+  # holds every house once, so nothing may add this record to a contest.
+  if = { limit = { sb_court_carries_coalition = yes } change_variable = { name = sb_court_own_weight_var add = var:sb_court_represented_weight_var } }
+  else_if = {
+   limit = { var:sb_court_carried_by_scope ?= { sb_court_carries_coalition = yes } }
+   var:sb_court_carried_by_scope = {
+    change_variable = { name = sb_court_own_weight_var add = scope:sb_court_backer.var:sb_court_represented_weight_var }
+    add_to_variable_list = { name = sb_court_own_supporters target = scope:sb_court_backer }
+   }
+  }
   if = {
-   limit = { sb_court_royal_candidate = yes NOT = { is_ruler_of_own_country = yes } }
+   limit = { sb_court_royal_candidate = yes sb_court_counts_for_succession = yes }
    change_variable = { name = sb_court_coalition_weight_var add = var:sb_court_represented_weight_var }
    change_variable = { name = sb_court_rival_weight_var add = var:sb_court_represented_weight_var }
   }
   else_if = {
-   limit = { var:sb_court_successor_pledge_scope ?= { sb_court_dynastic_candidate = yes NOT = { is_ruler_of_own_country = yes } var:sb_court_home_scope ?= scope:sb_court_country } }
+   limit = { var:sb_court_successor_pledge_scope ?= { sb_court_dynastic_candidate = yes sb_court_counts_for_succession = yes var:sb_court_home_scope ?= scope:sb_court_country } }
    var:sb_court_successor_pledge_scope = {
     change_variable = { name = sb_court_coalition_weight_var add = scope:sb_court_backer.var:sb_court_represented_weight_var }
     change_variable = { name = sb_court_rival_weight_var add = scope:sb_court_backer.var:sb_court_represented_weight_var }
@@ -181,10 +197,7 @@ sb_court_confirm_pledge = {
   # Honour the displayed quote; reserve capacity and prominence can change while reading.
   add_treasury = sb_court_patronage_payment
   var:sb_court_action_actor_scope = {
-   set_variable = { name = sb_court_endorsement_var value = 1 }
-   remove_variable = sb_court_claimant_scope
-   sb_court_reconcile_personal_promise = yes
-   sb_court_sync_allegiance_traits = yes
+   sb_court_commit_to_patron = { PATRON = scope:sb_court_country.ruler }
   }
  }
  sb_court_action_cleanup = yes
@@ -224,33 +237,24 @@ sb_court_chiefly_bargain = {
   else_if = {
    limit = { always = $PRIVILEGES$ NOT = { has_variable = sb_court_privileges_this_reign_var } }
    set_variable = sb_court_privileges_this_reign_var
-   sb_court_grant_chiefly_concession = { RECEIPT = sb_court_privileges_until_var DAYS = 3650 }
+   sb_court_grant_chiefly_concession = { RECEIPT = sb_court_privileges_until_var MODIFIER = sb_court_chiefly_privileges DAYS = 3650 }
    if = { limit = { ruler ?= var:sb_court_episode_candidate_scope } var:sb_court_episode_actor_scope = { sb_court_commit_to_patron = { PATRON = scope:sb_court_country.ruler } } }
    else = { sb_court_record_successor_pledge = yes }
   }
  }
 }
+# Release undertakings that have lapsed. The price of abolishing the Council is paid at its repeal.
 sb_court_reconcile_bargains = {
  save_scope_as = sb_court_country
- remove_variable = sb_court_breach_detected_var
  every_in_list = {
   variable = sb_court_members
   limit = { sb_court_member_of_country = yes }
   sb_court_reconcile_personal_promise = yes
   sb_court_reconcile_future_promise = yes
   if = {
-   limit = { var:sb_court_personal_council_scope ?= scope:sb_court_country.ruler NOT = { scope:sb_court_country = { has_law = law_type:law_sb_chiefly_council } } }
-   sb_court_withdraw_personal = yes
-   add_modifier = { name = sb_court_broken_undertaking years = 5 }
-   scope:sb_court_country = { set_variable = sb_court_breach_detected_var }
+   limit = { has_variable = sb_court_personal_council_scope NOT = { scope:sb_court_country = { has_law = law_type:law_sb_chiefly_council } } }
+   remove_variable = sb_court_personal_council_scope
   }
- }
- if = {
-  limit = { has_variable = sb_court_breach_detected_var }
-  # One decision, one ruler reaction; do not multiply by the number of affected houses.
-  ruler ?= { add_modifier = { name = sb_court_public_discredit years = 5 } }
-  trigger_event = { id = sb_zulu_court.201 popup = yes }
-  remove_variable = sb_court_breach_detected_var
  }
 }
 

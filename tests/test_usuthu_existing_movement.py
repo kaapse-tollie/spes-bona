@@ -33,6 +33,7 @@ class InterventionRuntime:
         self.globals = {}
         self.reconciled = []
         self.event_root = 'GBR'
+        self.renewals = []
 
     def check(self, nodes, scope):
         for key, op, value in nodes:
@@ -66,9 +67,16 @@ class InterventionRuntime:
             elif key == 'add_modifier':
                 scope['modifiers'].add(next(v for k, _, v in value if k == 'name'))
             elif key == 'remove_modifier': scope['modifiers'].remove(value)
-            elif key == 'if':
+            elif key in ('if', 'else_if'):
                 limit = next(v for k, _, v in value if k == 'limit')
-                if self.check(limit, scope): self.execute([n for n in value if n[0] != 'limit'], scope)
+                taken = key == 'else_if' and taken
+                if not taken and self.check(limit, scope):
+                    taken = True
+                    self.execute([n for n in value if n[0] != 'limit'], scope)
+            elif key == 'add_movement_enthusiasm_modifier':
+                assert 'initial_movement_enthusiasm' not in scope['modifiers']
+                scope['modifiers'].add('initial_movement_enthusiasm')
+                self.renewals.append(scope['type'])
             elif key == 'every_political_movement':
                 limit = next(v for k, _, v in value if k == 'limit')
                 for movement in scope['movements']:
@@ -80,13 +88,16 @@ class InterventionRuntime:
 
 
 class AuthoredMovementHandoffTests(unittest.TestCase):
-    def test_partition_handoff_reconciles_actual_zulu_scope_without_touching_existing_movements(self):
+    def test_partition_gives_a_living_amakhosi_one_fresh_start_and_leaves_the_others_alone(self):
         runtime = InterventionRuntime()
+        runtime.countries['ZUL']['movements'][0]['modifiers'].add('initial_movement_enthusiasm')
         before = deepcopy(runtime.countries)
+        before['ZUL']['flags'] = {'sb_zululand_chiefly_refounded_var', 'sb_institutions_chiefly_seeded_var'}
         runtime.call('sb_zululand_setup_usuthu_politics')
         runtime.call('sb_zululand_setup_usuthu_politics')
         self.assertEqual(['ZUL', 'ZUL'], runtime.reconciled)
         self.assertEqual('ZUL', runtime.globals['sb_zululand_live_zul_scope'])
+        self.assertEqual(['movement_sb_zulu_chiefly'], runtime.renewals)
         self.assertEqual(before, runtime.countries)
         self.assertEqual('GBR', runtime.event_root)
 
@@ -96,6 +107,8 @@ class AuthoredMovementHandoffTests(unittest.TestCase):
             zul = runtime.countries['ZUL']
             zul['movements'][:] = [m for m in zul['movements'] if m['type'] != missing]
             existing = deepcopy(zul['movements'])
+            for m in existing:
+                if m['type'] == 'movement_sb_zulu_chiefly': m['modifiers'].add('initial_movement_enthusiasm')
             runtime.call('sb_zululand_setup_usuthu_politics')
             runtime.call('sb_zululand_setup_usuthu_politics')
             self.assertEqual(1, sum(m['type'] == missing for m in zul['movements']))

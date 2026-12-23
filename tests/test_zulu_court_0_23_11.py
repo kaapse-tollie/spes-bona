@@ -276,10 +276,9 @@ class InterregnumTests(unittest.TestCase):
         rival['vars']['sb_court_claimant_scope'] = rival
         v.update(sb_court_accession_open_var=1, sb_court_accession_popup_var=1, sb_court_accession_nominee_scope=nominee,
                  sb_court_accession_rival_scope=rival)
-        answer = EFFECTS['sb_court_answer_accession']
-        fallback = next(n for n in walk(answer) if n[0] == 'if' and n[2][-1] == ('remove_variable', '=', 'sb_court_accession_popup_var'))
-        order = [k for k, _, _ in next(b for k, _, b in walk(answer) if isinstance(b, list) and fallback in b)]
-        self.assertLess(order.index('sb_court_reserve_dynastic_crisis'), order.index('if', 1))
+        self.assertIn(('sb_court_contest_accession', '=', 'yes'), list(walk(EFFECTS['sb_court_answer_accession'])))
+        reserve, fallback = EFFECTS['sb_court_contest_accession']
+        self.assertEqual('sb_court_reserve_dynastic_crisis', reserve[0])
         for reserved in (True, False):
             v['sb_court_accession_popup_var'] = 1
             if reserved: v['sb_court_dynastic_crisis_var'] = 1

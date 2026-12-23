@@ -74,6 +74,13 @@ sb_court_current_supporter_text = {
  text = { trigger = { var:sb_court_carried_by_scope ?= { is_character_alive = yes } } localization_key = sb_court_carried_supporter_row }
  text = { localization_key = sb_court_supporter_row }
 }
+# A prince's own coalition stays visible while all of it stands behind his father.
+sb_court_current_coalition_text = {
+ type = character
+ text = { trigger = { sb_court_backs_father = yes var:sb_court_endorsement_var ?= 1 } localization_key = sb_court_own_coalition_incumbent }
+ text = { trigger = { sb_court_backs_father = yes } localization_key = sb_court_own_coalition_claimant }
+ text = { localization_key = sb_court_current_coalition_summary }
+}
 sb_prerogative_interregnum_note = {
  type = country
  text = { trigger = { has_variable = sb_court_interregnum_var } localization_key = sb_prerogative_interregnum_note }
@@ -110,6 +117,7 @@ sb_court_challenge_rule = {
 }
 sb_court_succession_summary = {
  type = country
+ text = { trigger = { sb_court_dynastic_country = yes has_variable = sb_court_accession_open_var has_variable = sb_court_accession_deferred_var NOT = { has_variable = sb_court_dynastic_crisis_var } } localization_key = sb_court_succession_summary_deferred }
  text = { trigger = { sb_court_dynastic_country = yes } localization_key = sb_court_succession_summary_royal }
  text = { localization_key = sb_court_succession_unavailable }
 }
@@ -213,6 +221,12 @@ sb_prerogative_target_weights = {
  type = country
  text = { trigger = { sb_chiefs_contest_country = yes } localization_key = sb_prerogative_target_chiefs }
  text = { localization_key = sb_prerogative_target_court }
+}
+
+sb_prerogative_target_council = {
+ type = country
+ text = { trigger = { has_law = law_type:law_sb_chiefly_council } localization_key = sb_prerogative_target_council_line }
+ text = { localization_key = EMPTY_STRING }
 }
 
 sb_chiefs_amakhosi_conclusion_loc = {

@@ -39,7 +39,8 @@ sb_court_succession.001 = {
    else = { custom_tooltip = sb_court_succession.001.a.minor.tt }
    custom_tooltip = sb_court_succession.001.a.prerogative.tt
    if = { limit = { sb_court_mpande_retirement = yes } custom_tooltip = sb_court_succession.001.a.retirement.tt }
-   custom_tooltip = sb_court_succession.001.a.challenge.tt
+   if = { limit = { sb_court_recognised_heir_succeeds = yes } custom_tooltip = sb_court_succession.001.a.challenge.heir.tt }
+   else = { custom_tooltip = sb_court_succession.001.a.challenge.tt }
   }
   hidden_effect = { sb_court_answer_accession = yes }
  }
@@ -67,8 +68,10 @@ sb_court_succession.003 = {
  duration = 3
  trigger = {
   scope:sb_court_adult_son ?= { is_character_alive = yes is_adult = yes }
-  scope:sb_court_father ?= { is_character_alive = yes }
+  scope:sb_court_father ?= { is_character_alive = yes NOT = { has_variable = sb_court_claim_renounced_var } }
  }
+ # The report is withdrawn if he no longer stands behind his father.
+ cancellation_trigger = { scope:sb_court_adult_son ?= { NOT = { sb_court_backs_father = yes } } }
  option = {
   name = sb_court_succession.003.a
   default_option = yes
@@ -106,6 +109,18 @@ sb_court_succession.004 = { # TO REVIEW
  icon = "gfx/interface/icons/event_icons/event_portrait.dds"
  duration = 3
  trigger = { sb_court_dynastic_pair_valid = yes }
+ # Close only when the record behind this window is gone; a reserved crisis still needs its answer.
+ cancellation_trigger = {
+  exists = scope:sb_court_nominee
+  exists = scope:sb_court_rival
+  NOT = {
+   AND = {
+    has_variable = sb_court_dynastic_crisis_var
+    var:sb_court_dynastic_nominee_scope ?= scope:sb_court_nominee
+    var:sb_court_dynastic_rival_scope ?= scope:sb_court_rival
+   }
+  }
+ }
  immediate = {
   save_scope_as = sb_court_country
   var:sb_court_dynastic_nominee_scope = { save_scope_as = sb_court_nominee }

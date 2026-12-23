@@ -4,10 +4,17 @@ on_revolution_start = { on_actions = { sb_court_on_revolution_start } }
 on_revolution_end = { on_actions = { sb_court_on_revolution_end } }
 on_civil_war_won = { on_actions = { sb_court_on_civil_war_won } }
 on_law_enactment_started = { on_actions = { sb_court_block_ordinary_contested_enactment } }
+on_law_enactment_pass = { on_actions = { sb_court_record_chosen_repeal } }
 # can_enact remains true for the movement's demand evaluation; normal reform is cancelled here.
 sb_court_block_ordinary_contested_enactment = {
  trigger = { OR = { is_enacting_law = law_type:law_sb_contested_crown is_enacting_law = law_type:law_sb_contested_social_crown } }
  effect = { cancel_enactment = yes }
+}
+# A bill passes just before it displaces the old law. The mark lasts a day, so a bill that leaves
+# the Council in place cannot answer for a later change.
+sb_court_record_chosen_repeal = {
+ trigger = { sb_institutions_profile_country = yes has_law = law_type:law_sb_chiefly_council }
+ effect = { set_variable = { name = sb_court_council_repeal_chosen_var days = 1 } }
 }
 sb_court_on_ruler_selected = {
  effect = {
@@ -87,6 +94,43 @@ sb_court_on_character_death = {
      limit = { has_variable = sb_institutions_active_var sb_court_has_royal_law = yes var:sb_court_incumbent_scope ?= scope:sb_court_deceased }
      sb_court_begin_interregnum = yes
     }
+    save_scope_as = sb_court_country
+    # Sons of a king who dies in office answer at the next accession, whichever route opens it.
+    if = {
+     limit = { has_variable = sb_institutions_active_var OR = { ruler ?= scope:sb_court_deceased var:sb_court_incumbent_scope ?= scope:sb_court_deceased } }
+     sb_court_mark_fathers_reign_ended = { FATHER = scope:sb_court_deceased }
+    }
+    # Sons of a claimant stand for themselves at once, in the frozen record of a war too.
+    every_in_list = {
+     variable = sb_court_members
+     limit = { sb_court_filial_prince = yes sb_court_royal_candidate = yes NOT = { this = scope:sb_court_deceased } sb_court_son_of = { FATHER = scope:sb_court_deceased } }
+     if = { limit = { var:sb_court_claimant_scope ?= scope:sb_court_deceased } sb_court_take_up_own_claim = yes }
+     if = {
+      limit = { var:sb_court_dynastic_saved_claimant_scope ?= scope:sb_court_deceased }
+      set_variable = { name = sb_court_dynastic_saved_endorsement_var value = -1 }
+      set_variable = { name = sb_court_dynastic_saved_claimant_scope value = this }
+      # So do the houses that served his father only through him.
+      save_scope_as = sb_court_bereaved_son
+      scope:sb_court_country = {
+       every_in_list = {
+        variable = sb_court_members
+        limit = { var:sb_court_dynastic_saved_endorsement_var ?= 0 var:sb_court_dynastic_saved_successor_pledge_scope ?= scope:sb_court_bereaved_son }
+        set_variable = { name = sb_court_dynastic_saved_endorsement_var value = -1 }
+        set_variable = { name = sb_court_dynastic_saved_claimant_scope value = scope:sb_court_bereaved_son }
+       }
+      }
+     }
+    }
+    every_in_list = {
+     variable = sb_court_members limit = { var:sb_court_provisional_claimant_scope ?= scope:sb_court_deceased }
+     set_variable = { name = sb_court_provisional_endorsement_var value = 0 }
+     remove_variable = sb_court_provisional_claimant_scope
+    }
+    every_in_list = {
+     variable = sb_court_members limit = { var:sb_court_dynastic_saved_claimant_scope ?= scope:sb_court_deceased }
+     set_variable = { name = sb_court_dynastic_saved_endorsement_var value = 0 }
+     remove_variable = sb_court_dynastic_saved_claimant_scope
+    }
     every_in_list = {
      variable = sb_court_members limit = { var:sb_court_claimant_scope ?= scope:sb_court_deceased }
      set_variable = { name = sb_court_endorsement_var value = 0 }
@@ -115,7 +159,7 @@ sb_court_on_revolution_start = {
    limit = { sb_institutions_profile_country = yes }
    sb_court_track_dynastic_war = yes
    # If another movement split instead, release our pending episode before its own handler.
-   if = { limit = { has_variable = sb_court_dynastic_test_pending_var NOT = { has_variable = sb_court_dynastic_war_scope } } sb_court_cancel_dynastic_crisis = yes }
+   if = { limit = { has_variable = sb_court_dynastic_test_pending_var NOT = { has_variable = sb_court_dynastic_war_scope } } sb_court_abandon_dynastic_crisis = yes }
    sb_court_track_revolution = yes
    if = {
     limit = { sb_is_zulu_dynasty_country = yes exists = scope:target }
@@ -138,6 +182,20 @@ sb_court_on_civil_war_won = { effect = { sb_court_resolve_dynastic_win = yes if 
 # constructed when the revolution-start and play-start callbacks ran.
 sb_court_recheck_reunion_play = {
  effect = { if = { limit = { exists = var:sb_court_reunion_war_scope } sb_court_find_reunion_play = yes } }
+}
+
+# Eight daily records after the split, then stop. A resolved war clears the counter.
+sb_court_continue_force_log = {
+ trigger = { has_variable = sb_court_force_log_day_var }
+ effect = {
+  change_variable = { name = sb_court_force_log_day_var add = 1 }
+  sb_court_log_forces = yes
+  if = {
+   limit = { var:sb_court_force_log_day_var < 8 }
+   trigger_event = { on_action = sb_court_continue_force_log days = 1 }
+  }
+  else = { remove_variable = sb_court_force_log_day_var }
+ }
 }
 
 # A single bounded chain on the original country. A player can take control

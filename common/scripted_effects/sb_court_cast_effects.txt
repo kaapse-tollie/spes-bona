@@ -38,36 +38,86 @@ sb_court_register_unpledged_cast = {
  }
 }
 
-# Sons support Mpande's reign without surrendering their separate future claims.
+# Sons support their father's reign without surrendering their separate future claims. A father
+# who has renounced or retired cannot be backed, so a son left behind him stands for himself.
 # Do not rewrite frozen commitments while an accession or civil war is reserved.
-sb_court_reconcile_mpande_sons = {
+sb_court_reconcile_sons = {
+ save_scope_as = sb_court_country
  if = {
   limit = {
-   has_variable = sb_institutions_active_var
-   ruler ?= { has_template = ZUL_mpande_zulu }
    sb_court_dynastic_country = yes
    NOR = { has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_crisis_var has_variable = sb_court_civil_war_var }
   }
   every_in_list = {
    variable = sb_court_members
-   limit = { sb_court_member_of_country = yes sb_court_mpande_son_under_king = yes }
-   set_variable = { name = sb_court_endorsement_var value = 1 }
-   remove_variable = sb_court_claimant_scope
+   limit = { sb_court_member_of_country = yes sb_court_filial_prince = yes }
+   if = {
+    limit = { sb_court_son_under_king = yes }
+    set_variable = { name = sb_court_endorsement_var value = 1 }
+    remove_variable = sb_court_claimant_scope
+   }
+   else_if = {
+    limit = {
+     var:sb_court_endorsement_var ?= -1
+     var:sb_court_claimant_scope ?= { OR = { has_variable = sb_court_claim_renounced_var has_variable = sb_court_retired_var } }
+     sb_court_royal_candidate = yes
+     sb_court_son_of = { FATHER = var:sb_court_claimant_scope }
+    }
+    sb_court_take_up_own_claim = yes
+   }
   }
  }
 }
 
-# First adult pulse only: a later change of ruler must not replay the declaration.
-sb_court_mpande_sons_come_of_age = {
- save_scope_as = sb_court_country
- if = {
-  limit = { sb_is_zulu_dynasty_country = yes has_variable = sb_institutions_active_var }
-  sb_court_reconcile_mpande_sons = yes
+# Character scope, in the court of scope:sb_court_country. The houses promised to a prince
+# served his father only through him, so they stay with the son when he stands for himself.
+sb_court_take_up_own_claim = {
+ save_scope_as = sb_court_claiming_son
+ scope:sb_court_country = {
   every_in_list = {
    variable = sb_court_members
    limit = {
     sb_court_member_of_country = yes
-    OR = { has_template = ZUL_cetshwayo_heir has_template = ZUL_mbuyazi_heir }
+    var:sb_court_endorsement_var ?= 0
+    var:sb_court_successor_pledge_scope ?= scope:sb_court_claiming_son
+   }
+   set_variable = { name = sb_court_endorsement_var value = -1 }
+   set_variable = { name = sb_court_claimant_scope value = scope:sb_court_claiming_son }
+   sb_court_sync_allegiance_traits = yes
+  }
+ }
+ set_variable = { name = sb_court_endorsement_var value = -1 }
+ set_variable = { name = sb_court_claimant_scope value = scope:sb_court_claiming_son }
+ sb_court_sync_allegiance_traits = yes
+}
+
+# Country scope. Record the sons before their father's identity and their own backing change.
+sb_court_mark_fathers_reign_ended = {
+ every_in_list = {
+  variable = sb_court_members
+  limit = { sb_court_filial_prince = yes var:sb_court_home_scope ?= scope:sb_court_country sb_court_son_of = { FATHER = $FATHER$ } }
+  set_variable = sb_court_fathers_reign_ended_var
+ }
+}
+
+# First adult pulse only: a later change of ruler must not replay the declaration. An open
+# accession or civil war restores the court it recorded, so a birthday meanwhile is heard after it.
+sb_court_sons_come_of_age = {
+ save_scope_as = sb_court_country
+ if = {
+  limit = { sb_is_zulu_dynasty_country = yes has_variable = sb_institutions_active_var }
+  sb_court_reconcile_sons = yes
+ }
+ if = {
+  limit = {
+   sb_is_zulu_dynasty_country = yes has_variable = sb_institutions_active_var
+   NOR = { has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_crisis_var has_variable = sb_court_civil_war_var }
+  }
+  every_in_list = {
+   variable = sb_court_members
+   limit = {
+    sb_court_member_of_country = yes
+    sb_court_filial_prince = yes
     NOT = { has_variable = sb_court_adulthood_checked_var }
    }
    set_variable = sb_court_adulthood_checked_var
@@ -78,22 +128,36 @@ sb_court_mpande_sons_come_of_age = {
     scope:sb_court_country = { sb_court_prepare_brothers_choice = yes }
    }
    if = {
-    limit = { NOT = { is_ruler_of_own_country = yes } }
+    limit = { NOR = { is_ruler_of_own_country = yes sb_court_son_under_king = yes } }
     scope:sb_court_country = {
      every_in_list = {
       variable = sb_court_members
+      # A father who has renounced has no claim for his son to revive, and one in exile is no
+      # longer at court to be backed.
       limit = {
-       var:sb_court_home_scope ?= scope:sb_court_country
-       has_template = ZUL_mpande_zulu is_character_alive = yes
+       sb_court_present_member = yes
+       sb_court_royal_candidate = yes
        NOT = { is_ruler_of_own_country = yes }
       }
-      save_scope_as = sb_court_father
-      scope:sb_court_adult_son = { sb_court_commit_to_patron = { PATRON = scope:sb_court_father } }
-      scope:sb_court_country = {
-       sb_court_calculate_backing = yes
-       trigger_event = { id = sb_court_succession.003 }
+      save_scope_as = sb_court_possible_father
+      if = {
+       limit = { scope:sb_court_adult_son = { sb_court_son_of = { FATHER = scope:sb_court_possible_father } } }
+       save_scope_as = sb_court_father
+       scope:sb_court_adult_son = { sb_court_commit_to_patron = { PATRON = scope:sb_court_father } }
+       scope:sb_court_country = {
+        sb_court_calculate_backing = yes
+        if = {
+         limit = { scope:sb_court_father = { has_template = ZUL_mpande_zulu } }
+         trigger_event = { id = sb_court_succession.003 }
+        }
+       }
       }
      }
+    }
+    if = {
+     limit = { sb_court_may_stand_for_himself = yes }
+     sb_court_take_up_own_claim = yes
+     scope:sb_court_country = { sb_court_calculate_backing = yes }
     }
    }
   }

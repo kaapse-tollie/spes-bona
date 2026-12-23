@@ -1,11 +1,20 @@
-﻿# Country scope: a concession is not a movement creation or an enthusiasm refresh.
-sb_court_grant_chiefly_concession = {
+﻿# Country scope. A bargain with the chiefs needs a movement to receive it.
+sb_court_ensure_chiefly_movement = {
  if = {
-  limit = { NOT = { has_variable = $RECEIPT$ } }
-  set_variable = { name = $RECEIPT$ value = game_date }
-  change_variable = { name = $RECEIPT$ add = $DAYS$ }
-  sb_court_sync_chiefly_concessions = yes
+  limit = { sb_institutions_profile_country = yes NOT = { any_political_movement = { is_political_movement_type = movement_sb_zulu_chiefly } } }
+  create_political_movement = { type = movement_sb_zulu_chiefly }
  }
+}
+# Country scope. The full advertised term always runs from today, replacing what is left of an earlier grant.
+sb_court_grant_chiefly_concession = {
+ sb_court_ensure_chiefly_movement = yes
+ set_variable = { name = $RECEIPT$ value = game_date }
+ change_variable = { name = $RECEIPT$ add = $DAYS$ }
+ every_political_movement = {
+  limit = { is_political_movement_type = movement_sb_zulu_chiefly has_modifier = $MODIFIER$ }
+  remove_modifier = $MODIFIER$
+ }
+ sb_court_sync_chiefly_concessions = yes
 }
 sb_court_sync_chiefly_concession = {
  if = {
@@ -27,6 +36,71 @@ sb_court_sync_chiefly_concessions = {
  sb_court_sync_chiefly_concession = { RECEIPT = sb_court_privileges_until_var MODIFIER = sb_court_chiefly_privileges }
  sb_court_sync_chiefly_concession = { RECEIPT = sb_court_guns_until_var MODIFIER = sb_court_chiefly_gun_contacts }
  sb_court_sync_chiefly_concession = { RECEIPT = sb_court_retief_guns_until_var MODIFIER = sb_court_chiefly_retief_contacts }
+ sb_court_sync_chiefly_concession = { RECEIPT = sb_court_council_anger_until_var MODIFIER = sb_court_council_set_aside }
+}
+# Country scope, from the Council law's own on_deactivate. Only a bill that has just passed sets
+# the marker. A law replaced by a war, a settlement or a foreign demand was nobody's choice, so
+# nobody is blamed for it.
+sb_court_council_repealed = {
+ if = {
+  limit = { has_global_variable = sb_institutions_lobby_ready_global_var is_country_alive = yes sb_institutions_profile_country = yes has_variable = sb_institutions_initialized_var }
+  save_scope_as = sb_court_country
+  if = {
+   limit = { exists = ruler has_variable = sb_court_council_repeal_chosen_var }
+   remove_variable = sb_court_council_repeal_chosen_var
+   clear_variable_list = sb_court_council_defectors
+   clear_variable_list = sb_court_council_betrayed
+   # Record everyone before anyone leaves: each departure changes who still counts for the ruler.
+   sb_court_calculate_backing = yes
+   every_in_list = {
+    variable = sb_court_members
+    limit = { sb_court_member_of_country = yes NOT = { is_ruler_of_own_country = yes } }
+    if = {
+     limit = { var:sb_court_personal_council_scope ?= scope:sb_court_country.ruler var:sb_court_endorsement_var = 1 }
+     scope:sb_court_country = { add_to_variable_list = { name = sb_court_council_betrayed target = prev } }
+     scope:sb_court_country = { add_to_variable_list = { name = sb_court_council_defectors target = prev } }
+    }
+    else_if = {
+     limit = { sb_court_leaves_council_breaker = yes }
+     scope:sb_court_country = { add_to_variable_list = { name = sb_court_council_defectors target = prev } }
+    }
+   }
+   every_in_list = { variable = sb_court_council_defectors sb_court_leave_council_breaker = yes }
+   every_in_list = { variable = sb_court_council_betrayed add_modifier = { name = sb_court_broken_undertaking years = 5 } }
+   # One decision, one ruler reaction; do not multiply by the number of affected houses.
+   if = {
+    limit = { any_in_list = { variable = sb_court_council_betrayed always = yes } }
+    ruler = { add_modifier = { name = sb_court_public_discredit years = 5 } }
+   }
+   sb_court_grant_chiefly_concession = { RECEIPT = sb_court_council_anger_until_var MODIFIER = sb_court_council_set_aside DAYS = 1825 }
+   trigger_event = { id = sb_zulu_court.201 popup = yes }
+  }
+  else = {
+   every_in_list = {
+    variable = sb_court_members
+    limit = { has_variable = sb_court_personal_council_scope }
+    remove_variable = sb_court_personal_council_scope
+   }
+  }
+  sb_institutions_recalculate = yes
+ }
+}
+# Character scope. The house is uncommitted, and its promise to a prince who backs this ruler
+# cannot carry it straight back. The promise itself still stands for the succession.
+sb_court_leave_council_breaker = {
+ sb_court_withdraw_personal = yes
+ set_variable = { name = sb_court_breached_by_scope value = scope:sb_court_country.ruler }
+ # The end of a dynastic war restores the court as it was recorded; keep this departure in that record.
+ if = {
+  limit = { has_variable = sb_court_dynastic_saved_endorsement_var }
+  set_variable = { name = sb_court_dynastic_saved_endorsement_var value = 0 }
+  remove_variable = sb_court_dynastic_saved_claimant_scope
+  remove_variable = sb_court_dynastic_saved_personal_council_scope
+  remove_variable = sb_court_dynastic_patron_scope
+ }
+ # So does the record kept while an accession waits.
+ remove_variable = sb_court_provisional_endorsement_var
+ remove_variable = sb_court_provisional_claimant_scope
 }
 # Character scope; release only the promise whose specific commitment has ended.
 sb_court_reconcile_personal_promise = {
@@ -48,6 +122,7 @@ sb_court_reconcile_future_promise = {
  }
 }
 sb_court_commit_to_patron = {
+ remove_variable = sb_court_breached_by_scope
  if = { limit = { $PATRON$ ?= scope:sb_court_country.ruler } set_variable = { name = sb_court_endorsement_var value = 1 } remove_variable = sb_court_claimant_scope }
  else = { set_variable = { name = sb_court_endorsement_var value = -1 } set_variable = { name = sb_court_claimant_scope value = $PATRON$ } }
  sb_court_reconcile_personal_promise = yes

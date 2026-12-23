@@ -16,7 +16,9 @@ Tooltip traversal can inspect
 hidden effects, `after` blocks, variable increments and dependent comparisons
 without first creating their counters or containers. Guard every dependent
 read and scope write behind an existence check. Hiding an effect removes its
-presentation; it does not make invalid references safe.
+presentation; it does not make invalid references safe. An interaction preview of
+the heir recognition logged 672 errors this way, reading two counters that only
+execution sets.
 
 <a id="ui-02"></a>
 

@@ -23,9 +23,10 @@ EFFECTS.update(definitions('common/scripted_effects/sb_dutch_settler_effects.txt
 EFFECTS.update(definitions('common/scripted_effects/sb_chiefdoms_contest_effects.txt'))
 EFFECTS.update(definitions('common/scripted_effects/sb_chiefs_royal_house_effects.txt'))
 ACTIONS = definitions('common/scripted_effects/sb_court_actions_effects.txt')
-for _file in ('house_identity', 'coalitions', 'succession', 'rivals', 'episodes', 'cast', 'allegiance', 'concession', 'frontier', 'dynastic', 'recruitment', 'force_split', 'muster', 'population_return', 'barracks_return', 'dunn', 'later_princes'):
+for _file in ('house_identity', 'coalitions', 'succession', 'rivals', 'episodes', 'cast', 'allegiance', 'concession', 'frontier', 'dynastic', 'recruitment', 'force_split', 'muster', 'population_return', 'barracks_return', 'dunn', 'later_princes', 'repairs'):
     EFFECTS.update(definitions(f'common/scripted_effects/sb_court_{_file}_effects.txt'))
 EFFECTS.update(definitions('common/scripted_effects/sb_hamu_bargain_effects.txt'))
+EFFECTS.update(definitions('common/scripted_effects/sb_boer_defence_effects.txt'))
 TRIGGERS = definitions('common/scripted_triggers/sb_court_politics_triggers.txt')
 TRIGGERS.update(definitions('common/scripted_triggers/sb_dutch_settler_triggers.txt'))
 TRIGGERS.update(definitions('common/scripted_triggers/sb_court_dunn_triggers.txt'))
@@ -168,6 +169,7 @@ class CourtRuntime:
             elif key == 'is_character_alive': r = scope['alive'] == (value == 'yes')
             elif key == 'has_role_of_type': r = scope.get(value, False)
             elif key == 'is_political_movement_type': r = scope['type'] == value
+            elif key == 'any_political_movement': r = any(self.condition(value, m, scope) for m in scope.get('movements', []))
             elif isinstance(value, list):
                 target = self.ref(key, scope, prev)
                 r = target is not None and self.condition(value, target, scope)
@@ -304,11 +306,16 @@ class CourtRuntime:
             elif key == 'cleanup_ruler_character_roles': pass
             elif key == 'resign_and_retire': scope['retired'] = True
             elif key == 'kill_character': scope['alive'] = False
+            elif key == 'create_political_movement':
+                scope.setdefault('movements', []).append({'type': next(v for k, _, v in value if k == 'type'), 'vars': {}, 'owner': scope,
+                                                          'political_movement_support': 0, 'modifiers': {'initial_movement_enthusiasm': 1}})
             elif key == 'activate_law': scope.setdefault('laws', set()).add(value)
             elif key == 'remove_modifier':
                 if value not in scope.get('modifiers', {}): raise AssertionError(('absent modifier', value))
                 del scope['modifiers'][value]
-            elif key == 'trigger_event': scope.setdefault('events', []).append(dict((k, v) for k, _, v in value)['id'])
+            elif key == 'trigger_event':
+                fields = {k: v for k, _, v in value}
+                scope.setdefault('events', []).append(fields.get('id') or fields['on_action'])
             elif key == 'add_modifier':
                 f={'name': value} if isinstance(value, str) else {k:v for k,_,v in value}
                 scope.setdefault('modifiers',{})[f['name']]=self.ref(f.get('multiplier','1'),scope,prev)
@@ -473,9 +480,9 @@ class CourtBackingTests(unittest.TestCase):
 
     def test_alignment_weight_sum_and_representative_only_roll(self):
         rt=CourtRuntime([]);rt.country['movements']=[{'type':'movement_sb_zulu_royal','political_movement_support':.1},{'type':'movement_sb_zulu_chiefly','political_movement_support':.3}]
-        self.assertEqual(3,rt.calc(VALUES['sb_court_royal_alignment_chance'],rt.country))
-        self.assertEqual(9,rt.calc(VALUES['sb_court_chiefly_alignment_chance'],rt.country))
-        self.assertEqual(88,rt.calc(VALUES['sb_court_neutral_alignment_chance'],rt.country))
+        self.assertEqual(10,rt.calc(VALUES['sb_court_royal_alignment_chance'],rt.country))
+        self.assertEqual(30,rt.calc(VALUES['sb_court_chiefly_alignment_chance'],rt.country))
+        self.assertEqual(60,rt.calc(VALUES['sb_court_neutral_alignment_chance'],rt.country))
         annual=(ROOT/'common/scripted_effects/sb_court_politics_effects.txt').read_text(encoding='utf-8-sig').split('sb_court_annual_alignment = {',1)[1].split('\nsb_court_align_neutral_chiefly',1)[0]
         self.assertIn('has_variable = sb_court_representative_var',annual)
         self.assertEqual(1,annual.count('random_list'))

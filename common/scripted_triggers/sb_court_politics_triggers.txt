@@ -228,6 +228,17 @@ sb_court_dynastic_candidate = {
  }
 }
 
+# Country scope. A royal sovereign reigns, in person or through the regent of a living child.
+sb_court_royal_throne_occupied = {
+ OR = {
+  ruler ?= { sb_court_dynastic_candidate = yes }
+  AND = {
+   exists = var:sb_court_regent_scope
+   ruler ?= var:sb_court_regent_scope
+   var:sb_court_minor_sovereign_scope ?= { is_character_alive = yes }
+  }
+ }
+}
 # Country scope. A tracked ideological war must not masquerade as missing opposition.
 sb_court_can_negotiate = {
  custom_tooltip = {
@@ -300,7 +311,27 @@ sb_court_quoted_pledge_valid = {
 }
 sb_court_major_candidate = {
  sb_court_dynastic_candidate = yes
- var:sb_court_pledged_share_var >= 30
+ var:sb_court_pledged_share_var >= sb_court_succession_threshold
+}
+# Country scope. The prince due to succeed is the heir the late king recognised.
+sb_court_recognised_heir_succeeds = {
+ var:sb_court_recognized_heir_scope ?= { sb_court_dynastic_candidate = yes }
+ trigger_if = {
+  limit = { exists = var:sb_court_recognized_heir_scope }
+  var:sb_court_accession_nominee_scope ?= var:sb_court_recognized_heir_scope
+ }
+}
+# Character scope. A sitting ruler is outside the next succession, except the new king whose
+# own accession is still open: his following is one side of that contest.
+sb_court_counts_for_succession = {
+ OR = {
+  is_ruler_of_own_country = no
+  var:sb_court_home_scope ?= {
+   has_variable = sb_court_accession_open_var
+   var:sb_court_accession_nominee_scope ?= prev
+   trigger_if = { limit = { has_variable = sb_court_dynastic_crisis_var } var:sb_court_dynastic_reason_var ?= 2 }
+  }
+ }
 }
 # Country/event scope. Retirement is a living handover, not a vacant throne.
 sb_court_mpande_retirement = {
@@ -322,24 +353,90 @@ sb_court_displayed_accession_contested = {
   NOT = { this = scope:sb_court_nominee }
  }
 }
-sb_court_mpande_son_under_king = {
- OR = { has_template = ZUL_cetshwayo_heir has_template = ZUL_mbuyazi_heir }
- var:sb_court_home_scope ?= {
-  sb_court_dynastic_country = yes
-  ruler ?= { has_template = ZUL_mpande_zulu is_character_alive = yes }
+# Character scope. The princes who stand with their fathers: Mpande's two authored sons, and
+# any son a ruler has presented at court.
+sb_court_filial_prince = {
+ OR = {
+  has_template = ZUL_cetshwayo_heir
+  has_template = ZUL_mbuyazi_heir
+  has_template = ZUL_uthumbu_claimed_son
+  has_template = SB_ZUL_newborn_son
  }
 }
-# Character scope. A son of Mpande who currently stands with his father, crowned or not.
+sb_court_son_of = {
+ OR = {
+  AND = {
+   OR = { has_template = ZUL_cetshwayo_heir has_template = ZUL_mbuyazi_heir }
+   $FATHER$ ?= { has_template = ZUL_mpande_zulu }
+  }
+  $FATHER$ ?= { var:sb_court_presented_son_scope ?= prev }
+ }
+}
+# Country event scope. Shown with the consequences of confronting scope:sb_court_actor.
+sb_court_rival_backed_by_son = {
+ any_in_list = {
+  variable = sb_court_members
+  sb_court_filial_prince = yes
+  sb_court_royal_candidate = yes
+  var:sb_court_claimant_scope ?= scope:sb_court_actor
+  sb_court_son_of = { FATHER = scope:sb_court_actor }
+ }
+}
+sb_court_son_under_king = {
+ sb_court_filial_prince = yes
+ var:sb_court_home_scope ?= { sb_court_dynastic_country = yes ruler ?= { is_character_alive = yes } }
+ sb_court_son_of = { FATHER = var:sb_court_home_scope.ruler }
+}
+# Character scope. A son who currently stands with his father, crowned or not. A father who
+# has renounced or retired has no claim left to back.
 sb_court_backs_father = {
  is_character_alive = yes
  # He declares for his father on coming of age; until then he brings nobody with him.
  is_adult = yes
- OR = { has_template = ZUL_cetshwayo_heir has_template = ZUL_mbuyazi_heir }
- var:sb_court_home_scope ?= scope:sb_court_country
+ sb_court_filial_prince = yes
  OR = {
-  AND = { var:sb_court_endorsement_var ?= 1 scope:sb_court_country = { ruler ?= { has_template = ZUL_mpande_zulu } } }
-  AND = { var:sb_court_endorsement_var ?= -1 var:sb_court_claimant_scope ?= { has_template = ZUL_mpande_zulu is_character_alive = yes } }
+  AND = {
+   var:sb_court_endorsement_var ?= 1
+   var:sb_court_home_scope ?= { exists = ruler }
+   sb_court_son_of = { FATHER = var:sb_court_home_scope.ruler }
+  }
+  AND = {
+   var:sb_court_endorsement_var ?= -1
+   var:sb_court_claimant_scope ?= {
+    is_character_alive = yes
+    NOR = { has_variable = sb_court_claim_renounced_var has_variable = sb_court_retired_var }
+   }
+   sb_court_son_of = { FATHER = var:sb_court_claimant_scope }
+  }
  }
+}
+# Character scope. The prince's coalition is counted in the court being calculated.
+sb_court_carries_coalition = {
+ var:sb_court_home_scope ?= scope:sb_court_country
+ sb_court_backs_father = yes
+}
+# Character scope. An amaKhosi house in the ruler's coalition, directly or through a prince.
+sb_court_leaves_council_breaker = {
+ has_variable = sb_court_representative_var
+ var:sb_court_alignment_var = 2
+ NOT = { sb_court_dynastic_candidate = yes }
+ OR = { var:sb_court_endorsement_var = 1 var:sb_court_carried_endorsement_var ?= 1 }
+}
+# Character scope. A grown prince whose father is gone, retired or has renounced stands for
+# himself, unless his own house reigns.
+sb_court_may_stand_for_himself = {
+ sb_court_filial_prince = yes
+ sb_court_royal_candidate = yes
+ is_ruler_of_own_country = no
+ var:sb_court_endorsement_var ?= 0
+ NOT = { sb_court_of_reigning_house = yes }
+ NOT = { var:sb_court_home_scope.var:sb_court_minor_sovereign_scope ?= this }
+}
+# The one-time repair cannot tell a heir who chose to wait from one who lost his claim, so it
+# leaves the recognised heir alone.
+sb_court_stands_for_himself = {
+ sb_court_may_stand_for_himself = yes
+ NOT = { var:sb_court_home_scope.var:sb_court_recognized_heir_scope ?= this }
 }
 # Character scope. Resolves a coalition a prince has carried to his own patron.
 sb_court_opposes_for = {
@@ -350,7 +447,7 @@ sb_court_opposes_for = {
  }
 }
 sb_court_organised_rival = {
- NOT = { sb_court_mpande_son_under_king = yes }
+ NOT = { sb_court_son_under_king = yes }
  sb_court_dynastic_candidate = yes
  var:sb_court_current_share_var >= 25
 }
@@ -397,7 +494,15 @@ sb_court_can_attempt_purge = {
  owner = { custom_tooltip = { text = sb_court_prerogative_50_tt var:sb_prerogative_var >= 50 } }
  custom_tooltip = {
   text = sb_court_purge_war_available_tt
-  OR = { NOT = { sb_court_organised_rival = yes } owner = { sb_court_dynastic_enabled = yes } }
+  # An escape by an organised rival starts a civil war, so that war must be possible before the
+  # attempt is paid for.
+  OR = {
+   NOT = { sb_court_organised_rival = yes }
+   owner = {
+    sb_court_dynastic_crisis_available = yes
+    ruler ?= { sb_court_dynastic_candidate = yes }
+   }
+  }
  }
 }
 # Country scope; the popup's actor and ruler must still be the quoted participants.
@@ -412,6 +517,7 @@ sb_court_coercion_session_valid = {
  NOT = { has_variable = sb_court_dynastic_war_scope }
  var:sb_court_action_actor_scope ?= {
   sb_court_coercion_target_valid = yes
+  NOT = { sb_court_backs_father = yes }
   owner ?= scope:sb_court_country
   var:sb_court_home_scope ?= scope:sb_court_country
  }

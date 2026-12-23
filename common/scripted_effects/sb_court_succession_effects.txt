@@ -1,6 +1,15 @@
 ﻿# Country scope throughout. The predecessor is captured before native ruler selection.
 sb_court_capture_accession = {
  save_scope_as = sb_court_country
+ # A king who dies while his own accession is still disputed leaves a succession of his own.
+ if = {
+  limit = {
+   has_variable = sb_court_accession_deferred_var
+   var:sb_court_incumbent_scope ?= scope:sb_court_outgoing
+   NOR = { has_variable = sb_court_dynastic_war_scope has_variable = sb_court_dynastic_crisis_var }
+  }
+  sb_court_accession_cleanup = yes
+ }
  if = {
   limit = { sb_court_dynastic_country = yes NOT = { has_variable = sb_court_accession_open_var } NOT = { has_variable = sb_court_dynastic_war_scope } NOT = { has_variable = sb_court_dynastic_crisis_var } }
   set_variable = sb_court_accession_open_var
@@ -22,6 +31,7 @@ sb_court_capture_accession = {
    limit = { var:sb_court_home_scope ?= scope:sb_court_country }
    set_variable = { name = sb_court_outgoing_endorsement_var value = var:sb_court_endorsement_var }
   }
+  sb_court_mark_fathers_reign_ended = { FATHER = scope:sb_court_outgoing }
   sb_court_refresh_accession = yes
  }
 }
@@ -115,6 +125,8 @@ sb_court_reconcile_succession = {
    game_date >= 1856.7.1
    NOT = { has_variable = sb_court_mpande_retired_var }
    NOT = { has_variable = sb_court_dunn_offer_var }
+   # He stays until his sons could contest the handover; a vacant throne cannot wait.
+   sb_court_dynastic_conflict_free = yes
   }
   ruler = { save_scope_as = sb_court_outgoing }
   sb_court_capture_accession = yes
@@ -132,7 +144,7 @@ sb_court_reconcile_succession = {
    limit = { exists = var:sb_court_accession_nominee_scope }
    if = {
     limit = { has_variable = sb_court_accession_open_var }
-    if = { limit = { exists = var:sb_court_accession_rival_scope } sb_court_reserve_dynastic_crisis = { REASON = 2 } }
+    if = { limit = { exists = var:sb_court_accession_rival_scope } sb_court_contest_accession = yes }
     else = { set_variable = sb_court_accession_popup_var trigger_event = { id = sb_court_succession.001 popup = yes } }
    }
   }
@@ -141,13 +153,183 @@ sb_court_reconcile_succession = {
  if = { limit = { NOT = { has_variable = sb_court_accession_open_var } } sb_court_reconcile_bargains = yes }
 }
 
+# Another conflict can refuse the succession crisis. The king in office governs meanwhile, and
+# the next monthly check tries again. After six months the handover is settled without a war.
+sb_court_contest_accession = {
+ sb_court_reserve_dynastic_crisis = { REASON = 2 }
+ if = {
+  limit = { has_variable = sb_court_accession_open_var NOT = { has_variable = sb_court_dynastic_crisis_var } }
+  remove_variable = sb_court_accession_popup_var
+  if = {
+   limit = { NOT = { has_variable = sb_court_accession_deferred_var } }
+   set_variable = sb_court_accession_deferred_var
+   set_variable = { name = sb_court_accession_grace_var days = 183 }
+   sb_court_end_interregnum = yes
+   sb_court_begin_provisional_reign = yes
+  }
+  else_if = {
+   limit = { NOT = { has_variable = sb_court_accession_grace_var } }
+   var:sb_court_accession_nominee_scope = { save_scope_as = sb_court_successor }
+   var:sb_court_accession_rival_scope = { save_scope_as = sb_court_actor }
+   sb_court_install_successor = yes
+   sb_court_report_settled_succession = yes
+  }
+  else = { sb_court_end_interregnum = yes }
+ }
+}
+# A child with no guardian is passed over, so report only a throne that was actually taken.
+sb_court_report_settled_succession = {
+ if = {
+  limit = {
+   OR = {
+    ruler ?= scope:sb_court_successor
+    AND = { exists = var:sb_court_regent_scope var:sb_court_minor_sovereign_scope ?= scope:sb_court_successor }
+   }
+  }
+  post_notification = sb_court_succession_settled
+ }
+}
+
+# Country scope. While the accession waits, the court answers to the king in office as it would
+# once he is confirmed, so his Prerogative counts the same houses for and against him. Every
+# member's own record is kept for the accession itself. A retiring king still has his old court.
+sb_court_begin_provisional_reign = {
+ save_scope_as = sb_court_country
+ if = {
+  limit = {
+   ruler ?= { is_character_alive = yes }
+   NOT = { exists = var:sb_court_regent_scope }
+   NOT = { sb_court_mpande_retirement = yes }
+  }
+  ruler = { save_scope_as = sb_court_provisional_king }
+  every_in_list = {
+   variable = sb_court_members
+   limit = { var:sb_court_home_scope ?= scope:sb_court_country is_character_alive = yes }
+   set_variable = { name = sb_court_provisional_endorsement_var value = var:sb_court_endorsement_var }
+   if = { limit = { exists = var:sb_court_claimant_scope } set_variable = { name = sb_court_provisional_claimant_scope value = var:sb_court_claimant_scope } }
+  }
+  every_in_list = {
+   variable = sb_court_members
+   limit = { has_variable = sb_court_provisional_endorsement_var var:sb_court_home_scope ?= scope:sb_court_country }
+   sb_court_answer_new_reign = { KING = scope:sb_court_provisional_king }
+  }
+  ruler = { set_variable = { name = sb_court_endorsement_var value = 1 } remove_variable = sb_court_claimant_scope }
+  sb_institutions_recalculate = yes
+ }
+}
+# Character scope. Take up the record kept before the provisional reign.
+sb_court_end_provisional_reign = {
+ if = {
+  limit = { has_variable = sb_court_provisional_endorsement_var }
+  set_variable = { name = sb_court_endorsement_var value = var:sb_court_provisional_endorsement_var }
+  remove_variable = sb_court_claimant_scope
+  if = { limit = { exists = var:sb_court_provisional_claimant_scope } set_variable = { name = sb_court_claimant_scope value = var:sb_court_provisional_claimant_scope } }
+  remove_variable = sb_court_provisional_endorsement_var
+  remove_variable = sb_court_provisional_claimant_scope
+ }
+}
+# Character scope. Where one member of the court stands once $KING$ reigns.
+sb_court_answer_new_reign = {
+ # A king who abolished the Council before he was confirmed has not won these houses back.
+ if = {
+  limit = { var:sb_court_breached_by_scope ?= $KING$ OR = { var:sb_court_successor_pledge_scope ?= $KING$ var:sb_court_claimant_scope ?= $KING$ } }
+  set_variable = { name = sb_court_endorsement_var value = 0 }
+  remove_variable = sb_court_claimant_scope
+ }
+ else_if = {
+  limit = { var:sb_court_successor_pledge_scope ?= $KING$ }
+  set_variable = { name = sb_court_endorsement_var value = 1 }
+  remove_variable = sb_court_claimant_scope
+ }
+ else_if = {
+  limit = { var:sb_court_successor_pledge_scope ?= { sb_court_dynastic_candidate = yes } }
+  set_variable = { name = sb_court_endorsement_var value = -1 }
+  set_variable = { name = sb_court_claimant_scope value = var:sb_court_successor_pledge_scope }
+ }
+ # Those already backing the new ruler as a claimant now serve them on the throne.
+ else_if = {
+  limit = { var:sb_court_claimant_scope ?= $KING$ }
+  set_variable = { name = sb_court_endorsement_var value = 1 }
+  remove_variable = sb_court_claimant_scope
+ }
+ # A prince who stood by his father speaks for himself now that the reign has ended.
+ else_if = {
+  limit = { has_variable = sb_court_fathers_reign_ended_var sb_court_royal_candidate = yes NOT = { this = $KING$ } }
+  sb_court_take_up_own_claim = yes
+ }
+ else_if = { limit = { OR = { var:sb_court_outgoing_endorsement_var ?= 1 var:sb_court_endorsement_var = 1 } } set_variable = { name = sb_court_endorsement_var value = 0 } }
+}
+
+# Country scope. Release a reserved crisis without closing the accession behind it.
+sb_court_release_succession_crisis = {
+ set_variable = sb_court_accession_continues_var
+ sb_court_cancel_dynastic_crisis = yes
+ remove_variable = sb_court_accession_continues_var
+ remove_variable = sb_court_accession_popup_var
+}
+# A dispute that ends before any side has taken up arms. The succession still needs its king, and
+# is judged again on the claims that remain; a challenge to a living ruler is simply over.
+sb_court_abandon_dynastic_crisis = {
+ if = {
+  limit = { var:sb_court_dynastic_reason_var ?= 2 NOT = { has_variable = sb_court_dynastic_war_scope } sb_court_dynastic_country = yes }
+  sb_court_release_succession_crisis = yes
+  sb_court_reconcile_succession = yes
+ }
+ else = { sb_court_cancel_dynastic_crisis = yes }
+}
+sb_court_withdraw_succession_crisis = {
+ var:sb_court_dynastic_nominee_scope = { save_scope_as = sb_court_successor }
+ sb_court_release_succession_crisis = yes
+ sb_court_install_successor = yes
+}
+# Choices offered before 0.23.12 used one threshold for every rival. Check each of them once
+# against the present rule, before its answer can start a war.
+sb_court_withdraw_obsolete_crisis = {
+ save_scope_as = sb_court_country
+ if = {
+  limit = {
+   sb_court_dynastic_pair_valid = yes
+   var:sb_court_dynastic_reason_var ?= 2
+   has_variable = sb_court_dynastic_selection_open_var
+   NOR = { has_variable = sb_court_dynastic_threshold_checked_var has_variable = sb_court_dynastic_test_pending_var has_variable = sb_court_dynastic_war_scope }
+  }
+  set_variable = sb_court_dynastic_threshold_checked_var
+  sb_court_calculate_backing = yes
+  if = {
+   limit = { NOT = { var:sb_court_dynastic_rival_scope ?= { sb_court_major_candidate = yes } } }
+   var:sb_court_dynastic_rival_scope = { save_scope_as = sb_court_actor }
+   sb_court_withdraw_succession_crisis = yes
+   sb_court_report_settled_succession = yes
+  }
+ }
+}
+
 sb_court_accession_cleanup = {
  remove_variable = sb_court_accession_open_var
+ remove_variable = sb_court_accession_deferred_var
+ remove_variable = sb_court_accession_grace_var
  remove_variable = sb_court_accession_popup_var
  remove_variable = sb_court_accession_nominee_scope
  remove_variable = sb_court_accession_rival_scope
  remove_variable = sb_court_predecessor_scope
  clear_variable_list = sb_court_accession_candidates
+ save_scope_as = sb_court_country
+ every_in_list = {
+  variable = sb_court_members
+  limit = { var:sb_court_home_scope ?= scope:sb_court_country }
+  remove_variable = sb_court_outgoing_endorsement_var
+  remove_variable = sb_court_provisional_endorsement_var
+  remove_variable = sb_court_provisional_claimant_scope
+  # The king named by the accession has already heard them. Otherwise they answer the one in office.
+  if = {
+   limit = { has_variable = sb_court_fathers_reign_ended_var }
+   remove_variable = sb_court_fathers_reign_ended_var
+   if = {
+    limit = { sb_court_royal_candidate = yes is_ruler_of_own_country = no var:sb_court_endorsement_var = 1 NOT = { sb_court_son_under_king = yes } }
+    sb_court_take_up_own_claim = yes
+   }
+  }
+ }
  sb_court_end_interregnum = yes
 }
 
@@ -174,6 +356,7 @@ sb_court_install_successor = {
   }
   if = {
    limit = { OR = { ruler ?= scope:sb_court_successor exists = var:sb_court_regent_scope } }
+   every_in_list = { variable = sb_court_members limit = { var:sb_court_home_scope ?= scope:sb_court_country } sb_court_end_provisional_reign = yes }
    # A paid Hamu promise is earned before accession clears claim/pledge records.
    sb_hamu_record_accession = yes
    # Recognised promises become co-operation; other royal claims remain separate.
@@ -182,24 +365,11 @@ sb_court_install_successor = {
     limit = { var:sb_court_home_scope ?= scope:sb_court_country is_character_alive = yes }
     if = {
      limit = { NOT = { scope:sb_court_country = { has_variable = sb_court_dynastic_current_allegiance_var } } }
+     sb_court_answer_new_reign = { KING = scope:sb_court_successor }
      if = {
-      limit = { var:sb_court_successor_pledge_scope ?= scope:sb_court_successor }
-      set_variable = { name = sb_court_endorsement_var value = 1 }
-      remove_variable = sb_court_claimant_scope
-      if = { limit = { NOT = { scope:sb_court_country = { has_variable = sb_court_regent_scope } } } remove_variable = sb_court_successor_pledge_scope }
+      limit = { var:sb_court_successor_pledge_scope ?= scope:sb_court_successor NOT = { scope:sb_court_country = { has_variable = sb_court_regent_scope } } }
+      remove_variable = sb_court_successor_pledge_scope
      }
-     else_if = {
-      limit = { var:sb_court_successor_pledge_scope ?= { sb_court_dynastic_candidate = yes } }
-      set_variable = { name = sb_court_endorsement_var value = -1 }
-      set_variable = { name = sb_court_claimant_scope value = var:sb_court_successor_pledge_scope }
-     }
-     # Those already backing the new ruler as a claimant now serve them on the throne.
-     else_if = {
-      limit = { var:sb_court_claimant_scope ?= scope:sb_court_successor }
-      set_variable = { name = sb_court_endorsement_var value = 1 }
-      remove_variable = sb_court_claimant_scope
-     }
-     else_if = { limit = { OR = { var:sb_court_outgoing_endorsement_var ?= 1 var:sb_court_endorsement_var = 1 } } set_variable = { name = sb_court_endorsement_var value = 0 } }
     }
     if = {
      limit = { var:sb_court_council_promise_scope ?= scope:sb_court_successor }
@@ -208,6 +378,7 @@ sb_court_install_successor = {
      scope:sb_court_country = { activate_law = law_type:law_sb_chiefly_council }
     }
     remove_variable = sb_court_outgoing_endorsement_var
+    remove_variable = sb_court_fathers_reign_ended_var
    }
    # A new reign starts at neutral Prerogative. Reinstallation and the same
    # sovereign reaching majority do not erase co-operation earned in this reign.
@@ -259,9 +430,7 @@ sb_court_answer_accession = {
     limit = { has_variable = sb_court_accession_open_var }
     if = {
      limit = { exists = var:sb_court_accession_rival_scope }
-     sb_court_reserve_dynastic_crisis = { REASON = 2 }
-     # Another conflict can refuse the reservation. Let the monthly check try again.
-     if = { limit = { NOT = { has_variable = sb_court_dynastic_crisis_var } } remove_variable = sb_court_accession_popup_var }
+     sb_court_contest_accession = yes
     }
     else = { var:sb_court_accession_nominee_scope = { save_scope_as = sb_court_successor } sb_court_install_successor = yes }
    }

@@ -140,11 +140,17 @@ flowcontainer = {
         }
         textbox = { text = "sb_court_current_roles" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
         textbox = { text = "[Character.GetCustom('sb_court_roster_endorsement')]" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
-        textbox = { text = "sb_court_current_coalition_summary" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
+        textbox = { text = "[Character.GetCustom('sb_court_current_coalition_text')]" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } }
         flowcontainer = {
          direction = vertical ignoreinvisible = yes
          datamodel = "[Character.MakeScope.GetList('sb_court_current_supporters')]"
          item = { textbox = { datacontext = "[Scope.GetCharacter]" text = "[Character.GetCustom('sb_court_current_supporter_text')]" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } } }
+        }
+        # Filled only for a prince who has placed his coalition behind his father.
+        flowcontainer = {
+         direction = vertical ignoreinvisible = yes
+         datamodel = "[Character.MakeScope.GetList('sb_court_own_supporters')]"
+         item = { textbox = { datacontext = "[Scope.GetCharacter]" text = "sb_court_supporter_row" autoresize = yes multiline = yes minimumsize = { 464 -1 } maximumsize = { 464 -1 } } }
         }
        }
       }

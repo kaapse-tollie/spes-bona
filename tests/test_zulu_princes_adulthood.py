@@ -25,7 +25,7 @@ def family(runtime=FrontierRuntime):
 
 
 def pulse(rt):
-    rt.effect(EFFECTS['sb_court_mpande_sons_come_of_age'], rt.country)
+    rt.effect(EFFECTS['sb_court_sons_come_of_age'], rt.country)
 
 
 class PrincesAdulthoodTests(unittest.TestCase):
@@ -129,7 +129,8 @@ class PrincesAdulthoodTests(unittest.TestCase):
                 pulse(rt)
                 self.assertNotIn('events', rt.country)
                 self.assertIn('sb_court_adulthood_checked_var', son['vars'])
-                self.assertEqual(1 if state == 'ruler' else 0, son['vars']['sb_court_endorsement_var'])
+                self.assertEqual(1 if state == 'ruler' else -1, son['vars']['sb_court_endorsement_var'])
+                self.assertIs(None if state == 'ruler' else son, son['vars'].get('sb_court_claimant_scope'))
                 # Losing the throne later is not another coming of age.
                 rt.country['ruler'] = king
                 father['alive'] = True
@@ -179,7 +180,7 @@ class PrincesAdulthoodTests(unittest.TestCase):
         monthly = block('common/scripted_effects/sb_institutions_effects.txt', 'sb_institutions_monthly_update')
         active = next(v for k, _, v in monthly if k == 'if' and any(n[0] == 'sb_court_annual_allegiances' for n in v))
         calls = [k for k, _, _ in active]
-        self.assertLess(calls.index('sb_court_annual_allegiances'), calls.index('sb_court_mpande_sons_come_of_age'))
+        self.assertLess(calls.index('sb_court_annual_allegiances'), calls.index('sb_court_sons_come_of_age'))
         # An ordinary annual result is superseded by this one authored declaration.
         son['vars']['sb_court_endorsement_var'] = 1
         pulse(rt)
@@ -310,7 +311,7 @@ class BrothersChoiceTests(unittest.TestCase):
         for flag in ('sb_court_accession_open_var', 'sb_court_dynastic_crisis_var', 'sb_court_civil_war_var'):
             sons[0]['vars'].update(sb_court_endorsement_var=-1, sb_court_claimant_scope=sons[0])
             rt.country['vars'][flag] = 1
-            rt.effect(EFFECTS['sb_court_reconcile_mpande_sons'], rt.country)
+            rt.effect(EFFECTS['sb_court_reconcile_sons'], rt.country)
             self.assertEqual(-1, sons[0]['vars']['sb_court_endorsement_var'])
             rt.country['vars'].pop(flag)
 

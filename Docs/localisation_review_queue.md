@@ -308,7 +308,7 @@ text explains the internal preservation; the only new key is the modifier name.
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `ideology_sb_zulu_traditionalist` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `ideology_sb_zulu_traditionalist_desc` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `law_sb_chiefly_council` | Zulu institutional/court implementation; pending DP prose review. |
-| `localization/english/sb_zulu_institutions_laws_l_english.yml` | `law_sb_chiefly_council_desc` | Zulu institutional/court implementation; pending DP prose review. |
+| `localization/english/sb_zulu_institutions_laws_l_english.yml` | `law_sb_chiefly_council_desc` | 0.23.12: the +20 Prerogative target and the effects of repealing the Council by law. |
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `law_sb_federated_chiefdoms` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `law_sb_federated_chiefdoms_desc` | Zulu institutional/court implementation; pending DP prose review. |
 | `localization/english/sb_zulu_institutions_laws_l_english.yml` | `movement_sb_zulu_chiefly` | Zulu institutional/court implementation; pending DP prose review. |
@@ -523,7 +523,7 @@ New/replaced event namespaces `sb_zulu_court.200`, `.201`, `.210`–`.215` are T
 | `localization/english/sb_court_politics_l_english.yml` | `notification_sb_court_rival_fled_desc` | Revised claim renunciation/purge costs, exact quoted odds and independent cooldowns; DP review pending. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_renunciation_cooldown_tt` | Revised claim renunciation/purge costs, exact quoted odds and independent cooldowns; DP review pending. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_purge_unused_tt` | Revised claim renunciation/purge costs, exact quoted odds and independent cooldowns; DP review pending. |
-| `localization/english/sb_court_politics_l_english.yml` | `sb_court_purge_war_available_tt` | Revised claim renunciation/purge costs, exact quoted odds and independent cooldowns; DP review pending. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_purge_war_available_tt` | 0.23.12: an organised rival can be killed only when the civil war an escape would start is possible. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_purge_flight_tt` | Revised claim renunciation/purge costs, exact quoted odds and independent cooldowns; DP review pending. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_purge_war_tt` | Revised claim renunciation/purge costs, exact quoted odds and independent cooldowns; DP review pending. |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_committed_authority` | Revised claim renunciation/purge costs, exact quoted odds and independent cooldowns; DP review pending. |
@@ -540,7 +540,7 @@ New/replaced event namespaces `sb_zulu_court.200`, `.201`, `.210`–`.215` are T
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_patronage_backing_tt` | TO REVIEW: pledge price and prominence preview. |
 | `localization/english/sb_zulu_court_l_english.yml` | `sb_court_chiefly_privileges_tt` | Court event rewrite: named parties and distinct costs/consequences; pending DP review, 26 October. |
 | `localization/english/sb_zulu_court_l_english.yml` | `sb_court_future_council_tt` | Court event rewrite: named parties and distinct costs/consequences; pending DP review, 26 October. |
-| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_repeal_tt` | Court event rewrite: named parties and distinct costs/consequences; pending DP review, 26 October. |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_repeal_tt` | 0.23.12: effects of repealing the Council by law, including the departure of the chief who was promised it. |
 | `localization/english/sb_zulu_court_l_english.yml` | `sb_court_discredit_ruler_tt` | Court event rewrite: named parties and distinct costs/consequences; pending DP review, 26 October. |
 | `localization/english/sb_zulu_court_l_english.yml` | `sb_court_discredit_withdrawal_tt` | Court event rewrite: named parties and distinct costs/consequences; pending DP review, 26 October. |
 | `localization/english/sb_zulu_court_l_english.yml` | `sb_court_exchange_withdrawal_tt` | Court event rewrite: named parties and distinct costs/consequences; pending DP review, 26 October. |
@@ -602,8 +602,8 @@ Zulu-facing event namespaces `sb_natal_crisis.020`, `.026`, `.080`, `.081` and `
 | `localization/english/sb_contested_crown_l_english.yml` | `gov_sb_contested_crown_desc` | Contested Crown claimant war; pending DP prose review. |
 | `localization/english/sb_contested_crown_l_english.yml` | `gov_sb_contested_regency` | Contested Crown claimant war; pending DP prose review. |
 | `localization/english/sb_contested_crown_l_english.yml` | `gov_sb_contested_regency_desc` | Contested Crown claimant war; pending DP prose review. |
-| `localization/english/sb_contested_crown_l_english.yml` | `sb_court_dynastic_coalitions_tt` | 28 October: one existing barracks level is reserved for the weaker side, remaining levels follow frozen shares, conscription retains its ratio; stronger side receives Zululand (ties favour the incumbent); pending DP prose review. |
-| `localization/english/sb_contested_crown_l_english.yml` | `sb_court_dynastic_force_split_tt` | 28 October: both choices disclose immediate recruitment redistribution, military household relocation by actual barracks shares, later rebuilding, lost manpower/experience/unit composition, recruitment/training and the continuing conscription limit; pending DP prose review. |
+| `localization/english/sb_contested_crown_l_english.yml` | `sb_court_dynastic_coalitions_tt` | 0.23.12: only Barracks are divided, by pledged shares and with at least one for each side. |
+| `localization/english/sb_contested_crown_l_english.yml` | `sb_court_dynastic_force_split_tt` | 0.23.12: conscription centres are removed at the split and conscription is suspended until the war is resolved. |
 | `localization/english/sb_contested_crown_l_english.yml` | `sb_court_dynastic_back_incumbent_tt` | 27 October: selected contender stays in the player's original country; pending DP prose review. |
 | `localization/english/sb_contested_crown_l_english.yml` | `sb_court_dynastic_back_claimant_tt` | 27 October: prince takes the original throne, sovereign leads rebels, no player switch; pending DP prose review. |
 | `localization/english/sb_contested_crown_l_english.yml` | `sb_court_dynastic_stakes_tt` | 27 October: defeat kills the entire frozen coalition; third-party and uncommitted characters survive. Pending DP prose review. |
@@ -615,7 +615,7 @@ Zulu-facing event namespaces `sb_natal_crisis.020`, `.026`, `.080`, `.081` and `
 | File | Key | Reason |
 | --- | --- | --- |
 | `localization/english/sb_court_muster_l_english.yml` | `building_sb_court_muster` | Temporary levy recruitment building for multi-state claimant wars. |
-| `localization/english/sb_court_muster_l_english.yml` | `sb_court_muster_conscription_suspended` | Native conscription restriction while the replacement muster is active. |
+| `localization/english/sb_court_muster_l_english.yml` | `sb_court_muster_conscription_suspended` | Conscripts sit out a multi-state claimant war (0.23.12). |
 | `localization/english/sb_court_muster_l_english.yml` | `sb_court_wartime_provisions` | Temporary 75% Food Security relief for both actual claimant-war factions, including native one-state splits; removed when the tracked conflict ends. |
 
 | `localization/english/sb_zulu_names_l_english.yml` | `Bathonyile` | 29 October: documented clan/given name or royal patronymic; pending DP review. |
@@ -1597,3 +1597,29 @@ New or changed general text awaiting DP review:
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_institutions` | AI strategy names shown while je_sb_consolidating_gaza runs |
 | `localization/english/sb_eastern_sphere_l_english.yml` | `ai_strategy_sb_gaza_institutions_desc` | AI strategy names shown while je_sb_consolidating_gaza runs |
 | `localization/english/sb_azania_l_english.yml` | `sb_aza_footprint_subject_tt` | Azania formation requirement: protects other subjects’ land in the capital region |
+
+## Version 0.23.12 — 22 December 2026
+
+New or changed general text awaiting DP review:
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_guns_broker_tt` | Prominence for the chief who arranges the gun purchase. |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_guns_broker` | Prominence for the chief who arranges the gun purchase. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_own_coalition_incumbent` | Court roster: the coalition of a prince who backs his father. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_own_coalition_claimant` | Court roster: the coalition of a prince who backs his father. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_coercion_backs_father_tt` | Confronting a rival: sons who stand with their father. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_sons_keep_claims_tt` | Confronting a rival: sons who stand with their father. |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_succession_summary_deferred` | A contested accession held up by another conflict. |
+| `localization/english/sb_court_politics_l_english.yml` | `notification_sb_court_succession_settled_name` | A contested accession held up by another conflict. |
+| `localization/english/sb_court_politics_l_english.yml` | `notification_sb_court_succession_settled_desc` | A contested accession held up by another conflict. |
+| `localization/english/sb_court_politics_l_english.yml` | `notification_sb_court_succession_settled_tooltip` | A contested accession held up by another conflict. |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_terms_tt` | Council rework (0.23.12): who asks, what the law does, whose support is gained and what repeal costs |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_defector_tt` | Event sb_zulu_court.201 effects and the amaKhosi modifier after the Council is abolished |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_betrayed_tt` | Event sb_zulu_court.201 effects and the amaKhosi modifier after the Council is abolished |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_ruler_tt` | Event sb_zulu_court.201 effects and the amaKhosi modifier after the Council is abolished |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_activism_tt` | Event sb_zulu_court.201 effects and the amaKhosi modifier after the Council is abolished |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_council_set_aside` | Event sb_zulu_court.201 effects and the amaKhosi modifier after the Council is abolished |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_annual_royal_joined_tt` | First Fruits report: houses that joined a movement this year |
+| `localization/english/sb_zulu_court_l_english.yml` | `sb_court_annual_chiefly_joined_tt` | First Fruits report: houses that joined a movement this year |
+| `localization/english/sb_institutions_l_english.yml` | `sb_prerogative_target_council_line` | Prerogative breakdown: the Chiefly Council bonus |

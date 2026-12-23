@@ -2,6 +2,16 @@
 
 26 November 2026 · Playtest register item 7 and Zulu royal succession · Implemented, with in-game replay pending.
 
+> **Changed in 0.23.12 (22 December 2026).** DP replaced several rules below. Where they differ, this list applies.
+>
+> - **amaKhosi exists from the start.** The partition refounds it if it has died out, or renews its starting enthusiasm once if it has not. Any bargain that promises amaKhosi attraction founds the movement first and always runs its full term. Running saves gain it once, when no split court is waiting to reunite.
+> - **Chiefly Council** gives +100 Authority, down from +150, and adds 20 to the Prerogative target for as long as it is law. The bonus applies after the movement weighting during a partition and before the ±100 limit.
+> - **The Terms of Service (212)** can be drawn only while Prerogative is below 0.
+> - **Repeal (201)** follows from the law’s own removal. amaKhosi gains +25% Activism for five years. Chiefs aligned with amaKhosi leave the ruler’s coalition and stand uncommitted. Those he had personally promised a Council also lose 10 loyalty, and the ruler loses 10 Popularity. A royal claimant never counts as one of these chiefs. Only a bill the country itself passes counts. A repeal imposed by a war, a settlement or a foreign demand carries no penalty.
+> - **First Fruits** draws each uncommitted house at the movement’s full Support, not 30% of it. Claimants are excluded.
+> - A king who wins a constitutional war keeps his throne, and so does a child king under a regent. A republic that defeats either cause keeps its own constitution.
+> - The guns broker’s **+10 Prominence for five years** is in.
+
 **Prerogative** measures the ruler’s backing at court. **The Thirteen Chiefdoms** asks whether Natal’s settlement can hold against restoration of the deposed royal house. Natal’s choice of partition establishes amaKhosi in Zululand. A chief can favour a council and still pledge personal support to the king. [Court allegiances](../common/scripted_effects/sb_court_allegiance_effects.txt) · [Council bargains](../common/scripted_effects/sb_court_coalitions_effects.txt)
 
 ## Recognition and the deposed royal house
@@ -116,7 +126,7 @@ The annual-alignment and firearms changes below were explored in the original no
 | agreed · succession | Preserve and return the full household. Prefer the deposed sovereign, the recognised family heir, a lineal successor and then another eligible member by Prominence. A child inherits with a local regent. An earned victory can wait for a regent or majority. |
 | agreed · extinction | The last family death gives the amaKhosi an immediate chiefly victory. Natal and Zululand receive the reason. Participants including TRN/ZAR see it in the concluding journal. Territorial reunion applies the verdict once. |
 | agreed · Hamu | An unfulfilled grant closes before Boer eligibility is checked. A completed Hamu founding leaves its borders intact. Following a British victory over residual Zululand, Natal’s partition confirms the council immediately. A Chiefs-founded NRP supplies no such entitlement. |
-| deferred | Moving early uSuthu, scripted dissolution of amaKhosi after restoration, changing annual alignment and adding a firearms-broker reward. |
+| deferred | Moving early uSuthu, scripted dissolution of amaKhosi after restoration, and moving away from annual alignment altogether. |
 
 For replay, start before partition and check a Cetshwayo court with Hamu and Dinuzulu, an early Mpande court with both sons, and an outside claimant already in exile. Verify that only actual claimants die and that repeating the settlement cannot charge, kill or grant land again. Compare a fresh court, direct administration, a subordinate crown and partition for movement founding. On a legacy save with amaKhosi already present, verify the same movement identity and formation date after partition. With the August 1879 court held fixed, the first monthly update should take Prerogative from **+70.38 to +73.51**. Changing only movement support should give the same target. [Partition decision](../events/sb_natal_interwar_events.txt#L186) · [August checkpoint](<../../../save games/autosave_1.v3>)
 

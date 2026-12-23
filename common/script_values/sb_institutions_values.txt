@@ -63,6 +63,8 @@ sb_prerogative_target = {
   add = sb_prerogative_movement_balance
   multiply = 0.5
  }
+ # The Council's own weight is not halved by the contest.
+ if = { limit = { has_law = law_type:law_sb_chiefly_council } add = 20 }
  min = -100
  max = 100
 }

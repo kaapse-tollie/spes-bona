@@ -1,5 +1,7 @@
 # Zulu civil-war muster — DP runtime matrix
 
+> From 0.23.12 a multi-state war has no Wartime Muster, so ignore its rows about levies. The [current replay cases](compatibility/1_15_3_runtime_matrix.md) cover barracks and conscription.
+
 Checkpoint: **`1a3d7c3`**. Test the updated source from **before answering the claimant challenge**. No game was launched by Codex. Every scenario below is **pending DP**.
 
 DP's first feedback reports improved strength balance, but Klip River enters famine. The September 1839–January 1840 saves confirm 100% of that state's population starving. DP selected temporary provisioning: both scripted factions now receive +1.5 Food Security until cleanup. This follow-up needs a new replay; see the [investigation and implemented relief](compatibility/zulu_muster_famine_2026_10_29.md). The structured scenarios below remain pending.

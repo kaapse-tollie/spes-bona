@@ -179,7 +179,14 @@ retain separate provenance after demolition and replacement.
 
 Floors and rounding change final shares; give one side the remainder to
 conserve totals and use those integer quotas for staffing calculations.
-Classify regulars and levies separately. Population transfers must preserve
+Classify regulars and levies separately. Unraised conscript levels are capacity,
+not soldiers: turning 43 of them into standing recruitment buildings gave the
+March 1881 civil war three times Zululand's real army. Claimant wars now divide
+barracks only, with one for each side at least, and suspend conscription until
+the war is resolved. Remove a retired service from every sum that used it
+(staffing, population moves, readiness), not only from building creation, or an
+AI army waits for units that never come. Keep its building definition while
+saves may still hold it. Population transfers must preserve
 people and dependants, respect profession rules and retain viable donor states.
 Do not restore old headcounts after wartime losses. Keep temporary recruitment
 buildings distinguishable from ordinary barracks so demobilisation can preserve

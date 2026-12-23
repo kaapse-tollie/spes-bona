@@ -23,8 +23,9 @@ sb_court_cooperation_value = {
 }
 sb_court_royal_support = { value = 0 every_political_movement = { limit = { is_political_movement_type = movement_sb_zulu_royal } add = political_movement_support } }
 sb_court_chiefly_support = { value = 0 every_political_movement = { limit = { is_political_movement_type = movement_sb_zulu_chiefly } add = political_movement_support } }
-sb_court_royal_alignment_chance = { value = sb_court_royal_support multiply = 30 }
-sb_court_chiefly_alignment_chance = { value = sb_court_chiefly_support multiply = 30 }
+# Percent: a movement with 20% Support has a 20% chance of winning each house without a cause.
+sb_court_royal_alignment_chance = { value = sb_court_royal_support multiply = 100 }
+sb_court_chiefly_alignment_chance = { value = sb_court_chiefly_support multiply = 100 }
 sb_court_neutral_alignment_chance = { value = 100 subtract = sb_court_royal_alignment_chance subtract = sb_court_chiefly_alignment_chance min = 0 }
 sb_court_royal_following_attraction = {
  value = 0
@@ -42,6 +43,12 @@ sb_court_chiefly_following_attraction = {
 
 
 
+
+# Character scope. A rival's share of all succession pledges needed to contest an accession.
+sb_court_succession_threshold = {
+ value = 30
+ if = { limit = { var:sb_court_home_scope ?= { sb_court_recognised_heir_succeeds = yes } } value = 40 }
+}
 
 # Country scope. Quote against the payer's reserve capacity, not current reserves.
 sb_court_patronage_price = {
@@ -141,8 +148,7 @@ sb_court_claimant_identity_order = {
 
 sb_court_episode_current_price = {
  value = gold_reserves_limit
- if = { limit = { var:sb_court_episode_card_var ?= 211 } multiply = 0.2 }
- else_if = { limit = { var:sb_court_episode_card_var ?= 214 } multiply = 0.3 }
+ if = { limit = { var:sb_court_episode_card_var ?= 214 } multiply = 0.3 }
  else_if = { limit = { var:sb_court_episode_card_var ?= 215 } multiply = 0.4 }
  else = { value = 0 }
 }

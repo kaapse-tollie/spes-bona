@@ -103,6 +103,18 @@ sb_court_refresh_committed_authority = {
 
 sb_court_release_claimant_backing = {
  save_scope_as = sb_court_country
+ # A son keeps his own claim and coalition when the father he backed can no longer stand. Every
+ # son goes first: the father's own followers, released below, are not theirs to collect.
+ every_in_list = {
+  variable = sb_court_members
+  limit = {
+   var:sb_court_home_scope ?= scope:sb_court_country
+   var:sb_court_claimant_scope ?= scope:sb_court_country.var:sb_court_action_actor_scope
+   sb_court_royal_candidate = yes sb_court_filial_prince = yes
+   sb_court_son_of = { FATHER = scope:sb_court_country.var:sb_court_action_actor_scope }
+  }
+  sb_court_take_up_own_claim = yes
+ }
  every_in_list = {
   variable = sb_court_members
   limit = { var:sb_court_home_scope ?= scope:sb_court_country }

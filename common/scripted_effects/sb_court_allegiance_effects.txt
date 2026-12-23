@@ -11,8 +11,6 @@ sb_court_annual_allegiances = {
   sb_court_annual_alignment = yes
   clear_variable_list = sb_court_current_patrons
   clear_variable_list = sb_court_future_patrons
-  clear_variable_list = sb_court_annual_current_changes
-  clear_variable_list = sb_court_annual_future_changes
   ruler = { set_variable = { name = sb_court_annual_attraction_var value = sb_court_patron_attraction } }
   add_to_variable_list = { name = sb_court_current_patrons target = ruler }
   every_in_list = {
@@ -20,7 +18,7 @@ sb_court_annual_allegiances = {
    limit = { sb_court_member_of_country = yes sb_court_royal_candidate = yes NOT = { is_ruler_of_own_country = yes } }
    set_variable = { name = sb_court_annual_attraction_var value = sb_court_patron_attraction }
    scope:sb_court_country = {
-    if = { limit = { prev = { NOT = { sb_court_mpande_son_under_king = yes } } } add_to_variable_list = { name = sb_court_current_patrons target = prev } }
+    if = { limit = { prev = { NOT = { sb_court_son_under_king = yes } } } add_to_variable_list = { name = sb_court_current_patrons target = prev } }
     add_to_variable_list = { name = sb_court_future_patrons target = prev }
    }
   }
@@ -61,6 +59,7 @@ sb_court_annual_allegiances = {
     }
     set_variable = { name = sb_court_endorsement_var value = 0 }
     remove_variable = sb_court_claimant_scope
+    if = { limit = { exists = var:sb_court_annual_new_current_scope } remove_variable = sb_court_breached_by_scope }
     if = { limit = { var:sb_court_annual_new_current_scope ?= scope:sb_court_country.ruler } set_variable = { name = sb_court_endorsement_var value = 1 } }
     else_if = { limit = { exists = var:sb_court_annual_new_current_scope } set_variable = { name = sb_court_endorsement_var value = -1 } set_variable = { name = sb_court_claimant_scope value = var:sb_court_annual_new_current_scope } }
     sb_court_reconcile_personal_promise = yes
@@ -82,15 +81,7 @@ sb_court_annual_allegiances = {
    }
   }
   sb_institutions_recalculate = yes
-  if = {
-   limit = {
-    OR = {
-     any_in_list = { variable = sb_court_annual_current_changes always = yes }
-     any_in_list = { variable = sb_court_annual_future_changes always = yes }
-    }
-   }
-   trigger_event = { id = sb_zulu_court.200 popup = yes }
-  }
+  sb_court_report_annual_gathering = yes
  }
 }
 

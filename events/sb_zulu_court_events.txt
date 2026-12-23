@@ -30,6 +30,18 @@ sb_zulu_court.200 = {
 				sb_court_report_annual_record = { RECORD = future }
 			}
 		}
+		show_as_tooltip = {
+			every_in_list = {
+				variable = sb_court_annual_royal_joined
+				custom_tooltip = sb_court_annual_royal_joined_tt
+			}
+		}
+		show_as_tooltip = {
+			every_in_list = {
+				variable = sb_court_annual_chiefly_joined
+				custom_tooltip = sb_court_annual_chiefly_joined_tt
+			}
+		}
 	}
 }
 
@@ -37,7 +49,12 @@ sb_zulu_court.201 = {
 	type = country_event
 	placement = root
 	title = sb_zulu_court.201.t
-	desc = sb_zulu_court.201.d
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { any_in_list = { variable = sb_court_council_defectors always = yes } } desc = sb_zulu_court.201.d }
+			desc = sb_zulu_court.201.d.alone
+		}
+	}
 	flavor = sb_zulu_court.201.f
 	gui_window = event_window_1char_tabloid
 	left_icon = scope:sb_court_episode_ruler
@@ -46,6 +63,30 @@ sb_zulu_court.201 = {
 	immediate = { save_scope_as = sb_court_country ruler ?= { save_scope_as = sb_court_episode_ruler } }
 	option = {
 		name = sb_zulu_court.201.a default_option = yes
+		show_as_tooltip = {
+			every_in_list = {
+				variable = sb_court_council_defectors
+				custom_tooltip = sb_court_council_defector_tt
+			}
+		}
+		show_as_tooltip = {
+			every_in_list = {
+				variable = sb_court_council_betrayed
+				custom_tooltip = sb_court_council_betrayed_tt
+			}
+		}
+		if = {
+			limit = { any_in_list = { variable = sb_court_council_betrayed always = yes } }
+			custom_tooltip = sb_court_council_ruler_tt
+		}
+		custom_tooltip = sb_court_council_activism_tt
+	}
+	after = {
+		hidden_effect = {
+			clear_variable_list = sb_court_council_defectors
+			clear_variable_list = sb_court_council_betrayed
+			sb_institutions_recalculate = yes
+		}
 	}
 }
 
@@ -129,15 +170,15 @@ sb_zulu_court.211 = {
 	}
 	option = {
 		name = sb_zulu_court.211.b
-		trigger = { hidden_trigger = { sb_court_card_211_valid = yes has_variable = sb_court_episode_price_var } }
-		custom_tooltip = sb_court_episode_cost_tt
+		trigger = { hidden_trigger = { sb_court_card_211_valid = yes } }
 		custom_tooltip = sb_court_discredit_tt
 		custom_tooltip = sb_court_discredit_ruler_tt
 		if = {
-			limit = { scope:sb_court_episode_actor ?= { var:sb_court_endorsement_var = 1 } }
+			# A grown son still stands behind the father who rebuked him.
+			limit = { scope:sb_court_episode_actor ?= { var:sb_court_endorsement_var = 1 NOT = { sb_court_son_under_king = yes } } }
 			custom_tooltip = sb_court_discredit_withdrawal_tt
 		}
-		hidden_effect = { if = { limit = { sb_court_card_211_valid = yes has_variable = sb_court_episode_price_var } add_treasury = sb_court_episode_payment var:sb_court_episode_actor_scope = { add_modifier = { name = sb_court_service_discredited years = 5 } if = { limit = { var:sb_court_endorsement_var = 1 } sb_court_withdraw_personal = yes } } ruler = { add_modifier = { name = sb_court_petulant_discredit years = 5 } } } }
+		hidden_effect = { if = { limit = { sb_court_card_211_valid = yes } var:sb_court_episode_actor_scope = { add_modifier = { name = sb_court_service_discredited years = 5 } if = { limit = { var:sb_court_endorsement_var = 1 NOT = { sb_court_son_under_king = yes } } sb_court_withdraw_personal = yes } } ruler = { add_modifier = { name = sb_court_petulant_discredit years = 5 } } } }
 		ai_chance = { base = 30 }
 	}
 	option = { name = sb_zulu_court.211.z trigger = { hidden_trigger = { sb_court_card_211_valid = no } } ai_chance = { base = 20 } }
@@ -148,7 +189,13 @@ sb_zulu_court.212 = {
 	type = country_event
 	placement = root
 	title = sb_zulu_court.212.t
-	desc = sb_zulu_court.212.d
+	desc = {
+		first_valid = {
+			triggered_desc = { trigger = { sb_court_card_212_council_valid = yes sb_court_card_212_privileges_valid = yes } desc = sb_zulu_court.212.d }
+			triggered_desc = { trigger = { sb_court_card_212_council_valid = yes } desc = sb_zulu_court.212.d.council }
+			desc = sb_zulu_court.212.d.privileges
+		}
+	}
 	flavor = sb_zulu_court.212.f
 	gui_window = event_window_1char_tabloid
 	left_icon = scope:sb_court_episode_actor
@@ -164,18 +211,19 @@ sb_zulu_court.212 = {
 	}
 	option = {
 		name = sb_zulu_court.212.a
-		trigger = { hidden_trigger = { sb_court_card_212_valid = yes NOT = { has_variable = sb_court_privileges_this_reign_var } } }
+		trigger = { hidden_trigger = { sb_court_card_212_privileges_valid = yes } }
 		custom_tooltip = sb_court_privileges_tt
 		custom_tooltip = sb_court_chiefly_privileges_tt
-		hidden_effect = { if = { limit = { sb_court_card_212_valid = yes NOT = { has_variable = sb_court_privileges_this_reign_var } } sb_court_chiefly_bargain = { COUNCIL = no PRIVILEGES = yes } } }
+		hidden_effect = { if = { limit = { sb_court_card_212_privileges_valid = yes } sb_court_chiefly_bargain = { COUNCIL = no PRIVILEGES = yes } } }
 		ai_chance = { base = 30 }
 	}
 	option = {
 		name = sb_zulu_court.212.b
-		trigger = { hidden_trigger = { sb_court_card_212_valid = yes var:sb_court_episode_actor_scope ?= { prominence >= 50 } NOT = { has_law = law_type:law_sb_chiefly_council } } }
+		trigger = { hidden_trigger = { sb_court_card_212_council_valid = yes } }
 		custom_tooltip = sb_court_current_council_tt
+		custom_tooltip = sb_court_council_terms_tt
 		custom_tooltip = sb_court_council_repeal_tt
-		hidden_effect = { if = { limit = { sb_court_card_212_valid = yes var:sb_court_episode_actor_scope ?= { prominence >= 50 } NOT = { has_law = law_type:law_sb_chiefly_council } } sb_court_chiefly_bargain = { COUNCIL = yes PRIVILEGES = no } } }
+		hidden_effect = { if = { limit = { sb_court_card_212_council_valid = yes } sb_court_chiefly_bargain = { COUNCIL = yes PRIVILEGES = no } } }
 		ai_chance = { base = 30 }
 	}
 	option = {
@@ -298,7 +346,8 @@ sb_zulu_court.215 = {
 		trigger = { hidden_trigger = { sb_court_card_215_valid = yes  } }
 		custom_tooltip = sb_court_guns_central_tt
 		custom_tooltip = sb_court_guns_chiefs_tt
-		hidden_effect = { if = { limit = { sb_court_card_215_valid = yes  } set_variable = sb_court_firearms_reward_var sb_boost_firearms_progress_minor = yes sb_court_grant_chiefly_concession = { RECEIPT = sb_court_guns_until_var DAYS = 1825 } } }
+		custom_tooltip = sb_court_guns_broker_tt
+		hidden_effect = { if = { limit = { sb_court_card_215_valid = yes  } var:sb_court_episode_actor_scope = { add_modifier = { name = sb_court_guns_broker years = 5 } } set_variable = sb_court_firearms_reward_var sb_boost_firearms_progress_minor = yes sb_court_grant_chiefly_concession = { RECEIPT = sb_court_guns_until_var MODIFIER = sb_court_chiefly_gun_contacts DAYS = 1825 } } }
 		ai_chance = { base = 30 }
 	}
 	option = {

@@ -92,7 +92,7 @@ class PreparationTests(unittest.TestCase):
             # Recruitment and allocation are engine inputs. Split each service into its own army.
             side['any_military_formation'] = []
             for building in side['vars']['sb_court_muster_state_scope']['buildings']:
-                if building['type'] in ('building_barrack', 'building_sb_court_muster'):
+                if building['type'] == 'building_barrack':
                     army = dict(is_army=True, organization_target=100, organization=10)
                     side['any_military_formation'].append(army)
                     building['state'] = side['vars']['sb_court_muster_state_scope']
@@ -111,7 +111,7 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(active, PARTNER in side['vars'])
         self.assertEqual(int(active), getattr(rt, 'pending', 0))
 
-    def test_release_checks_both_services_and_all_armies_on_both_choices_and_hook_orders(self):
+    def test_release_checks_the_barracks_and_all_armies_on_both_choices_and_hook_orders(self):
         for backed in (True, False):
             for early in (True, False):
                 rt = self.prepare(backed, early)

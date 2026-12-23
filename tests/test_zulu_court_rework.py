@@ -1,6 +1,7 @@
 """Execute shipped court records, quotes and succession reservations; engine wars remain pending."""
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 from tests.test_zulu_court_politics import CourtRuntime, character, EFFECTS, VALUES, TRIGGERS
 from tests.test_zulu_institutions_laws import statements
 from tools.check_override_inventory import find_object
@@ -415,7 +416,10 @@ class CourtReworkBehaviour(unittest.TestCase):
         self.assertIn('law_type:law_sb_chiefly_council',rt.country['laws'])
         self.assertIn('law_type:law_monarchy',rt.country['laws'])
         rt.country['laws'].remove('law_type:law_sb_chiefly_council')
-        rt.effect(EFFECTS['sb_court_reconcile_bargains'],rt.country)
+        rt.global_vars['sb_institutions_lobby_ready_global_var']=1
+        rt.country.update(alive=True,game_date=18400101);rt.country['vars'].update(sb_institutions_initialized_var=1,sb_institutions_zulu_profile_var=1,sb_court_council_repeal_chosen_var=1)
+        with patch.dict(EFFECTS,{'sb_court_grant_chiefly_concession':[]}):  # Timed anger: test_zulu_council_0_23_12.
+            rt.effect(EFFECTS['sb_court_council_repealed'],rt.country)
         self.assertEqual(0,chief['vars']['sb_court_endorsement_var'])
         self.assertIn('sb_court_broken_undertaking',chief['modifiers'])
         self.assertNotIn('sb_court_council_promise_scope',chief['vars'])
@@ -582,7 +586,9 @@ class CourtReworkContracts(unittest.TestCase):
     def test_native_war_is_live_with_profile_guard_and_never_foreign_play(self):
         effects=self.text('common/scripted_effects/sb_court_dynastic_effects.txt')
         prototype=find_object(effects,'sb_court_reserve_dynastic_crisis')
-        self.assertIn('sb_court_dynastic_enabled = yes',prototype)
+        self.assertIn('sb_court_dynastic_crisis_available = yes',prototype)
+        available=find_object(self.text('common/scripted_triggers/sb_court_dynastic_triggers.txt'),'sb_court_dynastic_crisis_available')
+        self.assertIn('sb_court_dynastic_enabled = yes',available)
         self.assertNotIn('create_diplomatic_play',effects)
         victory=find_object(effects,'sb_court_resolve_dynastic_win')
         self.assertNotIn('sb_zululand_resolve_',victory)

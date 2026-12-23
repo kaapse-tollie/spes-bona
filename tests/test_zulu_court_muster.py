@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tests.test_zulu_contested_crown import (
     ROOT, GAME, court, reserve, answer, split, definitions, VALUES,
-    AI_SUPPLY, AI_MUSTER, PROVISIONS, SUSPENSION, war_modifiers,
+    AI_SUPPLY, AI_MUSTER, PROVISIONS, SUSPENSION, LEVIES, war_modifiers,
 )
 
 import tests.test_zulu_contested_crown as claimant
@@ -54,16 +54,13 @@ class MusterBehaviour(unittest.TestCase):
             for side in (rt.country,rebels):
                 self.assertFalse(war_modifiers(side))
 
-    def test_multi_state_levy_snapshot_survives_native_capacity_loss(self):
+    def test_multi_state_split_divides_barracks_and_stands_the_levies_down(self):
         for back_prince in (False,True):
             rt,_,_,mainland,natal=self.case(back_prince=back_prince)
-            # A native cap truncates the centre during the split; the pre-split budget survives.
-            for b in mainland['buildings']:
-                if b['type']=='building_conscription_center': b['level']=1
             rt.country['states']=[mainland]
             _,rebels=split(rt,native_rebel_states=[natal])
-            self.assertEqual(16,sum(b['level'] for st in (mainland,natal) for b in st['buildings'] if b['type']=='building_sb_court_muster'))
-            self.assertFalse(any(b['type']=='building_conscription_center' for st in (mainland,natal) for b in st['buildings']))
+            self.assertEqual(4,sum(b['level'] for st in (mainland,natal) for b in st['buildings'] if b['type']=='building_barrack'))
+            self.assertFalse(any(b['type'] in LEVIES for st in (mainland,natal) for b in st['buildings']))
             for side in (rt.country,rebels):
                 self.assertIn('sb_court_dynastic_scripted_muster_var',side['vars'])
                 self.assertIn('sb_court_muster_active_var',side['vars'])
@@ -101,13 +98,13 @@ class MusterBehaviour(unittest.TestCase):
         before=sum(p['workforce']+p['dependants'] for st in (mainland,natal) for p in st['pops'])
         rt.country['states']=[mainland];_,rebels=split(rt,native_rebel_states=[natal])
         for side in (rt.country,rebels):
-            jobs=1200*(side['vars']['sb_court_regular_quota_var']+side['vars']['sb_court_conscript_quota_var'])
+            jobs=1200*side['vars']['sb_court_regular_quota_var']
             available=sum(p['workforce'] for st in side['states'] for p in st['pops'])
             self.assertGreaterEqual(available,jobs-4)  # Native per-Pop integer rounding.
         self.assertEqual(before,sum(p['workforce']+p['dependants'] for st in (mainland,natal) for p in st['pops']))
         moved=sum(row[3] for row in rt.pop_moves if row[0]=='peasants')
         self.assertGreater(moved,0)
-        self.assertLess(moved,9600)
+        self.assertLess(moved,2400)
         first=list(rt.pop_moves)
         rt.run('sb_court_rebuild_dynastic_forces');rt.run('sb_court_track_dynastic_war')
         self.assertEqual(first,rt.pop_moves)
@@ -122,6 +119,43 @@ class MusterBehaviour(unittest.TestCase):
         rt.country['states']=[left];split(rt,native_rebel_states=[right])
         self.assertFalse(hasattr(rt,'pop_moves'))
 
+    def test_a_large_levy_moves_no_more_people_than_the_barracks_need(self):
+        moves=[]
+        for levies in (0,16,43):
+            rt,_,_,left,right=self.case(levies=levies)
+            rt.country['states']=[left];split(rt,native_rebel_states=[right])
+            moves.append(rt.pop_moves)
+        self.assertEqual(moves[0],moves[1]);self.assertEqual(moves[0],moves[2])
+
+    def test_too_few_barracks_still_give_each_side_one(self):
+        for regular,back_prince in ((0,False),(0,True),(1,False),(1,True),(2,False)):
+            with self.subTest(regular=regular,back_prince=back_prince):
+                rt,_,_,left,right=self.case(regular=regular,levies=7,back_prince=back_prince)
+                rt.country['states']=[left];_,rebels=split(rt,native_rebel_states=[right])
+                for side in (rt.country,rebels):
+                    self.assertEqual(1,sum(b['level'] for st in side['states'] for b in st['buildings'] if b['type']=='building_barrack'))
+                    self.assertFalse(any(b['type'] in LEVIES for st in side['states'] for b in st['buildings']))
+
+    def test_the_first_weeks_log_is_bounded_and_stops_with_the_war(self):
+        hook=definitions('common/on_actions/sb_court_on_actions.txt')['sb_court_continue_force_log']
+        trigger,effect=(next(v for k,_,v in hook if k==key) for key in ('trigger','effect'))
+        rt,_,_,left,right=self.case()
+        rt.country['states']=[left];_,rebels=split(rt,native_rebel_states=[right])
+        self.assertEqual(0,rt.country['vars']['sb_court_force_log_day_var'])
+        self.assertNotIn('sb_court_force_log_day_var',rebels['vars'])
+        name='sb_court_continue_force_log'
+        self.assertEqual(1,rt.country['events'].count(name))
+        days=0
+        while rt.condition(trigger,rt.country):
+            rt.country['events'].clear();rt.effect(effect,rt.country);days+=1
+            self.assertEqual(days<8,name in rt.country['events'])
+            self.assertLessEqual(days,8)
+        self.assertEqual(8,days)
+        rt,_,_,left,right=self.case()
+        rt.country['states']=[left];split(rt,native_rebel_states=[right])
+        rt.run('sb_court_record_dynastic_end');rt.run('sb_court_resolve_dynastic_win')
+        self.assertFalse(rt.condition(trigger,rt.country))
+
     def test_muster_scales_to_workforce_without_consuming_slaves_or_employed_civilians(self):
         rt,king,prince,*_=court()
         left,right=self.recruitment_states(rt,[(4,17),(0,0)])
@@ -130,7 +164,6 @@ class MusterBehaviour(unittest.TestCase):
         self.add_staff(left,'laborers',100000,300000)
         reserve(rt,king,prince);answer(rt)
         rt.country['states']=[left];split(rt,native_rebel_states=[right])
-        self.assertEqual(1,sum(b['level'] for st in (left,right) for b in st['buildings'] if b['type']=='building_sb_court_muster'))
         self.assertEqual(4,sum(b['level'] for st in (left,right) for b in st['buildings'] if b['type']=='building_barrack'))
         self.assertFalse(any(row[0] in ('slaves','laborers') for row in rt.pop_moves))
 
@@ -192,7 +225,7 @@ class MusterBehaviour(unittest.TestCase):
         rt.country['states']=[small,large];_,rebels=split(rt,native_rebel_states=[rebel])
         self.assertTrue(rt.pop_moves)
         self.assertTrue(all(row[1:3]==(small['id'],large['id']) for row in rt.pop_moves))
-        self.assertEqual(12000,sum(p['workforce'] for p in large.get('pops',[])))
+        self.assertEqual(2400,sum(p['workforce'] for p in large.get('pops',[])))
         self.assertNotIn('pops',rt.scopes['root'])
 
 
@@ -206,7 +239,7 @@ class MusterBehaviour(unittest.TestCase):
         rt.country['states']=[main,hinterland];_,rebels=split(rt,native_rebel_states=[rebel])
         for side in (rt.country,rebels):
             destination=side['vars']['sb_court_muster_state_scope']
-            required=1200*(side['vars']['sb_court_regular_quota_var']+side['vars']['sb_court_conscript_quota_var'])
+            required=1200*side['vars']['sb_court_regular_quota_var']
             self.assertGreaterEqual(sum(p['workforce'] for p in destination.get('pops',[])),required-4)
         self.assertEqual(62000,sum(p['workforce'] for st in (main,hinterland,rebel) for p in st.get('pops',[])))
 
@@ -276,18 +309,14 @@ class MusterContracts(unittest.TestCase):
             for bonus in (-.75,0,.25,1,2,5):
                 self.assertEqual(0,additive*max(0,1+bonus+reduction))
 
-    def test_training_job_mapping_matches_installed_ratios(self):
-        if not GAME.exists(): self.fail('Current-target game is required for muster training contracts')
+    def test_every_recorded_training_method_exists_and_is_restored_by_the_same_number(self):
         from tools.check_override_inventory import extract_top_level_blocks
-        from tests.test_zulu_institutions_laws import statements,child
         pms=extract_top_level_blocks((GAME/'common/production_methods/05_military.txt').read_text(encoding='utf-8-sig'))
         pms.update(extract_top_level_blocks((ROOT/'common/production_methods/sb_customary_muster.txt').read_text(encoding='utf-8-sig')))
-        mappings={'regular':['pm_no_organization','pm_samurai_training','pm_general_training','pm_advanced_tactics_training','pm_training_streamlining','pm_nco_incorporation','pm_mobile_warfare_tactics'],
-                  'levy':['pm_no_organization_conscription','pm_general_training_conscription','pm_advanced_tactics_training_conscription','pm_training_streamlining_conscription','pm_nco_incorporation_conscription','pm_mobile_warfare_tactics_conscription','pm_sb_customary_muster_conscription']}
-        rt,*_=court();rt.scopes['sb_court_force_origin']=rt.country
-        for service,methods in mappings.items():
-            for number,method in enumerate(methods,1):
-                rt.country['vars']['sb_court_'+('regular' if service=='regular' else 'conscript')+'_training_var']=number
-                ratio={k:float(v) for k,_,v in statements(child(pms[method],'profession_ratio'))}
-                self.assertEqual(100,ratio['soldiers']+ratio['officers'])
-                self.assertEqual(10*ratio['officers'],rt.calc(VALUES['sb_court_muster_'+service+'_officers'],rt.country))
+        source=(ROOT/'common/scripted_effects/sb_court_force_split_effects.txt').read_text(encoding='utf-8-sig')
+        for service,kind in (('regular','building_barrack'),('conscript','building_conscription_center')):
+            counted=re.findall(r'has_active_production_method = (\w+) \} scope:sb_court_force_origin = \{ set_variable = \{ name = sb_court_'+service+r'_training_var value = (\d)',source)
+            restored=re.findall(r'sb_court_'+service+r'_training_var = (\d) \} activate_production_method = \{ building_type = '+kind+r' production_method = (\w+)',source)
+            self.assertEqual(7,len(counted))
+            self.assertEqual(counted,[(method,number) for number,method in restored])
+            self.assertLessEqual({method for method,_ in counted},set(pms))

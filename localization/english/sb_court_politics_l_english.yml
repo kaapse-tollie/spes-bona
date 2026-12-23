@@ -209,7 +209,7 @@
  # TO REVIEW (non-event/JE keys)
  sb_court_renunciation_cooldown_tt:0 "We have not demanded this claimant’s renunciation within the last ten years."
  sb_court_purge_unused_tt:0 "The current ruler has not already attempted to seize and kill this rival."
- sb_court_purge_war_available_tt:0 "Attempting to seize a claimant with at least #v 25%#! of pledged court backing requires dynastic civil-war rules to be active."
+ sb_court_purge_war_available_tt:0 "A claimant with at least #v 25%#! of pledged court backing would start a [concept_civil_war] by escaping. That needs a member of the royal house on the throne, and no other uprising or court crisis under way."
  sb_court_purge_flight_tt:0 "#bold [SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_escape_var').GetValue|1]%#!: [SCOPE.sCharacter('sb_court_actor').GetFullName] escapes into exile, retaining [SCOPE.sCharacter('sb_court_actor').GetHerHis] claim and supporters.\n\nA ruler may make only one attempt to kill this rival. Demanding renunciation has a separate ten-year cooldown. Both outcomes incur the cost."
  sb_court_purge_war_tt:0 "#bold [SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_escape_var').GetValue|1]%#!: [SCOPE.sCharacter('sb_court_actor').GetFullName] escapes and provokes a dynastic [concept_civil_war].\n\nA ruler may make only one attempt to kill this rival. Demanding renunciation has a separate ten-year cooldown. Both outcomes incur the cost."
  sb_court_committed_authority:0 "Authority Committed at Court"
@@ -226,7 +226,7 @@
  sb_court_challenge_summary_royal:0 "Challenge requirements: Prerogative #v ≤−50#! and an eligible rival with #v ≥25%#! of currently pledged [concept_prominence]."
  sb_court_challenge_rule_royal:0 "#b Challenge threshold: −50#!\nAt #v −50#! Prerogative or lower, an eligible rival commanding at least #v 25%#! of currently pledged [concept_prominence] can challenge the ruler. Succession disputes follow separate rules. An existing court crisis, civil war or post-war recovery period can prevent a new challenge."
  sb_court_challenge_unavailable:0 "Royal challenges do not apply under the current institutions. Present allegiances still affect Prerogative."
- sb_court_succession_summary_royal:0 "At death or retirement, an eligible rival with #v ≥30%#! of succession-pledged [concept_prominence] can contest the handover, regardless of Prerogative."
+ sb_court_succession_summary_royal:0 "At death or retirement, a rival with #v ≥40%#! of succession-pledged [concept_prominence] can contest the accession of the recognised heir. If no recognised heir succeeds, #v ≥30%#! is enough. Prerogative does not matter."
  sb_court_succession_unavailable:0 "Royal succession rules do not apply under the current institutions. Existing succession pledges are retained."
 
  # TO REVIEW (non-event/JE keys)
@@ -248,3 +248,17 @@
  sb_court_roster_carried_incumbent:0 "Allegiance: [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName], who backs [Character.MakeScope.Var('sb_court_home_scope').GetCountry.GetRuler.GetFullName]"
  sb_court_roster_carried_claimant:0 "Allegiance: [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName], who backs [Character.MakeScope.Var('sb_court_carried_to_scope').GetCharacter.GetFullName]"
  sb_court_carried_supporter_row:0 "• [Character.GetFullName] · pledged [concept_prominence] [Character.MakeScope.Var('sb_court_represented_weight_var').GetValue|1] · through [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName]"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_court_own_coalition_incumbent:0 "Own coalition: #v [Character.MakeScope.Var('sb_court_own_weight_var').GetValue|1]#! [concept_prominence], all of it counted behind [Character.MakeScope.Var('sb_court_home_scope').GetCountry.GetRuler.GetFullName]. It stays his own, and serves his own claim once his father no longer stands."
+ sb_court_own_coalition_claimant:0 "Own coalition: #v [Character.MakeScope.Var('sb_court_own_weight_var').GetValue|1]#! [concept_prominence], all of it counted behind [Character.MakeScope.Var('sb_court_claimant_scope').GetCharacter.GetFullName]. It stays his own, and serves his own claim once his father no longer stands."
+
+ # TO REVIEW (non-event/JE keys)
+ sb_court_coercion_backs_father_tt:0 "Does not stand behind his father’s claim. Confront the father instead."
+ sb_court_sons_keep_claims_tt:0 "A grown son who backs [SCOPE.sCharacter('sb_court_actor').GetFullName] takes up his own claim if [SCOPE.sCharacter('sb_court_actor').GetSheHe] renounces or dies, and keeps the supporters he brought."
+
+ # TO REVIEW (non-event/JE keys)
+ sb_court_succession_summary_deferred:0 "The succession is disputed, but another uprising or court crisis prevents a civil war over it. If that is still so six months after the first delay, the heir takes his place without a war and his rival remains a challenger."
+ notification_sb_court_succession_settled_name:0 "The Succession Settled"
+ notification_sb_court_succession_settled_desc:0 "[SCOPE.sCharacter('sb_court_successor').GetFullName] takes the throne without a civil war. [SCOPE.sCharacter('sb_court_actor').GetFullName] keeps [SCOPE.sCharacter('sb_court_actor').GetHerHis] claim and supporters, and may still challenge the new reign."
+ notification_sb_court_succession_settled_tooltip:0 "#header $notification_sb_court_succession_settled_name$#!\n$TOOLTIP_DELIMITER$\n$notification_sb_court_succession_settled_desc$"

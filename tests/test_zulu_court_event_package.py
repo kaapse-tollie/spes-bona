@@ -15,6 +15,10 @@ EVENTS = {f'sb_zulu_court.{n}': statements(find_object(EVENT_TEXT,f'sb_zulu_cour
 COURT_MODIFIERS.update(definitions('common/static_modifiers/sb_court_episode_modifiers.txt'))
 
 def fields(nodes): return {k:v for k,_,v in nodes}
+def walk(nodes):
+    for node in nodes:
+        yield node
+        if isinstance(node[2],list): yield from walk(node[2])
 def options(event): return [v for k,_,v in EVENTS[event] if k=='option']
 
 class EventRuntime(ReworkRuntime):
@@ -318,6 +322,7 @@ class CourtDeckAndChoices(unittest.TestCase):
         rt,king,p,r,chiefs=setup()
         chiefs[0]['vars']['sb_court_endorsement_var']=1
         chiefs[1]['vars'].update(sb_court_endorsement_var=-1,sb_court_claimant_scope=p)
+        rt.country['vars'].update(sb_prerogative_var=-1,sb_institutions_zulu_profile_var=1)  # The chiefs name terms to a weak ruler.
         return rt,king,p,r,chiefs
     def test_six_cards_without_replacement_delays_and_duplicate_cleanup(self):
         rt,*_=self.make_all_cards_eligible();seen=[]
@@ -398,7 +403,7 @@ class CourtDeckAndChoices(unittest.TestCase):
             if change=='ruler':rt.country['ruler']=rt.country['members'][1]
             self.assertFalse(rt.answer(215,'b'));self.assertEqual(cash,rt.country['gold_reserves'])
     def test_paid_incidents_use_frozen_quotes_with_debt_and_charge_once(self):
-        for n,choice in ((211,'b'),(214,'c'),(215,'b')):
+        for n,choice in ((214,'c'),(215,'b')):
             for cash in (200000,0,-5000):
                 with self.subTest(card=n,cash=cash):
                     rt,*_=self.deliver(n)
@@ -413,6 +418,30 @@ class CourtDeckAndChoices(unittest.TestCase):
                     self.assertNotIn('sb_court_episode_open_var',rt.country['vars'])
                     self.assertIn('sb_court_deck_wait_var',rt.country['vars'])
                     if n==215:self.assertEqual(1,rt.country['firearms_grants'])
+    def test_belittling_a_notable_costs_popularity_and_no_gold(self):
+        rt,*_=self.deliver(211);king=rt.country['ruler']
+        self.assertNotIn('sb_court_episode_price_var',rt.country['vars'])
+        rt.country['gold_reserves']=-5000
+        self.assertTrue(rt.answer(211,'b'))
+        self.assertEqual(-5000,rt.country['gold_reserves'])
+        self.assertIn('sb_court_petulant_discredit',king['modifiers'])
+        self.assertFalse(rt.answer(211,'b'))
+    def test_the_chief_who_arranges_the_guns_gains_prominence_for_five_years(self):
+        rt,*_=self.deliver(215);chief=rt.country['vars']['sb_court_episode_actor_scope']
+        rt.country['movements']=[{'type':'movement_sb_zulu_chiefly','vars':{},'owner':rt.country}]
+        self.assertEqual([('character_prominence_add','=','10')],
+                         [n for n in COURT_MODIFIERS['sb_court_guns_broker'] if n[0]!='icon'])
+        before=rt.ref('prominence',chief)
+        self.assertTrue(rt.answer(215,'a'))
+        self.assertEqual(before+10,rt.ref('prominence',chief))
+        self.assertFalse(rt.answer(215,'a'))
+        self.assertEqual(before+10,rt.ref('prominence',chief))
+        broker=next(n for n in walk(options('sb_zulu_court.215')[0]) if n[0]=='add_modifier' and ('name','=','sb_court_guns_broker') in n[2])
+        self.assertEqual('5',fields(broker[2])['years'])
+        for choice in ('b','z'):
+            rt,*_=self.deliver(215);chief=rt.country['vars']['sb_court_episode_actor_scope']
+            rt.answer(215,choice)
+            self.assertNotIn('sb_court_guns_broker',chief.get('modifiers',{}))
     def test_guns_reward_once_and_concession_original_expiry(self):
         rt,*_=self.deliver(215)
         m={'type':'movement_sb_zulu_chiefly','vars':{},'owner':rt.country};rt.country['movements']=[m]
@@ -554,7 +583,7 @@ class CourtDeckAndChoices(unittest.TestCase):
     def test_chiefly_episode_needs_an_available_bargain_for_its_selected_actor(self):
         rt,king,p,r,chiefs=setup();chief=chiefs[0]
         rt.country['members']=[king,p,r,chief]
-        rt.country['vars']['sb_court_privileges_this_reign_var']=1
+        rt.country['vars'].update(sb_court_privileges_this_reign_var=1,sb_prerogative_var=-1)
         for prominence,eligible in ((49,False),(50,True)):
             chief['prominence']=prominence
             self.assertEqual(eligible,rt.condition(TRIGGERS['sb_court_card_212_eligible'],rt.country))
@@ -574,14 +603,15 @@ class CourtDeckAndChoices(unittest.TestCase):
             self.assertIs(right,rt.country['vars']['sb_court_episode_other_scope'])
             self.assertIsNot(left,right)
             self.assertTrue(left['alive'] and right['alive'])
-    def test_one_breach_popularity_penalty_and_unrelated_pledges_survive(self):
+    def test_a_lapsed_undertaking_is_dropped_monthly_without_a_second_penalty(self):
         rt,king,p,r,chiefs=setup()
         for c in chiefs[:2]:c['vars'].update(sb_court_endorsement_var=1,sb_court_personal_council_scope=king,sb_court_successor_pledge_scope=p)
         rt.effect(EFFECTS['sb_court_reconcile_bargains'],rt.country)
-        self.assertEqual(['sb_zulu_court.201'],rt.country['events'])
-        for c in chiefs[:2]:self.assertIs(p,c['vars']['sb_court_successor_pledge_scope'])
-        rt.effect(EFFECTS['sb_court_reconcile_bargains'],rt.country)
-        self.assertEqual(1,len(rt.country['events']))
+        self.assertEqual([],rt.country.get('events',[]))
+        for c in chiefs[:2]:
+            self.assertIs(p,c['vars']['sb_court_successor_pledge_scope'])
+            self.assertNotIn('sb_court_personal_council_scope',c['vars'])
+            self.assertEqual(1,c['vars']['sb_court_endorsement_var'])
 
 class CampaignConsequences(unittest.TestCase):
     def test_uncommitted_frontier_pool_excludes_agitators_and_nonpositive_prominence(self):

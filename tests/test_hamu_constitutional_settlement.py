@@ -233,10 +233,21 @@ class HamuConstitutionalSettlementTests(unittest.TestCase):
         rt.effect(WAR['sb_court_record_war_end'], rt.royal)
         rt.effect(WAR['sb_court_resolve_won_war'], rt.royal)
         self.assertNotIn('sb_hamu_earned_var', rt.sponsor['vars'])
+        # A more prominent claimant on record does not unseat the king who won; another king does not earn the promise.
         rt.royal['vars']['sb_court_restoration_claimant_scope'] = rt.cetshwayo
+        rt.royal['ruler'] = rt.cetshwayo
+        rt.cetshwayo['owner'] = rt.royal
         rt.win()
+        self.assertIs(rt.cetshwayo, rt.royal['ruler'])
         self.assertNotIn('sb_hamu_earned_var', rt.sponsor['vars'])
         self.assertNotIn('sb_hamu_reunion_scope', rt.sponsor['vars'])
+
+    def test_hamu_keeps_the_throne_he_defended_whoever_else_is_recorded(self):
+        rt = ConstitutionalContractRuntime(contest=False)
+        rt.royal['vars']['sb_court_restoration_claimant_scope'] = rt.cetshwayo
+        rt.win()
+        self.assertIs(rt.hamu, rt.royal['ruler'])
+        self.assertIn('sb_hamu_earned_var', rt.sponsor['vars'])
 
 
 if __name__ == '__main__':

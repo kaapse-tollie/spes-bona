@@ -162,7 +162,7 @@ sb_court_ensure_roster = {
 sb_court_calculate_backing = {
  hidden_effect = {
   save_scope_as = sb_court_country
-  sb_court_reconcile_mpande_sons = yes
+  sb_court_reconcile_sons = yes
   set_variable = { name = sb_court_weight_var value = 0 }
   set_variable = { name = sb_court_incumbent_weight_var value = 0 }
   set_variable = { name = sb_court_weighted_endorsement_var value = 0 }
@@ -274,9 +274,9 @@ sb_court_calculate_backing = {
   if = { limit = { sb_chiefs_contest_country = yes } sb_chiefs_update_prominence_pressure = yes }
  }
 }
-# Country scope. While Cetshwayo or Mbuyazi backs his father, the whole of his coalition
-# counts for Mpande, however it has grown. Supporters keep their own pledge to the prince,
-# so the coalition is his again once Mpande dies or the prince breaks with him.
+# Country scope. While a prince backs his father, the whole of his coalition counts for the
+# father, however it has grown. Supporters keep their own pledge to the prince,
+# so the coalition is his again once the father dies, renounces or retires.
 sb_court_resolve_carried_coalitions = {
  every_in_list = {
   variable = sb_court_members
@@ -285,14 +285,19 @@ sb_court_resolve_carried_coalitions = {
   remove_variable = sb_court_carried_to_scope
   remove_variable = sb_court_carried_endorsement_var
   if = {
-   limit = { sb_court_adult_member = yes NOT = { sb_court_backs_father = yes } }
+   limit = { sb_court_adult_member = yes NOT = { sb_court_carries_coalition = yes } }
    if = {
-    limit = { var:sb_court_endorsement_var ?= -1 var:sb_court_claimant_scope ?= { sb_court_backs_father = yes } }
+    limit = { var:sb_court_endorsement_var ?= -1 var:sb_court_claimant_scope ?= { sb_court_carries_coalition = yes } }
     set_variable = { name = sb_court_carried_by_scope value = var:sb_court_claimant_scope }
    }
    # A house promised only to his succession follows him unless it already serves another patron.
    else_if = {
-    limit = { var:sb_court_endorsement_var ?= 0 var:sb_court_successor_pledge_scope ?= { sb_court_backs_father = yes } }
+    limit = {
+     var:sb_court_endorsement_var ?= 0 var:sb_court_successor_pledge_scope ?= { sb_court_carries_coalition = yes }
+     # A chief who left when this ruler abolished the Council serves nobody for now. No prince
+     # brings him back to the ruler, or over to a rival.
+     NOT = { var:sb_court_breached_by_scope ?= scope:sb_court_country.ruler }
+    }
     set_variable = { name = sb_court_carried_by_scope value = var:sb_court_successor_pledge_scope }
    }
    if = {
@@ -307,17 +312,45 @@ sb_court_resolve_carried_coalitions = {
   }
  }
 }
+# Each house without a cause may take one up, in proportion to each movement's Support.
+# Claimants stand for themselves. Both annual routes begin here, so the report starts clean.
+# Scale every weight equally before the engine truncates it to an integer.
 sb_court_annual_alignment = {
+ clear_variable_list = sb_court_annual_royal_joined
+ clear_variable_list = sb_court_annual_chiefly_joined
+ clear_variable_list = sb_court_annual_current_changes
+ clear_variable_list = sb_court_annual_future_changes
  sb_court_calculate_backing = yes
  save_scope_as = sb_court_country
  every_in_list = {
   variable = sb_court_members
-  limit = { sb_court_member_of_country = yes sb_court_alignment_eligible = yes has_variable = sb_court_representative_var var:sb_court_alignment_var = 0 }
+  limit = { sb_court_member_of_country = yes sb_court_alignment_eligible = yes has_variable = sb_court_representative_var var:sb_court_alignment_var = 0 NOT = { sb_court_dynastic_candidate = yes } }
   random_list = {
-   0 = { modifier = { add = { value = scope:sb_court_country.sb_court_royal_alignment_chance } min = 0 } sb_court_align_royal = yes }
-   0 = { modifier = { add = { value = scope:sb_court_country.sb_court_chiefly_alignment_chance } min = 0 } sb_court_align_chiefly = yes }
-   0 = { modifier = { add = { value = scope:sb_court_country.sb_court_neutral_alignment_chance } min = 0 } }
+   0 = {
+    modifier = { add = { value = scope:sb_court_country.sb_court_royal_alignment_chance multiply = 100000 } }
+    sb_court_align_royal = yes
+    scope:sb_court_country = { add_to_variable_list = { name = sb_court_annual_royal_joined target = prev } }
+   }
+   0 = {
+    modifier = { add = { value = scope:sb_court_country.sb_court_chiefly_alignment_chance multiply = 100000 } }
+    sb_court_align_chiefly = yes
+    scope:sb_court_country = { add_to_variable_list = { name = sb_court_annual_chiefly_joined target = prev } }
+   }
+   0 = { modifier = { add = { value = scope:sb_court_country.sb_court_neutral_alignment_chance multiply = 100000 } } }
   }
+ }
+}
+sb_court_report_annual_gathering = {
+ if = {
+  limit = {
+   OR = {
+    any_in_list = { variable = sb_court_annual_current_changes always = yes }
+    any_in_list = { variable = sb_court_annual_future_changes always = yes }
+    any_in_list = { variable = sb_court_annual_royal_joined always = yes }
+    any_in_list = { variable = sb_court_annual_chiefly_joined always = yes }
+   }
+  }
+  trigger_event = { id = sb_zulu_court.200 popup = yes }
  }
 }
 

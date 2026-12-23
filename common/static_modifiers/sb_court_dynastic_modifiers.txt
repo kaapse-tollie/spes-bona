@@ -29,7 +29,7 @@ sb_court_dynastic_ai_supply = {
  building_subsistence_farm_throughput_add = 0.25
 }
 
-# Scripted musters replace the levies. Include the restriction in the AI's one modifier.
+# Conscripts sit out a divided multi-state war. Include the restriction in the AI's one modifier.
 sb_court_dynastic_ai_muster = {
  icon = "gfx/interface/icons/timed_modifier_icons/modifier_rifle_positive.dds"
  unit_supply_consumption_mult = -0.99
@@ -44,8 +44,8 @@ sb_court_dynastic_preparation = {
  military_formation_mobilization_speed_mult = -10
 }
 
-# Replacement levies only. Native CValueCalculator clamps the multiplier at zero;
-# -10 leaves room for ordinary positive conscription modifiers without a second pool.
+# Conscripts sit out a divided multi-state war. Native CValueCalculator clamps the multiplier
+# at zero; -10 leaves room for ordinary positive conscription modifiers.
 # Unlike a negative additive rate, this cannot produce negative recruitment capacity.
 sb_court_muster_conscription_suspended = {
  icon = "gfx/interface/icons/timed_modifier_icons/modifier_rifle_negative.dds"

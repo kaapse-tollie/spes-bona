@@ -31,13 +31,16 @@ law_sb_chiefly_council = {
 		cleanup_voting_strength_modifiers = yes
 		sb_institutions_reconcile = yes
 	}
+	on_deactivate = {
+		hidden_effect = { sb_court_council_repealed = yes }
+	}
 	modifier = {
 		country_legitimacy_headofstate_add = 10
 		country_legitimacy_govt_total_clout_add = 100
 		country_legitimacy_ideological_incoherence_mult = 0.5
 		country_aristocrats_pol_str_mult = 0.5
 		country_officers_pol_str_mult = 0.5
-		country_authority_add = 150
+		country_authority_add = 100
 	}
 	ai_enact_weight_modifier = {
 		value = 0

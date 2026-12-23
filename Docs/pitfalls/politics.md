@@ -211,6 +211,16 @@ remove occupation-era amendments attached onto unchanged parent laws before
 clearing the snapshot. Source fixtures and installed schemas establish these
 distinct paths; panel refresh after reload still requires engine replay.
 
+A law's `on_deactivate` reports the repeal itself, whichever route caused it. A
+monthly check for a missing law misses a repeal that is quickly reversed and cannot
+tell who caused it. The callback cannot tell either. Blame a country only for a bill
+of its own: set a one-day mark from `on_law_enactment_pass`, which fires while the old
+law still stands, and require it in the callback. Marking each war and settlement
+instead misses every route nobody listed, such as a foreign Regime Change. The old
+and new laws may both read as active inside `on_deactivate`, so do not test for either.
+Vanilla uses the callback in country scope; DP's replay of the Chiefly Council repeal,
+and of the order of the two callbacks, is pending.
+
 <a id="pol-16"></a>
 
 ## POL-16 — Align custom Army Model laws with 1.15.3 flat political strength (`pol_str_add`)

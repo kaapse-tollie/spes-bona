@@ -17,6 +17,17 @@ sb_institutions_seed_movements = {
   if = { limit = { NOT = { any_political_movement = { is_political_movement_type = movement_sb_zulu_royal } } } create_political_movement = { type = movement_sb_zulu_royal } }
   if = { limit = { NOT = { any_political_movement = { is_political_movement_type = movement_sb_zulu_traditionalist } } } create_political_movement = { type = movement_sb_zulu_traditionalist } }
  }
+ # amaKhosi used to begin only with the Thirteen Chiefdoms. Its own marker founds it once in a running
+ # campaign without reviving movements that have since died out. A divided court waits for reunion.
+ if = {
+  limit = {
+   NOT = { has_variable = sb_institutions_chiefly_seeded_var }
+   NOR = { has_variable = sb_court_dynastic_crisis_var has_variable = sb_court_dynastic_war_scope has_variable = sb_court_civil_war_var }
+  }
+  set_variable = sb_institutions_chiefly_seeded_var
+  sb_court_ensure_chiefly_movement = yes
+  sb_court_sync_chiefly_concessions = yes
+ }
 }
 sb_institutions_clear_effects = {
  hidden_effect = {
@@ -126,18 +137,20 @@ sb_institutions_monthly_update = {
    }
    set_variable = { name = sb_court_annual_checked_var months = 11 }
    sb_court_annual_alignment = yes
+   sb_court_report_annual_gathering = yes
   }
   sb_court_calculate_backing = yes
  }
  if = {
   limit = { has_variable = sb_institutions_active_var }
+  sb_court_repair_records = yes
   sb_court_reconcile_vacant_throne = yes
   sb_zulu_monthly_dynasty_housekeeping = yes
   sb_court_monthly_housekeeping = yes
   sb_court_annual_allegiances = yes
   # A January birthday declaration must follow that year's ordinary allegiance roll.
   sb_court_reconcile_minor_backing = yes
-  sb_court_mpande_sons_come_of_age = yes
+  sb_court_sons_come_of_age = yes
   sb_court_deck_monthly = yes
   sb_institutions_recalculate = yes
   set_variable = { name = sb_prerogative_last_change_var value = var:sb_prerogative_monthly_change_var }

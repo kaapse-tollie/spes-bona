@@ -1,42 +1,8 @@
 ﻿# One-off military allocation for a multi-state origin. Native one-state splits never enter here.
-sb_court_snapshot_dynastic_levies = {
- set_variable = { name = sb_court_regular_total_var value = 0 }
- set_variable = { name = sb_court_conscript_total_var value = 0 }
- set_variable = { name = sb_court_regular_largest_var value = -1 }
- set_variable = { name = sb_court_conscript_largest_var value = -1 }
- set_variable = { name = sb_court_regular_training_var value = 0 }
- set_variable = { name = sb_court_conscript_training_var value = 0 }
- sb_court_count_dynastic_forces = yes
- set_variable = { name = sb_court_dynastic_levies_var value = var:sb_court_conscript_total_var }
- set_variable = { name = sb_court_dynastic_levy_training_var value = var:sb_court_conscript_training_var }
- remove_variable = sb_court_regular_total_var
- remove_variable = sb_court_conscript_total_var
- remove_variable = sb_court_regular_largest_var
- remove_variable = sb_court_conscript_largest_var
- remove_variable = sb_court_regular_training_var
- remove_variable = sb_court_conscript_training_var
-}
-
-# Keep regulars even when understrength. Additional muster must fit the surviving
-# workforce plus a finite 20% reserve. Officer qualifications remain native.
-sb_court_limit_dynastic_muster = {
- set_variable = {
-  name = sb_court_conscript_total_var
-  value = {
-   value = scope:sb_court_dynastic_incumbent_country.sb_court_muster_workforce
-   add = scope:sb_court_dynastic_rival_country.sb_court_muster_workforce
-   divide = 1.2
-   divide = 1000
-   subtract = var:sb_court_regular_total_var
-   min = 0
-   floor = yes
-   max = var:sb_court_conscript_total_var
-  }
- }
-}
-
 # Recipient country. Pin an actual owned state before relocation changes populations.
 # Consolidate existing military households there, then balance across the two sides.
+# The flag also keeps conscription suspended, and stops the frontier AI adding an
+# emergency garrison, until the war is resolved.
 sb_court_begin_dynastic_muster = {
  set_variable = sb_court_muster_active_var
  sb_court_reconcile_dynastic_supply = yes
@@ -130,7 +96,7 @@ sb_court_receive_muster_reserve = {
 }
 
 # Called on both tracked countries by the existing resolution/cancellation dispatcher.
-# The distinct type survives state merging; normal barracks and later construction stay intact.
+# Wars begun before 0.23.12 may still hold temporary levies; barracks and later construction stay intact.
 sb_court_demobilise_dynastic_muster = {
  if = {
   limit = { has_variable = sb_court_muster_active_var }
@@ -175,4 +141,21 @@ sb_court_release_muster = {
  if = { limit = { has_modifier = sb_court_dynastic_preparation } remove_modifier = sb_court_dynastic_preparation }
  remove_variable = sb_court_preparation_week_var
  remove_variable = sb_court_preparation_partner_scope
+}
+
+# Original country scope. Record what each side holds at the split and for the week
+# after it, so a loss of barracks or units can be dated from the debug log.
+sb_court_start_force_log = {
+ set_variable = { name = sb_court_force_log_day_var value = 0 }
+ sb_court_log_forces = yes
+ trigger_event = { on_action = sb_court_continue_force_log days = 1 }
+}
+sb_court_log_forces = {
+ save_scope_as = sb_court_log_origin
+ sb_court_log_side_forces = yes
+ var:sb_court_dynastic_opponent_scope ?= { sb_court_log_side_forces = yes }
+}
+sb_court_log_side_forces = {
+ save_scope_as = sb_court_log_side
+ debug_log = "SB court war forces: day=[SCOPE.sCountry('sb_court_log_origin').MakeScope.Var('sb_court_force_log_day_var').GetValue]; side=[SCOPE.sCountry('sb_court_log_side').GetName]; barracks=[SCOPE.sCountry('sb_court_log_side').MakeScope.ScriptValue('sb_court_barracks_levels')]; levies=[SCOPE.sCountry('sb_court_log_side').MakeScope.ScriptValue('sb_court_levy_levels')]; units=[SCOPE.sCountry('sb_court_log_side').MakeScope.ScriptValue('sb_court_army_units')]; men=[SCOPE.sCountry('sb_court_log_side').MakeScope.ScriptValue('sb_court_army_men')]"
 }

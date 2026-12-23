@@ -56,7 +56,7 @@ sb_court_roster_candidate = {
  scope = country saved_scopes = { sb_court_country sb_court_character }
  is_shown = {
   exists = scope:sb_court_character
-  scope:sb_court_character ?= { var:sb_court_home_scope ?= scope:sb_court_country sb_court_dynastic_candidate = yes NOT = { is_ruler_of_own_country = yes } NOT = { has_variable = sb_court_retired_var } }
+  scope:sb_court_character ?= { var:sb_court_home_scope ?= scope:sb_court_country sb_court_dynastic_candidate = yes sb_court_counts_for_succession = yes NOT = { has_variable = sb_court_retired_var } }
  }
 }
 sb_court_roster_commander = {

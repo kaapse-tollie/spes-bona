@@ -108,7 +108,7 @@ sb_court_campaign_result = {
    limit = {
     has_variable = sb_institutions_active_var
     var:sb_court_$CAMPAIGN$_patron_scope ?= { is_character_alive = yes }
-    trigger_if = { limit = { NOT = { always = $WON$ } } var:sb_court_$CAMPAIGN$_patron_scope = { NOT = { sb_court_mpande_son_under_king = yes } } }
+    trigger_if = { limit = { NOT = { always = $WON$ } } var:sb_court_$CAMPAIGN$_patron_scope = { NOT = { sb_court_son_under_king = yes } } }
    }
    every_in_list = {
     variable = sb_court_$CAMPAIGN$_changes

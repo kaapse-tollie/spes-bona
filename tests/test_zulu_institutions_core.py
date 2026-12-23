@@ -24,6 +24,7 @@ VALUES = definitions('common/script_values/sb_institutions_values.txt')
 TRIGGERS = definitions('common/scripted_triggers/sb_institutions_triggers.txt')
 TRIGGERS.update(definitions('common/scripted_triggers/sb_court_dynastic_triggers.txt'))
 EFFECTS = definitions('common/scripted_effects/sb_institutions_effects.txt')
+EFFECTS['sb_court_ensure_chiefly_movement'] = definitions('common/scripted_effects/sb_court_concession_effects.txt')['sb_court_ensure_chiefly_movement']
 MODIFIERS = definitions('common/static_modifiers/sb_institutions_modifiers.txt')
 BASE_LAWS = {
     'law_monarchy', 'law_traditionalism', 'law_no_police',
@@ -170,7 +171,7 @@ class Runtime:
                 self.calls.append((key, scope['tag']))
             # Court identity/callback behaviour is executed in test_zulu_court_rework;
             # the minor-heir grant is covered in test_zulu_recognition_backing.
-            elif key in ('sb_court_check_claimant_challenge', 'sb_court_reconcile_vacant_throne', 'sb_court_close_obsolete_accession', 'sb_court_reconcile_dynastic_record', 'sb_court_update_heir_blocker', 'sb_court_ensure_roster', 'sb_court_select_chiefly_head', 'sb_court_monthly_housekeeping', 'sb_court_sync_chiefly_concessions', 'sb_court_annual_allegiances', 'sb_court_reconcile_minor_backing', 'sb_court_mpande_sons_come_of_age', 'sb_court_deck_monthly', 'sb_court_suspend', 'sb_zululand_suspend_contest_interventions', 'sb_zulu_monthly_dynasty_housekeeping', 'sb_zululand_check_political_settlement'):
+            elif key in ('sb_court_check_claimant_challenge', 'sb_court_reconcile_vacant_throne', 'sb_court_close_obsolete_accession', 'sb_court_reconcile_dynastic_record', 'sb_court_update_heir_blocker', 'sb_court_ensure_roster', 'sb_court_select_chiefly_head', 'sb_court_monthly_housekeeping', 'sb_court_sync_chiefly_concessions', 'sb_court_annual_allegiances', 'sb_court_reconcile_minor_backing', 'sb_court_sons_come_of_age', 'sb_court_repair_records', 'sb_court_deck_monthly', 'sb_court_suspend', 'sb_zululand_suspend_contest_interventions', 'sb_zulu_monthly_dynasty_housekeeping', 'sb_zululand_check_political_settlement'):
                 self.calls.append((key, scope['tag']))
             else: raise AssertionError(key)
 
@@ -456,11 +457,39 @@ class InstitutionalLifecycleTests(unittest.TestCase):
         original = deepcopy(rt.zul['movements'][0])
         rt.call('sb_institutions_reconcile')
         self.assertEqual(original, rt.zul['movements'][0])
-        self.assertEqual(2, len(rt.zul['movements']))
-        rt.zul['movements'].pop(1)
+        self.assertEqual(['movement_sb_zulu_royal', 'movement_sb_zulu_traditionalist', 'movement_sb_zulu_chiefly'],
+                         [m['type'] for m in rt.zul['movements']])
+        del rt.zul['movements'][1:]
         rt.call('sb_institutions_reconcile')
-        self.assertEqual(1, len(rt.zul['movements']))
+        self.assertEqual([original], rt.zul['movements'])
         self.assertNotIn('disband_political_movement', (ROOT/'common/scripted_effects/sb_institutions_effects.txt').read_text())
+
+    def test_a_running_campaign_gains_amakhosi_once_and_a_divided_court_waits(self):
+        for tag in ('ZUL', 'NGN'):
+            for marker in (None, 'sb_court_dynastic_crisis_var', 'sb_court_dynastic_war_scope', 'sb_court_civil_war_var'):
+                with self.subTest(tag=tag, marker=marker):
+                    rt = Runtime(); owner = country(tag)
+                    # A 0.23.11 save: the old marker is set and its royal movement has since died out.
+                    owner['vars'].update(sb_institutions_movements_seeded_var=True, sb_ngu_inherited_zul_content_var=True)
+                    if marker:
+                        owner['vars'][marker] = True
+                        rt.call('sb_institutions_reconcile', owner)
+                        self.assertEqual([], owner['movements'])
+                        owner['vars'].pop(marker)
+                    for _ in range(2):
+                        rt.call('sb_institutions_reconcile', owner)
+                        self.assertEqual(['movement_sb_zulu_chiefly'], [m['type'] for m in owner['movements']])
+
+    def test_the_council_raises_the_target_after_the_partition_average_and_within_the_limit(self):
+        council = next(k for k in definitions('common/laws/05_sb_chiefly_constitution.txt') if k.endswith('council'))
+        rt = Runtime(); rt.call('sb_institutions_reconcile')
+        for contest, cooperation, plain, seated in ((False, 30, 30, 50), (True, 30, 15, 35), (False, 95, 95, 100), (False, -100, -100, -80)):
+            with self.subTest(contest=contest, cooperation=cooperation):
+                rt.zul.update(partition_contest=contest, cooperation=cooperation)
+                for laws, target in ((BASE_LAWS, plain), (BASE_LAWS - {'law_autocracy'} | {council}, seated), (BASE_LAWS, plain)):
+                    rt.zul['laws'] = set(laws)
+                    rt.call('sb_institutions_recalculate')
+                    self.assertEqual(target, rt.zul['vars']['sb_prerogative_target_var'])
 
     def test_ngn_profile_boundary_and_unrelated_country_negative(self):
         rt = Runtime(); unrelated = country('GZA'); before = deepcopy(unrelated)
@@ -514,7 +543,7 @@ class InstitutionalLifecycleTests(unittest.TestCase):
                 rt.call('sb_institutions_reconcile', rebels)
                 rt.call('sb_institutions_reconcile', rebels)
                 self.assertEqual({'je_sb_zulu_kingdom'}, rebels['journals'])
-                self.assertEqual(2, len(rebels['movements']))
+                self.assertEqual(3, len(rebels['movements']))
                 self.assertTrue(rebels['vars']['sb_institutions_active_var'])
                 self.assertEqual(original, rt.zul)
 
@@ -556,7 +585,7 @@ class InstitutionalLifecycleTests(unittest.TestCase):
                             rt.effect(activation, owner)
                             if rt.condition(hook['trigger'], law): rt.effect(hook['effect'], law)
                         self.assertEqual({'je_sb_zulu_kingdom'}, owner['journals'])
-                        self.assertEqual(2, len(owner['movements']))
+                        self.assertEqual(3, len(owner['movements']))
                         self.assertTrue(owner['vars']['sb_institutions_active_var'])
                         self.assertEqual(original, rt.zul)
                         self.assertEqual(foreign, rt.root)

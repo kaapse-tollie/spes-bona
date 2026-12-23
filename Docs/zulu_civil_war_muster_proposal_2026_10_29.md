@@ -1,5 +1,7 @@
 # Zulu civil-war muster — updated proposal and implementation record
 
+> **Superseded in part by 0.23.12 (22 December 2026).** Claimant wars now divide barracks only. Neither side receives a Wartime Muster, and conscription stays suspended until the war is resolved. The building definition remains so that wars already being fought can load and demobilise. The one-state boundary, coalition shares, population rules and barracks receipt below still apply.
+
 29 October 2026. DP authorised implementation after checkpoint **`1a3d7c3`**. Source implemented; native recruitment and battle balance remain **pending DP**. The checkpoint preserves the preceding proposal and maintenance batch.
 
 ## 1. The revised boundary

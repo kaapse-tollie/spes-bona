@@ -172,7 +172,7 @@ class ConstitutionalDefinitionTests(unittest.TestCase):
             'country_legitimacy_ideological_incoherence_mult': '0.5',
             'country_aristocrats_pol_str_mult': '0.5',
             'country_officers_pol_str_mult': '0.5',
-            'country_authority_add': '150',
+            'country_authority_add': '100',
         })
         self.assertFalse((ROOT/'common/laws/zz_sb_law_chiefdom_override.txt').exists())
         self.assertFalse((ROOT/'common/laws/zz_sb_law_elder_council_override.txt').exists())

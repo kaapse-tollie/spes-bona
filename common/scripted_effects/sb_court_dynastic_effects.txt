@@ -21,16 +21,12 @@ sb_court_reserve_dynastic_crisis = {
  save_scope_as = sb_court_country
  if = {
   limit = {
-   sb_court_dynastic_enabled = yes sb_court_dynastic_country = yes
-   sb_court_dynastic_conflict_free = yes
-   NOT = { has_variable = sb_court_dynastic_crisis_var }
-   NOT = { has_variable = sb_court_dynastic_selection_open_var }
-   # Native disbanding is deferred. Do not revive a cancelled episode's movement.
-   NOT = { any_political_movement = { is_political_movement_type = movement_sb_dynastic_test } }
+   sb_court_dynastic_crisis_available = yes
    var:sb_court_accession_nominee_scope ?= { sb_court_dynastic_candidate = yes }
    var:sb_court_accession_rival_scope ?= { sb_court_dynastic_candidate = yes }
   }
   set_variable = sb_court_dynastic_crisis_var
+  set_variable = sb_court_dynastic_threshold_checked_var
   # Reserve the native concurrency flag; this does not start a coup or use its mechanics.
   set_variable = coup_event_active
   set_variable = sb_court_dynastic_owns_coup_lock_var
@@ -182,6 +178,7 @@ sb_court_restore_dynastic_field = {
 # The human's chosen contender keeps the original country; the opposition becomes rebels.
 sb_court_answer_dynastic_crisis = {
  save_scope_as = sb_court_country
+ sb_court_withdraw_obsolete_crisis = yes
  if = {
   limit = {
    sb_court_dynastic_enabled = yes sb_court_dynastic_pair_valid = yes
@@ -244,7 +241,7 @@ sb_court_dismiss_dynastic_choice = {
   if = {
    limit = { scope:sb_court_nominee ?= var:sb_court_dynastic_nominee_scope scope:sb_court_rival ?= var:sb_court_dynastic_rival_scope }
    remove_variable = sb_court_dynastic_selection_open_var
-   sb_court_cancel_dynastic_crisis = yes
+   sb_court_abandon_dynastic_crisis = yes
   }
  }
 }
@@ -283,7 +280,7 @@ sb_court_progress_dynastic_crisis = {
      sb_zulu_blood_river_chain_active = yes
     }
    }
-   sb_court_cancel_dynastic_crisis = yes
+   sb_court_abandon_dynastic_crisis = yes
   }
   else_if = {
    limit = { has_variable = sb_court_dynastic_test_pending_var exists = var:sb_court_dynastic_movement_scope }
@@ -311,7 +308,7 @@ sb_court_progress_dynastic_crisis = {
     }
    }
   }
-  else_if = { limit = { has_variable = sb_court_dynastic_test_pending_var } sb_court_cancel_dynastic_crisis = yes }
+  else_if = { limit = { has_variable = sb_court_dynastic_test_pending_var } sb_court_abandon_dynastic_crisis = yes }
  }
 }
 
@@ -428,6 +425,8 @@ sb_court_copy_dynastic_record = {
  set_variable = sb_institutions_zulu_profile_var
  set_variable = sb_institutions_initialized_var
  set_variable = sb_institutions_movements_seeded_var
+ if = { limit = { scope:sb_court_country = { has_variable = sb_institutions_chiefly_seeded_var } } set_variable = sb_institutions_chiefly_seeded_var }
+ if = { limit = { scope:sb_court_country = { has_variable = sb_court_records_repaired_var } } set_variable = sb_court_records_repaired_var }
  set_variable = { name = sb_prerogative_var value = scope:sb_court_country.var:sb_prerogative_var }
  set_variable = { name = sb_prerogative_last_change_var value = 0 }
  set_variable = { name = sb_prerogative_cooperation_var value = 0 }
@@ -798,7 +797,7 @@ sb_court_reconcile_dynastic_record = {
    remove_variable = sb_court_selecting_head_var
   }
  }
- else_if = { limit = { has_variable = sb_court_dynastic_crisis_var NOT = { sb_court_dynastic_pair_valid = yes } } sb_court_cancel_dynastic_crisis = yes }
+ else_if = { limit = { has_variable = sb_court_dynastic_crisis_var NOT = { sb_court_dynastic_pair_valid = yes } } sb_court_abandon_dynastic_crisis = yes }
  sb_court_reconcile_dynastic_supply = yes
 }
 
@@ -918,8 +917,9 @@ sb_court_clear_dynastic_record = {
   remove_variable = sb_court_dynastic_prior_defeat_var
  }
  remove_variable = sb_court_dynastic_igs_snapshotted_var
- # An invalidated, unanswered choice must be dismissed before another pair is offered.
- # Its selection receipt is consumed by the option, not by background invalidation.
+ # An invalidated, unanswered choice closes itself. Its receipt outlives it by a month, so a
+ # later choice between the same two people can never meet the old window.
+ if = { limit = { has_variable = sb_court_dynastic_selection_open_var } set_variable = { name = sb_court_dynastic_selection_open_var days = 30 } }
  # A queued poll belongs to its delivery slot, not this episode. Let .991 consume it;
  # a new crisis meanwhile reuses that slot rather than starting another weekly chain.
  if = { limit = { has_variable = sb_court_dynastic_owns_coup_lock_var } remove_variable = coup_event_active remove_variable = sb_court_dynastic_owns_coup_lock_var }
@@ -927,6 +927,7 @@ sb_court_clear_dynastic_record = {
   if = { limit = { has_modifier = sb_court_claimant_mobilisation } remove_modifier = sb_court_claimant_mobilisation }
  }
  remove_variable = sb_court_dynastic_crisis_var
+ remove_variable = sb_court_dynastic_threshold_checked_var
  remove_variable = sb_court_dynastic_test_pending_var
  remove_variable = sb_court_dynastic_current_allegiance_var
  remove_variable = sb_court_dynastic_movement_scope
@@ -948,6 +949,8 @@ sb_court_clear_dynastic_record = {
  remove_variable = sb_court_dynastic_target_var
  remove_variable = sb_court_dynastic_demand_verified_var
  remove_variable = sb_court_dynastic_scripted_muster_var
+ remove_variable = sb_court_force_log_day_var
+ # Levy budget from wars prepared before 0.23.12.
  remove_variable = sb_court_dynastic_levies_var
  remove_variable = sb_court_dynastic_levy_training_var
  remove_variable = sb_court_dynastic_forces_prepared_var
@@ -960,5 +963,5 @@ sb_court_clear_dynastic_record = {
  clear_variable_list = sb_court_dynastic_incumbent_members
  clear_variable_list = sb_court_dynastic_rival_members
  clear_variable_list = sb_court_dynastic_roster
- sb_court_accession_cleanup = yes
+ if = { limit = { NOT = { has_variable = sb_court_accession_continues_var } } sb_court_accession_cleanup = yes }
 }

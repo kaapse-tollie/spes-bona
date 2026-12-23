@@ -339,7 +339,7 @@ class CourtCoercion(unittest.TestCase):
 
     def test_war_threshold_uses_current_pledged_pool_not_future_or_uncommitted(self):
         rt,king,prince,rival,ndlela=opening()
-        king['prominence']=101
+        king.update(prominence=101,template='ZUL_dingane')  # An escape needs a royal ruler to rebel against.
         prince['prominence']=59  # (59+25) / (197 + 55 + 84) = exactly 25%.
         ndlela['vars']['sb_court_successor_pledge_scope']=prince
         neutral=character('neutral',8,100)
@@ -354,6 +354,25 @@ class CourtCoercion(unittest.TestCase):
         prince['prominence']-=1
         rt.backing()
         self.assertTrue(rt.condition([('sb_court_can_attempt_purge','=','yes')],prince))
+
+    def test_an_organised_rival_is_safe_while_no_war_could_follow_his_escape(self):
+        def possible(change=lambda rt: None,organised=True):
+            rt,king,prince,rival,ndlela=opening()
+            king['template']='ZUL_dingane'
+            prince['prominence']=200 if organised else 0
+            change(rt);quote_confrontation(rt,prince)
+            self.assertEqual(organised,prince['vars']['sb_court_current_share_var']>=25)
+            return rt.condition([('sb_court_can_attempt_purge','=','yes')],prince)
+        changes=(('regent or commoner',lambda rt:rt.country['ruler'].pop('template')),
+                 ('republic',lambda rt:rt.country.update(laws={'law_type:law_presidential_republic'})),
+                 ('another crisis',lambda rt:rt.country['vars'].update(coup_event_active=1)),
+                 ('a dispersing movement',lambda rt:rt.country.update(movements=[{'type':'movement_sb_dynastic_test','vars':{}}])),
+                 ('an unanswered choice',lambda rt:rt.country['vars'].update(sb_court_dynastic_selection_open_var=1)))
+        self.assertTrue(possible())
+        for label,change in changes:
+            with self.subTest(label):self.assertFalse(possible(change))
+        # A rival too weak to raise a war can be killed whatever else is happening.
+        self.assertTrue(possible(changes[4][1],organised=False))
 
     def test_living_ruler_conflict_places_whole_houses_by_current_allegiance(self):
         rt,king,prince,rival,ndlela=opening()

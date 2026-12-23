@@ -77,6 +77,12 @@ reward may apply state modifiers only while the beneficiary owns those states.
 Ownership changes should update the application without awarding the reward
 again or starting an unintended expiry.
 
+Changing a country's type does not remove modifiers granted because of the old
+type. Vanilla gives Native Warbands to decentralised countries for good, so an
+uplifted chiefdom kept it. Clear it after the uplift's pact has held, because a
+refused pact turns the country back. To repair a running save, look for the
+modifier itself: older uplifts left no other mark.
+
 <a id="mod-07"></a>
 
 ## MOD-07 — Undo only changes owned by the feature

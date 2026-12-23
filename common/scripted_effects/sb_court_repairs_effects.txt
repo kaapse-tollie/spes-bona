@@ -1,0 +1,19 @@
+﻿# Country scope. One pass per court, for campaigns begun before 0.23.12. An unanswered crisis is
+# checked first; every other record waits until no accession, crisis or war holds it frozen.
+sb_court_repair_records = {
+ if = {
+  limit = { has_variable = sb_institutions_active_var NOT = { has_variable = sb_court_records_repaired_var } }
+  save_scope_as = sb_court_country
+  sb_court_withdraw_obsolete_crisis = yes
+  if = {
+   limit = { NOR = { has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_crisis_var has_variable = sb_court_dynastic_war_scope has_variable = sb_court_civil_war_var } }
+   set_variable = sb_court_records_repaired_var
+   # These princes had already declared, and lost their father's claim without regaining their own.
+   every_in_list = {
+    variable = sb_court_members
+    limit = { sb_court_member_of_country = yes has_variable = sb_court_adulthood_checked_var sb_court_stands_for_himself = yes }
+    sb_court_take_up_own_claim = yes
+   }
+  }
+ }
+}

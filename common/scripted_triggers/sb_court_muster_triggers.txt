@@ -15,7 +15,7 @@ sb_court_can_prepare_muster = {
  NOT = { has_variable = sb_court_dynastic_player_involved_var }
  NOT = { has_variable = sb_court_dynastic_ended_var }
  is_at_war = no
- OR = { var:sb_court_regular_quota_var > 0 var:sb_court_conscript_quota_var > 0 }
+ var:sb_court_regular_quota_var > 0
  NOT = {
   any_military_formation = {
    is_army = yes
@@ -61,15 +61,13 @@ sb_court_preparation_side_live = {
  }
 }
 
-# Rebuilt battalions come from two separate buildings in the pinned state.
-# Extra regulars elsewhere cannot stand in for an unstaffed temporary levy.
+# Rebuilt battalions come from the barracks in the pinned state.
 sb_court_muster_ready = {
  save_temporary_scope_as = sb_court_readiness_country
  var:sb_court_muster_state_scope ?= {
   owner = scope:sb_court_readiness_country
  }
  sb_court_staffed_regulars >= var:sb_court_regular_quota_var
- sb_court_staffed_levies >= var:sb_court_conscript_quota_var
  any_military_formation = { is_army = yes any_combat_unit = { manpower > 0 } }
  NOT = {
   any_military_formation = {

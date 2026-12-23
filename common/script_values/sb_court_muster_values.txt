@@ -12,61 +12,18 @@ sb_court_muster_civilian_workforce = {
 }
 sb_court_muster_required_workforce = {
  value = var:sb_court_regular_quota_var
- add = var:sb_court_conscript_quota_var
  multiply = 1000
  multiply = 1.2
 }
 
-# All installed land unit types have 1,000 maximum manpower. Read each service's
-# selected profession ratio, including the customary levy's 99:1 mix.
-sb_court_muster_regular_officers = {
- value = 30
- if = { limit = { scope:sb_court_force_origin.var:sb_court_regular_training_var = 2 } value = 250 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_regular_training_var = 3 } value = 50 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_regular_training_var = 4 } value = 100 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_regular_training_var = 5 } value = 150 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_regular_training_var = 6 } value = 200 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_regular_training_var = 7 } value = 250 }
-}
-sb_court_muster_levy_officers = {
- value = 30
- if = { limit = { scope:sb_court_force_origin.var:sb_court_conscript_training_var = 2 } value = 50 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_conscript_training_var = 3 } value = 100 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_conscript_training_var = 4 } value = 150 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_conscript_training_var = 5 } value = 200 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_conscript_training_var = 6 } value = 250 }
- else_if = { limit = { scope:sb_court_force_origin.var:sb_court_conscript_training_var = 7 } value = 10 }
-}
-sb_court_muster_officer_jobs = {
- value = var:sb_court_regular_quota_var
- multiply = sb_court_muster_regular_officers
- add = { value = var:sb_court_conscript_quota_var multiply = sb_court_muster_levy_officers }
-}
-sb_court_muster_soldier_jobs = {
- value = var:sb_court_regular_quota_var
- add = var:sb_court_conscript_quota_var
- multiply = 1000
- subtract = sb_court_muster_officer_jobs
-}
-sb_court_dynastic_officer_share = {
- value = sb_court_dynastic_claimant_share
- if = {
-  limit = { OR = { var:sb_court_regular_total_var > 0 var:sb_court_conscript_total_var > 0 } }
-  value = scope:sb_court_dynastic_rival_country.sb_court_muster_officer_jobs
-  divide = { value = scope:sb_court_dynastic_incumbent_country.sb_court_muster_officer_jobs add = scope:sb_court_dynastic_rival_country.sb_court_muster_officer_jobs }
- }
-}
-sb_court_dynastic_soldier_share = {
- value = sb_court_dynastic_claimant_share
- if = {
-  limit = { OR = { var:sb_court_regular_total_var > 0 var:sb_court_conscript_total_var > 0 } }
-  value = scope:sb_court_dynastic_rival_country.sb_court_muster_soldier_jobs
-  divide = { value = scope:sb_court_dynastic_incumbent_country.sb_court_muster_soldier_jobs add = scope:sb_court_dynastic_rival_country.sb_court_muster_soldier_jobs }
- }
+# Original country scope, while the split is being worked out.
+sb_court_dynastic_staff_share = {
+ value = scope:sb_court_dynastic_rival_country.var:sb_court_regular_quota_var
+ divide = var:sb_court_regular_total_var
 }
 
 # Count staffed battalions in actual armies, not levels or aggregate manpower.
-# The two quotas belong to separate buildings in the recorded muster state.
+# The quota belongs to the barracks in the recorded muster state.
 sb_court_staffed_regulars = {
  value = 0
  every_military_formation = {
@@ -80,16 +37,26 @@ sb_court_staffed_regulars = {
   }
  }
 }
-sb_court_staffed_levies = {
+
+# Country scope. Reported in the debug log for the first week of a claimant war.
+sb_court_barracks_levels = {
  value = 0
- every_military_formation = {
-  limit = { is_army = yes }
-  every_combat_unit = {
-   limit = {
-    manpower > 0
-    building ?= { is_building_type = building_sb_court_muster state = scope:sb_court_readiness_country.var:sb_court_muster_state_scope }
-   }
-   add = 1
+ every_scope_state = { every_scope_building = { limit = { is_building_type = building_barrack } add = this.level } }
+}
+sb_court_levy_levels = {
+ value = 0
+ every_scope_state = {
+  every_scope_building = {
+   limit = { OR = { is_building_type = building_conscription_center is_building_type = building_sb_court_muster } }
+   add = this.level
   }
  }
+}
+sb_court_army_units = {
+ value = 0
+ every_military_formation = { limit = { is_army = yes } every_combat_unit = { add = 1 } }
+}
+sb_court_army_men = {
+ value = 0
+ every_military_formation = { limit = { is_army = yes } every_combat_unit = { add = this.manpower } }
 }

@@ -149,6 +149,24 @@ class PopulationReturn(unittest.TestCase):
             rt.run('sb_court_resolve_dynastic_win')
             self.assertEqual(expected,(self.barracks(mainland),self.barracks(natal)))
 
+    def test_a_post_raised_to_arm_both_sides_stays_where_it_was_raised(self):
+        for original in ((0, 0), (1, 0), (0, 1)):
+            for rebels_win in (False, True):
+                with self.subTest(original, rebels_win=rebels_win):
+                    rt,king,prince,mainland,natal = self.case(mainland=100000)
+                    for state, level in zip((mainland, natal), original):
+                        state['buildings'] = [{'type':'building_barrack','level':level,'vars':{},'production_methods':{'pm_general_training'}}] if level else []
+                    reserve(rt,king,prince); answer(rt)
+                    rt.country['states'] = [mainland]
+                    _, rebels = split(rt,native_rebel_states=[natal])
+                    self.assertEqual((1, 1), (self.barracks(mainland), self.barracks(natal)))
+                    winner, loser = (rebels, rt.country) if rebels_win else (rt.country, rebels)
+                    self.merge(winner, loser, [mainland, natal])
+                    rt.scopes['target'] = loser
+                    rt.run('sb_court_restore_barracks', winner)
+                    self.assertEqual((1, 1), (self.barracks(mainland), self.barracks(natal)))
+                    self.assertNotIn('sb_court_barracks_before_var', rt.country['vars'])
+
     def test_demolished_wartime_barracks_are_not_recreated(self):
         for remaining in (0,1):
             rt, _, _, mainland, natal = self.case()

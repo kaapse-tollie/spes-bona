@@ -25,6 +25,7 @@ AI_SUPPLY = 'sb_court_dynastic_ai_supply'
 AI_MUSTER = 'sb_court_dynastic_ai_muster'
 PROVISIONS = 'sb_court_wartime_provisions'
 SUSPENSION = 'sb_court_muster_conscription_suspended'
+LEVIES = {'building_conscription_center', 'building_sb_court_muster'}
 
 
 def war_modifiers(side):
@@ -362,7 +363,7 @@ class ClaimantBehaviour(unittest.TestCase):
             self.assertEqual(1,rt.calc(VALUES['sb_court_dynastic_state_weight'],mainland))
             self.assertEqual(1,rt.calc(VALUES['sb_court_dynastic_state_weight'],natal))
 
-    def test_staff_follows_both_service_jobs_before_workplaces_are_rebuilt(self):
+    def test_staff_follows_the_barracks_before_workplaces_are_rebuilt(self):
         for weights,back_prince,native_rebels_mainland in product(((300,100),(100,300),(200,200)),(False,True),(False,True)):
             rt,king,prince,*_=court(*weights)
             mainland,natal=self.recruitment_states(rt,[(4,17),(0,0)])
@@ -380,14 +381,10 @@ class ClaimantBehaviour(unittest.TestCase):
             # Four barracks: reserve one for the weaker side, round its quota,
             # then use the exact remainder for the stronger side.
             regular=prince_country['vars']['sb_court_regular_quota_var']
-            levy=prince_country['vars']['sb_court_conscript_quota_var']
-            # 17,400 available workers / 1,200 per level allows ten levies after four regulars.
-            levy_total=10
-            soldier_share=(regular*950+levy*990)/(4*950+levy_total*990)
-            officer_share=(regular*50+levy*10)/(4*50+levy_total*10)
+            self.assertEqual(0,prince_country['vars']['sb_court_conscript_quota_var'])
             for kind,total in (('soldiers',8000),('officers',400)):
                 got=sum(p['workforce'] for st in prince_country['states'] for p in st['pops'] if p['type']==kind)
-                self.assertAlmostEqual(total*(soldier_share if kind=='soldiers' else officer_share),got,delta=2)
+                self.assertAlmostEqual(total*regular/4,got,delta=2)
                 self.assertEqual(total,sum(p['workforce'] for st in (mainland,natal) for p in st['pops'] if p['type']==kind))
             for kind,dependants in (('soldiers',25200),('officers',1200),('peasants',27000)):
                 self.assertEqual(dependants,sum(p['dependants'] for st in (mainland,natal) for p in st['pops'] if p['type']==kind))
@@ -455,9 +452,9 @@ class ClaimantBehaviour(unittest.TestCase):
             _,rebels=split(rt,native_rebel_states=[rebel])
             prince_country=rt.country if back_prince else rebels
             king_country=rebels if back_prince else rt.country
-            for country,regular,conscript in ((prince_country,2,11),(king_country,2,6)):
-                self.assertEqual(regular,sum(b['level'] for st in country['states'] for b in st['buildings'] if b['type']=='building_barrack'))
-                self.assertEqual(conscript,sum(b['level'] for st in country['states'] for b in st['buildings'] if b['type']=='building_sb_court_muster'))
+            for country in (prince_country,king_country):
+                self.assertEqual(2,sum(b['level'] for st in country['states'] for b in st['buildings'] if b['type']=='building_barrack'))
+                self.assertFalse(any(b['type'] in LEVIES for st in country['states'] for b in st['buildings']))
             changes=list(rt.demolitions)
             rt.run('sb_court_prepare_dynastic_forces');rt.run('sb_court_rebuild_dynastic_forces')
             self.assertEqual(changes,rt.demolitions)
@@ -509,25 +506,24 @@ class ClaimantBehaviour(unittest.TestCase):
         self.assertNotIn('movement_support_ruler_popularity',movement)
         self.assertIn('owner.sb_court_claimant_popularity_attraction',movement)
 
-    def test_force_quotas_conserve_separate_service_totals_and_rounding(self):
+    def test_barracks_quotas_conserve_the_total_and_leave_neither_side_empty(self):
         rt,*_=court()
-        for i,r,total in product((0,1,100,177,300),(1,100,334,900),(0,1,4,17,100)):
+        for i,r,total in product((0,1,100,177,300),(1,100,334,900),(0,1,2,4,17,100)):
             rt.country['vars'].update(sb_court_dynastic_incumbent_weight_var=i,sb_court_dynastic_rival_weight_var=r)
-            for service in ('regular','conscript'):
-                rt.country['vars']['sb_court_'+service+'_total_var']=total
-                allocated=rt.calc(VALUES['sb_court_dynastic_'+service+'_allocation'],rt.country)
-                if service=='regular' and total and i!=r:
-                    weaker=math.floor(1+(total-1)*min(i,r)/(i+r)+.5)
-                    expected=total-weaker if r>i else weaker
-                    self.assertGreaterEqual(weaker,1)
-                else: expected=math.floor(total*r/(i+r)+.5)
-                self.assertEqual(expected,allocated)
-                self.assertGreaterEqual(allocated,0);self.assertLessEqual(allocated,total)
+            rt.country['vars']['sb_court_regular_total_var']=total
+            allocated=rt.calc(VALUES['sb_court_dynastic_regular_allocation'],rt.country)
+            if total and i!=r:
+                weaker=math.floor(1+(total-1)*min(i,r)/(i+r)+.5)
+                expected=total-weaker if r>i else weaker
+                self.assertGreaterEqual(weaker,1)
+            else: expected=math.floor(total*r/(i+r)+.5)
+            self.assertEqual(expected,allocated)
+            self.assertGreaterEqual(allocated,0);self.assertLessEqual(allocated,total)
+            if total>=2: self.assertTrue(1<=allocated<total)
         # House Prominence is frozen: later political changes cannot alter the split.
         rt.country['vars'].update(sb_court_dynastic_incumbent_weight_var=177,sb_court_dynastic_rival_weight_var=334)
-        rt.country['vars'].update(sb_court_regular_total_var=4,sb_court_conscript_total_var=17)
+        rt.country['vars'].update(sb_court_regular_total_var=4)
         self.assertEqual(2,rt.calc(VALUES['sb_court_dynastic_regular_allocation'],rt.country))
-        self.assertEqual(11,rt.calc(VALUES['sb_court_dynastic_conscript_allocation'],rt.country))
 
     def test_actual_split_rebuilds_once_for_both_choices_and_geographies(self):
         def state(identity,pop,regular=0,conscript=0):
@@ -553,12 +549,11 @@ class ClaimantBehaviour(unittest.TestCase):
             _,rebels=split(rt,native_rebel_states=[rebel_state])
             prince_country=rt.country if back_prince else rebels
             king_country=rebels if back_prince else rt.country
-            for country,regular,conscript in ((prince_country,2,11),(king_country,2,6)):
+            for country in (prince_country,king_country):
                 buildings={b['type']:b for st in country['states'] for b in st['buildings']}
-                self.assertEqual(regular,buildings['building_barrack']['level'])
-                self.assertEqual(conscript,buildings['building_sb_court_muster']['level'])
+                self.assertEqual(2,buildings['building_barrack']['level'])
+                self.assertFalse(LEVIES & set(buildings))
                 self.assertEqual({'pm_general_training'},buildings['building_barrack']['production_methods'])
-                self.assertEqual({'pm_sb_customary_muster_conscription'},buildings['building_sb_court_muster']['production_methods'])
                 self.assertEqual(2,buildings['building_naval_base']['level'])
             first=list(rt.demolitions)
             rt.run('sb_court_track_dynastic_war');rt.run('sb_court_rebuild_dynastic_forces')
@@ -595,11 +590,11 @@ class ClaimantBehaviour(unittest.TestCase):
         rt.country['states']=[low,high]
         _,rebels=split(rt,native_rebel_states=[rebel])
         self.assertEqual(['building_logging_camp'],[b['type'] for b in low['buildings']])
-        for country,regular,conscript in ((rt.country,8,15),(rebels,4,5)):
+        for country,regular in ((rt.country,8),(rebels,4)):
             military={b['type']:b for st in country['states'] for b in st['buildings']
                       if b['type']!='building_logging_camp'}
             self.assertEqual(regular,military['building_barrack']['level'])
-            self.assertEqual(conscript,military['building_sb_court_muster']['level'])
+            self.assertFalse(LEVIES & set(military))
             self.assertEqual({'pm_general_training'},military['building_barrack']['production_methods'])
         self.assertEqual(6,sum(b['level'] for st in (low,high,rebel) for b in st['buildings']
                                if b['type']=='building_logging_camp'))
@@ -830,13 +825,21 @@ class ClaimantBehaviour(unittest.TestCase):
         self.assertAlmostEqual(185/596*100,cetshwayo['vars']['sb_court_pledged_share_var'])
         rt.run('sb_court_reconcile_succession')
         self.assertEqual([],rt.country.get('events',[]))
+        # 31% is not enough against the recognised heir, and neither is anything under 40%.
         rt.country['game_date']=18560701
+        cetshwayo['prominence']+=88
         rt.run('sb_court_reconcile_succession');rt.run('sb_court_reconcile_succession')
-        self.assertEqual(['sb_court_succession.004'],rt.country['events'])
+        self.assertAlmostEqual(273/684*100,cetshwayo['vars']['sb_court_pledged_share_var'])
+        self.assertEqual(['sb_court_succession.001'],rt.country['events'])
+        self.assertIs(mbuyazi,rt.country['vars']['sb_court_accession_nominee_scope'])
+        cetshwayo['prominence']+=1
+        rt.run('sb_court_answer_accession')
+        self.assertEqual(40,cetshwayo['vars']['sb_court_pledged_share_var'])
+        self.assertEqual(['sb_court_succession.001','sb_court_succession.004'],rt.country['events'])
         self.assertIs(mbuyazi,rt.country['vars']['sb_court_dynastic_nominee_scope'])
         self.assertIs(cetshwayo,rt.country['vars']['sb_court_dynastic_rival_scope'])
         self.assertEqual(248,rt.country['vars']['sb_court_dynastic_incumbent_weight_var'])
-        self.assertEqual(185,rt.country['vars']['sb_court_dynastic_rival_weight_var'])
+        self.assertEqual(274,rt.country['vars']['sb_court_dynastic_rival_weight_var'])
         self.assertTrue(rt.condition(TRIGGERS['sb_court_mpande_retirement'],rt.country))
         self.assertNotIn('sb_court_retired_var',king['vars'])
         self.assertNotIn('sb_court_dynastic_crisis_var',rt.scopes['root']['vars'])
@@ -853,12 +856,20 @@ class ClaimantBehaviour(unittest.TestCase):
         rt.scopes['sb_court_nominee']=nominee
         self.assertTrue(rt.condition(TRIGGERS['sb_court_displayed_accession_valid'],rt.country))
         self.assertFalse(rt.condition(TRIGGERS['sb_court_displayed_accession_contested'],rt.country))
-        rival['prominence']=60  # 85/285 = 29.82%, above the old 25% but below 30%.
-        rt.backing()
-        self.assertFalse(rt.condition(TRIGGERS['sb_court_displayed_accession_contested'],rt.country))
-        rival['prominence']=100
-        rt.backing()
-        self.assertTrue(rt.condition(TRIGGERS['sb_court_displayed_accession_contested'],rt.country))
+        # 38.5% and 39.9% fall short of the recognised heir's 40%; 40.1% does not.
+        for prominence,contested in ((100,False),(108,False),(109,True)):
+            rival['prominence']=prominence;rt.backing()
+            self.assertEqual(contested,rt.condition(TRIGGERS['sb_court_displayed_accession_contested'],rt.country))
+        # Without a valid recognition the ordinary 30% applies: 29.8%, then 30.1%.
+        for prominence,contested in ((60,False),(61,True)):
+            rival['prominence']=prominence
+            for heir in (None,rival):
+                rt.country['vars']['sb_court_recognized_heir_scope']=heir
+                if heir is None:rt.country['vars'].pop('sb_court_recognized_heir_scope')
+                rt.backing()
+                self.assertEqual(contested,rt.condition(TRIGGERS['sb_court_displayed_accession_contested'],rt.country))
+        rt.country['vars']['sb_court_recognized_heir_scope']=nominee
+        rival['prominence']=109;rt.backing()
         rt.run('sb_court_answer_accession');rt.run('sb_court_answer_accession')
         self.assertEqual(['sb_court_succession.001','sb_court_succession.004'],rt.country['events'])
         self.assertIs(king,rt.country['ruler'])

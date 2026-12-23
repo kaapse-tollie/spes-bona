@@ -203,7 +203,7 @@ class CourtPlaytest1830(unittest.TestCase):
 
     def test_all_incident_quotes_and_debits_share_doubled_capacity_prices(self):
         from tests.test_zulu_court_event_package import CourtDeckAndChoices
-        for card,answer,fraction in ((211,'b',.2),(214,'c',.3),(215,'b',.4)):
+        for card,answer,fraction in ((214,'c',.3),(215,'b',.4)):
             rt,*_ = CourtDeckAndChoices().deliver(card)
             price = rt.country['gold_reserves_limit'] * fraction
             self.assertEqual(price, rt.country['vars']['sb_court_episode_price_var'])
