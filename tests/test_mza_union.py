@@ -370,6 +370,9 @@ class RegionalUnion(unittest.TestCase):
                               if any(n[0] == 'traditions' and 'tradition_southern_bantu' in str(n[2]) for n in body)},
                              ROSTER)
 
+    def test_the_journal_joins_the_plain_potential_list(self):
+        self.assertEqual('je_group_foreign_affairs', field(JE, 'group'))
+
     def test_gathering_stays_open_after_the_movement_and_closes_with_the_union(self):
         for entries, done, offered in ((set(), {}, False), ({JOURNAL}, {}, True), (set(), {COMPLETED: 1}, True)):
             rt = UnionRuntime()

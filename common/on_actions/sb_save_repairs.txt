@@ -1,0 +1,18 @@
+﻿# One pass over the world for campaigns begun before 0.23.12. The Zulu court has its own
+# (sb_court_repair_records), because its records must wait for a settled throne.
+on_monthly_pulse = {
+	on_actions = { sb_on_repair_0_23_12_records }
+}
+
+sb_on_repair_0_23_12_records = {
+	trigger = { NOT = { has_global_variable = sb_0_23_12_repairs_done } }
+	effect = {
+		set_global_variable = sb_0_23_12_repairs_done
+		# Gaza is often gone by now, so repair the region rather than its former owner.
+		s:STATE_LOURENCO_MARQUES = { sb_gaza_replace_shangaan_homeland = yes }
+		every_country = {
+			limit = { any_scope_state = { is_in_geographic_region = geographic_region_africa } }
+			sb_end_native_warbands = yes
+		}
+	}
+}

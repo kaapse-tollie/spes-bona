@@ -214,7 +214,10 @@ class JournalMigrationTests(unittest.TestCase):
                 elif record['key'] == 'je_sb_transvaal_unity':
                     retained_fields = TRANSVAAL_UNITY_RETAINED_FIELDS
                 elif record['key'] == 'je_sb_sotho_tswana_nation':
-                    # Potential visibility is the sole addition to the pre-port fields.
+                    # Potential visibility and, since 0.23.12, an unthemed group that the plain list
+                    # shows are the only changes to the pre-port fields.
+                    self.assertIn(('group', '=', 'je_group_foreign_affairs'), nodes)
+                    nodes = [('group', '=', 'je_group_historical_content') if n[0] == 'group' else n for n in nodes]
                     self.assertEqual(retained_fields, digest([n for n in nodes if n[0] not in
                                      ('outcome', 'activation_description', 'is_shown_when_inactive')]))
                     retained_fields = SOTHO_TSWANA_RETAINED_FIELDS

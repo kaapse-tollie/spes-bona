@@ -185,11 +185,17 @@ class DevelopmentActions(unittest.TestCase):
             else:
                 self.assertFalse(rt.pacts)
             self.assertFalse(rt.grants)
+        warbands = {'native_conscription_3': 1, 'kept': 1}
         target = rt.neighbour('SAN2', ('san',))
-        target['reject_pact'] = True
+        target.update(reject_pact=True, modifiers=dict(warbands))
         rt.accept(UPLIFT, target)
         self.assertEqual('decentralized', target['is_country_type'])
         self.assertNotIn('overlord', target)
+        self.assertEqual(warbands, target['modifiers'])
+        target.pop('reject_pact')
+        rt.accept(UPLIFT, target)
+        self.assertIs(rt.aza, target['overlord'])
+        self.assertEqual({'kept'}, set(target['modifiers']))
 
     def test_held_uplift_revalidates_current_actor_target_and_border(self):
         for change in ('retag', 'unfounded', 'war', 'play', 'centralised', 'subject', 'lost border', 'corridor'):

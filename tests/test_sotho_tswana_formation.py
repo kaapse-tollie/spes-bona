@@ -7,12 +7,15 @@ from tests.test_v022a_culture_split import SettlerRuntime, totals
 from tests.test_v022a_flags import FlagRuntime, FORMED, NAMES
 from tests.test_v022b_pillars_1_to_3 import direct, nested
 from tests.test_v022b_union_and_federation import SettlementRuntime
-from tests.test_zulu_court_politics import definitions
+from tests.test_zulu_court_politics import definitions, with_parameters
 from tests.test_zulu_frontier_followup import block, field
 from tests.test_zulu_institutions_laws import GAME, ROOT, statements
 
 
 EFFECTS = definitions('common/scripted_effects/sb_bst_effects.txt')
+WARBANDS = {key: nodes for key, nodes in definitions('common/scripted_effects/sb_native_conscription.txt').items()
+            if key.startswith('sb_end_native_warbands')}
+TIERS = [*(f'native_conscription_{n}' for n in range(1, 13)), 'sb_native_conscription_MTB']
 TRIGGERS = definitions('common/scripted_triggers/sb_bst_triggers.txt')
 UPLIFTS = {key.removeprefix(prefix).upper(): nodes for source, prefix in (('bst', 'sb_sta_uplift_'), ('nguni', 'sb_nguni_uplift_'))
            for key, nodes in definitions(f'common/decisions/sb_{source}_decisions.txt').items()
@@ -122,6 +125,9 @@ class FormationRuntime(SettlementRuntime):
             key, _, value = node
             if key in EFFECTS:
                 self.effect(EFFECTS[key], scope, prev)
+            elif key in WARBANDS:
+                body = WARBANDS[key]
+                self.effect(with_parameters(body, value) if isinstance(value, list) else body, scope, prev)
             elif key == 'save_temporary_scope_as':
                 self.scopes[value] = scope
             elif key == 'custom_tooltip':
@@ -297,6 +303,22 @@ class NationalismTests(unittest.TestCase):
         self.assertEqual('decentralized', tsw['is_country_type'])
         self.assertEqual('unrecognized', pdi['is_country_type'])
         self.assertEqual({}, rt.relations)
+
+    def test_native_warbands_ends_with_the_uplift_and_survives_a_rejected_pact(self):
+        for tier in TIERS:
+            rt = FormationRuntime()
+            bst = rt.bst('unrecognized', 'unrecognized_power')
+            tsw = rt.client('TSW', reject_pact=True, modifiers={tier: 1, 'kept': 1})
+            pdi = rt.client('PDI', modifiers={tier: 1, 'kept': 1})
+            rt.effect(COMPLETION, bst)
+            for tag in CLIENTS:
+                self.assertEqual('taken', rt.uplift(tag))
+            self.assertEqual({tier, 'kept'}, set(tsw['modifiers']), tier)
+            self.assertEqual({'kept'}, set(pdi['modifiers']), tier)
+        if GAME:
+            native = (GAME / 'common/static_modifiers/06_conscription_modifiers.txt').read_text(encoding='utf-8-sig')
+            self.assertEqual(TIERS[:-1], [name for name, _, _ in statements('x = {\n' + native + '\n}')
+                                          if name.startswith('native_conscription_')])
 
     def test_only_mismatched_level_two_clients_change_type(self):
         for recognition, tag, old in product(PACT, CLIENTS, ANNEXABLE + OTHER_LEVEL_ONE + LEVEL_TWO):

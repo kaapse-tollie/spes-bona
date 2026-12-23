@@ -307,6 +307,8 @@ class GazaRuntime(PatchRuntime):
                 self.fervor[scope] = self.fervor[value.removesuffix('.culture_current_fervor')]
             elif key == 'add_homeland':
                 scope['homelands'].add(value)
+            elif key == 'remove_homeland':
+                scope['homelands'].remove(value)
             elif key == 'change_character_culture':
                 scope['culture'] = value
             elif key == 'every_scope_pop' and scope is self.country:
@@ -1277,7 +1279,7 @@ class ConsolidationTests(GazaTestCase):
             primary = 'cu:shangaan' if choice else 'cu:shangaan_tsonga'
             self.assertEqual(not choice, 'sb_gaza_shared_court_var' in country['vars'])
             self.assertEqual({primary}, country['primaries'])
-            self.assertEqual({'cu:shangaan', primary}, rt.refs[LM]['homelands'])
+            self.assertEqual({primary}, rt.refs[LM]['homelands'])
             self.assertEqual(34, rt.fervor[primary])
             self.assertEqual(primary, rt.founder['culture'])
             self.assertEqual('cu:shona', adviser['culture'])

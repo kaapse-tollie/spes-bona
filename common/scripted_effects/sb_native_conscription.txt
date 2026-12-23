@@ -60,3 +60,31 @@ sb_xhosa_set_native_conscription_tier_12 = {
 		}
 	}
 }
+
+# Country scope. Native Warbands belongs to decentralised peoples. Call this only once an
+# uplift has held, because a chiefdom whose pact fails goes back to being decentralised.
+sb_end_native_warbands = {
+	if = {
+		limit = { NOT = { is_country_type = decentralized } }
+		sb_end_native_warbands_tier = { TIER = native_conscription_1 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_2 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_3 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_4 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_5 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_6 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_7 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_8 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_9 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_10 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_11 }
+		sb_end_native_warbands_tier = { TIER = native_conscription_12 }
+		sb_end_native_warbands_tier = { TIER = sb_native_conscription_MTB }
+	}
+}
+
+sb_end_native_warbands_tier = {
+	if = {
+		limit = { has_modifier = $TIER$ }
+		remove_modifier = $TIER$
+	}
+}

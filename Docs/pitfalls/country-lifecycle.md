@@ -163,8 +163,14 @@ modifiers survive the tag change.
   It takes footprint land from the rest if their culture doesn't match, and removes
   any left landless. Annex the skipped ones in the handler and block formation while a
   subject you mean to spare holds footprint land.
-- The formation window has no effect preview, so `possible` must state the
-  consequences.
+- The formation window has no effect preview. State the consequences in the
+  journal that leads to the formation, where the player still sees them once it is
+  complete (Mzansi). Without a journal, keep an always-true first requirement to
+  two short lines and leave the rest to the event (Azania). DP found a longer
+  first requirement unreadable.
+- Decide whether a break-away client should hold the formation up. An uplift check
+  that looks only at decentralised countries passes the moment one wins its
+  independence.
 - `was_formed_from` reads the whole tag history. Use it instead of a founder flag.
 
 This order comes from read-only static inspection of the 1.15.3 macOS binary, not

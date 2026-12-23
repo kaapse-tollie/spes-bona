@@ -11,7 +11,8 @@ from tests.test_zulu_institutions_laws import CMF, GAME, ROOT, statements
 
 def exposed_checks(nodes, triggers, path=()):
     for key, _, value in nodes:
-        if key in ('custom_tooltip', 'hidden_trigger'):
+        # A trigger_if limit only picks which requirement is shown.
+        if key in ('custom_tooltip', 'hidden_trigger') or key == 'limit' and path[-1:] == ('trigger_if',):
             continue
         if (key.split('.')[-1] in ('has_variable', 'has_global_variable', 'container_exists')
                 or 'var:' in key or isinstance(value, str) and 'var:' in value):
@@ -38,6 +39,8 @@ class FormationTooltipTests(unittest.TestCase):
                         if isinstance(body, list):
                             triggers[name.split(':')[-1]] = body
         formations = definitions('common/country_formation/sb_formable_countries.txt')
+        formations.update(definitions('common/country_formation/sb_mza_union.txt'))
+        self.assertLessEqual({'NGN', 'STA', 'MZA', 'AZA'}, set(formations))
         for tag, formation in formations.items():
             for possible in direct(formation, 'possible'):
                 self.assertEqual([], list(exposed_checks(possible, triggers)), tag)
@@ -45,6 +48,25 @@ class FormationTooltipTests(unittest.TestCase):
             for outcome in direct(journal, 'outcome'):
                 for trigger in direct(outcome, 'trigger'):
                     self.assertEqual([], list(exposed_checks(trigger, triggers)), tag)
+
+    def test_consequences_stay_out_of_mzansi_requirements_and_short_in_azanias(self):
+        def tooltips(source, name):
+            body = definitions(f'common/scripted_triggers/{source}.txt')[name]
+            return [(field(tip, 'text'), ('always', '=', 'yes') in tip) for tip in direct(body, 'custom_tooltip')]
+        self.assertFalse([text for text, always in tooltips('sb_mza_union', 'sb_mza_can_form') if always])
+        journal = definitions('common/journal_entries/sb_mza_union.txt')['je_sb_mza_union']
+        conclusion = field(direct(journal, 'outcome')[0], 'conclusion_desc')
+        text = {line.split(':', 1)[0].strip(): line.split('"', 1)[1].rstrip('"\n') for source in ('mza_union', 'azania')
+                for line in (ROOT / f'localization/english/sb_{source}_l_english.yml').read_text(encoding='utf-8-sig').splitlines()
+                if ':0 "' in line}
+        self.assertIn('$sb_mza_union_effects_tt$', text[conclusion])
+        azania = tooltips('sb_azania_triggers', 'sb_aza_can_form')
+        self.assertEqual(['sb_aza_form_tt'], [key for key, always in azania if always])
+        self.assertLessEqual({'sb_aza_culture_tt', 'sb_aza_land_tt'}, {key for key, _ in azania})
+        lines = text['sb_aza_form_tt'].split('\\n')
+        self.assertEqual(2, len(lines))
+        self.assertLess(max(map(len, lines)), 170)
+        self.assertIn('#n 100#!', lines[1])
 
     def test_guard_follows_nested_helpers_and_stops_at_tooltip_boundaries(self):
         triggers = {

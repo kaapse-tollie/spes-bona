@@ -123,7 +123,16 @@ sb_gaza_add_5_radicals = {
 	sb_gaza_add_radicals = { VALUE = 0.05 }
 }
 
-# Keep the dynasty, heritage and homeland. The shared court also draws in Tsonga under Gaza's rule.
+# State region scope. Shangaan gives way once Machangana has the same homeland.
+sb_gaza_replace_shangaan_homeland = {
+	if = {
+		limit = { is_homeland = cu:shangaan is_homeland = cu:shangaan_tsonga }
+		remove_homeland = cu:shangaan
+	}
+}
+
+# Keep the dynasty and heritage. Machangana takes the Shangaan homeland, and the shared court
+# also draws in Tsonga under Gaza's rule.
 sb_gaza_adopt_tsonga_language = {
 	set_variable = sb_gaza_shared_court_var
 	add_primary_culture = cu:shangaan_tsonga
@@ -136,6 +145,7 @@ sb_gaza_adopt_tsonga_language = {
 			}
 			add_homeland = cu:shangaan_tsonga
 		}
+		sb_gaza_replace_shangaan_homeland = yes
 	}
 	every_scope_character = {
 		limit = { culture = cu:shangaan }

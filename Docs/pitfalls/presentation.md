@@ -162,6 +162,10 @@ A visual threshold is only one entry condition, so its explanation must name
 the relevant backing pool and preserve eligibility/cooldown qualifications.
 Native marker overlap and tooltip hit areas still need rendering verification.
 
+A journal in a themed group is drawn in that group's own box and never reaches the
+plain Potential list. Use an unthemed group, such as `je_group_foreign_affairs`,
+for a journal the player should find there.
+
 Check the full journal and the outliner separately. CMF's compact renderer reads
 the native bar definition, not SB's full-journal widget, and omits its labels.
 When replacing a two-sided balance with a 0–100 progress measure, update both

@@ -251,13 +251,32 @@ sb_nguni_reachable_by_uplift = {
 	}
 }
 
-# Founder scope and root. KwaNguni waits for every chiefdom its founder can still gather.
+# Target country scope. Nothing records which kingdom uplifted a chiefdom, so any that has
+# become a country without an overlord counts, wherever it lies.
+sb_nguni_chiefdom_broke_away = {
+	is_country_alive = yes
+	is_subject = no
+	NOT = { is_country_type = decentralized }
+}
+
+sb_nguni_chiefdom_delays_formation = {
+	OR = {
+		sb_nguni_chiefdom_broke_away = yes
+		AND = {
+			sb_nguni_uplift_outstanding = yes
+			sb_nguni_reachable_by_uplift = yes
+		}
+	}
+}
+
+# Founder scope and root. KwaNguni waits for every chiefdom its founder can still gather,
+# and for every one that has won its independence.
 sb_nguni_uplifts_resolved = {
 	NOR = {
-		c:NGI ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
-		c:XHO ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
-		c:MTB ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
-		c:MSK ?= { sb_nguni_uplift_outstanding = yes sb_nguni_reachable_by_uplift = yes }
+		c:NGI ?= { sb_nguni_chiefdom_delays_formation = yes }
+		c:XHO ?= { sb_nguni_chiefdom_delays_formation = yes }
+		c:MTB ?= { sb_nguni_chiefdom_delays_formation = yes }
+		c:MSK ?= { sb_nguni_chiefdom_delays_formation = yes }
 	}
 }
 

@@ -134,7 +134,8 @@ class NguniRuntime(FormationRuntime):
 class JournalAndFormationTests(unittest.TestCase):
     def test_journal_visibility_and_completion_follow_the_live_candidate(self):
         self.assertEqual('yes', field(field(JE, 'activation_description'), 'always'))
-        self.assertEqual('je_group_historical_content', field(JE, 'group'))
+        # A themed group draws its own box, outside the plain list of potential journals.
+        self.assertEqual('je_group_foreign_affairs', field(JE, 'group'))
         for key in ('header', 'effect_header', 'conclusion_desc'):
             self.assertTrue(field(OUTCOME, key))
         founders = field(TRIGGERS['sb_nguni_nation_available'], 'OR')
@@ -267,7 +268,7 @@ class JournalAndFormationTests(unittest.TestCase):
                 actor[busy] = True
                 self.assertFalse(rt.condition(FORM, rt.founder), (tag, busy))
                 actor[busy] = False
-            for change in (dict(alive=False), dict(is_country_type='unrecognized'), dict(overlord=rt.country_for('POR'))):
+            for change in (dict(alive=False), dict(overlord=rt.country_for('POR'))):
                 before = {k: actor.get(k) for k in change}
                 actor.update(change)
                 self.assertTrue(rt.condition(FORM, rt.founder), (tag, change))
@@ -277,6 +278,28 @@ class JournalAndFormationTests(unittest.TestCase):
             self.assertEqual('taken', rt.uplift(tag))
             actor.update(is_subject_type='subject_type_vassal', primary_cultures={'cu:nguni'}, liberty_desire=25)
             self.assertTrue(rt.condition(FORM, rt.founder), tag)
+            # Once uplifted, a chiefdom that wins its independence holds the nation up again.
+            actor.pop('overlord')
+            self.assertFalse(rt.condition(FORM, rt.founder), tag)
+            actor['alive'] = False
+            self.assertTrue(rt.condition(FORM, rt.founder), tag)
+
+    def test_an_independent_centralised_chiefdom_blocks_formation_wherever_it_lies(self):
+        for tag, kind in product(CLIENTS, ('unrecognized', 'recognized')):
+            rt = NguniRuntime()
+            rt.founder['vars'][COMPLETED] = 1
+            # No shared border, and nothing shows who uplifted it.
+            actor = rt.country_for(tag, alive=True, is_country_type=kind)
+            self.assertFalse(rt.condition(FORM, rt.founder), (tag, kind))
+            for change in (dict(overlord=rt.country_for('GBR', alive=True)), dict(alive=False),
+                           dict(is_country_type='decentralized')):
+                before = {k: actor[k] for k in change if k in actor}
+                actor.update(change)
+                self.assertTrue(rt.condition(FORM, rt.founder), (tag, kind, change))
+                for key in change:
+                    actor.pop(key)
+                actor.update(before)
+            self.assertFalse(rt.condition(FORM, rt.founder), (tag, kind))
 
     def test_a_chain_of_chiefdoms_counts_as_our_border_until_it_is_worked_through(self):
         for count in range(1, 5):
@@ -360,7 +383,7 @@ class JournalAndFormationTests(unittest.TestCase):
             actor = rt.country_for(tag, alive=True, primary_cultures={'cu:ngoni'})
             for owner in (None, other):
                 actor['overlord'] = owner
-                self.assertTrue(rt.condition(FORM, lord), tag)
+                self.assertEqual(owner is other or tag in FOUNDERS, rt.condition(FORM, lord), tag)
             actor['overlord'] = lord
             for kind in (*ANNEXABLE, *LEVEL_TWO, *OTHER_LEVEL_ONE):
                 actor['is_subject_type'] = 'subject_type_' + kind
@@ -487,7 +510,8 @@ class ClientTests(unittest.TestCase):
             rt = NguniRuntime()
             cap = rt.country_for('CAP', alive=True)
             ngi = rt.neighbour('NGI')
-            xho = rt.neighbour('XHO', ngi, reject_pact=True)
+            xho = rt.neighbour('XHO', ngi, reject_pact=True, modifiers={'native_conscription_6': 1})
+            ngi['modifiers'] = {'native_conscription_3': 1}
             xho['is_country_type'] = kind
             rt.effect(REWARD, rt.founder)
             self.assertEqual('taken', rt.uplift('NGI'))
@@ -495,6 +519,8 @@ class ClientTests(unittest.TestCase):
             expected = ['NGI', 'XHO'] if kind == 'decentralized' else ['NGI']
             self.assertEqual(expected, [tag for _, tag, _ in rt.pacts])
             self.assertEqual('unrecognized', ngi['is_country_type'])
+            self.assertFalse(ngi['modifiers'])
+            self.assertEqual({'native_conscription_6'}, set(xho['modifiers']))
             self.assertEqual(kind, xho['is_country_type'])
             self.assertNotIn('sb_xho_nguni_client_var', xho['vars'])
             self.assertEqual([], rt.refs['s:STATE_EASTERN_CAPE']['claims'])
