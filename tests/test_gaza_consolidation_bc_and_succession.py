@@ -1986,10 +1986,7 @@ class DynasticCrisisTests(GazaTestCase):
     def accession(self, preference=None, choice=0):
         rt = self.designated(preference, choice)
         g = rt.country
-        confirm = HOOKS['sb_gaza_confirm_accession']
-        self.assertTrue(rt.condition(field(confirm, 'trigger'), g))
-        rt.effect(field(confirm, 'effect'), g)
-        self.assertFalse(rt.condition(field(confirm, 'trigger'), g))
+        rt.effect(field(HOOKS['sb_gaza_confirm_accession'], 'effect'), g)
         self.assertEqual([(1, 0)], rt.succession_attempts)
         self.assertIn(SUCCESSION_JE, g['journal_entries'])
         self.assertNotIn(SUCCESSION_JE, g['inactive_journal_entries'])
@@ -2070,11 +2067,14 @@ class DynasticCrisisTests(GazaTestCase):
         g = rt.country
         g['vars'][MONTH] = 12
         rt.bars.update(dict(zip(BARS, (37, 61))))
-        # Exercise the effect even if another delivery already passed its trigger.
-        rt.effect(field(HOOKS['sb_gaza_confirm_accession'], 'effect'), g)
-        self.assertEqual([(1, 0)], rt.succession_attempts)
-        self.assertEqual(12, g['vars'][MONTH])
-        self.assertEqual([37, 61], list(rt.bars.values()))
+        # The rival may die before a second confirmation arrives. The open journal settles that itself.
+        for rival_lives in (True, False):
+            g['vars']['sb_gaza_rival_scope']['alive'] = rival_lives
+            before = g['vars'].copy()
+            rt.effect(field(HOOKS['sb_gaza_confirm_accession'], 'effect'), g)
+            self.assertEqual([(1, 0)], rt.succession_attempts)
+            self.assertEqual(before, g['vars'])
+            self.assertEqual([37, 61], list(rt.bars.values()))
 
     def test_rejected_add_rolls_back_only_the_provisional_opening(self):
         hidden = ('is_shown_when_inactive', '=', [('always', '=', 'no')])

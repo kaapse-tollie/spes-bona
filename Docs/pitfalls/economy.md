@@ -46,8 +46,10 @@ other owners of the region and eligible foreign investors. Test a Prospecting-on
 owner and a technologically advanced investor separately. A saved discovery
 count establishes how much has been found by the save date, not the date of the find.
 
-For owner-only surveys, hold the budget and its timer on a persistent state
-region. A province identifies the surveyed land through a state merger.
+For owner-only surveys, hold the budget and the timers as variables on the state
+region, which outlives every owner. Give only the timers a duration: the survey year and
+the wait for a find. A delay set on a region never runs
+([EVT-16](events.md#evt-16)). A province identifies the surveyed land through a state merger.
 Recheck its current owner on delivery. In 1.14.5 `change_resource_potential`
 reads `amount` as a literal integer. A sampled amount can be delivered with
 a counted loop of literal increments. See the [survey implementation and

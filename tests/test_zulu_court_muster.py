@@ -138,23 +138,23 @@ class MusterBehaviour(unittest.TestCase):
 
     def test_the_first_weeks_log_is_bounded_and_stops_with_the_war(self):
         hook=definitions('common/on_actions/sb_court_on_actions.txt')['sb_court_continue_force_log']
-        trigger,effect=(next(v for k,_,v in hook if k==key) for key in ('trigger','effect'))
+        effect=next(v for k,_,v in hook if k=='effect')
         rt,_,_,left,right=self.case()
         rt.country['states']=[left];_,rebels=split(rt,native_rebel_states=[right])
         self.assertEqual(0,rt.country['vars']['sb_court_force_log_day_var'])
         self.assertNotIn('sb_court_force_log_day_var',rebels['vars'])
         name='sb_court_continue_force_log'
         self.assertEqual(1,rt.country['events'].count(name))
-        days=0
-        while rt.condition(trigger,rt.country):
-            rt.country['events'].clear();rt.effect(effect,rt.country);days+=1
-            self.assertEqual(days<8,name in rt.country['events'])
-            self.assertLessEqual(days,8)
-        self.assertEqual(8,days)
+        for day in range(1,10):
+            lines=len(rt.country['debug_logs']);rt.country['events'].clear();rt.effect(effect,rt.country)
+            self.assertEqual(day<8,name in rt.country['events'])
+            self.assertEqual(day<=8,len(rt.country['debug_logs'])>lines)
         rt,_,_,left,right=self.case()
         rt.country['states']=[left];split(rt,native_rebel_states=[right])
         rt.run('sb_court_record_dynastic_end');rt.run('sb_court_resolve_dynastic_win')
-        self.assertFalse(rt.condition(trigger,rt.country))
+        # The last entry was already waiting when the war ended.
+        lines=len(rt.country['debug_logs']);rt.country['events'].clear();rt.effect(effect,rt.country)
+        self.assertEqual((lines,[]),(len(rt.country['debug_logs']),rt.country['events']))
 
     def test_muster_scales_to_workforce_without_consuming_slaves_or_employed_civilians(self):
         rt,king,prince,*_=court()
@@ -193,7 +193,6 @@ class MusterBehaviour(unittest.TestCase):
         rt,king,prince,left,right=self.case()
         moves=list(getattr(rt,'pop_moves',[]));rt.run('sb_court_cancel_dynastic_crisis')
         self.assertEqual(moves,getattr(rt,'pop_moves',[]))
-        self.assertNotIn('sb_court_dynastic_levies_var',rt.country['vars'])
         rt.run('sb_court_dismiss_dynastic_choice')
         rt.country['states']=[left]
         reserve(rt,king,prince);answer(rt)

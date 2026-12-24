@@ -43,9 +43,13 @@ class RefugeRuntime(gaza.GazaRuntime):
 
     def hook(self, name, root):
         self.scopes = {'root': root}
-        hook = HOOKS[name]
-        if self.condition(field(hook, 'trigger'), root):
-            self.effect(field(hook, 'effect'), root)
+        if self.condition(field(HOOKS[name], 'trigger'), root):
+            self.effect(field(HOOKS[name], 'effect'), root)
+
+    def recheck(self, root):
+        """The day after it was queued. The game no longer reads the trigger of a delayed on-action by then."""
+        self.scopes = {'root': root}
+        self.effect(field(HOOKS[RECHECK], 'effect'), root)
 
 
 class MaweweTests(gaza.GazaTestCase):
@@ -112,11 +116,11 @@ class MaweweTests(gaza.GazaTestCase):
                 self.assertEqual([RECEPTION], [e['id'] for e in swz['queue'] if 'id' in e])
                 if result in (2, 3):
                     self.assertIn(dict(on_action=RECHECK, days='1'), swz['queue'])
-                    rt.hook(RECHECK, swz)
+                    rt.recheck(swz)
                     self.assertEqual(700, swz['capital']['pops'][0]['total_size'])
                     rt.transfer(rt.lm, winner)
-                    rt.hook(RECHECK, swz)
-                rt.hook(RECHECK, swz)
+                    rt.recheck(swz)
+                rt.recheck(swz)
                 self.assertEqual([4900, 1470, 4000], [p['total_size'] for p in rt.lm['pops']])
                 self.assertEqual([800, 30], [p['total_size'] for p in swz['capital']['pops']])
                 self.assertEqual(2000, rt.north['pops'][0]['total_size'])
@@ -142,10 +146,21 @@ class MaweweTests(gaza.GazaTestCase):
             rt.country['ruler'] = king
             if not retains_region:
                 rt.transfer(rt.lm, rt.por)
-            rt.hook(RECHECK, swz)
-            rt.hook(RECHECK, swz)
+            rt.recheck(swz)
+            rt.recheck(swz)
             self.assertEqual(4900 if retains_region else 5000, rt.lm['pops'][0]['total_size'])
             self.assertFalse(swz['vars'])
+
+    def test_a_host_that_changed_overnight_receives_no_followers(self):
+        rt, swz, _, king = self.contest(3)
+        winner = king['owner']
+        self.settle(rt, 3, winner)
+        self.assertIn(dict(on_action=RECHECK, days='1'), swz['queue'])
+        rt.transfer(rt.lm, winner)
+        swz['id'] = 'NGI'  # It formed another country before the recheck arrived.
+        rt.recheck(swz)
+        self.assertEqual(5000, rt.lm['pops'][0]['total_size'])
+        self.assertEqual([700], [pop['total_size'] for pop in swz['capital']['pops']])
 
     def test_rejected_installation_cannot_reward_or_send_a_household(self):
         for result in (3, 8):

@@ -179,8 +179,11 @@ Outside the 17-state audit subtotal above, the 16 December 2026 Mozambique/Zambi
   [`map_data/state_regions/04_subsaharan_africa.txt`](../map_data/state_regions/04_subsaharan_africa.txt).
 - The [regional survey register](../common/scripted_effects/sb_diamond_surveys.txt)
   defines each diamond budget and technology. There is one active survey calendar
-  per region. The [mine](../common/buildings/sb_diamond_mines.txt) applies its
-  construction requirement to the local owner in split states.
+  per region, checked every month. Timed variables on the region hold the next yearly
+  survey and the wait before a find, because the game drops a delay set on a state
+  region ([EVT-16](pitfalls/events.md#evt-16)). The
+  [mine](../common/buildings/sb_diamond_mines.txt) applies its construction
+  requirement to the local owner in split states.
 - The remaining scripted technology stages live in
   [`common/scripted_effects/sb_resource_technology_gates_effects.txt`](../common/scripted_effects/sb_resource_technology_gates_effects.txt).
 - Technology acquisition, starting-technology catch-up, and later ownership changes
@@ -198,5 +201,5 @@ The executable contract is locked by
 [`tests/test_resource_rework_implementation.py`](../tests/test_resource_rework_implementation.py),
 which reconstructs every configured state value and the regional totals from the live
 state file, survey register, gate stages and Kimberley event. `tests/test_diamond_discovery.py`
-checks annual odds, territorial eligibility, delayed finds, remaining reserves,
+checks annual odds, the survey calendar, territorial eligibility, finds, remaining reserves,
 Kimberley's separate route and De Beers support. DP's fresh-game checks are pending.

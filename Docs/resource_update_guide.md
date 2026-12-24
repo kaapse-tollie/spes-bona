@@ -92,12 +92,12 @@ playtesting values; their fresh-campaign pass/fail checks are recorded there.
 
 ## Technology-gate architecture
 
-The first qualifying territorial owner starts a 365-day survey window for the
-region. Each year one qualifying state supplies its owner's discovery modifier.
-The base annual chance is 7.04%. A successful survey reports on day 0–364, after
-checking the technology of whoever then owns the surveyed province. An ineligible
-owner cancels that find and leaves the reserve intact. The next window opens on
-the original anniversary. Foreign investment rights confer no survey eligibility.
+The first qualifying territorial owner starts a yearly survey of the region, which
+goes on whoever owns it later. Each year one qualifying state supplies its owner's
+discovery modifier. The base annual chance is 7.04%. A successful survey reports at a
+monthly check before the next year's roll, after checking the technology of whoever then
+owns the surveyed province. An ineligible owner cancels that find and leaves the reserve
+intact. Foreign investment rights confer no survey eligibility.
 
 All finds expand buildable capacity for the same Diamond Mines building. In a
 split region each owner needs the regional technology to build or expand its own

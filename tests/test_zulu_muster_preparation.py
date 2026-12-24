@@ -71,8 +71,7 @@ class PreparationRuntime(reunion.DynasticReunion):
                 assert self.pending == 1
                 self.pending = 0
                 self.scopes = {'root': self.country}
-                if self.condition(field(reunion.HOOKS[CHECK], 'trigger'), self.country):
-                    self.effect(field(reunion.HOOKS[CHECK], 'effect'), self.country)
+                self.effect(field(reunion.HOOKS[CHECK], 'effect'), self.country)
 
 
 class PreparationTests(unittest.TestCase):

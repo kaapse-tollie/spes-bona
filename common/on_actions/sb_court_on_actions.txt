@@ -214,22 +214,23 @@ sb_court_recheck_reunion_play = {
 
 # Eight daily records after the split, then stop. A resolved war clears the counter.
 sb_court_continue_force_log = {
- trigger = { has_variable = sb_court_force_log_day_var }
  effect = {
-  change_variable = { name = sb_court_force_log_day_var add = 1 }
-  sb_court_log_forces = yes
   if = {
-   limit = { var:sb_court_force_log_day_var < 8 }
-   trigger_event = { on_action = sb_court_continue_force_log days = 1 }
+   limit = { has_variable = sb_court_force_log_day_var }
+   change_variable = { name = sb_court_force_log_day_var add = 1 }
+   sb_court_log_forces = yes
+   if = {
+    limit = { var:sb_court_force_log_day_var < 8 }
+    trigger_event = { on_action = sb_court_continue_force_log days = 1 }
+   }
+   else = { remove_variable = sb_court_force_log_day_var }
   }
-  else = { remove_variable = sb_court_force_log_day_var }
  }
 }
 
 # A single bounded chain on the original country. A player can take control
 # outside a diplomatic callback. Reconcile both sides even after that switch.
 sb_court_check_preparation = {
- trigger = { has_variable = sb_court_preparation_partner_scope }
  effect = {
   if = {
    limit = {

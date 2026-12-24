@@ -98,10 +98,12 @@ sb_gaza_expire_founder_protection = {
 
 # Give native accession one tick. Never restart an existing or settled JE.
 sb_gaza_confirm_accession = {
-	trigger = { NOT = { has_variable = sb_gaza_succession_rework_var } }
 	effect = {
-		if = { limit = { sb_gaza_contest_live = yes } sb_gaza_open_succession = yes }
-		else = { sb_gaza_succession_cleanup = yes }
+		if = {
+			limit = { NOT = { has_variable = sb_gaza_succession_rework_var } }
+			if = { limit = { sb_gaza_contest_live = yes } sb_gaza_open_succession = yes }
+			else = { sb_gaza_succession_cleanup = yes }
+		}
 	}
 }
 

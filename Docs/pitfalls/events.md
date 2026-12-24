@@ -254,3 +254,47 @@ also [UI-07](presentation.md#ui-07).
 saved campaign state. Recheck native activation and bar-allocation order after
 engine upgrades; static validation and Python harnesses cannot confirm live
 delivery or first-frame rendering without an in-game replay.
+
+<a id="evt-16"></a>
+
+## EVT-16 — Only a country can own a delayed event or on-action
+
+The scope that runs `trigger_event` becomes the root of the delayed script, whatever the
+root around it is. 1.15.3 checks every waiting entry once a day, before it counts down,
+and drops it unless that scope is a living country. Set on a character, a delay is
+therefore gone the next day without a word. Set on a state region, it also logs
+`Invalid owner for scope type 78`. However well the handler is written, it never runs.
+
+- Step into a country first, as Vanilla does with `owner = { trigger_event = … }` in its
+  character hooks, and save the other object as a scope.
+- If no country is sure to last until then, check a date or a timed variable from a pulse.
+  `on_monthly_pulse_character` visits the characters of living countries, except
+  decentralised ones, and not the exile pool. `on_monthly_pulse` has no root and can search
+  all characters or go through every state region. A state region can hold a timed variable,
+  and `days` accepts a range such as `{ 1 360 }`.
+- An event must meet its `trigger` twice, on the day the delay is set and again when it
+  arrives ([EVT-01](#evt-01)). An on-action's `trigger` is read only on the first of those
+  days, so put conditions that can change inside its effect.
+- Never let an on-action wait long. A save records a waiting on-action by its place in the
+  load order, and an effect added or removed anywhere before it shifts that place. After an
+  update of the game, CMF or SB, a different script can run. An event is recorded by its ID,
+  so use a hidden event for a long wait, as the Jameson Raid does. If a released version
+  let an on-action wait long, keep one with that name in the same place.
+- Nested `on_actions` are ignored in the delayed form.
+- `delay = { … }` in an on-action's `events` or `on_actions` list follows the same rules. In
+  `random_events` the game ignores it.
+
+[The delay test](../../tests/test_delayed_triggers.py) traces every delay in the mod back to
+the scope that sets it. It fails if that is not a country, if an on-action waits longer than
+a week, or if one keeps conditions in `trigger` without a reason listed there. It also
+refuses ways of setting a delay that it cannot trace.
+
+*Evidence and limits:* ARM64 inspection of 1.15.3 (`CEventBackend::AddDelayedEvent`,
+`UpdateDelayedEvents` and `UpdatePulses`, `CTriggerEventEffect::ExecuteDerived`,
+`CJominiOnActionList::ReadMember` and `ReadList`, `CJominiScriptDuration::Read`). In DP's 25
+saves all 500 waiting entries belong to a country. Gaza's two long delays were still waiting
+in June 1842 and gone by November 1843, when the save still held its record, marked dead. The
+save of June 1836 has none of the three character delays set at the start, and Vanilla's
+`paralegal_discrimination.1` fires on its pulse day despite `delay = { days = 23 }`. Vanilla
+keeps five-year timers on state regions. The scripts repaired in 0.23.14 have only been
+tested offline.

@@ -11,24 +11,21 @@ sb_saw_check_british_fallback = {
 	effect = { c:GBR = { sb_saw_queue_british_fallback = yes } }
 }
 sb_saw_deliver_british_fallback = {
-	trigger = {
-		this = c:GBR c:GBR = { is_ai = yes }
-		sb_saw_fallback_due = yes
-		scope:sb_boer_principal ?= { sb_saw_fallback_target = yes }
-	}
 	effect = {
-		c:GBR = {
-			if = {
-				limit = { is_ai = yes }
-				sb_saw_reserve_ora_defence = yes
-				sb_saw_create_british_play = yes
+		if = {
+			limit = {
+				this = c:GBR
+				is_ai = yes
+				sb_saw_fallback_due = yes
+				scope:sb_boer_principal ?= { sb_saw_fallback_target = yes }
 			}
+			sb_saw_reserve_ora_defence = yes
+			sb_saw_create_british_play = yes
 		}
 	}
 }
 
 sb_saw_verify_instant_launch = {
-	trigger = { this = c:GBR }
 	effect = {
 		sb_saw_find_launched_play = yes
 		if = {

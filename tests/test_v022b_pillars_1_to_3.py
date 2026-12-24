@@ -421,12 +421,9 @@ class RandAndRaidTests(TestCase):
                 WAR_TRIGGERS['sb_saw_fallback_due'], self.country))
             self.world.global_vars.pop(blocker, None)
         queued = field(field(WAR_EFFECTS['sb_saw_queue_british_fallback'], 'if'), 'limit')
-        delivery = WAR_HOOKS['sb_saw_deliver_british_fallback']
-        delivered = field(delivery, 'trigger')
-        for guard in (queued, delivered):
-            self.assertEqual('yes', field(field(guard, 'c:GBR'), 'is_ai'))
-        self.assertEqual('c:GBR', field(delivered, 'this'))
-        self.assertEqual('yes', field(field(field(field(field(delivery, 'effect'), 'c:GBR'), 'if'), 'limit'), 'is_ai'))
+        self.assertEqual('yes', field(field(queued, 'c:GBR'), 'is_ai'))
+        delivered = field(field(field(WAR_HOOKS['sb_saw_deliver_british_fallback'], 'effect'), 'if'), 'limit')
+        self.assertEqual(('c:GBR', 'yes'), (field(delivered, 'this'), field(delivered, 'is_ai')))
         self.assertIn('yes', nested(WAR_EFFECTS['sb_saw_launch_instant_war'], 'sb_saw_create_british_play'))
         launch = WAR_EFFECTS['sb_saw_create_british_play']
         self.world.scopes['sb_boer_principal'] = self.country

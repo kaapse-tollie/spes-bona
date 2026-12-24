@@ -49,6 +49,11 @@ early route on future rolls. Existing discovered levels persist in the save.
 
 ### Owner-only surveys
 
+**Correction, 24 December 2026:** the yearly renewal and the delayed report described here
+never ran, because the game drops a delay set on a state region
+([EVT-16](../pitfalls/events.md#evt-16)). Since 0.23.14 a monthly check reads timers on the
+region instead.
+
 DP subsequently excluded foreign investors from discovery. For new campaigns,
 eight permanent state regions each hold their original hidden budget. Their
 first qualifying territorial owner starts a rolling 365-day calendar. In a

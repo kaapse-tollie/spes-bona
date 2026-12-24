@@ -403,6 +403,8 @@ class WarWorld(SawRoutingRuntime):
             elif key in ('is_player', 'is_ai', 'sb_uitlander_country_eligible', 'sb_has_boer_or_afrikaner_primary'):
                 default = scope['id'] in ('TRN', 'ORA', 'NRP') and key.startswith('sb_')
                 ok = scope.get(key, default) == (value == 'yes')
+            elif key == 'sb_uitlander_franchise_settled':
+                ok = scope.get(key, False) == (value == 'yes')
             elif key == 'is_in_same_power_bloc':
                 ok = scope.get('bloc') == value
             elif key == 'is_subject_of':
@@ -552,10 +554,29 @@ class WarReviewTests(TestCase):
             else:
                 delivery = field(WAR_HOOKS['sb_saw_deliver_british_fallback'], 'effect')
                 w.tags['GBR']['is_ai'] = True
+                w.global_vars['sb_rand_discovery_date'] = 1
                 w.effect(delivery, w.tags['GBR'])
             self.assertEqual(1, len(w.treaty_attempts))
             self.assertIn(w.tags['ORA'], w.play['defenders'])
             self.assertEqual(instant, w.play.get('is_war', False))
+
+    def test_a_waiting_fallback_is_dropped_when_something_changed_overnight(self):
+        delivery = field(WAR_HOOKS['sb_saw_deliver_british_fallback'], 'effect')
+        for change in (None, 'raid', 'war', 'player', 'dispute', 'bloc'):
+            with self.subTest(change=change):
+                w = WarWorld()
+                britain, target = w.tags['GBR'], w.tags['TRN']
+                britain['is_ai'] = change != 'player'
+                w.global_vars['sb_rand_discovery_date'] = 1
+                if change in ('raid', 'war'):
+                    w.global_vars[{'raid': 'sb_jameson_sponsor', 'war': 'sb_saw_started'}[change]] = britain
+                elif change == 'dispute':
+                    target['opponents'].add('GBR')
+                elif change == 'bloc':
+                    target['bloc'] = 'c:GBR'
+                w.effect(delivery, britain)
+                self.assertEqual(int(change is None), w.trace.count(('create', 'dp_sb_south_african_war')))
+                self.assertEqual(int(change is None), len(w.treaty_attempts))
 
     def test_initial_and_retry_play_configure_then_escalate_exactly_once(self):
         for refused in (False, True):

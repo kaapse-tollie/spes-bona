@@ -477,11 +477,13 @@ sb_on_ai_history_membership_changed = {
 }
 
 sb_on_ai_history_recheck = {
-	trigger = { scope:sb_ai_history_recheck_play ?= { has_variable = sb_ai_history_recheck_pending_var } }
 	effect = {
-		scope:sb_ai_history_recheck_play = {
-			remove_variable = sb_ai_history_recheck_pending_var
-			sb_check_ai_history_membership = yes
+		scope:sb_ai_history_recheck_play ?= {
+			if = {
+				limit = { has_variable = sb_ai_history_recheck_pending_var }
+				remove_variable = sb_ai_history_recheck_pending_var
+				sb_check_ai_history_membership = yes
+			}
 		}
 	}
 }

@@ -102,10 +102,17 @@ class RegionalAssistanceTests(unittest.TestCase):
         self.assertEqual([dict(on_action='sb_on_ai_history_recheck', days='1')], ora['callbacks'])
         callback = fields(actions[ora['callbacks'][0]['on_action']])
         rt.play['war']['participants'].append(rt.player)
+        # A play that ended overnight withdraws the request, or no longer exists.
+        self.assertEqual([('scope:sb_ai_history_recheck_play', '?=')], [node[:2] for node in callback['effect']])
+        pending = 'sb_ai_history_recheck_pending_var'
+        self.assertIn(pending, rt.play['vars'])
+        for scopes in (dict(root=ora), dict(root=ora, sb_ai_history_recheck_play=dict(rt.play, vars={}))):
+            rt.scopes = dict(scopes)
+            rt.effect(callback['effect'], ora)
+            self.assertFalse(scopes.get('sb_ai_history_recheck_play', rt.scopes).get('vars'))
         rt.scopes = dict(root=ora, sb_ai_history_recheck_play=rt.play)
-        self.assertTrue(rt.condition(callback['trigger'], ora))
         rt.effect(callback['effect'], ora)
-        self.assertFalse(rt.condition(callback['trigger'], ora))
+        self.assertNotIn(pending, rt.play['vars'])
         self.assertIn(INVOLVED, rt.play['vars'])
         self.assertNotIn(train, rt.play['vars'])
         rt.play['war']['participants'].remove(rt.player)
