@@ -150,13 +150,35 @@ sb_court_ensure_roster = {
   limit = { NOT = { has_variable = sb_court_reign_initialized_var } }
   set_variable = sb_court_reign_initialized_var
   ruler ?= { scope:sb_court_country = { set_variable = { name = sb_court_incumbent_scope value = prev } } }
-  heir ?= { scope:sb_court_country = { set_variable = { name = sb_court_recognized_heir_scope value = prev } } }
+  heir ?= {
+   if = { limit = { NOT = { has_variable = sb_court_registered_var } } sb_court_register_character = { FOLLOWING = 0 ALIGNMENT = 1 ENDORSEMENT = 0 } }
+   scope:sb_court_country = { set_variable = { name = sb_court_recognized_heir_scope value = prev } }
+  }
  }
  sb_court_register_expanded_cast = yes
  sb_court_register_unpledged_cast = yes
  sb_court_update_heir_blocker = yes
  sb_court_refresh_royal_claimant = yes
 
+}
+# Character scope. The standing of a recognised heir ends with the recognition, on leaving the
+# court or on taking the throne. A child who reigns under a regent has already taken it.
+sb_court_sync_recognised_heir = {
+ if = {
+  limit = {
+   is_character_alive = yes
+   is_ruler_of_own_country = no
+   is_in_exile_pool = no
+   owner ?= scope:sb_court_country
+   scope:sb_court_country = {
+    has_variable = sb_institutions_active_var
+    var:sb_court_recognized_heir_scope ?= prev
+    NOT = { var:sb_court_minor_sovereign_scope ?= prev }
+   }
+  }
+  if = { limit = { NOT = { has_modifier = sb_court_recognised_heir } } add_modifier = sb_court_recognised_heir }
+ }
+ else_if = { limit = { has_modifier = sb_court_recognised_heir } remove_modifier = sb_court_recognised_heir }
 }
 # One head speaks for the combined prominence of each house; unaffiliated adults speak for themselves.
 sb_court_calculate_backing = {
@@ -182,6 +204,7 @@ sb_court_calculate_backing = {
    set_variable = { name = sb_court_attraction_weight_var value = 0 }
    sb_court_enforce_alignment_eligibility = yes
    if = { limit = { sb_court_adult_member = yes } sb_court_sync_allegiance_traits = yes }
+   sb_court_sync_recognised_heir = yes
   }
   every_in_list = {
    variable = sb_court_members

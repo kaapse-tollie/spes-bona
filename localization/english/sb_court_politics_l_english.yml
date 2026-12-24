@@ -18,10 +18,10 @@
  Ntuli:0 "Ntuli"
  Mdlalose:0 "Mdlalose"
  sb_court_recognize_successor_button:0 "Recognise a Successor"
- sb_court_recognize_successor_button_desc:0 "Choose a living royal claimant to recognise as [concept_heir]. This costs #n 25#! Prerogative for the reigning branch and #n 75#! for a claimant from any other branch. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise."
+ sb_court_recognize_successor_button_desc:0 "Choose a living royal claimant to recognise as [concept_heir]. This costs #n 25#! Prerogative for the reigning branch and #n 75#! for a claimant from any other branch. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise. $sb_court_recognised_heir_tt$"
  sb_court_accommodation_button:0 "Negotiate an Accommodation"
  sb_court_accommodation_button_desc:0 "Spend 25 Prerogative to seek the opposing leadership’s acceptance of the current constitutional settlement."
- sb_court_recognize_successor_tt:0 "Spend #n 25#! Prerogative and recognise the selected candidate as [concept_heir]. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise."
+ sb_court_recognize_successor_tt:0 "Spend #n 25#! Prerogative and recognise the selected candidate as [concept_heir]. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise. $sb_court_recognised_heir_tt$"
  sb_court_patronage_cost_tt:0 "Cost: #bold @money![SCOPE.sCountry('sb_court_country').MakeScope.Var('sb_court_offer_price_var').GetValue|0]#! · [concept_gold_reserves]: @money![SCOPE.sCountry('sb_court_country').GetGoldReserves|0]"
  sb_court_patronage_backing_tt:0 "[SCOPE.sCharacter('sb_court_actor').GetFullName] pledges personal co-operation to [SCOPE.sCharacter('sb_court_quote_ruler').GetFullName] (#v [SCOPE.sCharacter('sb_court_actor').MakeScope.Var('sb_court_represented_weight_var').GetValue|1]#! [concept_prominence]). Constitutional alignment and future succession pledges remain unchanged."
  sb_court_politics_004_offer_tt:0 "Spend 25 Prerogative to seek an accommodation. A royal claimant accepting chiefly rule also renounces the conflicting claim."
@@ -106,8 +106,8 @@
  movement_sb_dynastic_test_name:0 "Dynastic Rivalry"
  sb_court_dynastic_ai_supply:0 "Civil War Provisioning"
  sb_court_introduce_heir_button:0 "Present a Son"
- sb_court_introduce_heir_button_desc:0 "Present a newborn son and recognise him as [concept_heir]. Available once per reign at a cost of #n 50#! Prerogative. Roughly half the [concept_prominence] of your present supporters will pledge to him for the next succession without abandoning you; existing succession promises are preserved."
- sb_court_introduce_heir_tt:0 "Spend #n 50#! Prerogative to present a newborn son and recognise him as [concept_heir]. Roughly half the [concept_prominence] of your present supporters will pledge to him for the next succession, without abandoning you. Supporters already pledged to another prince keep their promise."
+ sb_court_introduce_heir_button_desc:0 "Present a newborn son and recognise him as [concept_heir]. Available once per reign at a cost of #n 50#! Prerogative. Roughly half the [concept_prominence] of your present supporters will pledge to him for the next succession without abandoning you; existing succession promises are preserved. $sb_court_recognised_heir_tt$"
+ sb_court_introduce_heir_tt:0 "Spend #n 50#! Prerogative to present a newborn son and recognise him as [concept_heir]. Roughly half the [concept_prominence] of your present supporters will pledge to him for the next succession, without abandoning you. Supporters already pledged to another prince keep their promise. $sb_court_recognised_heir_tt$"
  sb_court_window_incumbent:0 "Incumbent: #v [JournalEntry.GetCountry.GetRuler.GetFullName]#!"
  sb_court_heir_named:0 "Recognised heir: #v [JournalEntry.GetCountry.MakeScope.Var('sb_court_recognized_heir_scope').GetCharacter.GetFullName]#!"
  sb_court_regency_named:0 "Minor sovereign: #v [JournalEntry.GetCountry.MakeScope.Var('sb_court_minor_sovereign_scope').GetCharacter.GetFullName]#! · Regent: [JournalEntry.GetCountry.GetRuler.GetFullName]"
@@ -243,7 +243,7 @@
  sb_chiefs_roster_councillor_summary:0 "Unaffiliated councillor · [concept_prominence] #v [Character.GetProminence|1]#!\n[Character.GetCustom('sb_chiefs_movement_support')]"
 
  # TO REVIEW (non-event/JE keys)
- sb_court_recognize_branch_tt:0 "Spend #n 75#! Prerogative, because this candidate belongs to another royal branch, and recognise them as [concept_heir]. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise."
+ sb_court_recognize_branch_tt:0 "Spend #n 75#! Prerogative, because this candidate belongs to another royal branch, and recognise them as [concept_heir]. Up to about half the [concept_prominence] that backs you directly will also pledge to them for the next succession, without abandoning you. Whole houses pledge together. Houses that reach you through a son, or are already promised to another prince, keep their promise. $sb_court_recognised_heir_tt$"
  sb_court_recognition_price_tt:0 "We can afford to recognise at least one claimant: #v 25#! Prerogative for the reigning branch, #v 75#! for any other."
  sb_court_roster_carried_incumbent:0 "Allegiance: [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName], who backs [Character.MakeScope.Var('sb_court_home_scope').GetCountry.GetRuler.GetFullName]"
  sb_court_roster_carried_claimant:0 "Allegiance: [Character.MakeScope.Var('sb_court_carried_by_scope').GetCharacter.GetFullName], who backs [Character.MakeScope.Var('sb_court_carried_to_scope').GetCharacter.GetFullName]"
@@ -262,3 +262,7 @@
  notification_sb_court_succession_settled_name:0 "The Succession Settled"
  notification_sb_court_succession_settled_desc:0 "[SCOPE.sCharacter('sb_court_successor').GetFullName] takes the throne without a civil war. [SCOPE.sCharacter('sb_court_actor').GetFullName] keeps [SCOPE.sCharacter('sb_court_actor').GetHerHis] claim and supporters, and may still challenge the new reign."
  notification_sb_court_succession_settled_tooltip:0 "#header $notification_sb_court_succession_settled_name$#!\n$TOOLTIP_DELIMITER$\n$notification_sb_court_succession_settled_desc$"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_court_recognised_heir:0 "Recognised Heir"
+ sb_court_recognised_heir_tt:0 "While recognised, the heir has #p +20#! [concept_popularity]."

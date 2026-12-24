@@ -150,9 +150,9 @@ class CompatibilityTests(unittest.TestCase):
         self.assertIn("set_sps_dominant_party_effect", find_object(events, "single_party_state.8"))
 
     def test_customary_levies_enable_protected_recruitment_and_preserve_authored_caps(self):
-        for file, name, rate, barracks, peasant_only in (
-            ("03_sb_amabutho_system.txt", "law_sb_amabutho_system", "0.30", "25", True),
-            ("04_sb_chiefly_levy.txt", "law_sb_chiefly_levy", "0.60", "5", True),
+        for file, name, rate, barracks, conscripts, peasant_only in (
+            ("03_sb_amabutho_system.txt", "law_sb_amabutho_system", "0.30", "25", "25", True),
+            ("04_sb_chiefly_levy.txt", "law_sb_chiefly_levy", "0.60", "10", "20", True),
         ):
             with self.subTest(law=name):
                 law = find_object(read(ROOT, "common/laws/" + file), name)
@@ -160,7 +160,7 @@ class CompatibilityTests(unittest.TestCase):
                 self.assertIn("parent = law_peasant_levies", law)
                 self.assertEqual("yes", fields["country_can_conscript_protected_subsistence_employment_bool"])
                 self.assertEqual(peasant_only, fields.get("country_can_only_conscript_peasants_bool") == "yes")
-                self.assertEqual((rate, barracks, "25"), (fields["state_conscription_rate_add"],
+                self.assertEqual((rate, barracks, conscripts), (fields["state_conscription_rate_add"],
                                  fields["state_building_barrack_max_level_add"],
                                  fields["state_building_conscription_center_max_level_add"]))
 

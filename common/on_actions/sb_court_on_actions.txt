@@ -56,6 +56,8 @@ sb_court_on_ruler_selected = {
       set_variable = { name = sb_prerogative_last_change_var value = 0 }
      }
      if = { limit = { NOT = { has_law = law_type:law_sb_federated_chiefdoms } } set_variable = { name = sb_court_incumbent_scope value = ruler } }
+     # The game can crown an heir while the old king still lives. He is nobody's heir from then on.
+     if = { limit = { var:sb_court_recognized_heir_scope ?= ruler } remove_variable = sb_court_recognized_heir_scope }
      sb_court_end_interregnum = yes
      remove_variable = sb_court_privileges_this_reign_var
      if = { limit = { ruler = { has_template = ZUL_mbuyazi_heir } } set_global_variable = sb_zulu_mbuyazi_succession_global_var }
@@ -77,6 +79,18 @@ sb_court_on_character_death = {
     sb_chiefs_check_house_extinction = yes
    }
    var:sb_court_home_scope ?= {
+    # A king who dies with a war choice still open can no longer fight over his throne. The choice
+    # goes with him, and his death opens a succession below like any other.
+    if = {
+     limit = {
+      has_variable = sb_court_dynastic_crisis_var
+      NOT = { has_variable = sb_court_dynastic_war_scope }
+      var:sb_court_incumbent_scope ?= scope:sb_court_deceased
+      OR = { var:sb_court_dynastic_nominee_scope ?= scope:sb_court_deceased var:sb_court_dynastic_rival_scope ?= scope:sb_court_deceased }
+     }
+     save_scope_as = sb_court_country
+     sb_court_cancel_dynastic_crisis = yes
+    }
     if = {
      limit = { has_variable = sb_institutions_active_var sb_court_has_royal_law = yes var:sb_court_incumbent_scope ?= scope:sb_court_deceased NOT = { has_variable = sb_court_regent_scope } NOT = { has_variable = sb_court_dynastic_crisis_var } NOT = { has_variable = sb_court_selecting_head_var } }
      scope:sb_court_deceased = { save_scope_as = sb_court_outgoing }
@@ -100,11 +114,17 @@ sb_court_on_character_death = {
      limit = { has_variable = sb_institutions_active_var OR = { ruler ?= scope:sb_court_deceased var:sb_court_incumbent_scope ?= scope:sb_court_deceased } }
      sb_court_mark_fathers_reign_ended = { FATHER = scope:sb_court_deceased }
     }
-    # Sons of a claimant stand for themselves at once, in the frozen record of a war too.
+    # Sons of a claimant stand for themselves at once, in the record kept while an accession waits
+    # and in the frozen record of a war too.
     every_in_list = {
      variable = sb_court_members
      limit = { sb_court_filial_prince = yes sb_court_royal_candidate = yes NOT = { this = scope:sb_court_deceased } sb_court_son_of = { FATHER = scope:sb_court_deceased } }
      if = { limit = { var:sb_court_claimant_scope ?= scope:sb_court_deceased } sb_court_take_up_own_claim = yes }
+     if = {
+      limit = { var:sb_court_provisional_claimant_scope ?= scope:sb_court_deceased }
+      set_variable = { name = sb_court_provisional_endorsement_var value = -1 }
+      set_variable = { name = sb_court_provisional_claimant_scope value = this }
+     }
      if = {
       limit = { var:sb_court_dynastic_saved_claimant_scope ?= scope:sb_court_deceased }
       set_variable = { name = sb_court_dynastic_saved_endorsement_var value = -1 }
@@ -114,7 +134,15 @@ sb_court_on_character_death = {
       scope:sb_court_country = {
        every_in_list = {
         variable = sb_court_members
-        limit = { var:sb_court_dynastic_saved_endorsement_var ?= 0 var:sb_court_dynastic_saved_successor_pledge_scope ?= scope:sb_court_bereaved_son }
+        limit = {
+         var:sb_court_dynastic_saved_endorsement_var ?= 0
+         var:sb_court_dynastic_saved_successor_pledge_scope ?= scope:sb_court_bereaved_son
+         # The war may have left the claimant and the king this chief deserted on different sides.
+         NOR = {
+          var:sb_court_breached_by_scope ?= scope:sb_court_country.var:sb_court_dynastic_nominee_scope
+          var:sb_court_breached_by_scope ?= scope:sb_court_country.var:sb_court_dynastic_rival_scope
+         }
+        }
         set_variable = { name = sb_court_dynastic_saved_endorsement_var value = -1 }
         set_variable = { name = sb_court_dynastic_saved_claimant_scope value = scope:sb_court_bereaved_son }
        }

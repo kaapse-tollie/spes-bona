@@ -1,13 +1,14 @@
 ﻿# A bounded annual snapshot: no monthly probability reuse or ordering cascade.
 # Current and future records roll independently. Civil-war/accession commitments are reserved.
+# The gathering meets in January, which is month 0.
 sb_court_annual_allegiances = {
  save_scope_as = sb_court_country
  if = {
   limit = {
-   has_variable = sb_institutions_active_var exists = ruler month = 1 game_date >= 1837.1.1
-   NOR = { has_variable = sb_court_annual_checked_var has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_war_scope has_variable = sb_court_civil_war_var has_variable = sb_court_dynastic_crisis_var }
+   has_variable = sb_institutions_active_var exists = ruler month = 0 game_date >= 1837.1.1
+   NOR = { has_variable = sb_court_first_fruits_held_var has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_war_scope has_variable = sb_court_civil_war_var has_variable = sb_court_dynastic_crisis_var }
   }
-  set_variable = { name = sb_court_annual_checked_var months = 11 }
+  set_variable = { name = sb_court_first_fruits_held_var months = 11 }
   sb_court_annual_alignment = yes
   clear_variable_list = sb_court_current_patrons
   clear_variable_list = sb_court_future_patrons

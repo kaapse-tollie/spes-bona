@@ -26,7 +26,7 @@ class EventRuntime(ReworkRuntime):
         super().__init__(members)
         self.preview=False
         self.rng=random.Random(47); self.rolls=[]; self.choices=[]
-        self.country.update(month=1,game_date=18370101,year=1837,gold_reserves_limit=100000,gold_reserves=200000,is_player=True)
+        self.country.update(month=0,game_date=18370101,year=1837,gold_reserves_limit=100000,gold_reserves=200000,is_player=True)
         self.country['laws']={'law_type:law_monarchy','law_type:law_autocracy'}
         self.country['journals']={'je_sb_adopt_firearms'}
         self.scopes['sb_court_country']=self.country
@@ -279,9 +279,9 @@ class AnnualTransitions(unittest.TestCase):
         self.assertEqual([],rt.country.get('events',[]))
         self.assertEqual([],rt.country['sb_court_annual_current_changes'])
         self.assertEqual([],rt.country['sb_court_annual_future_changes'])
-        self.assertIn('sb_court_annual_checked_var',rt.country['vars'])
+        self.assertIn('sb_court_first_fruits_held_var',rt.country['vars'])
         rt.country.update(year=1838,game_date=18380101)
-        rt.country['vars'].pop('sb_court_annual_checked_var')
+        rt.country['vars'].pop('sb_court_first_fruits_held_var')
         rt.rolls=[0]*200
         rt.effect(EFFECTS['sb_court_annual_allegiances'],rt.country)
         self.assertEqual(['sb_zulu_court.200'],rt.country['events'])
@@ -305,7 +305,7 @@ class AnnualTransitions(unittest.TestCase):
         self.assertTrue(all(c['vars']['sb_court_endorsement_var']==0 for c in chiefs))
         self.assertTrue(all('sb_court_successor_pledge_scope' not in c['vars'] for c in chiefs))
         for marker in ['sb_court_accession_open_var','sb_court_dynastic_war_scope','sb_court_civil_war_var']:
-            rt.country['vars'].pop('sb_court_annual_checked_var',None);rt.country['vars'][marker]=1
+            rt.country['vars'].pop('sb_court_first_fruits_held_var',None);rt.country['vars'][marker]=1
             before=len(rt.choices);rt.effect(EFFECTS['sb_court_annual_allegiances'],rt.country)
             self.assertEqual(before,len(rt.choices));rt.country['vars'].pop(marker)
     def test_voluntary_future_departure_ends_only_that_promise(self):

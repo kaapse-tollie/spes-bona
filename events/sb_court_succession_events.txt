@@ -109,12 +109,13 @@ sb_court_succession.004 = { # TO REVIEW
  icon = "gfx/interface/icons/event_icons/event_portrait.dds"
  duration = 3
  trigger = { sb_court_dynastic_pair_valid = yes }
- # Close only when the record behind this window is gone; a reserved crisis still needs its answer.
+ # Close once the record behind this window is gone, or the game has forgotten a contender who
+ # died; a reserved crisis still needs its answer.
  cancellation_trigger = {
-  exists = scope:sb_court_nominee
-  exists = scope:sb_court_rival
   NOT = {
    AND = {
+    exists = scope:sb_court_nominee
+    exists = scope:sb_court_rival
     has_variable = sb_court_dynastic_crisis_var
     var:sb_court_dynastic_nominee_scope ?= scope:sb_court_nominee
     var:sb_court_dynastic_rival_scope ?= scope:sb_court_rival

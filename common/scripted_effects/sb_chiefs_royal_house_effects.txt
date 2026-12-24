@@ -14,6 +14,7 @@ sb_chiefs_move_character = {
  if = { limit = { has_modifier = in_exile_modifier } free_from_exile_effect = yes }
 }
 sb_chiefs_leave_court = {
+ if = { limit = { has_modifier = sb_court_recognised_heir } remove_modifier = sb_court_recognised_heir }
  if = { limit = { has_role_of_type = heir } remove_character_role = heir }
  if = { limit = { is_ruler_of_own_country = yes } exile_character = yes }
  if = { limit = { exists = commander_military_formation } unassign_from_formation = yes }

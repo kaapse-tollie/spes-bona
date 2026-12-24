@@ -477,7 +477,7 @@ class DistantBrotherTests(unittest.TestCase):
         source = (ROOT/'common/scripted_effects/sb_court_later_princes_effects.txt').read_text(encoding='utf-8-sig')
         yearly = str(EFFECTS['sb_court_distant_brother_yearly'])
         self.assertIn("('chance', '=', '10')", yearly)
-        self.assertIn("('month', '=', '1')", yearly)
+        self.assertIn("('month', '=', '0')", yearly)  # January
         self.assertIn("('months', '=', '11')", yearly)
         self.assertIn('sb_court_succession.008', yearly)
         self.assertRegex(source, r'sb_court_register_character = \{ FOLLOWING = 0 ALIGNMENT = 1 ENDORSEMENT = -1 \}\s+'

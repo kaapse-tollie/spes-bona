@@ -39,8 +39,8 @@ sb_court_declare_mthonga = {
 # A court whose last grown claimant has gone draws out a half-brother, at a yearly one in ten.
 sb_court_distant_brother_yearly = {
  if = {
-  limit = { month = 1 NOT = { has_variable = sb_court_distant_brother_checked_var } sb_court_lacks_grown_claimant = yes }
-  set_variable = { name = sb_court_distant_brother_checked_var months = 11 }
+  limit = { month = 0 NOT = { has_variable = sb_court_distant_brother_sought_var } sb_court_lacks_grown_claimant = yes }
+  set_variable = { name = sb_court_distant_brother_sought_var months = 11 }
   random = {
    chance = 10
    trigger_event = { id = sb_court_succession.008 popup = yes }

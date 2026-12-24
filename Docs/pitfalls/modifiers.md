@@ -20,6 +20,11 @@ expiry is established, and define precedence when success and expiry coincide.
 Date comparisons use `game_date`; the plausible-looking `current_date` was
 rejected by the target validator.
 
+The `month` trigger counts from zero, so January is `month = 0`, as Vanilla's month
+names show (`common/customizable_localization/ip4_custom_loc.txt`). First Fruits
+used `month = 1` and gathered every February until 0.23.13. Its test harness also
+counted January as 1, so the test agreed with the mistake.
+
 A duration parsing and appearing in a save does not establish that its holder
 participates in native expiry. In the [1.15.1 container investigation](../compatibility/chiefdoms_playtest_2026_11_14.md#review-clock),
 two script-container counters stayed unchanged across 120 days while country

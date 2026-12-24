@@ -71,6 +71,7 @@ sb_court_reconcile_sons = {
 
 # Character scope, in the court of scope:sb_court_country. The houses promised to a prince
 # served his father only through him, so they stay with the son when he stands for himself.
+# A chief who left when this ruler abolished the Council served nobody, and still does.
 sb_court_take_up_own_claim = {
  save_scope_as = sb_court_claiming_son
  scope:sb_court_country = {
@@ -80,6 +81,7 @@ sb_court_take_up_own_claim = {
     sb_court_member_of_country = yes
     var:sb_court_endorsement_var ?= 0
     var:sb_court_successor_pledge_scope ?= scope:sb_court_claiming_son
+    NOT = { var:sb_court_breached_by_scope ?= scope:sb_court_country.ruler }
    }
    set_variable = { name = sb_court_endorsement_var value = -1 }
    set_variable = { name = sb_court_claimant_scope value = scope:sb_court_claiming_son }

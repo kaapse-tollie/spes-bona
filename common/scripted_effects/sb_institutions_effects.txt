@@ -132,10 +132,10 @@ sb_institutions_monthly_update = {
   # Partition recruitment continues after institutional exit; royal succession does not.
   if = {
    limit = {
-    month = 1 game_date >= 1837.1.1
-    NOR = { has_variable = sb_court_annual_checked_var has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_war_scope has_variable = sb_court_civil_war_var has_variable = sb_court_dynastic_crisis_var }
+    month = 0 game_date >= 1837.1.1
+    NOR = { has_variable = sb_court_first_fruits_held_var has_variable = sb_court_accession_open_var has_variable = sb_court_dynastic_war_scope has_variable = sb_court_civil_war_var has_variable = sb_court_dynastic_crisis_var }
    }
-   set_variable = { name = sb_court_annual_checked_var months = 11 }
+   set_variable = { name = sb_court_first_fruits_held_var months = 11 }
    sb_court_annual_alignment = yes
    sb_court_report_annual_gathering = yes
   }

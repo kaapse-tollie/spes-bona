@@ -1623,3 +1623,12 @@ New or changed general text awaiting DP review:
 | `localization/english/sb_zulu_court_l_english.yml` | `sb_court_annual_royal_joined_tt` | First Fruits report: houses that joined a movement this year |
 | `localization/english/sb_zulu_court_l_english.yml` | `sb_court_annual_chiefly_joined_tt` | First Fruits report: houses that joined a movement this year |
 | `localization/english/sb_institutions_l_english.yml` | `sb_prerogative_target_council_line` | Prerogative breakdown: the Chiefly Council bonus |
+
+## Version 0.23.13 — 23 December 2026
+
+New or changed general text awaiting DP review:
+
+| File | Key | Notes |
+|---|---|---|
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognised_heir` | Popularity of a recognised heir to the Zulu throne |
+| `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognised_heir_tt` | Popularity of a recognised heir to the Zulu throne |
