@@ -156,3 +156,15 @@ an eligible `A AND B` branch must become true when **either** prerequisite is
 lost. Test both single-invalid cases. Copying the block from a dependency does
 not establish its correctness; retain the upstream pin and document any narrow
 correction. See the [SB-wide follow-up audit](../compatibility/not_grouping_audit_2026_11_13.md).
+
+<a id="scp-11"></a>
+
+## SCP-11 — Country pulses and `every_country` skip decentralised countries
+
+Decentralised countries have `has_events = no`
+(`common/country_types/00_country_types.txt`). `on_monthly_pulse_country` does not
+reach them, and `every_country` leaves them out. An effect granted there does nothing
+until the country is uplifted, and then appears from nowhere. Xhosa Frontier Pressure
+was missing from the decentralised Xhosa in all 22 saves checked, then appeared after
+their uplift. Reach these countries from another country's pulse or a global one with
+`every_decentralized_country`, or by tag.

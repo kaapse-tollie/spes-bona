@@ -267,7 +267,7 @@ class PerformanceParityTests(unittest.TestCase):
         new = statements(child(child(handler, 'trigger'), 'AND'))
         old = statements(child(child(child(handler, 'trigger'), 'AND'), 'any_scope_state'))
         old = [('any_scope_state', '=', old)]
-        self.assertEqual(4, handler.count('has_state_in_state_region = STATE_EASTERN_CAPE'))
+        self.assertEqual(3, handler.count('has_state_in_state_region = STATE_EASTERN_CAPE'))
         for owns_region, trait in product((False, True), (False, True)):
             actor = {'states': [{'state_region': 's:STATE_TRANSVAAL'} for _ in range(200)], 'regions': set()}
             foreign = {'states': [{'state_region': 's:STATE_EASTERN_CAPE', 'traits': {'state_trait_sb_xhosa_resistance'}}]}

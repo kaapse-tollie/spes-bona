@@ -1632,3 +1632,6 @@ New or changed general text awaiting DP review:
 |---|---|---|
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognised_heir` | Popularity of a recognised heir to the Zulu throne |
 | `localization/english/sb_court_politics_l_english.yml` | `sb_court_recognised_heir_tt` | Popularity of a recognised heir to the Zulu throne |
+| `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_zambezia_coal_pneumatic_tools_name` | New one-time notice when Pneumatic Tools open the Moatize coalfield; matches the existing Zambezi coal notice. |
+| `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_zambezia_coal_pneumatic_tools_desc` | New one-time notice when Pneumatic Tools open the Moatize coalfield; matches the existing Zambezi coal notice. |
+| `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_zambezia_coal_pneumatic_tools_tooltip` | New one-time notice when Pneumatic Tools open the Moatize coalfield; matches the existing Zambezi coal notice. |

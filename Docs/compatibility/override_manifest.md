@@ -112,7 +112,7 @@ See the [implementation record](zulu_national_movement_2026_10_17.md#authorized-
 
 The company replacements are intentionally narrow:
 
-- `company_mozambique_company` retains the OB1 level-five player eligibility and presentation. POR/IBE AI may establish from an existing level-two cotton or tea plantation, may pursue construction before incorporation, and receives a total AI weight of `100`.
+- `company_mozambique_company` retains the OB1 level-five player eligibility and presentation. POR/IBE AI may establish from an existing level-two cotton or tea plantation, may pursue construction before incorporation, and receives a total AI weight of `100`. Its tea target covers only `STATE_MOCAMBIQUE`, the one listed state where tea grows since Zambezia's crops were audited in 0.23.13.
 - `company_de_beers` retains the OB1 structure while replacing gold-field requirements and targets with SB diamond mines.
 
 Vanilla's additive `on_company_disbanded` handler remains untouched. SB registers exactly one separate Mozambique cleanup handler.

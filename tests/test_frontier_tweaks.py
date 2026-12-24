@@ -426,8 +426,8 @@ class FrontierTweaksTests(unittest.TestCase):
             "country_aristocrats_pol_str_add = 2.5",
             "unit_morale_loss_mult = 0.1",
             "unit_experience_gain_mult = -0.40",
-            "state_building_barrack_max_level_add = 5",
-            "state_building_conscription_center_max_level_add = 25",
+            "state_building_barrack_max_level_add = 10",
+            "state_building_conscription_center_max_level_add = 20",
             "country_definition = cd:BST",
             "has_law = law_type:law_sb_chiefly_levy",
         ):

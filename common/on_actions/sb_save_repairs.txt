@@ -1,7 +1,10 @@
-﻿# One pass over the world for campaigns begun before 0.23.12. The Zulu court has its own
+﻿# One pass over the world for campaigns begun before each release. The Zulu court has its own
 # (sb_court_repair_records), because its records must wait for a settled throne.
 on_monthly_pulse = {
-	on_actions = { sb_on_repair_0_23_12_records }
+	on_actions = {
+		sb_on_repair_0_23_12_records
+		sb_on_repair_0_23_13_records
+	}
 }
 
 sb_on_repair_0_23_12_records = {
@@ -14,5 +17,18 @@ sb_on_repair_0_23_12_records = {
 			limit = { any_scope_state = { is_in_geographic_region = geographic_region_africa } }
 			sb_end_native_warbands = yes
 		}
+	}
+}
+
+sb_on_repair_0_23_13_records = {
+	trigger = { NOT = { has_global_variable = sb_0_23_13_repairs_done } }
+	effect = {
+		set_global_variable = sb_0_23_13_repairs_done
+		every_country = {
+			limit = { has_modifier = sb_xhosa_frontier_pressure }
+			remove_modifier = sb_xhosa_frontier_pressure
+		}
+		# An owner may have researched Pneumatic Tools before the coal at Moatize was added.
+		s:STATE_ZAMBEZIA = { every_scope_state = { owner = { sb_apply_resource_technology_gates = yes } } }
 	}
 }

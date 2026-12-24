@@ -29,6 +29,11 @@ on_state_owner_change = {
 	on_actions = { sb_on_mineral_discoveries_state_owner_change }
 }
 
+# A colony's first foothold makes a new state, which is not a change of owner.
+on_state_created = {
+	on_actions = { sb_on_mineral_discoveries_state_owner_change }
+}
+
 sb_on_mineral_discoveries_game_started = {
 	effect = {
 		sb_register_diamond_deposits = yes
@@ -62,6 +67,7 @@ sb_on_mineral_discoveries_state_owner_change = {
 			state_region = s:STATE_BOTSWANA
 			state_region = s:STATE_LOURENCO_MARQUES
 			state_region = s:STATE_ZAMBEZI
+			state_region = s:STATE_ZAMBEZIA
 			state_region = s:STATE_NAMAQUALAND
 		}
 	}

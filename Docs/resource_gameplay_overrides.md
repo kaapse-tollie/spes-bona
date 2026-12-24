@@ -4,7 +4,7 @@
 
 **Status:** implemented; fresh campaign required
 
-**Playtest status:** Drakensberg and Walvis Bay checks pending
+**Playtest status:** Drakensberg, Walvis Bay and Zambezia checks pending
 
 **Evidence baseline:** [full resource audit, 24 August 2026](../../References/Resource%20rework/sb_full_resource_audit_2026-08-24/README.md)
 **Implementation guide:** [Resource Update: Contributor and Maintainer Guide](resource_update_guide.md)
@@ -20,6 +20,42 @@ The historical tables below retain their dated research/comparison baselines.
 See the [hotfix report](compatibility/cmf_1_67_3_and_1_15_1_patch_2026_11_11.md).
 The copper-focused follow-up remains RES115-01 in the
 [open register](audit_issues_open.md#victoria-3-115--remaining-verification-and-secondary-extensions).
+
+## Zambezia joins the audit — 23 December 2026
+
+`STATE_ZAMBEZIA`, central Mozambique, kept Vanilla's resources until 0.23.13. It is
+now the eighteenth audited state. The [audit note](research/zambezia_resource_audit_2026_12_23.md)
+gives the evidence, sources and limits.
+
+| Resource | Vanilla and earlier SB | Range | Live design | Design choice |
+|---|---:|---:|---:|---|
+| Arable | 70, then 55 | 16–50 | **55** | Keep the December employment settlement below. |
+| Wood | 0 | 6–22 | **10** | Match Lourenço Marques and stay below Zimbabwe's 11. |
+| Coal | 0 | 5–17 | **6** | One level at the start and five at Pneumatic Tools, a level behind Zimbabwe. |
+| Iron | 33 | 0–2 | **2** | The large titaniferous deposit could not be smelted in the period. The surface ore could, so there is no gate. |
+| Fishing | 6 | 2–5 | **3** | Between Lourenço Marques and Hereroland. |
+| Gold potential | 5 | 0–2 | **1** | The known Tete washings only, discovered from the start. |
+| Rubber | 14 | 9–15 | **14** | Keep the Vanilla allowance. |
+
+Tea is removed because the estates lay in `STATE_MOCAMBIQUE`. The Mozambique
+Company's AI therefore plans tea only there. Running campaigns keep their saved caps
+and gain the coal stage. The 18-state total stands beside the 17-state figures:
+
+| Resource | 17-state audit | Zambezia | 18-state total |
+|---|---:|---:|---:|
+| Arable | 386 | 55 | **441** |
+| Wood | 65 | 10 | **75** |
+| Coal | 149 | 6 | **155** |
+| Fishing | 33 | 3 | **36** |
+| Iron | 46 | 2 | **48** |
+| Lead | 12 | 0 | **12** |
+| Copper | 9 | 0 | **9** |
+| Sulfur | 1 | 0 | **1** |
+| Whaling | 17 | 0 | **17** |
+| Gold potential | 92 | 1 | **93** |
+| Diamonds | 115 | 0 | **115** |
+| Rubber | 32 | 14 | **46** |
+| Oil potential | 6 | 0 | **6** |
 
 ## Decision rule
 
@@ -152,7 +188,7 @@ Outside the 17-state audit subtotal above, the 16 December 2026 Mozambique/Zambi
   [`common/on_actions/sb_mineral_discoveries_on_actions.txt`](../common/on_actions/sb_mineral_discoveries_on_actions.txt).
 - A monthly check of the six gold regions catches a final colonial province joining
   an existing state. Transvaal has separate once-only grants at Dynamite and Pumpjacks.
-- Seven direct iron/coal stages use one-time custom notifications naming
+- Eight direct iron/coal stages use one-time custom notifications naming
   the state, resource, capacity increase, and technology.
 - Kimberley retains its existing event-led 1 + 19 diamond design.
 - Static-map changes require a fresh campaign; filewatcher reload and existing saves

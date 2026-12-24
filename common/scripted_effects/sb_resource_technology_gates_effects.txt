@@ -130,6 +130,21 @@ sb_apply_resource_technology_gates = {
 		}
 		post_notification = sb_resource_zambezi_coal_pneumatic_tools
 	}
+	if = {
+		limit = {
+			has_technology_researched = pneumatic_tools
+			any_scope_state = { state_region = s:STATE_ZAMBEZIA }
+			NOT = { has_global_variable = sb_resource_zambezia_coal_pneumatic_tools_added_var }
+		}
+		set_global_variable = sb_resource_zambezia_coal_pneumatic_tools_added_var
+		s:STATE_ZAMBEZIA = {
+			change_resource_potential = {
+				type = building_coal_mine
+				amount = 5
+			}
+		}
+		post_notification = sb_resource_zambezia_coal_pneumatic_tools
+	}
 }
 
 # Country scope. Each stage keeps its original global flag across ownership changes.

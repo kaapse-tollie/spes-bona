@@ -62,8 +62,8 @@ class RepairRuntime(FormationRuntime):
 
 class SaveRepairs(unittest.TestCase):
     def test_the_monthly_pulse_runs_the_repair_once(self):
-        self.assertEqual([('sb_on_repair_0_23_12_records', '', '')],
-                         [(name, '', '') for name, _, _ in field(HOOKS['on_monthly_pulse'], 'on_actions')])
+        self.assertEqual(['sb_on_repair_0_23_12_records', 'sb_on_repair_0_23_13_records'],
+                         [name for name, _, _ in field(HOOKS['on_monthly_pulse'], 'on_actions')])
         rt = RepairRuntime(('cu:shangaan', 'cu:shangaan_tsonga', 'cu:tsonga'))
         rt.pulse()
         self.assertEqual({'cu:shangaan_tsonga', 'cu:tsonga'}, rt.refs[LM]['homelands'])
@@ -110,6 +110,27 @@ class SaveRepairs(unittest.TestCase):
             names = [key for key, _, _ in body]
             self.assertEqual(['if', 'sb_end_native_warbands'], names[:2])
             self.assertEqual(['unrecognized'], list(nested([body[0]], 'set_country_type')))
+
+
+class FrontierPressureTests(unittest.TestCase):
+    PRESSURE = 'sb_xhosa_frontier_pressure'
+
+    def test_the_old_modifier_is_cleared_from_every_country_once(self):
+        repair = HOOKS['sb_on_repair_0_23_13_records']
+        rt = RepairRuntime(())
+        xho = rt.country_for('XHO', alive=True, is_country_type='unrecognized', modifiers={self.PRESSURE: 1, 'kept': 1})
+        ngn = rt.country_for('NGN', alive=True, is_country_type='recognized', modifiers={self.PRESSURE: 1})
+        cap = rt.country_for('CAP', alive=True, is_country_type='colonial', modifiers={'kept': 1})
+        self.assertTrue(rt.condition(field(repair, 'trigger'), {}))
+        rt.effect(field(repair, 'effect'), {})
+        self.assertEqual([{'kept'}, set(), {'kept'}], [set(c['modifiers']) for c in (xho, ngn, cap)])
+        self.assertFalse(rt.condition(field(repair, 'trigger'), {}))
+
+    def test_nothing_grants_it(self):
+        for folder in ('common', 'events'):
+            for path in (ROOT / folder).rglob('*.txt'):
+                source = path.read_text(encoding='utf-8-sig')
+                self.assertNotRegex(source, r'add_modifier = (\{\s*name = )?' + self.PRESSURE, path)
 
 
 class ErrorLogRegressions(unittest.TestCase):

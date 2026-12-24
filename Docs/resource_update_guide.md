@@ -9,7 +9,8 @@ and RES115-01 for the separate copper audit.
 
 **Status:** live in the mod; a fresh campaign is required
 
-**Scope:** 17 Southern African state regions, including Lourenço Marques
+**Scope:** 18 Southern African state regions. Zambezia joined the original 17 on
+[23 December 2026](resource_gameplay_overrides.md#zambezia-joins-the-audit--23-december-2026)
 
 This is the entry point for anyone reviewing or changing Spes Bona's resource
 allocation. It separates the live game design from the research estimates and from
@@ -60,7 +61,7 @@ The affected state identifiers are:
 | Zululand | `STATE_ZULULAND` | Drakensberg | `STATE_DRAKENSBERG` |
 | Botswana | `STATE_BOTSWANA` | Lourenço Marques | `STATE_LOURENCO_MARQUES` |
 | Zambezi | `STATE_ZAMBEZI` | Hereroland | `STATE_HEREROLAND` |
-| Namaqualand | `STATE_NAMAQUALAND` |  |  |
+| Namaqualand | `STATE_NAMAQUALAND` | Zambezia | `STATE_ZAMBEZIA` |
 
 ## How to read the totals
 
@@ -83,9 +84,9 @@ comparison, not a claim that every level is available in 1836.
   Vanilla parent once for every SB child would inflate the comparator.
 - “Old SB” includes scripted additions, not just values visible in the state file.
 
-The implemented configured horizon is **386 arable, 65 wood, 149 coal, 33 fishing,
-46 iron, 20 lead, 1 sulfur, 17 whaling, 92 gold potential, 115 diamonds, 32 rubber,
-and 6 oil potential**. State-by-state selections and comparison totals are in the
+The implemented configured horizon is **441 arable, 75 wood, 155 coal, 36 fishing,
+48 iron, 12 lead, 9 copper, 1 sulfur, 17 whaling, 93 gold potential, 115 diamonds,
+46 rubber, and 6 oil potential**. State-by-state selections and comparison totals are in the
 override record. Drakensberg 8 and Namaqualand 5 are explicitly provisional
 playtesting values; their fresh-campaign pass/fail checks are recorded there.
 
@@ -125,7 +126,7 @@ existing scripted effects.
 | Nitroglycerin | Bechuanaland +2 gold potential; Northern Transvaal +1 gold potential; Griqualand West +4 iron. |
 | Dynamite | West Transvaal +25 gold potential; East Transvaal +4 gold potential; Transorangia +5 diamonds; Griqualand West +5 iron. |
 | Pumpjacks | West Transvaal +50 gold potential and +20 diamonds; Zambezi +4 gold potential; Lourenço Marques +6 oil potential; Northern Cape +4 diamonds; Namaqualand +14 diamonds. |
-| Pneumatic Tools | Transorangia +4 gold potential and +3 coal; Griqualand West +10 iron; Northern Transvaal +6 diamonds; Drakensberg +6 diamonds; Botswana +9 coal and +30 diamonds; Zambezi +8 iron, +5 coal, and +10 diamonds. |
+| Pneumatic Tools | Transorangia +4 gold potential and +3 coal; Griqualand West +10 iron; Northern Transvaal +6 diamonds; Drakensberg +6 diamonds; Botswana +9 coal and +30 diamonds; Zambezi +8 iron, +5 coal, and +10 diamonds; Zambezia +5 coal. |
 
 The gate router is in
 [`sb_mineral_discoveries_on_actions.txt`](../common/on_actions/sb_mineral_discoveries_on_actions.txt).
@@ -153,7 +154,8 @@ For a balance-only change within the existing evidence range:
 5. run the focused test and full validator.
 
 For a new historical claim, category method, comparator panel, or uncertainty range,
-create a new dated audit iteration. Do not rewrite the 24 August audit snapshot or
+create a new dated audit iteration, as the
+[Zambezia audit](research/zambezia_resource_audit_2026_12_23.md) does. Do not rewrite the 24 August audit snapshot or
 promote a file from the legacy archive into the live design without revalidation.
 
 From the mod repository root:

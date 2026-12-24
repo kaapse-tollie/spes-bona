@@ -2,16 +2,18 @@
 from collections import Counter
 import unittest
 
-from tests.test_resource_rework_implementation import EXPECTED_CONFIGURED, GOLD, fields
+from tests.test_resource_rework_implementation import COAL, EXPECTED_CONFIGURED, GOLD, fields
 from tests.test_zulu_court_politics import CourtRuntime, definitions, with_parameters
 
 
 EFFECTS = definitions("common/scripted_effects/sb_resource_technology_gates_effects.txt")
 HOOKS = definitions("common/on_actions/sb_mineral_discoveries_on_actions.txt")
+REPAIR = definitions("common/on_actions/sb_save_repairs.txt")["sb_on_repair_0_23_13_records"]
 HANDLERS = {
     "on_game_started_after_lobby": "sb_on_mineral_discoveries_game_started",
     "on_acquired_technology": "sb_on_mineral_discoveries_acquired_technology",
     "on_state_owner_change": "sb_on_mineral_discoveries_state_owner_change",
+    "on_state_created": "sb_on_mineral_discoveries_state_owner_change",
     "on_monthly_pulse": "sb_on_gold_gates_monthly_pulse",
 }
 GOLD_STAGES = (
@@ -32,6 +34,7 @@ class GoldRuntime(CourtRuntime):
         self.regions = {name: {"id": name, "states": []} for name in EXPECTED_CONFIGURED}
         self.capacity = Counter()
         self.gold_toasts = []
+        self.toasts = []
 
     def add_country(self, tag, techs=(), kind="recognized", overlord=None):
         country = dict(id=tag, alive=True, states=[], techs=set(techs), kind=kind, overlord=overlord)
@@ -104,12 +107,65 @@ class GoldRuntime(CourtRuntime):
                 if value == "sb_resource_gold_discovered":
                     self.gold_toasts.append((scope["id"], self.scopes["sb_gold_found_region"]["id"],
                                             self.scopes["sb_gold_found_levels"]))
+                self.toasts.append((scope["id"], value))
             elif key == "sb_admit_rand_owners":
                 continue  # Domestic journal admission is covered by the WP-B123 suite.
             elif key in ("sb_register_diamond_deposits", "sb_diamond_check_research", "sb_diamond_check_new_owner"):
                 continue  # Covered by test_diamond_discovery.
             else:
                 super().effect([(key, op, value)], scope, prev)
+
+
+class ZambeziaCoalTests(unittest.TestCase):
+    COAL_HERE = ("STATE_ZAMBEZIA", COAL)
+    TOAST = "sb_resource_zambezia_coal_pneumatic_tools"
+
+    def test_moatize_opens_once_whichever_way_an_owner_qualifies(self):
+        for route in ("start", "research", "acquisition"):
+            world = GoldRuntime()
+            portugal = world.add_country("POR", [] if route != "start" else ["pneumatic_tools"])
+            britain = world.add_country("GBR", ["pneumatic_tools"])
+            state = world.hold(portugal, "STATE_ZAMBEZIA")
+            world.fire("on_game_started_after_lobby")
+            self.assertEqual(5 if route == "start" else 0, world.capacity[self.COAL_HERE], route)
+            owner = "POR"
+            if route == "research":
+                portugal["techs"].add("pneumatic_tools")
+                world.fire("on_acquired_technology", portugal)
+            elif route == "acquisition":
+                state, owner = world.transfer(state, britain), "GBR"
+                world.fire("on_state_owner_change", state)
+            self.assertEqual(5, world.capacity[self.COAL_HERE], route)
+            # A later transfer or a second owner's research adds nothing.
+            world.fire("on_state_owner_change", world.transfer(state, portugal if owner == "GBR" else britain))
+            portugal["techs"].add("pneumatic_tools")
+            world.fire("on_acquired_technology", portugal)
+            self.assertEqual(5, world.capacity[self.COAL_HERE], route)
+            self.assertEqual([(owner, self.TOAST)], [t for t in world.toasts if t[1] == self.TOAST], route)
+
+    def test_a_first_colony_beside_an_unqualified_neighbour_opens_it(self):
+        world = GoldRuntime()
+        world.hold(world.add_country("POR"), "STATE_ZAMBEZIA")
+        britain = world.add_country("GBR", ["pneumatic_tools"])
+        world.fire("on_game_started_after_lobby")
+        self.assertEqual(0, world.capacity[self.COAL_HERE])
+        world.fire("on_state_created", world.hold(britain, "STATE_ZAMBEZIA"))
+        self.assertEqual(5, world.capacity[self.COAL_HERE])
+        self.assertEqual([("GBR", self.TOAST)], world.toasts)
+
+    def test_a_running_campaign_whose_owner_already_qualifies_gets_it_once(self):
+        # The January 1880 Mzansi save. Its lobby hook ran long ago and never runs again.
+        for techs, levels in ((["pneumatic_tools"], 5), ([], 0)):
+            world = GoldRuntime()
+            mzansi = world.add_country("MZA", techs)
+            state = world.hold(mzansi, "STATE_ZAMBEZIA")
+            for _ in range(2):
+                if world.condition(fields(REPAIR)["trigger"], None):
+                    world.effect(fields(REPAIR)["effect"], None)
+                self.assertEqual(levels, world.capacity[self.COAL_HERE])
+            world.fire("on_state_owner_change", state)  # A later owner change adds nothing more.
+            self.assertEqual(levels, world.capacity[self.COAL_HERE])
+            self.assertEqual([("MZA", self.TOAST)] if levels else [], world.toasts)
 
 
 class GoldTechnologyGateTests(unittest.TestCase):

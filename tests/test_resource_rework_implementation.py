@@ -56,23 +56,24 @@ EXPECTED_CONFIGURED = {
     "STATE_BOTSWANA": {ARABLE: 8, WOOD: 5, COAL: 10, GOLD: 1, DIAMOND: 30},
     "STATE_LOURENCO_MARQUES": {ARABLE: 35, WOOD: 10, FISH: 2, WHALE: 4, RUBBER: 16, OIL: 6},
     "STATE_ZAMBEZI": {ARABLE: 60, WOOD: 11, COAL: 7, IRON: 9, SULFUR: 1, GOLD: 5, DIAMOND: 10, RUBBER: 16},
+    "STATE_ZAMBEZIA": {ARABLE: 55, WOOD: 10, COAL: 6, FISH: 3, IRON: 2, GOLD: 1, RUBBER: 14},
     "STATE_HEREROLAND": {ARABLE: 18, WOOD: 2, FISH: 6, LEAD: 10},
     "STATE_NAMAQUALAND": {ARABLE: 5, FISH: 7, LEAD: 2, COPPER: 9, WHALE: 3, DIAMOND: 14},
 }
 
 EXPECTED_TOTALS = {
-    ARABLE: 386,
-    WOOD: 65,
-    COAL: 149,
-    FISH: 33,
-    IRON: 46,
+    ARABLE: 441,
+    WOOD: 75,
+    COAL: 155,
+    FISH: 36,
+    IRON: 48,
     LEAD: 12,
     COPPER: 9,
     SULFUR: 1,
     WHALE: 17,
-    GOLD: 92,
+    GOLD: 93,
     DIAMOND: 115,
-    RUBBER: 32,
+    RUBBER: 46,
     OIL: 6,
 }
 
@@ -145,7 +146,7 @@ class ResourceReworkImplementationTests(unittest.TestCase):
             ((key, _, stage),) = with_parameters(definition, arguments)
             self.assertEqual("if", key)
             stages.append(stage)
-        self.assertEqual(15, len(stages))
+        self.assertEqual(16, len(stages))
         return stages
 
     def configured_resources(self) -> dict[str, dict[str, int]]:
@@ -197,7 +198,7 @@ class ResourceReworkImplementationTests(unittest.TestCase):
             self.assertIn("sb_apply_resource_technology_gates = yes", object_block(self.on_actions, hook))
 
         stages = self.gate_stages()
-        self.assertEqual(15, len({fields(stage)["set_global_variable"] for stage in stages}))
+        self.assertEqual(16, len({fields(stage)["set_global_variable"] for stage in stages}))
         self.assertNotIn("force_resource_discovery", self.gates)
         posted = set()
         for stage in stages:
@@ -208,7 +209,7 @@ class ResourceReworkImplementationTests(unittest.TestCase):
                 self.assertNotIn("post_notification", branch)
             else:
                 posted.add(branch["post_notification"])
-        self.assertEqual(8, len(posted))  # One shared gold toast and seven iron/coal messages.
+        self.assertEqual(9, len(posted))  # One shared gold toast and eight iron/coal messages.
         registered = set(re.findall(r"^(sb_resource_[A-Za-z0-9_]+)\s*=\s*\{", self.messages, re.MULTILINE))
         self.assertEqual(posted, registered)
         for message in registered:
@@ -241,6 +242,18 @@ class ResourceReworkImplementationTests(unittest.TestCase):
             ("STATE_LOURENCO_MARQUES", "building_cotton_plantation"),
         ):
             self.assertIn(f'"{retained}"', self.states[state])
+
+    def test_zambezia_opens_with_its_known_gold_and_ore_but_grows_no_tea(self):
+        block = self.states["STATE_ZAMBEZIA"]
+        self.assertNotIn("building_tea_plantation", block)
+        self.assertEqual(1, block.count('"building_millet_farm"'))
+        self.assertNotIn('"building_maize_farm"', block)
+        static = static_resources(block)
+        self.assertEqual((1, 2), (static[COAL], static[IRON]))
+        gold = next(b for b in nested_blocks(block, "resource") if GOLD in b)
+        self.assertIn("discovered_amount = 1", gold)
+        self.assertNotIn("undiscovered_amount", gold)
+        self.assertIn('depleted_type = "building_gold_mine"', gold)
 
     def test_live_documentation_matches_the_executable_totals(self):
         guide = GUIDE_PATH.read_text(encoding="utf-8-sig").lower()

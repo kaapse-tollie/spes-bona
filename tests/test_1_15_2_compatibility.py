@@ -8,7 +8,7 @@ import unittest
 
 from tools import check_1_15_2_target as target
 from tools.check_override_inventory import extract_braced_object, find_object
-from tools.validate import find_game_root
+from tools.validate import find_game_root, parse_state_blocks
 from tests.test_zulu_institutions_laws import child, statements, tokens
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -181,15 +181,34 @@ class CompatibilityTests(unittest.TestCase):
         self.assertIn('name = "horizontal_scrollbar"', extract_braced_object(overlay, overlay.index(key)))
 
     def test_company_ai_targets_and_scripted_charter(self):
+        def named_regions(gate):
+            # One region or a choice of regions. Any looser gate could reach a state without the crop.
+            (key, _, value), = gate
+            choices = value if key == "OR" else gate
+            self.assertEqual({("state_region", "=")}, {(key, op) for key, op, _ in choices})
+            return {value.removeprefix("s:") for _, _, value in choices}
+
+        plantations = {
+            "building_cotton_plantation": {"STATE_MOCAMBIQUE", "STATE_ZAMBEZIA", "STATE_LOURENCO_MARQUES"},
+            "building_tea_plantation": {"STATE_MOCAMBIQUE"},
+        }
         for path, industries in (
             ("zz_sb_de_beers_override.txt", {"building_diamond_mine"}),
-            ("zz_sb_mozambique_company_override.txt", {"building_cotton_plantation", "building_tea_plantation"}),
+            ("zz_sb_mozambique_company_override.txt", set(plantations)),
         ):
             body = read(ROOT, "common/company_types/" + path)
             targets = statements(child(body, "ai_construction_targets"))
             self.assertEqual(industries, {key for key, _, _ in targets})
-            for _, _, fields in targets:
-                self.assertTrue(next(value for key, _, value in fields if key == "state_trigger"))
+            regions = parse_state_blocks(ROOT / "map_data/state_regions/04_subsaharan_africa.txt")
+            for crop, _, fields in targets:
+                gate = next(value for key, _, value in fields if key == "state_trigger")
+                self.assertTrue(gate)
+                if "mozambique" not in path:
+                    continue
+                # Never send the AI's plantations to a state that can't grow the crop.
+                self.assertEqual(plantations[crop], named_regions(gate))
+                for region in plantations[crop]:
+                    self.assertIn(f'"{crop}"', regions[region], (crop, region))
         charter = read(ROOT, "common/company_types/sb_british_south_africa_company.txt")
         for gate in ("possible", "ai_will_do"):
             self.assertEqual([("always", "=", "no")], statements(child(charter, gate)))

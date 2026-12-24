@@ -29,7 +29,7 @@ A territorial owner with the required technology can satisfy a scripted gate at 
 | Moçambique, outside the core | 2 undiscovered | Native discovery and depletion [6, Moçambique] | 2 |
 | Zambezia, outside the core | 1 discovered, 4 undiscovered | Native discovery of the remaining four and depletion [6, Zambezia] | 5 |
 
-The other ten core states have no configured gold. The two adjacent Mozambican entries take the whole regional map-file total, including the SB grants, to **99** [1, gold blocks], [6, all gold blocks], [9, core region]. The native base chance is 0.02% per day before modifiers. Depletion chance also depends on employed levels. A technology gate does not specify a calendar year [13, `BASE_RESOURCE_DISCOVER_CHANCE` and `EMPLOYMENT_RESOURCE_DEPLETE_CHANCE`], [1, gold blocks].
+The other ten core states have no configured gold. The two adjacent Mozambican entries take the whole regional map-file total, including the SB grants, to **99** [1, gold blocks], [6, all gold blocks], [9, core region]. From 0.23.13 the [Zambezia audit](zambezia_resource_audit_2026_12_23.md) leaves that state one discovered level, for a total of **95**. The native base chance is 0.02% per day before modifiers. Depletion chance also depends on employed levels. A technology gate does not specify a calendar year [13, `BASE_RESOURCE_DISCOVER_CHANCE` and `EMPLOYMENT_RESOURCE_DEPLETE_CHANCE`], [1, gold blocks].
 
 ## Diamond inventory
 

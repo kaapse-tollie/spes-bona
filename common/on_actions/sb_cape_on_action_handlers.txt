@@ -240,29 +240,6 @@ sb_on_cape_monthly_pulse_country = {
 				}
 
 			if = {
-				limit = { country_definition = cd:XHO }
-				if = {
-					limit = {
-						has_state_in_state_region = STATE_EASTERN_CAPE
-						any_scope_state = {
-							state_region = s:STATE_EASTERN_CAPE
-							has_state_trait = state_trait_sb_xhosa_resistance
-						}
-					}
-					if = {
-						limit = { NOT = { has_modifier = sb_xhosa_frontier_pressure } }
-						add_modifier = { name = sb_xhosa_frontier_pressure }
-					}
-				}
-				else = {
-					if = {
-						limit = { has_modifier = sb_xhosa_frontier_pressure }
-						remove_modifier = sb_xhosa_frontier_pressure
-					}
-				}
-			}
-
-			if = {
 				limit = {
 					country_definition = cd:CAP
 					is_country_alive = yes
