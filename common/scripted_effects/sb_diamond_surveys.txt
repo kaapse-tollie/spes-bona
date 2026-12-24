@@ -67,13 +67,14 @@ sb_start_diamond_surveys = {
 	if = {
 		limit = { NOT = { has_variable = sb_diamond_surveys_started } }
 		set_variable = sb_diamond_surveys_started
-		sb_roll_diamond_survey_year = yes
+		sb_roll_diamond_survey_year = { DAYS = 365 }
 	}
 }
 
 # One qualified fragment represents a split region for this roll. The province
 # pins a successful survey to land that survives state mergers and annexations.
 sb_roll_diamond_survey_year = {
+	set_variable = { name = sb_diamond_survey_year days = $DAYS$ }
 	random_scope_state = {
 		limit = { sb_diamond_owner_has_survey_technology = yes }
 		random = {
@@ -86,11 +87,31 @@ sb_roll_diamond_survey_year = {
 			}
 			state_region = {
 				set_variable = { name = sb_diamond_pending_site value = scope:sb_diamond_survey_province }
-				trigger_event = { on_action = sb_deliver_diamond_survey days = { 0 364 } }
+				set_variable = { name = sb_diamond_find_wait days = { 1 360 } }
 			}
 		}
 	}
-	trigger_event = { on_action = sb_next_diamond_survey_year days = 365 }
+}
+
+# Region scope, each month. The game drops a delay set on a state region, so the
+# region keeps its own timers: no timer left means the find or the next year is due.
+# A year of 360 days is over in time for the same month's check of the next year.
+sb_advance_diamond_survey = {
+	if = {
+		limit = {
+			has_variable = sb_diamond_pending_site
+			NOT = { has_variable = sb_diamond_find_wait }
+			var:sb_diamond_remaining > 0
+		}
+		sb_deliver_diamond_find = yes
+	}
+	if = {
+		limit = {
+			NOT = { has_variable = sb_diamond_survey_year }
+			var:sb_diamond_remaining > 0
+		}
+		sb_roll_diamond_survey_year = { DAYS = 360 }
+	}
 }
 
 sb_deliver_diamond_find = {

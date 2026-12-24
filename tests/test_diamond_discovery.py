@@ -1,10 +1,13 @@
-"""Owner-gated diamond surveys. Native scheduling and notifications require DP replay."""
+"""Owner-gated diamond surveys, run day by day. The native countdown and notifications require DP replay."""
 from decimal import Decimal, ROUND_HALF_UP
 from operator import add, mul, sub
 import re
 import unittest
 
-from tests.test_resource_rework_implementation import DIAMOND, ROOT, SURVEY_PATH, object_block
+from tests.test_gold_technology_gates import GoldRuntime
+from tests.test_resource_rework_implementation import DIAMOND, ROOT, SURVEY_PATH, fields, object_block
+from tests.test_script_usage import top_level
+from tests.test_zulu_court_politics import definitions, with_parameters
 from tests.test_zulu_institutions_laws import statements
 
 DEPOSITS = {
@@ -47,6 +50,222 @@ def evaluate(nodes, inputs, pick=max):
             else:
                 current = {"add": add, "subtract": sub, "multiply": mul, "min": max, "max": min}[key](current, value)
     return current
+
+
+EFFECTS = definitions("common/scripted_effects/sb_diamond_surveys.txt")
+ACTIONS = definitions("common/on_actions/sb_mineral_discoveries_on_actions.txt")
+PULSE = "sb_on_diamond_surveys_monthly_pulse"
+GATE = definitions("common/scripted_triggers/sb_diamond_surveys.txt")["sb_diamond_owner_has_survey_technology"]
+FIND_SIZE = definitions("common/script_values/sb_diamond_surveys.txt")["sb_diamond_find_size"]
+MONTHS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+FIRST_OF_MONTH = {sum(MONTHS[:month]) for month in range(12)}
+TECHS = ("dynamite", "pumpjacks", "pneumatic_tools")
+
+
+class SurveyWorld(GoldRuntime):
+    """Eight regions on the game's 365-day calendar. `lucky` and `wait` stand in for the dice."""
+
+    def __init__(self, lucky=True, wait=1, pick=max, pulse_first=False, day=0):
+        super().__init__()
+        self.lucky, self.wait, self.pick, self.pulse_first, self.day = lucky, wait, pick, pulse_first, day
+        self.rolls, self.finds = [], []
+        for region in self.regions.values():
+            region.update(vars={}, timers={})
+        self.effect([("sb_register_diamond_deposits", "=", "yes")], None)
+
+    def add_country(self, tag, techs=TECHS, **kwargs):
+        country = super().add_country(tag, techs, **kwargs)
+        country["vars"] = {}
+        return country
+
+    def hold(self, country, region):
+        state = super().hold(country, region)
+        state.setdefault("provinces", [{"state": state}])
+        return state
+
+    def transfer(self, state, recipient):
+        new = super().transfer(state, recipient)
+        for province in state["provinces"]:
+            province["state"] = new
+        self.effect(EFFECTS["sb_diamond_check_new_owner"], new)
+        return new
+
+    def ref(self, key, scope, prev=None):
+        return key if key.startswith("flag:") else super().ref(key, scope, prev)
+
+    def condition(self, nodes, scope, prev=None):
+        for key, op, value in nodes:
+            if key == "sb_diamond_owner_has_survey_technology":
+                gate = scope["state_region"]["vars"]["sb_diamond_gate"]
+                branch = next(body for kind, _, body in GATE if kind == "trigger_else" or gate in str(body[0]))
+                passed = self.condition([node for node in branch if node[0] != "limit"], scope)
+            else:
+                passed = super().condition([(key, op, value)], scope, prev)
+            if not passed:
+                return False
+        return True
+
+    def effect(self, nodes, scope, prev=None):
+        for key, op, value in self.branches(nodes, scope, prev):
+            body = [node for node in value if node[0] not in ("limit", "chance", "count")] if isinstance(value, list) else []
+            if key in EFFECTS:
+                self.effect(with_parameters(EFFECTS[key], value) if body else EFFECTS[key], scope, prev)
+            elif key == "every_state_region":
+                for region in self.regions.values():
+                    if self.condition(fields(value)["limit"], region, scope):
+                        self.effect(body, region, scope)
+            elif key in ("random_scope_state", "random_province_in_southern_africa_old"):
+                pool = scope["states"] if key == "random_scope_state" else [
+                    province for region in self.regions.values() for state in region["states"] for province in state["provinces"]]
+                chosen = next((item for item in pool if self.condition(fields(value)["limit"], item, scope)), None)
+                if key == "random_scope_state":
+                    self.rolls.append((self.day, scope["id"], chosen and chosen["owner"]["id"]))
+                if chosen:
+                    self.effect(body, chosen, scope)
+            elif key == "random":
+                if self.lucky:
+                    self.effect(body, scope, prev)
+            elif key == "set_variable":
+                asked = {"name": value} if isinstance(value, str) else fields(value)
+                assert asked["name"] != "sb_diamond_pending_site" or asked["name"] not in scope["vars"], "a find was overwritten"
+                super().effect([(key, op, value)], scope, prev)
+                if "days" in asked:
+                    days = asked["days"]
+                    if isinstance(days, list):
+                        first, last = (int(bound) for _, _, bound in days)
+                        assert first <= self.wait <= last, (first, self.wait, last)
+                        days = self.wait
+                    scope["timers"][asked["name"]] = int(days)
+            elif key == "save_scope_value_as":
+                region = scope["vars"]
+                self.scopes[fields(value)["name"]] = int(evaluate(FIND_SIZE, {
+                    "var:sb_diamond_reserve_size": region["sb_diamond_reserve_size"],
+                    "var:sb_diamond_remaining": region["sb_diamond_remaining"],
+                    "define:NEconomy|RESOURCE_DISCOVER_MIN_FRACTION": "0.2",
+                    "define:NEconomy|RESOURCE_DISCOVER_MAX_FRACTION": "0.5"}, self.pick))
+                self.finds.append((self.day, scope["id"], self.scopes[fields(value)["name"]]))
+            elif key == "while":
+                for _ in range(self.ref(fields(value)["count"], scope)):
+                    self.effect(body, scope, prev)
+            elif key == "change_variable":
+                scope["vars"][fields(value)["name"]] -= self.ref(fields(value)["subtract"], scope)
+            else:
+                super().effect([(key, op, value)], scope, prev)
+
+    def pulse(self):
+        if self.day % 365 in FIRST_OF_MONTH:
+            assert (PULSE, "bare", PULSE) in fields(ACTIONS["on_monthly_pulse"])["on_actions"]
+            self.scopes = {"root": None}
+            # Nothing but an effect, so no trigger can hold the surveys back.
+            ((key, _, effect),) = ACTIONS[PULSE]
+            assert key == "effect"
+            self.effect(effect, None)
+
+    def countdown(self):
+        for region in self.regions.values():
+            for name in list(region["timers"]):
+                region["timers"][name] -= 1
+                if not region["timers"][name]:
+                    del region["timers"][name], region["vars"][name]
+
+    def advance(self, days):
+        for _ in range(days):
+            self.day += 1
+            for step in (self.pulse, self.countdown) if self.pulse_first else (self.countdown, self.pulse):
+                step()
+
+
+class SurveyCalendarTests(unittest.TestCase):
+    """Nothing here depends on whether the game counts timers down before or after a monthly pulse."""
+
+    def start(self, region="STATE_BOTSWANA", **dice):
+        world = SurveyWorld(**dice)
+        owner = world.add_country("GBR")
+        state = world.hold(owner, region)
+        world.effect(EFFECTS["sb_diamond_check_new_owner"], state)
+        return world, state
+
+    def test_nothing_else_is_declared_for_the_monthly_check(self):
+        # The game would add a trigger from any other file to the one effect that runs here.
+        declared = [name for path in (ROOT / "common/on_actions").glob("*.txt")
+                    for name, _ in top_level(re.sub(r"#[^\n]*", "", path.read_text(encoding="utf-8-sig")))]
+        self.assertEqual(1, declared.count(PULSE))
+
+    def test_every_hidden_level_is_found_and_none_is_invented(self):
+        for region, (_, levels) in DEPOSITS.items():
+            for pick in (min, max):
+                with self.subTest(region=region, pick=pick.__name__):
+                    world, _ = self.start(region, pick=pick, wait=360)
+                    world.advance(12 * 365)
+                    self.assertEqual({(region, DIAMOND): levels}, dict(world.capacity))
+                    self.assertEqual(levels, sum(size for _, _, size in world.finds))
+                    self.assertEqual(0, world.regions[region]["vars"]["sb_diamond_remaining"])
+                    self.assertEqual([("GBR", "sb_diamond_survey_discovery")] * len(world.finds), world.toasts)
+                    # The last find ends the surveys for good.
+                    surveys, finds = len(world.rolls), len(world.finds)
+                    world.advance(3 * 365)
+                    self.assertEqual((surveys, finds), (len(world.rolls), len(world.finds)))
+
+    def test_one_survey_a_year_from_any_starting_day(self):
+        for pulse_first in (False, True):
+            for day in range(0, 365, 7):
+                world, _ = self.start(lucky=False, pulse_first=pulse_first, day=day)
+                world.advance(10 * 365)
+                days = [when for when, _, _ in world.rolls]
+                gaps = [later - earlier for earlier, later in zip(days, days[1:])]
+                # The first year is a full one and ends at the next monthly check. Every later one is exactly a year.
+                self.assertTrue(365 <= gaps[0] <= 396, (day, gaps[0]))
+                self.assertEqual({365}, set(gaps[1:]))
+                self.assertFalse(world.finds)
+
+    def test_a_find_arrives_before_the_next_survey(self):
+        for pulse_first in (False, True):
+            for wait in (1, 29, 180, 329, 359, 360):
+                world, _ = self.start(wait=wait, pick=min, pulse_first=pulse_first, day=165)
+                world.advance(4 * 365)
+                self.assertEqual(4, len(world.rolls))
+                for (rolled, _, _), (found, _, _) in zip(world.rolls, world.finds):
+                    self.assertTrue(wait <= found - rolled <= wait + 31, (wait, found - rolled))
+
+    def test_surveys_outlast_the_country_that_started_them(self):
+        world, state = self.start(pick=min, wait=200)
+        region = world.regions["STATE_BOTSWANA"]
+        self.assertIn("sb_diamond_pending_site", region["vars"])
+        # Its owner is conquered by a country that cannot survey: the find lapses and the reserve stays hidden.
+        newcomer = world.add_country("ZUL", ())
+        state["owner"]["alive"] = False
+        state = world.transfer(state, newcomer)
+        world.advance(2 * 365)
+        self.assertNotIn("sb_diamond_pending_site", region["vars"])
+        self.assertEqual((30, {}), (region["vars"]["sb_diamond_remaining"], dict(world.capacity)))
+        self.assertEqual(["GBR", None, None], [owner for _, _, owner in world.rolls])
+        # Nobody holds the land for a while, and the years still pass.
+        newcomer["states"].clear()
+        region["states"].clear()
+        world.advance(365)
+        self.assertEqual(4, len(world.rolls))
+        # A colony settles there. It is surveyed at the usual time and receives the find.
+        world.hold(world.add_country("CAP"), "STATE_BOTSWANA")
+        world.advance(2 * 365)
+        self.assertEqual(["CAP", "CAP"], [owner for _, _, owner in world.rolls[4:]])
+        self.assertEqual(("CAP", "sb_diamond_survey_discovery"), world.toasts[0])
+        self.assertEqual({365}, {b - a for (a, _, _), (b, _, _) in zip(world.rolls[1:], world.rolls[2:])})
+
+    def test_a_running_save_resumes_and_receives_its_lost_find(self):
+        for lost in (False, True):
+            world, state = self.start("STATE_VRYSTAAT", lucky=False)
+            region = world.regions["STATE_VRYSTAAT"]
+            # Before 0.23.14 the region had no timers, and a rolled find was never delivered.
+            region["timers"].clear()
+            del region["vars"]["sb_diamond_survey_year"]
+            if lost:
+                region["vars"]["sb_diamond_pending_site"] = state["provinces"][0]
+            world.day, world.rolls = 100, []
+            world.advance(31)
+            self.assertEqual((1, int(lost)), (len(world.rolls), len(world.finds)))
+            self.assertEqual(lost, region["vars"]["sb_diamond_remaining"] < 5)
+            world.advance(2 * 365)
+            self.assertEqual((3, int(lost)), (len(world.rolls), len(world.finds)))
 
 
 class DiamondDiscoveryTests(unittest.TestCase):
@@ -100,16 +319,15 @@ class DiamondDiscoveryTests(unittest.TestCase):
     def test_one_rolling_window_per_region_including_misses_and_ownership_changes(self):
         start = object_block(SURVEYS, "sb_start_diamond_surveys")
         self.assertIn("NOT = { has_variable = sb_diamond_surveys_started }", start)
-        self.assertLess(start.index("set_variable = sb_diamond_surveys_started"), start.index("sb_roll_diamond_survey_year = yes"))
+        self.assertLess(start.index("set_variable = sb_diamond_surveys_started"), start.index("sb_roll_diamond_survey_year = { DAYS = 365 }"))
         self.assertNotIn("remove_variable = sb_diamond_surveys_started", SURVEYS)
-        year = statements(object_block(SURVEYS, "sb_roll_diamond_survey_year"))
-        self.assertEqual([key for key, _, _ in year], ["random_scope_state", "trigger_event"])
-        state, renewal = year[0][2], year[1][2]
+        year = EFFECTS["sb_roll_diamond_survey_year"]
+        self.assertEqual([key for key, _, _ in year], ["set_variable", "random_scope_state"])
+        self.assertEqual(year[0][2], [("name", "=", "sb_diamond_survey_year"), ("days", "=", "$DAYS$")])
+        state = year[1][2]
         self.assertEqual(state[0][2], [("sb_diamond_owner_has_survey_technology", "=", "yes")])
         roll = dict((k, v) for k, _, v in state)["random"]
         self.assertEqual(roll[0], ("chance", "=", "owner.sb_diamond_annual_discovery_chance"))
-        self.assertEqual(renewal, [("on_action", "=", "sb_next_diamond_survey_year"), ("days", "=", "365")])
-        self.assertIn("var:sb_diamond_remaining > 0", object_block(HOOKS, "sb_next_diamond_survey_year"))
         selection = [("save_scope_as", "=", "sb_diamond_survey_state"),
                      ("random_province_in_southern_africa_old", "=", [
                          ("limit", "=", [("state", "=", "scope:sb_diamond_survey_state")]),
@@ -118,13 +336,17 @@ class DiamondDiscoveryTests(unittest.TestCase):
         self.assertEqual(selection, roll[1:3])
         self.assertNotIn("random_province", [k for k, _, _ in roll])
         pending = dict((k, v) for k, _, v in roll)["state_region"]
-        self.assertEqual([k for k, _, _ in pending], ["set_variable", "trigger_event"])
+        self.assertEqual([k for k, _, _ in pending], ["set_variable", "set_variable"])
         self.assertIn(("value", "=", "scope:sb_diamond_survey_province"), pending[0][2])
-        self.assertIn(("days", "=", [("0", "bare", "0"), ("364", "bare", "364")]), pending[1][2])
+        # The wait never outlasts the survey year, so the next survey cannot replace this find.
+        self.assertEqual([("name", "=", "sb_diamond_find_wait"), ("days", "=", [("1", "bare", "1"), ("360", "bare", "360")])],
+                         pending[1][2])
 
     def test_delivery_revalidates_the_same_land_and_consumes_the_receipt_once(self):
-        entry = object_block(HOOKS, "sb_deliver_diamond_survey")
-        self.assertIn("exists = var:sb_diamond_pending_site", entry)
+        entry = object_block(SURVEYS, "sb_advance_diamond_survey")
+        self.assertIn("has_variable = sb_diamond_pending_site", entry)
+        self.assertEqual(2, entry.count("var:sb_diamond_remaining > 0"))
+        self.assertLess(entry.index("sb_deliver_diamond_find = yes"), entry.index("sb_roll_diamond_survey_year = { DAYS = 360 }"))
         find = object_block(SURVEYS, "sb_deliver_diamond_find")
         order = [
             "var:sb_diamond_pending_site = { save_scope_as = sb_diamond_site }",
