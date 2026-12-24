@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 23 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.13` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 24 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.14` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -17,6 +17,25 @@
 | 09 | Follow a regional land route and a naval route on the fresh map. Include Hereroland’s building port and check the Benin and Bas Congo river cases with corresponding Vanilla controls. | Record the selected port, formation, route, arrival or failure, and any new pathfinding log lines. Compare each native control on the same build. [Naval graph check](../../tools/check_naval_network.py) |
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
+
+## Patch 0.23.14 · Delayed scripts that never ran
+
+**Pending DP replay.** The named saves are DP’s own. The game overwrites `autosave.v3`, so copy it before playing.
+
+| Checkpoint and action | Expected result |
+| --- | --- |
+| Cold launch and start a campaign. Read `error.log`. | No new line names `sb_diamond_surveys.txt`, `sb_mineral_discoveries_on_actions.txt`, `sb_maritz_on_actions.txt`, `sb_jameson_raid_events.txt` or `on_monthly_pulse_character`. |
+| `autosave.v3` of 1 January 1880. Play to 2 February. | Mzansi is told of diamonds in Zambezi, with room for 2 to 7 levels of Diamond Mines. No new `Invalid owner for scope type 78` appears. |
+| Play on for ten years. | About seven more finds in all, spread over Zambezi, Transorangia, West Transvaal, Northern Transvaal, Drakensberg and Botswana. Any one region can miss out for the whole ten years, at odds of about one in four. |
+| In a copy, hand one of these regions to another country. | Finds there go to the new owner if it has Dynamite (Transorangia), Pumpjacks (West Transvaal) or Pneumatic Tools (the others). Without it, nobody finds anything there. |
+| `kwazulu_bloed-rivier-buildup-sb23-12-1838_02_01.v3`, or a new campaign. Play to 2 October 1838. | Gerrit Maritz dies, whatever his office or country. If he still governs ORA, it gets a new ruler. A save from later in 1838 loses him on the first of the next month, 1 January 1839 included. |
+| `kwazulu_post-bloed-rivier-sb23-12-1838_02_01.v3`, which is really December 1839. Play two months. | Maritz lives on, as in every campaign already past 1 January 1839. |
+| `kwazulu-por-doesnt-deploy-to-front-sb-23-11_1857_09_10.v3`. Play five weeks. | Marthinus Pretorius no longer has Youth. |
+| New campaign in which he is not appointed first. Play to late October 1854. | He keeps Youth until his 35th birthday on 17 September 1854 and loses it within a month. |
+| Have Gaza annexed before 1853 while Soshangane lives. Play to June 1858. | If he belongs to a living country that is not decentralised, he can die again. |
+| Open the Jameson Raid’s rising and let 182 days pass without one. Then settle the Uitlanders’ franchise before the month ends. | The failure is recorded on day 182, once. |
+| The same, with a rising that is still being fought when the 182 days end. | Nothing is recorded until the rising ends. |
+| Let an AI Britain start the South African War by itself. Play one Gaza succession and one Swazi accession of Mawewe. | Each opens as before. |
 
 ## Patch 0.23.13 · Launch warnings, court recognition, levy limits, national journals and formations
 

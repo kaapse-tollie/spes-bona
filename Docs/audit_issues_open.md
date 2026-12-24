@@ -356,6 +356,13 @@ Current dependency: CMF `1.68.2` plus `sb-1.15.3-r2`. The patch manifest and exp
 | `RES-DISC-01` | Native-source confirmed; separate implementation pending | Seven gold and one oil technology stages use `change_resource_potential`, which changes capped capacity rather than native undiscovered reserves. Earlier documentation incorrectly described them as hidden additions. The diamond-only revision leaves these scripts unchanged. See [native evidence and verification limits](compatibility/diamond_discovery_2026_10_18.md). | A separately scoped correction preserves all budgets/thresholds while populating real undiscovered reserves, with fresh-game discovery and ownership checks. |
 
 
+## Delayed scripts that never run — 23 December 2026
+
+| ID | State | Finding | What closes it |
+|---|---|---|---|
+| `EVT-DELAY-01` | Fixed in 0.23.14; replay pending DP | Five delays were set on a state region or a character, so the game dropped them ([EVT-16](pitfalls/events.md#evt-16)). Diamond surveys, Gerrit Maritz's death, Marthinus Pretorius's 35th birthday and the end of Soshangane's protection now come from monthly pulses. Running campaigns catch up within a month, except that Maritz lives on in campaigns already past 1 January 1839. The end of the Jameson window is now a hidden event, which checks its conditions on the day itself. Six one-day on-actions now check theirs on arrival too, and two more dropped a check that was made again anyway. | DP completes the [0.23.14 replay](compatibility/1_15_3_runtime_matrix.md#patch-02314--delayed-scripts-that-never-ran). |
+
+
 ## Zulu institutions and court politics — 18 October 2026
 
 | ID | State | Finding | What closes it |
