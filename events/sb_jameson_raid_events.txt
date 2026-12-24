@@ -388,3 +388,23 @@ sb_jameson_raid.025 = {
 		ai_chance = { base = 50 }
 	}
 }
+
+# The last day of the window. A rising that is still being fought ends in its own way.
+sb_jameson_raid.900 = {
+	type = country_event
+	hidden = yes
+
+	trigger = {
+		this ?= global_var:sb_jameson_target
+		NOT = { has_global_variable = sb_jameson_play_bound }
+		NOT = { has_global_variable = sb_jameson_rebels }
+	}
+
+	immediate = {
+		if = {
+			limit = { sb_jameson_unaligned_rand_owner = yes sb_jameson_has_living_organiser = yes }
+			sb_jameson_record_failure = { REASON = timeout }
+		}
+		else = { sb_jameson_close_campaign = yes }
+	}
+}

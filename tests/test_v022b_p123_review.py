@@ -17,6 +17,7 @@ JAMESON = 'SAF_leander_starr_jameson'
 REVOLUTION = field(block('common/political_movements/sb_uitlander_movement.txt', MOVEMENT), 'revolution')
 NOW = block('events/sb_south_african_war_events.txt', 'sb_south_african_war.001')
 SURROUNDED = block('events/sb_jameson_raid_events.txt', 'sb_jameson_raid.013')
+DEADLINE = block('events/sb_jameson_raid_events.txt', 'sb_jameson_raid.900')
 
 
 def params(body, **values):
@@ -126,6 +127,10 @@ class RaidWorld(RaidRoutingRuntime):
                 scope.setdefault('dispatches', []).append(value)
             elif key == 'join_power_bloc':
                 scope['bloc_leader'] = value
+            elif key == 'retire_character':
+                scope['retired'] = True
+            elif key == 'sb_saw_admit_rearmament':
+                scope['rearming'] = True  # Exercised by the war tests.
             elif key == 'add_leverage':
                 self.tags['ORA']['leverage'] = self.tags['ORA'].get('leverage', 0) + int(field(value, 'value'))
             elif key == 'add_primary_culture':
@@ -178,6 +183,60 @@ class RaidRecoveryTests(TestCase):
             self.assertNotIn('sb_jameson_revolt_window', w.origin['vars'])
             w.gbr['is_ai'] = True
             self.assertTrue(w.condition(WAR_TRIGGERS['sb_saw_fallback_due'], w.gbr))
+
+    def test_the_last_day_of_the_window_is_judged_on_that_day(self):
+        for state, failed in (('quiet', True), ('rising', False), ('play', False), ('no organiser', False),
+                              ('ineligible', False), ('closed', False)):
+            with self.subTest(state):
+                w = RaidWorld()
+                w.month()
+                w.effect(RAID_EFFECTS['sb_jameson_open_window'], w.gbr)
+                (queued,) = [event for event in w.origin['dispatches'] if field(event, 'id') == 'sb_jameson_raid.900']
+                self.assertEqual('182', field(queued, 'days'))
+                self.assertTrue(w.condition(field(DEADLINE, 'trigger'), w.origin))  # Or the game would not even queue it.
+                if state in ('rising', 'play'):
+                    w.global_vars['sb_jameson_rebels' if state == 'rising' else 'sb_jameson_play_bound'] = w.rebel
+                w.characters[0]['alive'] = state != 'no organiser'
+                w.origin['eligible'] = state != 'ineligible'
+                if state == 'closed':
+                    w.effect(RAID_EFFECTS['sb_jameson_close_campaign'], w.gbr)
+                arrives = w.condition(field(DEADLINE, 'trigger'), w.origin)
+                self.assertEqual(state not in ('rising', 'play', 'closed'), arrives)
+                if arrives:
+                    w.effect(field(DEADLINE, 'immediate'), w.origin)
+                self.assertEqual(state in ('rising', 'play'), 'sb_jameson_sponsor' in w.global_vars)
+                if failed:  # A reform in the last days of the month comes too late.
+                    w.origin['eligible'] = False
+                    w.month()
+                self.assertEqual(failed, 'sb_jameson_raid_failed_global_var' in w.global_vars)
+                self.assertEqual(failed, 'rearming' in w.origin)
+                accounts = [event for event in w.gbr.get('dispatches', []) if field(event, 'id') == 'sb_jameson_raid.010']
+                self.assertEqual(int(failed), len(accounts))
+        # A save from before 0.23.14 waits for the on-action. It must still exist, and lead to the same event.
+        self.assertEqual([('effect', '=', [('trigger_event', '=', [('id', '=', 'sb_jameson_raid.900')])])],
+                         RAID_HOOKS['sb_jameson_window_expired'])
+
+    def test_the_closed_window_fails_a_quiet_raid_but_never_a_rising_still_being_fought(self):
+        for rising in (None, 'play', 'war'):
+            with self.subTest(rising=rising):
+                w = RaidWorld()
+                w.month()
+                w.effect(RAID_EFFECTS['sb_jameson_open_window'], w.gbr)
+                w.month()
+                if rising:
+                    play = dict(id='rising', is_war=rising == 'war')
+                    w.global_vars.update(sb_jameson_rebels=w.rebel, sb_jameson_rising_play=play, sb_jameson_play_bound=1)
+                    w.plays = [play]
+                    w.origin.update(enemy=w.rebel, wars=[dict(diplomatic_play=play)] if rising == 'war' else [])
+                self.assertIn('sb_jameson_sponsor', w.global_vars)
+                del w.origin['vars']['sb_jameson_revolt_window']  # 182 days have passed.
+                w.month()
+                w.month()
+                self.assertEqual(bool(rising), 'sb_jameson_sponsor' in w.global_vars)
+                self.assertEqual(not rising, 'sb_jameson_raid_failed_global_var' in w.global_vars)
+                self.assertEqual(not rising, 'rearming' in w.origin)
+                accounts = [field(event, 'id') for event in w.gbr.get('dispatches', []) if direct(event, 'id')]
+                self.assertEqual(int(not rising), accounts.count('sb_jameson_raid.010'))
 
     def test_only_consecutive_missing_months_cancel_planning(self):
         w = RaidWorld()
@@ -295,6 +354,20 @@ class RaidRecoveryTests(TestCase):
                 w.global_vars['sb_jameson_raid_started_global_var'] = 1
                 w.month()
                 self.assertEqual(not controls_coasts, bool(w.tags['ORA'].get('dispatches')))
+
+
+    def test_the_news_for_oranje_uses_the_ports_as_they_stand_a_day_later(self):
+        check = field(RAID_HOOKS['sb_jameson_check_ora_settlement'], 'effect')
+        ports = ['p:' + field(block('map_data/state_regions/04_subsaharan_africa.txt', region), 'port').strip('"') + '.state.owner'
+                 for region in ('STATE_CAPE_COLONY', 'STATE_NATAL')]
+        for encircled in (False, True):
+            w = RaidWorld()
+            w.gbr['is_power_bloc_leader'] = True
+            w.origin['bloc_leader'] = 'c:GBR'
+            w.global_vars['sb_jameson_rand_winner'] = w.origin
+            w.ports = dict.fromkeys(ports, w.gbr if encircled else w.tags['XXX'])
+            w.effect(check, w.gbr)
+            self.assertEqual(['sb_jameson_raid.013'] * encircled, [field(e, 'id') for e in w.tags['ORA'].get('dispatches', [])])
 
 
 class WarWorld(SawRoutingRuntime):

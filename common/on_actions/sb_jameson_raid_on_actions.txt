@@ -57,19 +57,10 @@ sb_jameson_on_play_start = {
 	effect = { sb_jameson_bind_rising_play = yes }
 }
 
+# Event .900 now ends the window. Keep this here for older saves that still wait for it:
+# a save knows a waiting on-action only by its place in the load order.
 sb_jameson_window_expired = {
-	trigger = {
-		this ?= global_var:sb_jameson_target
-		NOT = { has_global_variable = sb_jameson_play_bound }
-		NOT = { has_global_variable = sb_jameson_rebels }
-	}
-	effect = {
-		if = {
-			limit = { sb_jameson_unaligned_rand_owner = yes sb_jameson_has_living_organiser = yes }
-			sb_jameson_record_failure = { REASON = timeout }
-		}
-		else = { sb_jameson_close_campaign = yes }
-	}
+	effect = { trigger_event = { id = sb_jameson_raid.900 } }
 }
 
 sb_jameson_on_revolution_end = {
@@ -129,6 +120,10 @@ sb_uitlander_on_independent_win = {
 }
 
 sb_jameson_check_ora_settlement = {
-	trigger = { sb_jameson_ora_encircled = yes }
-	effect = { c:ORA = { trigger_event = { id = sb_jameson_raid.013 popup = yes } } }
+	effect = {
+		if = {
+			limit = { sb_jameson_ora_encircled = yes }
+			c:ORA = { trigger_event = { id = sb_jameson_raid.013 popup = yes } }
+		}
+	}
 }

@@ -380,8 +380,8 @@ class RandAndRaidTests(TestCase):
         target = field(window, 'global_var:sb_jameson_target')
         lease = field(target, 'set_variable')
         self.assertEqual(('sb_jameson_revolt_window', '182'), (field(lease, 'name'), field(lease, 'days')))
-        expiry, = (event for event in direct(target, 'trigger_event') if direct(event, 'on_action'))
-        self.assertEqual(('sb_jameson_window_expired', '182'), (field(expiry, 'on_action'), field(expiry, 'days')))
+        # The monthly check notices when it closes. A waiting script would not know about a rising.
+        self.assertFalse([event for event in direct(target, 'trigger_event') if direct(event, 'on_action')])
         self.assertEqual(['cu:anglo_african'], list(nested(effects['sb_uitlander_settle_revolution'], 'add_primary_culture')))
         self.assertEqual(['c:GBR'], list(nested(effects['sb_jameson_reconcile_bloc_settlement'], 'join_power_bloc')))
         source = (ROOT / 'events/sb_jameson_raid_events.txt').read_text(encoding='utf-8-sig')
@@ -537,7 +537,7 @@ class JamesonRouting(TestCase):
         self.assertTrue(any(('c:BSA', '=', [('sb_ensure_leander_starr_jameson', '=', 'yes')]) in arm
                             for key, _, arm in setup if key == 'if'))
 
-    def test_bound_revolution_play_expiry_and_final_pair(self):
+    def test_bound_revolution_play_and_final_pair(self):
         rt = RaidRoutingRuntime()
         rt.characters.append(dict(template='SAF_leander_starr_jameson', alive=True))
         origin, rebel, other = (rt.tags[t] for t in ('TRN', 'REV', 'XXX'))
@@ -561,14 +561,11 @@ class JamesonRouting(TestCase):
         rebel['vars']['civil_war_type_var'] = 'movement_type:movement_sb_uitlander'
         play = {'type': 'dp_revolution', 'initiator': rebel, 'target': origin}
         self.assertFalse(admits('on_play_start', play))
-        self.assertTrue(admits('window_expired', origin))
         rt.global_vars['sb_jameson_rebels'] = rebel
         self.assertTrue(admits('on_play_start', play))
         for wrong in (dict(type='dp_conquer_state'), dict(initiator=other), dict(target=other)):
             self.assertFalse(admits('on_play_start', dict(play, **wrong)))
-        self.assertFalse(admits('window_expired', origin))
         rt.global_vars['sb_jameson_play_bound'] = True
-        self.assertFalse(admits('window_expired', origin))
         self.assertFalse(admits('on_winner', rebel))
         rt.scopes['target'] = other
         self.assertFalse(admits('on_revolution_end', origin))
