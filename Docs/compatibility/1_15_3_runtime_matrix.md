@@ -1,6 +1,6 @@
 # Victoria 3 1.15.3 fresh-campaign replay
 
-**Status on 22 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.12` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
+**Status on 23 December 2026 — pending DP.** Cold-launch Steam public build `27028128` with all DLC, CMF `1.68.2 + sb-1.15.3-r2` first and SB `0.23.13` second. Use fresh 1836 campaigns and disposable branches from named saves. For each case record the playset, displayed checksum, tag, date, active laws and modifiers, observed result, and a screenshot, save or relevant new log lines. [Implementation report](1_15_3_implementation.md)
 
 ## Cases
 
@@ -17,6 +17,42 @@
 | 09 | Follow a regional land route and a naval route on the fresh map. Include Hereroland’s building port and check the Benin and Bas Congo river cases with corresponding Vanilla controls. | Record the selected port, formation, route, arrival or failure, and any new pathfinding log lines. Compare each native control on the same build. [Naval graph check](../../tools/check_naval_network.py) |
 | 10 | From a fresh Zulu start, exercise the Contested Crown movement and a Chiefdoms uprising case from their established checkpoints. | Record movement identity, law demand, eligibility, callback recipient and outcome. Check the regional gate with an unrelated owner as a control. [Chiefdoms replay cases](../zulu_thirteen_chiefs_runtime_matrix_2026_11_10.md) · [Contested Crown contracts](zulu_contested_crown_contracts_1_15_3.json) |
 | 11 | In the Building Browser under CMF `1.68.2`, right-click a building’s expand button to open `1.15.3`’s `ConstructionAmountMenu`. | **Passed (DP, 12 December 2026).** Reported clear in-game under CMF `1.68.2 + sb-1.15.3-r2`; upstream CMF `00_MPM_building_browser_panel.gui` still omits `1.15.3`’s `tooltip_enabled` guard in source, so no GUI patch was added to `sb-1.15.3-r2`. |
+
+## Patch 0.23.13 · Launch warnings, court recognition, levy limits, national journals and formations
+
+**Pending DP replay.** The named saves are DP’s own.
+
+| Checkpoint and action | Expected result |
+| --- | --- |
+| Cold launch. Read the variable and flag lines in `error.log`. | None of the eleven lines reported for 0.23.12 returns. |
+| November 1843 save. Play to February 1844. | First Fruits is held in January, once, and the houses that join either movement are named. A save made late in January waits for the next one. |
+| Recognise an heir. Recognise somebody else. Then let the heir take the throne. | The heir has Recognised Heir, worth +20 popularity. It moves to the new heir and ends at his accession. |
+| Recognise a child, then let him inherit under a regent. | The child king does not keep the modifier. |
+| Recognise a prince, then let him flee into exile or settle at another court. | He loses Recognised Heir at the next monthly check. |
+| Recognise an heir and let him take the throne while the old king is still alive. | He does not keep Recognised Heir, and the court has no recognised heir until you choose one. |
+| November 1880 save, or any with a challenged king. Let him die while you are still choosing between the two contenders. In another branch, let him die while the uprising gathers. | The window or the uprising ends, and nobody keeps its recruitment bonuses. One ordinary succession for him opens, with candidates of its own. |
+| A grown Cetshwayo backs Mpande, who claims the throne. Let Mpande die while another king’s accession is still waiting to be settled. | Cetshwayo claims for himself and keeps his own supporters, and still does once that king is confirmed. |
+| A chief whom the king promised the Council, or an amaKhosi house that backs him, has also promised its support to Cetshwayo later. Abolish the Council, then let Cetshwayo take up his own claim. | The house left the king over the Council and stays uncommitted. |
+| The same, but with a civil war in which Mpande and that house end up on opposite sides. Let Mpande die, and let the king win. | The house is still uncommitted after the war. |
+| With Chiefly Firearms Contacts active, open the amaKhosi movement and hover over its attraction. Do the same with The Southern Firearms Bargain. | Both lines show the rifle icon. |
+| Any country under Chiefly Levy. Open a state’s barracks and conscription centre. | At most 10 barracks and 20 conscription levels. Barracks already above 10 stay, but none can be added. A conscription centre above 20 falls to 20 by itself. |
+| Become a subject with A Nguni Nation active, then break free. | The journal stays and shows that we must not be a subject. It can be completed once we are free. |
+| The same with the Sotho-Tswana Nation, the Pan-Southern Bantu Movement and both Transvaal unity journals. | As above. The Transvaal journals still end if their partner republic is gone or becomes a subject. |
+| October 1884 save. Play one month. | Independent Xhosa has lost Frontier Pressure, and it does not come back. |
+| Fresh 1836 campaign. Open Zambezia and compare its split states. | 55 arable land without tea, and room for 1 coal mine, 2 iron mines, 10 logging camps and 3 fishing wharves. One gold field is known. |
+| Research Pneumatic Tools while holding part of Zambezia. | Room for 5 more coal mines, and one notification. |
+| In other campaigns, research it first. Then gain your first land in Zambezia, once by taking a state and once by founding a colony. | The same room and notification arrive with the land. |
+| Hand Zambezia to another country afterwards. | Nothing more is added. |
+| January 1880 Mzansi save. Play one month. | Room for 5 coal mines in Zambezia and one notification, because Mzansi already has Pneumatic Tools. It does not happen again. |
+| Observe an AI Portugal with Mutual Funds that has not yet formed the Mozambique Company. | It works towards the company with cotton in Moçambique, Zambezia or Lourenço Marques, and with tea in Moçambique only. |
+| Open the KwaNguni, Sotho-Tswana, Mzansi and Azania requirements. Lock a tooltip and hover over any words that open another one. | Every requirement fits on a line or two, and the further tooltips are complete. The Sotho-Tswana list has none. |
+| Form KwaNguni while sharing Lourenço Marques. Hover over the event’s choice. | Both modifiers come first, with +20% assimilation and +25 prestige. Below them are the claims, Nguni as the only primary culture, a line saying that Lourenço Marques keeps its homelands, and the 5% conversion. |
+| Form KwaNguni with no homeland left to claim. | A loyalist line replaces the extra claims. |
+| Form Mzansi straight from Zululand with Socialism, and leave the event open for a month before answering. | 5% of Nguni-family pops and 1% of Sotho-Tswana pops convert at the founding, and nothing changes when the event is answered. |
+| Form Mzansi from KwaNguni at three distances from its founding: within 10 years, between 10 and 20, and after 20. | Within 10 years the event says that its assimilation bonus replaces the earlier one. From 10 years that line is gone. National Unifier lasts 20 years, so the event lists it only after that. |
+| Form KwaNguni without land in Zambezia but with the Maseko as a vassal or puppet. | We gain a claim on Zambezia. |
+| Form Azania with and without No Colonial Affairs already in force. | The event lists the law only when the founding enacted it. |
+| Load a 0.23.12 save with the Mzansi or Azania event still open, and answer it. | Nothing is applied a second time. |
 
 ## Patch 0.23.12 · Zulu succession, Chiefly Council, civil-war armies and formations
 
@@ -51,7 +87,7 @@
 | Great Trek, Natal and Bechuanaland scripted plays. | No Boer country is added to them. |
 | October 1884 save. Wait a month, then open KwaNguni. | Blocked by independent Xhosa, which has lost Native Warbands. |
 | Uplift any chiefdom, Sotho-Tswana country or Socialist Development State. | Native Warbands disappears with the uplift. |
-| Mzansi and Azania in the formation window. | Mzansi lists requirements only; its completed journal lists the effects. Azania opens with two short lines. |
+| Mzansi and Azania in the formation window. | Mzansi lists requirements only. Azania opens with two short lines. The effects are now in the founding events (0.23.13). |
 | Lourenço Marques in any running save after a month, once Gaza took up Tsonga. | Machangana is a homeland and Shangaan is not. |
 | Observer run to 1860. Watch Zululand. | amaKhosi does not cause constant uprisings. |
 
