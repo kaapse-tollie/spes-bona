@@ -1,5 +1,6 @@
 ﻿on_ruler_selected = { on_actions = { sb_gaza_on_ruler_selected } }
 on_character_death = { on_actions = { sb_gaza_on_character_death } }
+on_monthly_pulse_character = { on_actions = { sb_gaza_expire_founder_protection } }
 on_law_activated = { on_actions = { sb_gaza_on_law_activated } }
 on_law_enactment_started = { on_actions = { sb_gaza_block_contested_enactment } }
 on_revolution_start = { on_actions = { sb_gaza_on_revolution_start } }
@@ -86,8 +87,12 @@ sb_gaza_on_law_activated = {
 }
 
 # One last release on the character if the country or its delayed popup disappeared.
+# His own monthly pulse checks the date, 8,150 days after the 1836 start.
 sb_gaza_expire_founder_protection = {
-	trigger = { has_variable = sb_gaza_soshangane_immortal_owned_var }
+	trigger = {
+		has_variable = sb_gaza_soshangane_immortal_owned_var
+		game_date >= 1858.5.1
+	}
 	effect = { sb_gaza_release_founder = yes }
 }
 

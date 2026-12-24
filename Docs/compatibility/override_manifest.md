@@ -302,4 +302,4 @@ Two keyed overrides support the twenty-year slavery moratorium under the Bloemfo
 
 The Orange Free State starts with `ideology_sb_pro_inboekstelsel` in `common/history/countries/ora - oranje.txt`. Event `sb_boer_conventions.163` checks the Landowners again on day one after global history runs.
 
-The `REPLACE:NAL` override sets `tier = city_state`. The character history in `common/history/characters/ora - oranje.txt` schedules Gerrit Maritz’s death on the original character.
+The `REPLACE:NAL` override sets `tier = city_state`. Gerrit Maritz comes from `common/history/characters/ora - oranje.txt` and dies on 1 October 1838, at the first monthly check after his historical date (`sb_maritz_death`).

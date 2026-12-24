@@ -1,7 +1,7 @@
 """Founding and succession checks using the shipped scripts and existing country fixtures."""
 from collections import Counter
-from datetime import date
 from itertools import product
+from operator import ge, le
 import unittest
 from unittest.mock import patch
 
@@ -24,6 +24,34 @@ def completion(file, journal):
     entry = definitions('common/journal_entries/' + file + '.txt')[journal]
     return next(fields(body)['effect'] for key, _, body in entry
                 if key == 'outcome' and fields(body).get('header') == 'je_standard_completion_header')
+
+
+class DatedRuntime(LeadershipRuntime):
+    """Adds the date, and the search through every character including exiles."""
+    date = '1836.1.1'
+
+    def condition(self, nodes, scope, prev=None):
+        today, *days = [tuple(map(int, day.split('.'))) for day in (self.date, *(v for k, _, v in nodes if k == 'game_date'))]
+        tests = [{'>=': ge, '<=': le}[op] for key, op, _ in nodes if key == 'game_date']
+        return all(test(today, day) for test, day in zip(tests, days)) and super().condition(
+            [node for node in nodes if node[0] != 'game_date'], scope, prev)
+
+    def effect(self, nodes, scope, prev=None):
+        for key, op, value in self.branches(nodes, scope, prev):
+            if key == 'random_character':
+                for person in self.people.values():
+                    if self.condition(fields(value)['limit'], person, scope):
+                        self.effect([node for node in value if node[0] != 'limit'], person, scope)
+                        break
+            else:
+                super().effect([(key, op, value)], scope, prev)
+
+    def monthly(self, path, name, date, root=None):
+        """Run a registered handler of the first of the month."""
+        self.date, self.scopes = date, {'root': root}
+        action = fields(definitions(path)[name])
+        if self.condition(action.get('trigger', []), root):
+            self.effect(action['effect'], root)
 
 
 class HistoryTests(unittest.TestCase):
@@ -76,29 +104,37 @@ class HistoryTests(unittest.TestCase):
             inputs = dict(wanted_army_size_script_value=target + marines, wanted_marines_size_script_value=marines)
             self.assertEqual(max(0, 20 - target), rt.calc(bonus, inputs), (target, marines))
 
-    def test_maritz_death_follows_the_original_character(self):
-        template = 'ORA_gerrit_maritz'
+    def test_maritz_dies_in_1838_wherever_he_is_and_survives_in_later_campaigns(self):
+        template, death = 'ORA_gerrit_maritz', 'sb_maritz_death'
+        self.assertIn((death, 'bare', death), fields(definitions(HOOKS)['on_monthly_pulse'])['on_actions'])
         start = next(fields(v) for k, _, v in START if k == 'create_character' and fields(v)['template'] == template)
-        world = LeadershipRuntime()
-        maritz = world.person('ORA', template)
-        world.effect(start['on_created'], maritz)
-        delay = 2 * 365 + (date(1838, 9, 23) - date(1838, 1, 1)).days
-        self.assertEqual([('sb_maritz_death', template, delay)], world.events)
-        delivery = fields(definitions(HOOKS)['sb_maritz_death'])
-        self.assertNotIn('trigger', delivery)  # The date guard belongs at delivery.
-        check = fields(fields(delivery['effect'])['if'])['limit']
-        self.assertEqual(('exists', '=', 'this'), check[0])
-        self.assertIn(('game_date', '>=', '1838.9.23'), check)
-        successor = world.countries['ORA']['ruler'] = world.person('ORA', 'other')
-        for actor, alive, day, expected in ((maritz, True, 22, False), (successor, True, 23, False),
-                                            (maritz, False, 23, False), (maritz, True, 23, True)):
-            actor.update(alive=alive, game_date=date(1838, 9, day))
-            actor['1838.9.23'] = date(1838, 9, 23)
-            self.assertEqual(expected, world.condition(check, actor))
-        world.effect(delivery['effect'], maritz)
-        self.assertFalse(maritz['alive'])
-        self.assertTrue(successor['alive'])
-        self.assertFalse(world.condition(check, maritz))
+        months = [f'{year}.{month}.1' for year in range(1836, 1841) for month in range(1, 13)]
+        # The first check of the campaign with this script, and his death. A save of December 1838 has the third.
+        dates = {'1836.1.1': ['1838.10.1'], '1838.11.1': ['1838.11.1'], '1839.1.1': ['1839.1.1'], '1839.2.1': []}
+        for place, first in product(('ruler', 'replaced', 'moved', 'exiled', 'country gone', 'dead'), dates):
+            with self.subTest(place=place, first=first):
+                world = DatedRuntime()
+                ora = world.countries['ORA']
+                maritz, other = ora['ruler'], _ = world.person('ORA', template), world.person('ORA', 'other')
+                world.effect(start['on_created'], maritz)
+                self.assertEqual([], world.events)  # A delay on a character never runs.
+                if place != 'ruler':
+                    ora['ruler'] = other
+                if place in ('moved', 'exiled'):
+                    ora['characters'].remove(maritz)
+                    maritz['owner'] = world.countries['TRN'] if place == 'moved' else None
+                if place == 'moved':
+                    maritz['owner']['characters'].append(maritz)
+                ora['alive'] = place != 'country gone'
+                maritz['alive'] = place != 'dead'
+                deaths = []
+                for date in months[months.index(first):]:
+                    before = maritz['alive']
+                    world.monthly(HOOKS, death, date)
+                    if before and not maritz['alive']:
+                        deaths.append(date)
+                self.assertEqual([] if place == 'dead' else dates[first], deaths)
+                self.assertTrue(other['alive'])
 
 
 class PrestigeTests(unittest.TestCase):

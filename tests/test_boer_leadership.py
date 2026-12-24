@@ -1,6 +1,5 @@
 """Execute the leadership handoffs with native character offices and delayed deliveries modelled."""
 from copy import deepcopy
-from datetime import date
 from itertools import product
 import unittest
 from unittest.mock import patch
@@ -25,8 +24,9 @@ LO, AF = 'ig_landowners', 'ig_armed_forces'
 ADOPT = 'sb_boer_republics.130'
 APPOINT = 'sb_boer_republics.132'
 RETURN = 'sb_boer_republics.133'
-BIRTHDAY_EFFECT = dict((k, v) for k, _, v in definitions(
-    'common/on_actions/sb_boer_story_on_action_handlers.txt')[BIRTHDAY])['effect']
+BIRTHDAY_ACTION = dict((k, v) for k, _, v in definitions(
+    'common/on_actions/sb_boer_story_on_action_handlers.txt')[BIRTHDAY])
+ROUTER = definitions('common/on_actions/sb_on_actions.txt')
 START = statements(object_block(HISTORY, 'c:ORA ?'))
 
 
@@ -170,8 +170,8 @@ class LeadershipRuntime(RefugeeRuntime):
                         self.effect(body, person, scope)
             elif key == 'kill_character':
                 scope['alive'] = False
-                owner = scope['owner']
-                owner['characters'][:] = [p for p in owner['characters'] if p is not scope]
+                if owner := scope['owner']:  # An exile has none.
+                    owner['characters'][:] = [p for p in owner['characters'] if p is not scope]
             elif key == 'create_character':
                 args = fields(value)
                 ig_val = args['interest_group']
@@ -195,15 +195,20 @@ class LeadershipRuntime(RefugeeRuntime):
     def deliver(self, event):
         country, saved = self.deliveries[event]
         self.scopes = dict(saved, root=country)
-        if event == BIRTHDAY:
-            self.effect(BIRTHDAY_EFFECT, country)
-        else:
-            path = {
-                'sb_natal_crisis': 'events/sb_natal_crisis_events.txt',
-                'sb_klip_river_county': 'events/sb_klip_river_county_events.txt',
-                'sb_boer_republics': EVENTS,
-            }[event.split('.')[0]]
-            self.effect(option(event, path=path), country)
+        path = {
+            'sb_natal_crisis': 'events/sb_natal_crisis_events.txt',
+            'sb_klip_river_county': 'events/sb_klip_river_county_events.txt',
+            'sb_boer_republics': EVENTS,
+        }[event.split('.')[0]]
+        self.effect(option(event, path=path), country)
+
+    def month(self):
+        """The game visits each character of every living country once a month."""
+        for country in self.countries.values():
+            for person in list(country['characters']) if country['alive'] else ():
+                self.scopes = {'root': person}
+                if self.condition(BIRTHDAY_ACTION['trigger'], person):
+                    self.effect(BIRTHDAY_ACTION['effect'], person)
 
     def advance_months(self, person, months):
         modifiers = person.get('modifiers', {})
@@ -372,20 +377,21 @@ class BoerLeadershipTests(unittest.TestCase):
         self.assertEqual(10, sum(int(item['character_popularity_add']) for item in native.values()))
         self.assertEqual('15', fields(definitions('common/static_modifiers/sb_modifiers.txt')[MANDATE])[
             'character_popularity_add'])
-        delay = 18 * 365 + (date(1854, 9, 17) - date(1854, 1, 1)).days
+        self.assertIn((BIRTHDAY, 'bare', BIRTHDAY), fields(ROUTER['on_monthly_pulse_character'])['on_actions'])
         for order in ('birthday only', 'appointment first', 'both on birthday', 'birthday first'):
             with self.subTest(order=order):
                 world = LeadershipRuntime()
                 self.new_son(world)
-                self.assertEqual([(BIRTHDAY, SON, delay)], world.events)
+                self.assertEqual([], world.events)  # A delay on a character never runs.
                 world = deepcopy(world)
                 son = world.people[SON]
                 son['age'] = 34
-                world.deliver(BIRTHDAY)  # September 16.
+                world.month()
                 self.assertIn('sb_youth', son['traits'])
                 if order in ('birthday only', 'birthday first'):
                     son['age'] = 35
-                    world.deliver(BIRTHDAY)
+                    world.month()
+                    world.month()
                     self.assertNotIn('sb_youth', son['traits'])
                     self.assertEqual([], world.rewards)
                     self.assertIsNone(world.ref('ig:' + LO + '.leader', world.countries['TRN']))
@@ -399,7 +405,7 @@ class BoerLeadershipTests(unittest.TestCase):
                 world.deliver(APPOINT)
                 self.assertNotIn('sb_youth', son['traits'])
                 son['age'] = 35
-                world.deliver(BIRTHDAY)
+                world.month()
                 world.deliver(APPOINT)
                 self.assertEqual([(SON, 48)], world.rewards)
                 self.assertEqual(1, world.youth_removals)
@@ -434,7 +440,7 @@ class BoerLeadershipTests(unittest.TestCase):
                         if first == 'migration':
                             world.adopt()
                         world = deepcopy(world)
-                        notices = [event for event in world.events if event[0] != BIRTHDAY]
+                        notices = list(world.events)
                         expected = [(RETURN, 'TRN', 1)]
                         if host == 'ORA':
                             expected.append(('sb_natal_crisis.116' if route == 'ordinary' else 'sb_klip_river_county.082', host, 1))
@@ -442,7 +448,10 @@ class BoerLeadershipTests(unittest.TestCase):
                             expected.append((APPOINT, 'TRN', 3))
                         self.assertCountEqual(expected, notices)
                         if first == 'migration':
+                            candidate = [('sb_trn_appointment_candidate', '=', 'yes')]
+                            self.assertTrue(world.condition(candidate, world.people[SON]))
                             world.deliver(APPOINT)  # Acknowledge a held father's notice after the son's appointment.
+                            self.assertFalse(world.condition(candidate, world.people[SON]))
                         world.deliver(RETURN)
                         world.deliver(RETURN)
                         if route == 'ordinary' and host == 'ORA':
@@ -453,7 +462,7 @@ class BoerLeadershipTests(unittest.TestCase):
                         self.assertEqual(9500 if route == 'punitive' else 0, sum(world.totals('ZUL')))
                         self.assertEqual([(SON, 48)], world.rewards)
                         self.assertIs(world.people[SON], world.ref('ig:' + LO + '.leader', world.countries['TRN']))
-                        self.assertEqual(len(notices) + 1, len(world.events))
+                        self.assertEqual(notices, world.events)
 
     def test_organic_success_absent_father_and_frontier_choice(self):
         for has_father in (True, False):
@@ -486,7 +495,6 @@ class BoerLeadershipTests(unittest.TestCase):
         self.assertEqual(set(), other['traits'])
         self.assertNotIn(RETURN, world.deliveries)
         self.assertNotIn(APPOINT, world.deliveries)
-        self.assertNotIn(BIRTHDAY, world.deliveries)
         self.assertEqual([], world.rewards)
 
     def test_punitive_last_state_late_west_and_staying(self):

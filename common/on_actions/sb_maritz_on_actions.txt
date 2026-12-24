@@ -1,19 +1,17 @@
-﻿# Scheduled on Maritz himself, so a change of ruler cannot redirect his death.
+﻿on_monthly_pulse = { on_actions = { sb_maritz_death sb_backfill_ora_diamond_labour sb_check_sar_proclamation } }
+
+# Maritz died on 23 September 1838. The game drops a delay set on a character, so the
+# date is checked here, for the last time on 1 January 1839. Later campaigns keep him.
 sb_maritz_death = {
+	trigger = { game_date >= 1838.9.23 game_date <= 1839.1.1 }
 	effect = {
-		if = {
-			limit = {
-				exists = this
-				is_character_alive = yes
-				has_template = ORA_gerrit_maritz
-				game_date >= 1838.9.23
-			}
+		# Search everyone, so losing his office or his republic does not spare him.
+		random_character = {
+			limit = { has_template = ORA_gerrit_maritz is_character_alive = yes }
 			kill_character = yes
 		}
 	}
 }
-
-on_monthly_pulse = { on_actions = { sb_backfill_ora_diamond_labour sb_check_sar_proclamation } }
 
 # The old Diamond Fields outcome left the homeland but no country receipt.
 sb_backfill_ora_diamond_labour = {

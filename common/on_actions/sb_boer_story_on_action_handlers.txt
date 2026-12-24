@@ -763,19 +763,14 @@ sb_on_zpb_monthly_pulse_country = {
 	}
 }
 
-# Queued on Marthinus himself at creation. Evaluate age at delivery.
+# From his own monthly pulse, which follows him to any country.
 sb_marthinus_35th_birthday = {
-	effect = {
-		if = {
-			limit = {
-				has_template = TRN_marthinus_wessel_pretorius
-				is_character_alive = yes
-				age >= 35
-				has_trait = sb_youth
-			}
-			remove_trait = sb_youth
-		}
+	trigger = {
+		has_template = TRN_marthinus_wessel_pretorius
+		has_trait = sb_youth
+		age >= 35
 	}
+	effect = { remove_trait = sb_youth }
 }
 
 # Mirrors Vanilla slavery_abolition_yearly_events (20% yearly) for ideology_sb_pro_inboekstelsel without shadowing slavery_law_events.7.

@@ -79,6 +79,7 @@ AMABUTHO = 'law_type:law_sb_amabutho_system'
 BULLHORN = 'amendment_sb_bullhorn_tactics'
 FOUNDER = 'sb_gaza_soshangane_scope'
 PROTECTION = 'sb_gaza_soshangane_immortal_owned_var'
+EXPIRY = 'sb_gaza_expire_founder_protection'
 
 
 class GazaRuntime(PatchRuntime):
@@ -1729,13 +1730,27 @@ class SuccessionTests(GazaTestCase):
             self.assertEqual(prior or monarchy, rt.founder['is_immortal'])
             self.assertEqual(monarchy and not prior, PROTECTION in rt.founder['vars'])
             self.assertEqual(FOUNDER_EVENTS if monarchy else [], g['queue'])
-            self.assertEqual([dict(on_action='sb_gaza_expire_founder_protection', days='8150')]
-                             if monarchy and not prior else [], rt.founder.get('queue', []))
-            expiry = HOOKS['sb_gaza_expire_founder_protection']
-            if rt.condition(field(expiry, 'trigger'), rt.founder):
-                rt.effect(field(expiry, 'effect'), rt.founder)
-            self.assertEqual(prior, rt.founder['is_immortal'])
-            self.assertNotIn(PROTECTION, rt.founder['vars'])
+            self.assertEqual([], rt.founder.get('queue', []))  # A delay on a character never runs.
+
+    def test_the_founders_own_pulse_ends_his_protection_even_after_gaza_is_gone(self):
+        expiry = HOOKS[EXPIRY]
+        self.assertIn((EXPIRY, 'bare', EXPIRY), field(HOOKS['on_monthly_pulse_character'], 'on_actions'))
+        for home, prior in product(('gaza', 'gone', 'late save'), (False, True)):
+            rt = GazaRuntime()
+            rt.founder['is_immortal'] = prior
+            rt.effect(SUCCESSION['sb_gaza_schedule_founder_succession'], rt.country)
+            if home == 'gone':
+                rt.country['alive'] = False
+                rt.founder['owner'] = rt.por
+            for rt.date, protected in (((1836, 2, 1), True), ((1858, 4, 30), True), ((1858, 5, 1), False), ((1861, 1, 1), False)):
+                if home == 'late save' and rt.date < (1861, 1, 1):
+                    continue
+                rt.scopes = {'root': rt.founder}
+                if rt.condition(field(expiry, 'trigger'), rt.founder):
+                    rt.effect(field(expiry, 'effect'), rt.founder)
+                # Immortality granted by another story is never ours to take.
+                self.assertEqual(prior or protected, rt.founder['is_immortal'], (home, prior, rt.date))
+                self.assertEqual(protected and not prior, PROTECTION in rt.founder['vars'])
 
     def test_registered_deposition_death_and_republic_callbacks_release_the_founder(self):
         for callback in ('on_ruler_selected', 'on_character_death', 'on_law_activated'):
