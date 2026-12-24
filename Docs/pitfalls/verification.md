@@ -152,3 +152,20 @@ crash.
 Follow [AGENTS.md](../../AGENTS.md)
 for launch responsibility. Record required replay conditions and limitations
 without describing a source correction as an engine-confirmed fix.
+
+<a id="verify-12"></a>
+
+## VERIFY-12 — Repeat the launch's unused-variable check offline
+
+At launch the game reports every variable or flag that is set but never used, or used
+but never set. It counts only script it can reach. A read in localisation, or in a
+helper nobody calls, does not count, while `remove_variable` does.
+[`tests/test_script_usage.py`](../../tests/test_script_usage.py) imitates those rules.
+On 0.23.12 it named the same eleven records as `error.log`. It reads text and does not
+run the game's parser, so the launch log still decides. A static modifier with a
+helper's name is not a call to it, and a flag handed to a helper counts only for what
+the helper does with it.
+
+Fix a warning by removing the dead record or by making the real read explicit, not with
+a read that does nothing. Before dropping a read kept for old campaigns, search DP's
+saves for the record and say so in the report.

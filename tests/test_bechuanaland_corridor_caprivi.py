@@ -212,8 +212,6 @@ class CorridorLossTests(unittest.TestCase):
                             expected = "continue_corridor"
                         self.assertEqual([expected], outcomes)
                         self.assertEqual(colonial == "cap" and not corridor, "record_caprivi_defeat" in calls)
-                        self.assertEqual(colonial == "swa" and not corridor,
-                                         SB + "swa_colonial_success_var" in world.container_vars)
 
     def test_walvisbaai_and_actual_boer_demands_are_independent(self):
         for joined in (False, True):
@@ -293,7 +291,6 @@ class CorridorLossTests(unittest.TestCase):
             self.assertIn("continue_corridor", calls)
             self.assertNotIn("queue_unresolved_settlement_event", calls)
             self.assertEqual(int(actor == "SWA"), calls.count("record_caprivi_defeat"))
-            self.assertEqual(actor != "SWA", SB + "swa_colonial_success_var" in world.container_vars)
             self.assert_late_callbacks_ignored(world, calls)
 
     def test_proxy_backdown_only_concedes_primaries_against_the_withdrawing_principal(self):

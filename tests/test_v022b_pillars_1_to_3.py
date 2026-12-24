@@ -585,6 +585,16 @@ class JamesonRouting(TestCase):
                 self.assertEqual(direct(self.effects['sb_uitlander_settle_revolution'], 'activate_law'),
                                  ['law_type:law_racial_segregation', 'law_type:law_wealth_voting'])
 
+    def test_each_failure_has_its_own_account(self):
+        event = block('events/sb_jameson_raid_events.txt', 'sb_jameson_raid.010')
+        for part, suffix in (('title', 't'), ('desc', 'd')):
+            cases = field(field(event, part), 'first_valid')
+            shown = {field(value, 'trigger')[0]: field(value, 'desc') for key, _, value in cases if key == 'triggered_desc'}
+            self.assertEqual({('global_var:sb_jameson_failure_reason', '=', 'flag:' + reason):
+                              'sb_jameson_raid.010.' + prefix + suffix for reason, prefix in
+                              (('timeout', 'timeout_'), ('defeated', 'defeated_'), ('doornkop', ''))}, shown)
+            self.assertEqual(('desc', '=', 'sb_jameson_raid.010.' + suffix), cases[-1])
+
     def test_failure_opens_rearmament_on_rand_owner_only(self):
         self.assertEqual([[('always', '=', 'yes')]], direct(JOURNALS[REARM], 'activation_description'))
         self.assertFalse(direct(JOURNALS[REARM], 'is_shown_when_inactive'))

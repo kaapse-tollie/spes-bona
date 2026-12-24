@@ -373,8 +373,10 @@ sb_active_boer_politician = {
 	is_in_exile_pool = no
 }
 
+# Nobody is appointed twice.
 sb_trn_appointment_candidate = {
 	has_template = TRN_marthinus_wessel_pretorius
 	owner ?= c:TRN
+	NOT = { c:TRN.var:sb_trn_marthinus_appointment ?= flag:recognised }
 	sb_active_boer_politician = yes
 }

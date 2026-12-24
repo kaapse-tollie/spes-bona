@@ -255,6 +255,8 @@ class ConstitutionalFlags(unittest.TestCase):
                 rt.dispatch(FORMED, 'on_country_formed', FORM_HANDLER, actor)
                 self.assertEqual(actor['vars'][FOUNDER], 'cd:' + tag)
                 self.assertEqual(actor['vars'][SETTLEMENT], 'flag:' + expected)
+                self.assertEqual(rt.select(FLAGS, 'SAF', actor),
+                                 (2130 if expected == 'settler' else 2110, COLOURS[expected]))
 
         for old, new, path, expected in (
             ('KLR', 'NAL', 'sb_trek_migration.txt', 'moderate'),

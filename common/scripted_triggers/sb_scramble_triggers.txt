@@ -12,10 +12,8 @@ sb_scramble_is_european_great_power = {
 	country_rank >= rank_value:great_power
 }
 
-# Campaigns begun before 0.23.11 paid for the research when Civilising Mission was learnt.
 sb_scramble_can_join = {
 	sb_scramble_is_european_power = yes
 	NOT = { has_technology_researched = malaria_prevention }
-	NOT = { has_variable = sb_malaria_prevention_cost_reduction_applied_var }
 	any_scope_state = { is_coastal = yes }
 }

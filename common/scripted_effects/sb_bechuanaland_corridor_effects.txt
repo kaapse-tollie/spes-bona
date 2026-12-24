@@ -2079,8 +2079,6 @@ sb_bechuanaland_clear_exact_goal_target_scopes = {
 			if = { limit = { has_variable_list = sb_bechuanaland_bst_annex_target_states } clear_variable_list = sb_bechuanaland_bst_annex_target_states }
 			if = { limit = { has_variable = sb_bechuanaland_swa_to_gbr_goal_added_var } remove_variable = sb_bechuanaland_swa_to_gbr_goal_added_var }
 			if = { limit = { has_variable = sb_bechuanaland_boer_transfer_recipient_scope } remove_variable = sb_bechuanaland_boer_transfer_recipient_scope }
-			if = { limit = { has_variable = sb_bechuanaland_british_humiliation_accepted_var } remove_variable = sb_bechuanaland_british_humiliation_accepted_var }
-			if = { limit = { has_variable = sb_bechuanaland_boer_humiliation_accepted_var } remove_variable = sb_bechuanaland_boer_humiliation_accepted_var }
 			if = { limit = { has_variable_list = sb_bechuanaland_boer_transfer_goal_targets } clear_variable_list = sb_bechuanaland_boer_transfer_goal_targets }
 			if = { limit = { has_variable_list = sb_bechuanaland_boer_liberate_goal_targets } clear_variable_list = sb_bechuanaland_boer_liberate_goal_targets }
 			if = { limit = { has_variable_list = sb_bechuanaland_boer_griqualand_goal_states } clear_variable_list = sb_bechuanaland_boer_griqualand_goal_states }
@@ -3985,7 +3983,6 @@ sb_bechuanaland_reconcile_proxy_peace = {
 			sb_bechuanaland_set_boer_swa_crisis_victory = yes
 		}
 		else = {
-			container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_swa_colonial_success_var }
 			sb_bechuanaland_continue_corridor = yes
 		}
 	}
@@ -4374,11 +4371,6 @@ sb_bechuanaland_resolve_crisis_war_at_end = {
 					}
 				}
 				container:sb_bechuanaland_corridor_state = { set_variable = sb_bechuanaland_british_corridor_evidence_var }
-			}
-			# Honour assent already recorded by in-flight pre-occupation saves.
-			container:sb_bechuanaland_corridor_state = {
-				if = { limit = { has_variable = sb_bechuanaland_british_humiliation_accepted_var } set_variable = sb_bechuanaland_cap_colonial_objective_var }
-				if = { limit = { has_variable = sb_bechuanaland_boer_humiliation_accepted_var } set_variable = sb_bechuanaland_swa_colonial_objective_var }
 			}
 			sb_bechuanaland_reconcile_proxy_peace = yes
 		}

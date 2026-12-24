@@ -146,17 +146,6 @@ class ScrambleTests(unittest.TestCase):
                     self.assertIn('sb_scramble_malaria_discovered_global_var', rt.global_vars)
                     self.assertEqual([], [e for n in rt.world for e in n['events']])
 
-    def test_campaigns_that_already_paid_for_the_research_are_not_paid_twice(self):
-        rt = RulesRuntime()
-        old = rt.nation('GBR', techs=('civilizing_mission', 'malaria_prevention'))
-        old['vars']['sb_malaria_prevention_cost_reduction_applied_var'] = 1
-        paid = rt.nation('FRA', techs=('civilizing_mission',))
-        fresh = rt.nation('PRU', techs=('civilizing_mission',))
-        paid['vars']['sb_malaria_prevention_cost_reduction_applied_var'] = 1
-        self.learn(rt, paid)
-        self.assertIn('sb_scramble_malaria_discovered_global_var', rt.global_vars)
-        self.assertEqual([], fresh['events'])
-
 
 class NdebeleAlliesTests(unittest.TestCase):
     def test_nobody_joins_the_ndebele_against_oranje_but_oranje_may_find_allies(self):

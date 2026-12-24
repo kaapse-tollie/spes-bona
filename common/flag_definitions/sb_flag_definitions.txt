@@ -390,7 +390,17 @@ REPLACE:SAF = {
 		coa = SAF
 		subject_canton = SAF
 		priority = 2110
-		trigger = { scope:actor ?= { sb_saf_uses_settlement_flag = yes } }
+		# A moderate settlement, or one not yet decided.
+		trigger = {
+			scope:actor ?= {
+				sb_saf_uses_settlement_flag = yes
+				OR = {
+					sb_saf_is_formation_preview = yes
+					var:sb_saf_flag_settlement ?= flag:moderate
+					NOT = { has_variable = sb_saf_flag_settlement }
+				}
+			}
+		}
 	}
 	flag_definition = {
 		coa = SAF
