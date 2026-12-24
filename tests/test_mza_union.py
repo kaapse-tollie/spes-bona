@@ -521,6 +521,29 @@ class RegionalUnion(unittest.TestCase):
                 rt.formed()  # A second callback finds the founding record.
                 self.assertEqual(1, rt.calls.count('sb_formation.040'))
 
+    def test_prestige_is_reported_only_when_the_union_brings_it(self):
+        for inherited in (False, True):
+            rt = UnionRuntime('NGN', {'cu:nguni'})
+            rt.founder['history'] = ['ZUL']
+            if inherited:
+                rt.founder['modifiers']['unification_prestige'] = 'very_long_modifier_time'
+            rt.form()
+            self.assertIn('unification_prestige', rt.founder['modifiers'])
+            self.assertEqual(not inherited, 'sb_mza_new_prestige' in rt.scopes)
+
+    def test_the_new_bonus_replaces_an_earlier_nations_and_says_so(self):
+        for founder, primary, earlier in (('NGN', 'cu:nguni', 'sb_ngn_birth_of_new_nation'),
+                                          ('STA', 'cu:sotho_tswana', 'sb_sta_birth_of_new_nation'),
+                                          ('NGN', 'cu:nguni', None)):  # Its ten years were already up.
+            rt = UnionRuntime(founder, {primary})
+            rt.founder['history'] = ['ZUL' if founder == 'NGN' else 'BST']
+            if earlier:
+                rt.founder['modifiers'][earlier] = '10'
+            rt.form()
+            self.assertIn('sb_mza_birth_of_new_nation', rt.founder['modifiers'])
+            self.assertNotIn(earlier, rt.founder['modifiers'])
+            self.assertEqual(bool(earlier), 'sb_mza_replaced_bonus' in rt.scopes)
+
     def test_every_founder_claims_all_seventeen_peoples_homelands_beyond_the_border(self):
         for founder, primary, history in (('NGN', 'cu:nguni', ['ZUL']), ('STA', 'cu:sotho_tswana', ['BST']),
                                           ('ZUL', 'cu:zulu', []), ('BST', 'cu:sotho', []), ('VND', 'cu:venda', [])):
@@ -580,11 +603,3 @@ class RegionalUnion(unittest.TestCase):
                     self.assertEqual(progress, {k: v for k, v in root['vars'].items() if k.startswith('sb_firearms')})
                     self.assertEqual(active, FIREARMS in root['journal_entries'])
                     self.assertEqual(active, 'sb_iron_age_weapons_30' in root['modifiers'])
-
-    def test_a_union_proclaimed_by_the_old_decision_is_left_alone(self):
-        for founder in FOUNDERS:
-            rt = UnionRuntime()
-            rt.founder.update(id='MZA', vars={'sb_mza_founder_var': 'cd:' + founder}, lists={})
-            rt.formed()
-            self.assertEqual([], rt.calls)
-            self.assertEqual(founder == 'STA', rt.condition(TRIGGERS['sb_mza_is_borwa'], rt.founder))

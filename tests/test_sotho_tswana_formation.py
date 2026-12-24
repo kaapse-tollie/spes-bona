@@ -246,6 +246,10 @@ class NationalismTests(unittest.TestCase):
             bst.update(owns_entire_state_region={'STATE_VRYSTAAT', 'STATE_DRAKENSBERG'},
                        technologies={'nationalism'})
             clients = [rt.client(tag) for tag in CLIENTS]
+            bst['overlord'] = rt.country_for('GBR', alive=True)
+            self.assertFalse(rt.condition(trigger, bst), rank)
+            self.assertEqual(1, len(direct(JOURNAL, 'outcome')))  # Subjection never fails the movement.
+            del bst['overlord']
             self.assertTrue(rt.condition(trigger, bst), rank)
             rt.effect(COMPLETION, bst)
             self.assertEqual([], rt.pacts)
@@ -552,10 +556,20 @@ class CountryNameTests(unittest.TestCase):
 
 class SynthesisRuntime(SettlerRuntime):
     """Extend the merger fixture to partial conversion in the forming country's states."""
+    def __init__(self):
+        super().__init__()
+        self.tips = []
+
     def effect(self, nodes, scope, prev=None):
         for node in self.branches(nodes, scope, prev):
             key, _, value = node
-            if key == 'every_scope_state':
+            if key == 'custom_tooltip':
+                # A wrapper shows its line and applies its effects once. A bare key only shows a line.
+                wrapped = isinstance(value, list)
+                self.tips.append(field(value, 'text') if wrapped else value)
+                if wrapped:
+                    self.effect([n for n in value if n[0] != 'text'], scope, prev)
+            elif key == 'every_scope_state':
                 for state in scope['states']:
                     self.effect(value, state, scope)
             elif key == 'state_region':
@@ -612,9 +626,11 @@ class BirthOfANationTests(unittest.TestCase):
 
     def test_original_homeland_claims_first_and_visible_timed_rewards(self):
         synthesis = EFFECTS[SYNTHESIS]
-        self.assertEqual(('unification_claims_effect', '=', 'yes'), synthesis[0])
+        self.assertEqual(['add_modifier', 'add_modifier', 'unification_claims_effect', 'custom_tooltip', 'custom_tooltip'],
+                         [key for key, _, _ in synthesis])
         self.assertEqual(['yes'], list(nested(synthesis, 'unification_claims_effect')))
-        self.assertEqual(['sb_sta_birth_of_new_nation_synthesis_tt'], direct(synthesis, 'custom_tooltip'))
+        self.assertEqual(['sb_sta_merged_culture_tt', 'sb_sta_conversion_tt'],
+                         [field(line, 'text') for line in direct(synthesis, 'custom_tooltip')])
         self.assertCountEqual([
             [('name', '=', 'sb_sta_birth_of_new_nation'), ('months', '=', '120')],
             [('name', '=', 'unification_prestige'), ('days', '=', 'very_long_modifier_time')],
@@ -640,11 +656,12 @@ class BirthOfANationTests(unittest.TestCase):
                                      (third, 'cu:tswana', 400), (foreign, 'cu:tswana', 200)):
             rt.add_pop(state, size, culture, 'farmers')
         sta['pops'] = [pop for state in sta['states'] for pop in state['pops']]
-        hidden, = direct(EFFECTS[SYNTHESIS], 'hidden_effect')
-        self.assertEqual(('add_primary_culture', '=', combined), hidden[0])
-        conversion, = nested(hidden, 'change_pop_culture')
+        lines = [node for node in EFFECTS[SYNTHESIS] if node[0] == 'custom_tooltip']
+        self.assertEqual(('add_primary_culture', '=', combined), lines[0][2][1])
+        conversion, = nested(lines, 'change_pop_culture')
         self.assertEqual('0.05', field(conversion, 'value'))
-        rt.effect(hidden, sta)
+        rt.effect(lines, sta)
+        self.assertEqual(['sb_sta_merged_culture_tt', 'sb_sta_conversion_tt'], rt.tips)
         self.assertEqual({combined}, sta['cultures'])
         self.assertEqual([{combined, 'cu:zulu'}, {combined}, {'cu:zulu'}, {'cu:tswana'}],
                          [r['cultures'] for r in regions])

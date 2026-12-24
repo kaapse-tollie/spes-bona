@@ -163,11 +163,21 @@ modifiers survive the tag change.
   It takes footprint land from the rest if their culture doesn't match, and removes
   any left landless. Annex the skipped ones in the handler and block formation while a
   subject you mean to spare holds footprint land.
-- The formation window has no effect preview. State the consequences in the
-  journal that leads to the formation, where the player still sees them once it is
-  complete (Mzansi). Without a journal, keep an always-true first requirement to
-  two short lines and leave the rest to the event (Azania). DP found a longer
-  first requirement unreadable.
+- The formation window has no effect preview, and once every requirement is met its
+  hover shows only the state count. Give each requirement one short line and put the
+  detail behind a nested hover (`#tooltippable;tooltip:<key> #b text#!#!`), whose text
+  gets no script scope. A journal or first requirement needs a sentence or two on the
+  consequences, no more. DP found the longer versions unreadable twice.
+- Show the effects in the founding event, with the game's own lines where there are
+  few. Wrap those that print a line for every pop or homeland in a `custom_tooltip`
+  with a body, which shows one line and still applies its effects.
+- Run the effects in the event's option only if they can wait for the answer
+  (KwaNguni, Sotho-Tswana). Mzansi and Azania apply theirs when the tag changes, and
+  their events repeat them with `show_as_tooltip`. Mzansi cannot wait, because the
+  monthly record of the founder's primaries would be overwritten while the popup is
+  open and its 1% and 5% conversions depend on that record.
+- Never add working effects to an event that only reports a founding. A popup opened
+  before the update would apply them a second time.
 - Decide whether a break-away client should hold the formation up. An uplift check
   that looks only at decentralised countries passes the moment one wins its
   independence.

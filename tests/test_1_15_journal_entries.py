@@ -27,7 +27,7 @@ FRONTIER_TREK_RETAINED_FIELDS = "cd32c1820e0d334c4dad95d02fc8a0fcbbc46272b3c605f
 FRONTIER_TREK_INVALID_TRIGGER = "84fd066389d0bae6ad065ea00aa83ba70a922c7e8e0558fcc1c980b3601fbd44"
 # Sotho-Tswana nationhood also requires National Supremacy at completion.
 SOTHO_TSWANA_COMPLETE_EFFECT = "63e70a372911bcccd03643565d7af2cac296c2931868425722d83bc507520520"
-SOTHO_TSWANA_COMPLETE_TRIGGER = "10f443e9961b0a69ecda618fe29b3425da70e9c378d87b234824d58637665a8d"
+SOTHO_TSWANA_COMPLETE_TRIGGER = "3d72d701402c106c5efd2c43bd302078bdbe0b18f091f2bd7e39280878e9464f"
 SOTHO_TSWANA_RETAINED_FIELDS = "fab0ae82e4ccf971a1b00ebe3f10edf8c8640617c875d566c6b9918efce3ecf6"
 # Basotho victory retains .310 and leaves nationhood to Potential JE activation.
 BST_VICTORY_EFFECT = "1c1a3e3fb905dc6ad7c9b7b83ca6e6e4c5987cf04126e23139827b48fb15b1a9"
@@ -92,18 +92,18 @@ ORA_PRESTIGE_COMPLETION_EFFECTS = {
     'je_sb_griqualand_west_migrant_labour': '38f357a6b667d7b812bf4d7fce7c77bd685d00910d280ae9f87724a0bfa3fa9b',
     'je_sb_settle_drakensberg': '1baf333775f7c4c7581408cfb8426710ec2ae566378822f0ca8481b30aec52b7',
 }
-# Both unity entries require independent partners and invalidate on subjugation.
+# Both unity entries require independent partners. Since 0.23.13 their own subjection only pauses them.
 # The SAR name now determines Transvaal's prestige independently of Lydenburg.
 TRANSVAAL_UNITY_RETAINED_FIELDS = "b26ade93bb27c7898e088aae370dfbfe46d37542b35f4c492312a5910be02d50"
 TRANSVAAL_UNITY_OUTCOMES = {
     ("complete", "effect_sha256"): "5f9fc298304414d379a7f3cb77c9f0a6cb89c7ce0107732f5a2189f062d3b9a9",
-    ("invalid", "trigger_sha256"): "033f7280295047133f0555d6dabd7df7518ccefc1cef5ae2de5c26ec69cc290f",
+    ("invalid", "trigger_sha256"): "d16896560a46c693f44e198f859c92db9a319d8cc38e8ea26955248b6618402e",
 }
 ZPB_UNITY_RETAINED_FIELDS = "04aa425b781cfd5e96db5509a5ad1467b7887ef4a6b0c73c90476f9c5a376389"
 ZPB_UNITY_OUTCOMES = {
     ("complete", "effect_sha256"): "1f23a5a67ce9a43b167fd92efdd0c7c9eb587c9a0ae95cf6e9390ebdab3b0ff1",
     ("complete", "trigger_sha256"): "c1085c72207ebb8b35f053bd33a3307d6b5e6335407cf64ba8488a95ef9e48a1",
-    ("invalid", "trigger_sha256"): "4a26e7dace5d08e4ca11ce9a4d3068e415aec3cda755c09444557ba812cd5762",
+    ("invalid", "trigger_sha256"): "f193ee9880f56810cbe9a6b34d9046c725eb980a16cfc715fa491162f5cdc88c",
 }
 # The original Cape monthly sequence with only the two Internal Security factors removed.
 CAPE_BALANCE_RETAINED_FIELDS = "b68d204c419a1ca5a68110d1fffd472715f255efe27cb32f616a807decb8b5a5"

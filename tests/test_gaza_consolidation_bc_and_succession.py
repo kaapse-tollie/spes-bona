@@ -2149,7 +2149,7 @@ class DynasticCrisisTests(GazaTestCase):
             self.assertFalse(rt.por['vars'])
 
     def test_gaza_dynasty_alone_keeps_the_contest_and_existing_shipment_schedule_in_mzansi(self):
-        for founder, inherited in product(('cd:NGN', 'GZA', None), (False, True)):
+        for founder, inherited in product(('GZA', None), (False, True)):
             rt = self.accession(preference=0)
             g = rt.country
             self.offer_portugal(rt)
@@ -2161,8 +2161,6 @@ class DynasticCrisisTests(GazaTestCase):
             g['id'] = 'MZA'
             if founder == 'GZA':
                 g['history'] = ['GZA']
-            elif founder:
-                g['vars']['sb_mza_founder_var'] = founder
             if inherited:
                 g['vars']['sb_ngu_inherited_gza_content_var'] = 1
             keep = founder == 'GZA' or inherited

@@ -26,23 +26,12 @@ sb_mza_sotho_tswana_origin = {
 	}
 }
 
-# Unions proclaimed before 0.23.11 recorded their founder. A preview has the
-# originating actor but no union yet.
+# A preview has the originating actor but no union yet.
 sb_mza_is_borwa = {
+	sb_mza_sotho_tswana_origin = yes
 	OR = {
+		country_definition = cd:MZA
 		AND = {
-			country_definition = cd:MZA
-			OR = {
-				var:sb_mza_founder_var ?= cd:STA
-				AND = {
-					NOT = { has_variable = sb_mza_founder_var }
-					sb_mza_sotho_tswana_origin = yes
-				}
-			}
-		}
-		AND = {
-			NOT = { country_definition = cd:MZA }
-			sb_mza_sotho_tswana_origin = yes
 			exists = scope:initiator
 			NOT = { exists = scope:target }
 			NOT = { scope:overlord ?= this }

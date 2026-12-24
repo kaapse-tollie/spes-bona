@@ -115,6 +115,13 @@ independence or no-active-play condition can block a route intended for
 subjects or countries in unrelated wars. Check the relevant actors and
 confrontation. Scope-validity guards do not justify new gameplay restrictions.
 
+A journal's invalid outcome ends the running entry, and nothing brings it back unless
+script reopens it, as Inboekstelsel does ([EVT-15](#evt-15)). Keep setbacks that can be
+undone, such as becoming a subject, out of that outcome and in the completion trigger,
+where the player sees what is missing. An active journal stays active when its
+`possible` turns false, unless it sets `can_deactivate = yes`. Until 0.23.13 a spell as
+somebody's subject ended the KwaNguni and Transvaal unity journals for good.
+
 <a id="evt-09"></a>
 
 ## EVT-09 — Finalise results before dependent actions change their evidence

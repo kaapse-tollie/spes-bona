@@ -41,14 +41,10 @@ sb_on_ngn_country_formed = {
 	}
 }
 
-# Unions proclaimed by decision before 0.23.11 already have a founder record.
 sb_on_mza_country_formed = {
 	trigger = {
 		country_definition = cd:MZA
-		NOR = {
-			has_variable = sb_mza_founded_var
-			has_variable = sb_mza_founder_var
-		}
+		NOT = { has_variable = sb_mza_founded_var }
 	}
 	effect = {
 		set_variable = sb_mza_founded_var

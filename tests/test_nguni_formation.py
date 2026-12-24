@@ -168,7 +168,11 @@ class JournalAndFormationTests(unittest.TestCase):
             self.assertEqual(reason == 'subject', rt.condition(SHOWN, rt.founder), reason)
             for gate in (POSSIBLE, COMPLETE):
                 self.assertFalse(rt.condition(gate, rt.founder), reason)
-            self.assertTrue(rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), rt.founder))
+            # A subject keeps the movement, and can complete it once free again.
+            self.assertEqual(reason != 'subject', rt.condition(field(outcome_nodes(JE, 'invalid'), 'trigger'), rt.founder))
+            if reason == 'subject':
+                del rt.founder['overlord']
+                self.assertTrue(rt.condition(COMPLETE, rt.founder))
 
     def test_only_the_assimilation_answer_admits_gaza_even_without_amabutho(self):
         self.assertNotIn('sb_nguni_gaza_path_tt', nested(FORM, 'text'))
@@ -503,7 +507,6 @@ class ClientTests(unittest.TestCase):
             self.assertEqual(before, actor, (tag, case))
             self.assertEqual(([], [], {}), (rt.pacts, rt.changes, rt.relations))
             self.assertNotIn(OVERLORD, cap['vars'])
-            self.assertNotIn('sb_xho_nguni_client_var', actor['vars'])
 
     def test_failure_restores_only_the_country_just_uplifted_and_never_grants_xhosa_rewards(self):
         for kind in ('decentralized', 'unrecognized', 'recognized'):
@@ -522,7 +525,6 @@ class ClientTests(unittest.TestCase):
             self.assertFalse(ngi['modifiers'])
             self.assertEqual({'native_conscription_6'}, set(xho['modifiers']))
             self.assertEqual(kind, xho['is_country_type'])
-            self.assertNotIn('sb_xho_nguni_client_var', xho['vars'])
             self.assertEqual([], rt.refs['s:STATE_EASTERN_CAPE']['claims'])
             self.assertNotIn('queue', cap)
             self.assertNotIn(OVERLORD, cap['vars'])
@@ -566,7 +568,6 @@ class ClientTests(unittest.TestCase):
             eligible = bridge in ('direct', 'subject', 'indirect')
             self.assertEqual('taken' if eligible else 'blocked', rt.uplift('XHO'), bridge)
             self.assertEqual(eligible, xho.get('overlord') is rt.founder, bridge)
-            self.assertEqual(eligible, 'sb_xho_nguni_client_var' in xho['vars'])
             self.assertEqual(['XHO'] if eligible else [], rt.refs['s:STATE_EASTERN_CAPE']['claims'])
             self.assertEqual(eligible, 'queue' in cap)
 
@@ -804,6 +805,8 @@ class BirthTests(unittest.TestCase):
         self.assertEqual(['yes'], direct(option, synthesis))
         self.assertEqual(['yes'], list(nested(EVENTS[BIRTH], synthesis)))
         actions = EFFECTS[synthesis]
+        start = next(i for i, (key, _, value) in enumerate(actions) if key == 'custom_tooltip' and isinstance(value, list))
+        claims = [node for node in actions[:start] if node[0] in ('if', 'else')]
         for existing, east in product((False, True), repeat=2):
             rt = NguniRuntime('NGN')
             rt.founder['primary_cultures'] = {'cu:ndebele'}
@@ -813,12 +816,14 @@ class BirthTests(unittest.TestCase):
                 region['states'].append(dict(owner=foreign, homelands={'cu:ndebele'}))
                 if (name != 'EAST_TRANSVAAL' and existing) or (name == 'EAST_TRANSVAAL' and east):
                     region['claims'].append('NGN')
-            rt.effect(actions[:2], rt.founder)
+            rt.effect(claims, rt.founder)
             for name in ('NORTHERN_TRANSVAAL', 'TRANSVAAL'):
                 self.assertEqual(['NGN'] if existing else [], rt.refs['s:STATE_' + name]['claims'])
             self.assertEqual(['NGN'], rt.refs['s:STATE_EAST_TRANSVAAL']['claims'])
             self.assertEqual(.05 if east else None, rt.founder.get('loyalists'))
-        self.assertEqual(['sb_ngn_birth_of_new_nation_synthesis_tt'], direct(actions, 'custom_tooltip'))
+        self.assertEqual(['sb_ngn_founding_claims_tt', 'sb_ngn_merged_culture_tt', 'sb_ngn_conversion_tt'],
+                         [line if isinstance(line, str) else field(line, 'text') for line in direct(actions, 'custom_tooltip')])
+        self.assertEqual(['add_modifier'] * 2, [key for key, _, _ in actions[:2]])
         self.assertCountEqual([
             [('name', '=', 'sb_ngn_birth_of_new_nation'), ('months', '=', '120')],
             [('name', '=', 'unification_prestige'), ('days', '=', 'very_long_modifier_time')],
@@ -832,8 +837,9 @@ class BirthTests(unittest.TestCase):
         combined = 'cu:nguni'
         self.assertEqual(CULTURES | {combined}, primaries)
         self.assertEqual('no', field(field(NGN, 'inherit_primary_culture'), 'always'))
-        hidden = field(EFFECTS['sb_ngn_apply_birth_of_new_nation_synthesis'], 'hidden_effect')
-        conversion, = nested(hidden, 'change_pop_culture')
+        actions = EFFECTS['sb_ngn_apply_birth_of_new_nation_synthesis']
+        applied = [n for n in actions if n[0] == 'custom_tooltip' and isinstance(n[2], list) or n[0] == 'hidden_effect']
+        conversion, = nested(applied, 'change_pop_culture')
         self.assertEqual('0.05', field(conversion, 'value'))
         for initial in (primaries, CULTURES | {'cu:tsonga'}):
             rt = SynthesisRuntime()
@@ -850,7 +856,7 @@ class BirthTests(unittest.TestCase):
             rt.add_pop(third, 100, 'cu:swazi', 'labourers')
             rt.add_pop(foreign, 200, 'cu:xhosa', 'farmers')
             country['pops'] = [p for s in country['states'] for p in s['pops']]
-            rt.effect(hidden, country)
+            rt.effect(applied, country)
             self.assertEqual({combined}, country['cultures'])
             self.assertEqual([{combined, 'cu:tsonga'}, {combined}, {'cu:sotho'}, {'cu:xhosa'}],
                              [r['cultures'] for r in rt.regions])
@@ -862,8 +868,11 @@ class BirthTests(unittest.TestCase):
             self.assertEqual({combined}, country['renamed_for'])
 
     def test_a_shared_lourenco_marques_keeps_its_homelands_until_wholly_held(self):
-        hidden = field(EFFECTS['sb_ngn_apply_birth_of_new_nation_synthesis'], 'hidden_effect')
-        awards = [n for n in hidden if n[0] == 'every_scope_state']
+        actions = EFFECTS['sb_ngn_apply_birth_of_new_nation_synthesis']
+        merged = next(value for value in direct(actions, 'custom_tooltip') if isinstance(value, list))
+        awards = [n for n in merged if n[0] == 'every_scope_state']
+        # The event says so whenever another country keeps part of the region.
+        notice = actions[actions.index(('custom_tooltip', '=', merged)) + 1]
         for shared in (True, False):
             rt = SynthesisRuntime()
             country = rt.scopes['root'] = dict(id='NGN', cultures={'cu:nguni'})
@@ -876,7 +885,8 @@ class BirthTests(unittest.TestCase):
             original = rt.ref
             known = {'s:STATE_LOURENCO_MARQUES': coast, 'root': country}
             rt.ref = lambda key, *a, **k: known[key] if key in known else original(key, *a, **k)
-            rt.effect(awards, country)
+            rt.effect(awards + [notice], country)
+            self.assertEqual(['sb_ngn_shared_lourenco_marques_tt'] if shared else [], rt.tips)
             self.assertEqual({'cu:shangaan_tsonga', 'cu:tsonga'} if shared else {'cu:nguni', 'cu:tsonga'}, coast['cultures'])
             self.assertEqual({'cu:nguni'}, natal['cultures'])
 

@@ -142,7 +142,7 @@ class TransvaalUnityTests(unittest.TestCase):
                               if evaluator._eval_list(expression(gate), world, trn)}
                     if case == 'independent':
                         self.assertEqual({'possible', 'pulse', 'complete', 'annex_limit'}, passed)
-                    elif case == 'subject_owner':
-                        self.assertEqual({'invalid', 'annex_limit'}, passed)
+                    elif case == 'subject_owner':  # Paused, with its progress, until it is free again.
+                        self.assertEqual({'annex_limit'}, passed)
                     else:
                         self.assertEqual({'invalid'}, passed)

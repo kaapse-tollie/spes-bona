@@ -7,9 +7,9 @@
 # TO REVIEW (non-event/JE keys)
  sb_nguni_no_diplomatic_play_tt:0 "Not an active participant in a [concept_diplomatic_play]."
  sb_nguni_activation_lands_tt:0 "Control all of [GetStateRegion('STATE_ZULULAND').GetName] and territory in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName], directly or through a direct Nguni [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
- sb_nguni_formation_lands_tt:0 "Control all of [GetStateRegion('STATE_ZULULAND').GetName], with territory in both [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_EAST_TRANSVAAL').GetName], directly or through a direct Nguni [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
+ sb_nguni_formation_lands_tt:0 "Control all of [GetStateRegion('STATE_ZULULAND').GetName] and hold land in [GetStateRegion('STATE_LOURENCO_MARQUES').GetName] and [GetStateRegion('STATE_EAST_TRANSVAAL').GetName], ourselves or through a direct Nguni [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
  sb_nguni_rivals_resolved_tt:0 "Each of the other two kingdoms among KwaZulu, eSwatini, and Gaza has ceased to exist or is our direct Nguni [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
- sb_nguni_unlock_uplift_decisions_tt:0 "Unlocks decisions for independent KwaZulu, eSwatini, Gaza, and KwaNguni to bring neighbouring independent decentralised Nguni polities—Nguni Chiefdoms, Xhosa, Matabele, and Maseko—under our crown as landed [ROOT.GetCountry.GetCustom('sb_initial_client_subject_concept')] subjects whenever they share a direct land border with us or one of our subjects. Integrating direct Nguni clients as a [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')] enables forming KwaNguni."
+ sb_nguni_unlock_uplift_decisions_tt:0 "Unlocks decisions to gather #tooltippable;tooltip:sb_nguni_chiefdoms_tt #b neighbouring chiefdoms#!#! as [ROOT.GetCountry.GetCustom('sb_initial_client_subject_concept')] subjects. Every direct Nguni subject must become a [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')] before we can form KwaNguni."
  sb_uplift_land_border_tt:0 "Shares a direct land border with [ROOT.GetCountry.GetName] or one of our [Concept('concept_subject', '$concept_subjects|q$')]."
  sb_nguni_uplift_xho_frontier_clear_tt:0 "No pending Griqualand East land transfer or Cape–Xhosa frontier war delivery is currently in flight."
  sb_nguni_uplift_mtb_settled_tt:0 "The Matabele have settled north of the Limpopo in [GetStateRegion('STATE_ZAMBEZI').GetName]."
@@ -27,11 +27,22 @@
  sb_nguni_uplift_msk_effect_tt:0 "The Maseko Ngoni centralise as an unrecognised polity and become a [ROOT.GetCountry.GetCustom('sb_initial_client_subject_concept')] of [ROOT.GetCountry.GetName] at #v 50#! [concept_liberty_desire], with existing [concept_relations] unchanged. If the subject pact fails to form, they remain decentralised."
  sb_nguni_nation_completed_tt:0 "Completed the #b $je_sb_nguni_nation$#! [concept_journal_entry]."
  sb_formation_subject_liberty_desire_tt:0 "Every [concept_subject] that will join the new nation has at most #v 25#! [concept_liberty_desire]."
- sb_nguni_subjects_integrated_tt:0 "Every living direct Nguni subject among KwaZulu, eSwatini, Gaza, Nguni Chiefdoms, Xhosa, Matabele, and Maseko is our [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
- sb_nguni_culture_fervor_tt:0 "At least one of [GetCulture('zulu').GetName], [GetCulture('swazi').GetName], [GetCulture('xhosa').GetName], [GetCulture('ndebele').GetName], [GetCulture('shangaan').GetName], [GetCulture('shangaan_tsonga').GetName], [GetCulture('ngoni').GetName], or [GetCulture('nguni').GetName] has at least #v 25#! [concept_fervor]."
+ sb_nguni_subjects_integrated_tt:0 "Each of our direct #tooltippable;tooltip:sb_nguni_subjects_tt #b Nguni subjects#!#! is a [ROOT.GetCountry.GetCustom('sb_level_one_subject_concept')]."
+ sb_nguni_culture_fervor_tt:0 "[GetCulture('nguni').GetName], or one of the #tooltippable;tooltip:sb_nguni_peoples_tt #b Nguni peoples#!#!, has at least #v 25#! [concept_fervor]."
  sb_ngn_birth_of_new_nation:0 "Birth of a New Nation"
  sb_ngn_birth_of_new_nation_desc:0 "Royal assemblies, regiments, and provincial headmen draw the Nguni peoples into a single national fellowship."
- sb_ngn_birth_of_new_nation_synthesis_tt:0 "[GetCulture('nguni').GetName] becomes our sole primary culture, replaces [GetCulture('zulu').GetName], [GetCulture('swazi').GetName], [GetCulture('xhosa').GetName], [GetCulture('ndebele').GetName], [GetCulture('shangaan').GetName], [GetCulture('shangaan_tsonga').GetName], and [GetCulture('ngoni').GetName] [Concept('concept_homeland', '$concept_homelands|q$')] in state regions where we own land (in $STATE_LOURENCO_MARQUES$, only if we own the whole region), and #v 5%#! of those [Concept('concept_pop', '$concept_pops|q$')] in our states immediately adopt [GetCulture('nguni').GetName] culture."
 
  # TO REVIEW (non-event/JE keys)
- sb_nguni_uplifts_resolved_tt:0 "Among the Nguni Chiefdoms, Xhosa, Matabele and Maseko:#indent_newline:3 \n• None is a centralised country free of any overlord\n• None is still a decentralised people we could uplift, whether on our border, on a subject’s, or beyond another such chiefdom. The Matabele count here once they have settled in [GetStateRegion('STATE_ZAMBEZI').GetName]#!"
+ sb_nguni_uplifts_resolved_tt:0 "None of Xhosa, Matabele, Maseko or the Nguni Chiefdoms is #tooltippable;tooltip:sb_nguni_outside_fold_tt #b still outside the fold#!#!."
+
+ # TO REVIEW (non-event/JE keys)
+ sb_ngn_founding_claims_tt:0 "We gain [Concept('concept_claim', '$concept_claims|q$')] on $STATE_NATAL$, $STATE_EASTERN_CAPE$, $STATE_EAST_TRANSVAAL$, $STATE_LOURENCO_MARQUES$ and $STATE_ZAMBEZI$, and on $STATE_ZAMBEZIA$ if we held land there or had the Maseko as a vassal or puppet"
+ sb_ngn_merged_culture_tt:0 "[GetCulture('nguni').GetName] becomes our only [Concept('concept_primary_cultures', '$concept_primary_culture|q$')]. Wherever we own land, the [Concept('concept_homeland', '$concept_homelands|q$')] of the #tooltippable;tooltip:sb_nguni_peoples_tt #b Nguni peoples#!#! become [GetCulture('nguni').GetName] homelands"
+ sb_ngn_shared_lourenco_marques_tt:0 "We do not own all of $STATE_LOURENCO_MARQUES$, so its homelands stay as they are"
+ sb_ngn_conversion_tt:0 "#v 5%#! of our [Concept('concept_pop', '$concept_pops|q$')] from the #tooltippable;tooltip:sb_nguni_peoples_tt #b Nguni peoples#!#! assimilate into the [GetCulture('nguni').GetName] culture"
+
+ # TO REVIEW (non-event/JE keys)
+ sb_nguni_peoples_tt:0 "[GetCulture('zulu').GetName], [GetCulture('swazi').GetName], [GetCulture('xhosa').GetName], [GetCulture('ndebele').GetName], [GetCulture('shangaan').GetName], [GetCulture('shangaan_tsonga').GetName] and [GetCulture('ngoni').GetName]"
+ sb_nguni_outside_fold_tt:0 "A chiefdom is outside the fold while it is either:#indent_newline:3 \n• a centralised country free of any overlord, wherever it lies\n• a decentralised people we could uplift, whether on our border, on a subject’s, or beyond another such chiefdom. The Matabele count here once they have settled in [GetStateRegion('STATE_ZAMBEZI').GetName]#!"
+ sb_nguni_subjects_tt:0 "KwaZulu, eSwatini, Gaza, Xhosa, Matabele, Maseko and the Nguni Chiefdoms"
+ sb_nguni_chiefdoms_tt:0 "Xhosa, Matabele, Maseko and the Nguni Chiefdoms, while they are independent and decentralised and share a land border with us or one of our subjects"

@@ -1188,7 +1188,6 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_bst_l_english.yml` | `dyn_c_sb_bophuthasothotswana_adj` | Adjective for Bophuthasothotswana. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation` | Ntswanatsatsi 10-year +20% assimilation modifier name. |
 | `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_desc` | Ntswanatsatsi 10-year +20% assimilation modifier description. |
-| `localization/english/sb_bst_l_english.yml` | `sb_sta_birth_of_new_nation_synthesis_tt` | Hidden cultural synthesis summary for `sb_formation.010`. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_rivals_resolved_tt` | KwaNguni rival eastern courts resolution tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_unlock_uplift_decisions_tt` | KwaNguni JE completion tooltip unlocking post-JE Nguni land-border uplift decisions (replaces retired `sb_nguni_centralize_clients_tt`). |
 | `localization/english/sb_nguni_l_english.yml` | `sb_formation_subject_liberty_desire_tt` | All subjects absorbed by either national formation must have at most 25 liberty desire. |
@@ -1196,7 +1195,6 @@ New/changed general text awaiting DP review (existing reviewed namespaces preser
 | `localization/english/sb_nguni_l_english.yml` | `sb_nguni_subjects_integrated_tt` | KwaNguni direct Nguni client level-1 integration tooltip. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation` | KwaNguni 10-year +20% assimilation modifier name. |
 | `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation_desc` | KwaNguni 10-year +20% assimilation modifier description. |
-| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_birth_of_new_nation_synthesis_tt` | Hidden cultural synthesis summary for `sb_formation.020`. |
 | `localization/english/sb_formation_l_english.yml` | `sb_level_one_subject_puppet` | Dynamic level-1 subject concept label for recognised countries (`[concept_puppet]`). |
 | `localization/english/sb_formation_l_english.yml` | `sb_level_one_subject_vassal` | Dynamic level-1 subject concept label for unrecognised countries (`[concept_vassal]`). |
 | `localization/english/sb_formation_l_english.yml` | `sb_initial_client_subject_protectorate` | Dynamic initial client subject concept label for recognised countries (`[concept_protectorate]`). |
@@ -1579,7 +1577,6 @@ New or changed general text awaiting DP review:
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_unlock_mzansi_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_unlock_borwa_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_union_effects_tt` | Mzansi / Borwa |
-| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_union_result_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_transvaal_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_northern_transvaal_tt` | Mzansi / Borwa |
 | `localization/english/sb_mza_union_l_english.yml` | `sb_mza_foothold_east_transvaal_tt` | Mzansi / Borwa |
@@ -1635,3 +1632,23 @@ New or changed general text awaiting DP review:
 | `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_zambezia_coal_pneumatic_tools_name` | New one-time notice when Pneumatic Tools open the Moatize coalfield; matches the existing Zambezi coal notice. |
 | `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_zambezia_coal_pneumatic_tools_desc` | New one-time notice when Pneumatic Tools open the Moatize coalfield; matches the existing Zambezi coal notice. |
 | `localization/english/sb_resource_gates_l_english.yml` | `notification_sb_resource_zambezia_coal_pneumatic_tools_tooltip` | New one-time notice when Pneumatic Tools open the Moatize coalfield; matches the existing Zambezi coal notice. |
+| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_founding_claims_tt` | KwaNguni formation event, one effect per line |
+| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_merged_culture_tt` | KwaNguni formation event, one effect per line |
+| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_shared_lourenco_marques_tt` | KwaNguni formation event, one effect per line |
+| `localization/english/sb_nguni_l_english.yml` | `sb_ngn_conversion_tt` | KwaNguni formation event, one effect per line |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_peoples_tt` | Hover text for the shortened KwaNguni rows |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_outside_fold_tt` | Hover text for the shortened KwaNguni rows |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_subjects_tt` | Hover text for the shortened KwaNguni rows |
+| `localization/english/sb_nguni_l_english.yml` | `sb_nguni_chiefdoms_tt` | Hover text for the shortened KwaNguni rows |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_merged_culture_tt` | Sotho-Tswana formation event, one effect per line |
+| `localization/english/sb_bst_l_english.yml` | `sb_sta_conversion_tt` | Sotho-Tswana formation event, one effect per line |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_land_tt` | Mzansi formation event and hover text |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_union_claims_tt` | Mzansi formation event and hover text |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_union_culture_tt` | Mzansi formation event and hover text |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_families_tt` | Mzansi formation event and hover text |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_union_conversion_tt` | Mzansi formation event and hover text |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_conversion_rates_tt` | Mzansi formation event and hover text |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_homelands_tt` | Azania founding event and hover text |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_backlash_detail_tt` | Azania founding event and hover text |
+| `localization/english/sb_azania_l_english.yml` | `sb_aza_footprint_detail_tt` | Azania founding event and hover text |
+| `localization/english/sb_mza_union_l_english.yml` | `sb_mza_replaced_bonus_tt` | Mzansi founding event, shown only when the KwaNguni or Sotho-Tswana bonus was still running. |

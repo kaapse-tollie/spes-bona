@@ -309,9 +309,6 @@ class AzaniaTests(unittest.TestCase):
             check('MZA', name, flag)
             self.actor.update(id='MZA', history=(history, tag))
             check('MZA', name, flag)
-            if tag in ('STA', 'NGN'):  # Proclaimed by the old decision
-                self.actor.update(vars={'sb_mza_founder_var': 'cd:' + tag}, history=())
-                check('MZA', name, flag)
         self.actor['id'] = 'AZA'
         check('AZA', 'dyn_c_sb_usar', 'AZA_usar')
         self.actor['laws'].remove(COUNCIL)

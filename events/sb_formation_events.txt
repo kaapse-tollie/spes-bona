@@ -122,7 +122,19 @@ sb_formation.040 = {
 	option = {
 		name = sb_formation.040.a
 		default_option = yes
-		custom_tooltip = sb_mza_union_result_tt
+		# sb_mza_complete_union has already applied all of this.
+		show_as_tooltip = { add_modifier = { name = sb_mza_birth_of_new_nation years = 10 } }
+		if = {
+			limit = { exists = scope:sb_mza_replaced_bonus }
+			custom_tooltip = sb_mza_replaced_bonus_tt
+		}
+		if = {
+			limit = { exists = scope:sb_mza_new_prestige }
+			show_as_tooltip = { add_modifier = { name = unification_prestige days = very_long_modifier_time } }
+		}
+		custom_tooltip = sb_mza_union_claims_tt
+		custom_tooltip = sb_mza_union_culture_tt
+		custom_tooltip = sb_mza_union_conversion_tt
 	}
 }
 

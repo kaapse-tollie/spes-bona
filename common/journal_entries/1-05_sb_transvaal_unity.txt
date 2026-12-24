@@ -120,13 +120,10 @@ je_sb_transvaal_unity = {
 		flags = { hidden invalid_outcome }
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			OR = {
-				is_subject = yes
-				NOT = {
-					c:LYD ?= {
-						is_country_alive = yes
-						is_subject = no
-					}
+			NOT = {
+				c:LYD ?= {
+					is_country_alive = yes
+					is_subject = no
 				}
 			}
 		}
@@ -352,13 +349,10 @@ je_sb_zpb_unity = {
 		flags = { hidden invalid_outcome }
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			OR = {
-				is_subject = yes
-				NOT = {
-					c:ZPB ?= {
-						is_country_alive = yes
-						is_subject = no
-					}
+			NOT = {
+				c:ZPB ?= {
+					is_country_alive = yes
+					is_subject = no
 				}
 			}
 		}

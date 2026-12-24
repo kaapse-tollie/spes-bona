@@ -36,7 +36,6 @@ sb_nguni_centralize_xhosa_client = {
 	if = {
 		limit = { is_direct_subject_of = root }
 		s:STATE_EASTERN_CAPE = { add_claim = c:XHO }
-		set_variable = sb_xho_nguni_client_var
 		if = {
 			limit = { c:CAP ?= { is_country_alive = yes } }
 			c:CAP = {
@@ -110,6 +109,12 @@ sb_nguni_apply_formation_inheritance = {
 }
 
 sb_ngn_apply_birth_of_new_nation_synthesis = {
+	add_modifier = { name = sb_ngn_birth_of_new_nation months = 120 }
+	add_modifier = { name = unification_prestige days = very_long_modifier_time }
+
+	# sb_nguni_apply_formation_inheritance made these when the tag changed.
+	custom_tooltip = sb_ngn_founding_claims_tt
+
 	# Keep Vanilla's unification_claims_effect fallback, with the same exclusions
 	# as the explicit awards. Run before the constituent primaries are replaced.
 	if = {
@@ -121,8 +126,8 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 	}
 	else = { add_loyalists = { value = 0.05 } }
 
-	custom_tooltip = sb_ngn_birth_of_new_nation_synthesis_tt
-	hidden_effect = {
+	custom_tooltip = {
+		text = sb_ngn_merged_culture_tt
 		if = {
 			limit = { NOT = { country_has_primary_culture = cu:nguni } }
 			add_primary_culture = cu:nguni
@@ -171,7 +176,19 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 				}
 			}
 		}
+	}
+	if = {
+		limit = {
+			s:STATE_LOURENCO_MARQUES = {
+				any_scope_state = { owner = root }
+				any_scope_state = { NOT = { owner = root } }
+			}
+		}
+		custom_tooltip = sb_ngn_shared_lourenco_marques_tt
+	}
 
+	custom_tooltip = {
+		text = sb_ngn_conversion_tt
 		every_scope_pop = {
 			limit = {
 				OR = {
@@ -186,9 +203,6 @@ sb_ngn_apply_birth_of_new_nation_synthesis = {
 			}
 			change_pop_culture = { target = cu:nguni value = 0.05 }
 		}
-		sb_refresh_owned_state_names = yes
 	}
-
-	add_modifier = { name = sb_ngn_birth_of_new_nation months = 120 }
-	add_modifier = { name = unification_prestige days = very_long_modifier_time }
+	hidden_effect = { sb_refresh_owned_state_names = yes }
 }
